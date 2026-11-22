@@ -1,0 +1,112 @@
+export { AvatarEngine, createAvatarEngine, describeSnapshot, guessToolKind } from './engine';
+export { EMOTIONS, EMOTION_MS, PASTIMES, PASTIME_MOODS } from './events';
+export type { EngineDiagnosis, EngineOptions } from './engine';
+export {
+  Animator,
+  BODY_RADIUS,
+  MAX_EMOTES,
+  MAX_RIPPLES,
+  MAX_SUBAGENT_ELECTRONS,
+  MAX_TOOL_ELECTRONS,
+  SUBAGENT_RING,
+  TOOL_RING,
+  TRAIL_GHOSTS,
+} from './animator';
+export type {
+  AnimatorInputs,
+  AnimatorOptions,
+  ElectronFrame,
+  EmoteFrame,
+  EmoteKind,
+  EyeFrame,
+  Frame,
+  RippleFrame,
+  Tone,
+} from './animator';
+export { MAX_ARCS, MAX_BACKDROP, MAX_HELD, MAX_WORN } from './animator';
+export type { FlairFrame, ParticleSpec, SpriteFrame, WorldInput } from './flair';
+export { FACE_WEARABLES, MAX_SPRITE_SHAPES, SPRITES, TOOL_PROPS, TOP_WEARABLES, WEARABLES } from './shapes';
+export type { Paint, Shape, SpriteKind, WearableName } from './shapes';
+export { PASTIME_LEANINGS, PASTIME_MS, PASTIME_VERSIONS, pastimeFeelings } from './pastimes';
+export { bell } from './pastime-kit';
+export { SUPERPOWERS, SUPERPOWER_NAMES } from './superpowers';
+export type { SuperKit, SuperpowerDef } from './superpower-kit';
+export type { PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
+export { NEUTRAL_LIFE, dayPart, lifeMood, sanitizeLife } from './life';
+export { defineTools } from './tools';
+export {
+  DEFAULT_SETTINGS,
+  FINE_CONTROLS,
+  FINE_SECTIONS,
+  effectiveConfig,
+  fineChanges,
+  fineValue,
+  isFineSet,
+  resetFine,
+  sanitizeSettings,
+  setFine,
+  settingsToEngineOptions,
+  settingsToProps,
+  withPalette,
+  withPersonality,
+} from './settings';
+export type {
+  AvatarFineTuning,
+  AvatarSettings,
+  FineBehavior,
+  FineControl,
+  FineEmotes,
+  FineGroup,
+  FineLook,
+  FineSectionName,
+  SettingsProps,
+} from './settings';
+export type { ToolLook, ToolTable, ToolTableOptions } from './tools';
+export type { AvatarLife, DayPart, LifeMood } from './life';
+export type { PastimeVersion } from './pastimes';
+export { BUILT_IN_PROPS, DEFAULT_PROP_SIZE, MAX_PROP_SHAPES, checkProp, defineProps, fitProp, isBuiltInProp } from './props';
+export type {
+  BuiltInProp,
+  PropDef,
+  PropEmit,
+  PropFit,
+  PropHold,
+  PropMotion,
+  PropPaint,
+  PropPoint,
+  PropRegistry,
+  PropShape,
+} from './props';
+export { World } from './world';
+export type { Ledge, WorldFrame, WorldMode, WorldOptions } from './world';
+export {
+  COLOR_VARIABLES,
+  DEFAULT_CONFIG,
+  PALETTES,
+  PERSONALITIES,
+  resolveConfig,
+} from './config';
+export type {
+  AvatarBehavior,
+  AvatarColors,
+  AvatarConfig,
+  AvatarEmotes,
+  AvatarLook,
+  ConfigOverrides,
+  DeepPartial,
+  PaletteName,
+  PersonalityName,
+} from './config';
+export type {
+  AvatarEvent,
+  AvatarSnapshot,
+  AvatarView,
+  BaseState,
+  Emotion,
+  NeedsReason,
+  Tracked,
+  PastimeMood,
+  PastimeName,
+  ReactionType,
+  ToolKind,
+} from './events';

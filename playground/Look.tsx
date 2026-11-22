@@ -1,0 +1,218 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  AvatarEngine,
+  EMOTIONS,
+  Maru,
+  MaruSprite,
+  PASTIMES,
+  PASTIME_MS,
+  PASTIME_VERSIONS,
+  SPRITES,
+  SUPERPOWERS,
+  WEARABLES,
+  type AvatarEvent,
+  type Emotion,
+  type MaruProps,
+  type PaletteName,
+  type PastimeMood,
+  type PastimeName,
+  type SpriteKind,
+  type WearableName,
+} from '../src';
+import { WORK_PROPS } from '../examples/props';
+
+/**
+ * A page for looking at one thing, frozen, so a drawing or a moment of an
+ * animation can be judged from a screenshot. `tools/look.mjs` photographs it.
+ *
+ *   #look?sprites=mug,cookie              drawings, large
+ *   #look?sprites=beanie&onbody=1         drawings on the body
+ *   #look?wear=beanie,cap&state=idle      the whole avatar wearing each
+ *   #look?pastime=game&version=win&feeling=proud&at=0.1,0.4,0.7,0.95,1.08
+ *                                         moments of a pastime; `at` is the fraction
+ *                                         of its length, and past 1 is the feeling after it
+ *   #look?feeling=cry&at=150,500,900,1400 moments of a feeling, in ms after it starts
+ *   #look?event=turn_done&at=200,600,1200 moments after any event with no fields
+ *   #look?superpower=spikeBurst&at=0.1,0.3,0.5,0.7,0.9
+ *                                         moments of a superpower; `at` is the fraction of its length
+ *
+ * Extras: size=140, palette=mint, theme=light, mood=grumpy, wearing=cap, eyes=glow,
+ * hour=23 (the time its clock says), hold=1 (hold a feeling for four seconds).
+ */
+export function Look({ query }: { query: string }) {
+  const params = new URLSearchParams(query);
+  const list = (key: string): string[] => (params.get(key) ?? '').split(',').map((entry) => entry.trim()).filter(Boolean);
+  const size = Number(params.get('size')) || 140;
+  // The hour its own clock says: 14 unless asked, 23 for night.
+  const hour = params.has('hour') ? Number(params.get('hour')) || 0 : 14;
+  const theme = params.get('theme') === 'light' ? 'light' : 'dark';
+  const look: Partial<MaruProps> = {
+    palette: (params.get('palette') as PaletteName | null) ?? undefined,
+    look: {
+      wearable: (params.get('wearing') as WearableName | null) ?? 'none',
+      eyeStyle: params.get('eyes') === 'glow' ? 'glow' : 'anime',
+    },
+  };
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  const problems: string[] = [];
+  const cells: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps> }[] = [];
+
+  const sprites = list('sprites');
+  for (const kind of sprites) if (!(kind in SPRITES)) problems.push(`no sprite called "${kind}"`);
+
+  const pastime = params.get('pastime') as PastimeName | null;
+  if (pastime) {
+    if (!PASTIMES.includes(pastime)) problems.push(`no pastime called "${pastime}"`);
+    else {
+      const version = params.get('version') ?? PASTIME_VERSIONS[pastime][0]?.name ?? '';
+      if (!PASTIME_VERSIONS[pastime].some((entry) => entry.name === version)) {
+        problems.push(`"${pastime}" has no version "${version}": it has ${PASTIME_VERSIONS[pastime].map((entry) => entry.name).join(', ')}`);
+      }
+      const feeling = (params.get('feeling') ?? 'none') as Emotion | 'none';
+      if (feeling !== 'none' && !EMOTIONS.includes(feeling)) problems.push(`no feeling called "${feeling}"`);
+      const mood = (params.get('mood') ?? 'easy') as PastimeMood;
+      const moments = list('at').map(Number);
+      for (const q of moments.length > 0 ? moments : [0.1, 0.3, 0.5, 0.7, 0.9, 1.08]) {
+        cells.push({
+          label: `${pastime} / ${version}${feeling === 'none' ? '' : ` / ${feeling}`} @ ${q}`,
+          setup: (engine) => engine.send({ type: 'pastime', name: pastime, version, mood, feeling }),
+          at: q * PASTIME_MS[pastime],
+          look,
+        });
+      }
+    }
+  }
+
+  const feeling = pastime ? null : (params.get('feeling') as Emotion | null);
+  if (feeling) {
+    if (!EMOTIONS.includes(feeling)) problems.push(`no feeling called "${feeling}"`);
+    else {
+      const moments = list('at').map(Number);
+      for (const ms of moments.length > 0 ? moments : [150, 500, 900, 1_400]) {
+        cells.push({ label: `${feeling} @ ${ms} ms`, setup: (engine) => engine.send(params.get('hold') === '1' ? { type: 'express', emotion: feeling, ms: 4_000 } : { type: 'express', emotion: feeling }), at: ms, look });
+      }
+    }
+  }
+
+  const superpower = params.get('superpower');
+  if (superpower) {
+    const def = SUPERPOWERS[superpower];
+    if (!def) problems.push(`no superpower called "${superpower}": there are ${Object.keys(SUPERPOWERS).join(', ')}`);
+    else {
+      const moments = list('at').map(Number);
+      for (const q of moments.length > 0 ? moments : [0.08, 0.22, 0.36, 0.5, 0.66, 0.82, 0.95]) {
+        cells.push({ label: `${superpower} @ ${q}`, setup: (engine) => engine.send({ type: 'superpower', name: superpower }), at: q * def.ms, look });
+      }
+    }
+  }
+
+  const event = params.get('event');
+  if (event) {
+    const moments = list('at').map(Number);
+    for (const ms of moments.length > 0 ? moments : [200, 600, 1_200]) {
+      cells.push({ label: `${event} @ ${ms} ms`, setup: (engine) => engine.send({ type: event } as AvatarEvent), at: ms, look });
+    }
+  }
+
+  const state = params.get('state') ?? 'idle';
+  for (const wearable of list('wear')) {
+    if (!(WEARABLES as readonly string[]).includes(wearable)) {
+      problems.push(`no wearable called "${wearable}"`);
+      continue;
+    }
+    cells.push({
+      label: `${wearable}, ${state}`,
+      setup: (engine) => {
+        if (state === 'thinking') engine.send({ type: 'thinking_start' });
+        if (state === 'working') engine.send({ type: 'tool_start', id: 'look', kind: 'shell' });
+        if (state === 'sleeping') engine.send({ type: 'sleep' });
+      },
+      at: Number(list('at')[0]) || 1_500,
+      look: { ...look, look: { ...look.look, wearable: wearable as WearableName } },
+    });
+  }
+
+  return (
+    <div className="page look-page">
+      {problems.map((problem) => (
+        <p key={problem} className="look-problem">
+          {problem}
+        </p>
+      ))}
+      {sprites.length > 0 && (
+        <div className="art-grid">
+          {sprites
+            .filter((kind) => kind in SPRITES)
+            .map((kind) => (
+              <figure key={kind} className="art-cell">
+                <MaruSprite kind={kind as SpriteKind} size={Math.max(size, 150)} onBody={params.get('onbody') === '1'} palette={look.palette} />
+                <figcaption>{kind}</figcaption>
+              </figure>
+            ))}
+        </div>
+      )}
+      {cells.length > 0 && (
+        <div className="look-strip">
+          {cells.map((cell, index) => (
+            <Moment key={index} {...cell} size={size} hour={hour} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// A headless browser fast-forwards timers but hands out few animation frames,
+// so on this page frames come from a timer: every avatar is stepped in time
+// with its own clock, and a screenshot lands on the moment asked for.
+if (typeof window !== 'undefined' && window.location.hash.startsWith('#look?')) {
+  window.requestAnimationFrame = (callback) => window.setTimeout(() => callback(performance.now()), 16);
+  window.cancelAnimationFrame = (handle) => window.clearTimeout(handle);
+}
+
+/** Idle this long first, so whatever is asked for starts from rest. */
+const WARM_MS = 3_000;
+/** How far its clock moves each frame: just inside the animator's longest step, so springs keep up. */
+const STEP_MS = 48;
+
+/** One avatar on a clock of its own, run forward to a moment and stopped there. */
+function Moment({ label, setup, at, look, size, hour }: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; size: number; hour: number }) {
+  const clock = useRef(0);
+  const [engine] = useState(
+    () => new AvatarEngine({ now: () => clock.current, wallClock: () => new Date(2026, 0, 15, hour, 0), life: { greeted: '2026-01-15' }, sleepAfterMs: 36_000_000 }),
+  );
+  const [reached, setReached] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    let begun = false;
+    const loop = () => {
+      if (clock.current < WARM_MS) clock.current += STEP_MS;
+      else {
+        if (!begun) {
+          begun = true;
+          setup(engine);
+        }
+        clock.current = Math.min(WARM_MS + at, clock.current + STEP_MS);
+        if (clock.current >= WARM_MS + at) setReached(true);
+      }
+      // Whatever is running should not go quiet while we get there.
+      const state = engine.getSnapshot().state;
+      if (begun && state !== 'idle' && state !== 'sleeping') engine.send({ type: 'activity' });
+      frame = window.setTimeout(loop, 16);
+    };
+    frame = window.setTimeout(loop, 16);
+    return () => window.clearTimeout(frame);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  return (
+    <figure className="look-cell" data-reached={reached || undefined}>
+      <div className="look-stage" style={{ width: size * 2, height: size * 2.1 }}>
+        <Maru engine={engine} size={size} trackCursor={false} interactive={false} customProps={WORK_PROPS} behavior={{ superpowers: true }} {...look} />
+      </div>
+      <figcaption>{label}</figcaption>
+    </figure>
+  );
+}

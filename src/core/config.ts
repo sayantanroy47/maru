@@ -1,0 +1,445 @@
+/**
+ * Everything that can be changed about the avatar without touching code:
+ * colours, how it is drawn, and how it behaves. All of it is optional; the
+ * defaults are the designed character.
+ */
+
+import { PASTIMES, type PastimeName, type ToolKind } from './events';
+import type { PropRegistry } from './props';
+import type { WearableName } from './shapes';
+
+export type DeepPartial<T> = {
+  [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
+};
+
+// ── colours ─────────────────────────────────────────────────────────────────
+
+/** Any CSS colour. Each maps to a `--maru-*` custom property. */
+export interface AvatarColors {
+  /** The signature colour: the body in every normal state. */
+  body: string;
+  eye: string;
+  /** Eye colour while the body is the attention colour. */
+  eyeOnAttention: string;
+  /** Body colour when blocked on the user. */
+  attention: string;
+  /** Body colour when a turn fails; also failed electrons. */
+  error: string;
+  /** Body colour when offline or rate limited. */
+  muted: string;
+  /** Electrons, rings, and most emotes. Defaults to the text colour. */
+  ink: string;
+  /** The darker tone of the two-tone shading. Defaults to a mix of the body colour. */
+  shade: string;
+  /** The small highlight. Defaults to a mix of the body colour. */
+  highlight: string;
+  blush: string;
+  /** Hearts. */
+  love: string;
+  /** Sparkles and dizzy stars. */
+  spark: string;
+  /** Sweat drops. */
+  drop: string;
+  shadow: string;
+  /** Lines around symbols, props and wearables. */
+  outline: string;
+  /** White parts: the shout bubble behind ! and ?, book pages. */
+  paper: string;
+  /** Main colour of whatever it is wearing. */
+  wear: string;
+  wearAccent: string;
+  /** Body and aura colour while powered up. */
+  power: string;
+  /** The bright core of the aura, and lightning. */
+  powerCore: string;
+  mouth: string;
+}
+
+export const COLOR_VARIABLES: Record<keyof AvatarColors, string> = {
+  body: '--maru-body',
+  eye: '--maru-eye',
+  eyeOnAttention: '--maru-eye-on-attention',
+  attention: '--maru-attention',
+  error: '--maru-error',
+  muted: '--maru-muted',
+  ink: '--maru-ink',
+  shade: '--maru-shade',
+  highlight: '--maru-highlight',
+  blush: '--maru-blush',
+  love: '--maru-love',
+  spark: '--maru-spark',
+  drop: '--maru-drop',
+  shadow: '--maru-shadow',
+  outline: '--maru-outline',
+  paper: '--maru-paper',
+  wear: '--maru-wear',
+  wearAccent: '--maru-wear-accent',
+  power: '--maru-power',
+  powerCore: '--maru-power-core',
+  mouth: '--maru-mouth',
+};
+
+/** Ready-made colour sets. Pass one by name, or spread and override. */
+export const PALETTES = {
+  classic: { body: '#4f6ef7' },
+  violet: { body: '#8257e6' },
+  mint: { body: '#12a594', blush: '#ffd0a8' },
+  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d' },
+  graphite: { body: '#3b4150', blush: '#ff8fb1' },
+  sun: {
+    body: '#f7b500',
+    eye: '#2b1b04',
+    attention: '#ff6a3d',
+    eyeOnAttention: '#2b1b04',
+    blush: '#ff8a5c',
+    spark: '#ffffff',
+  },
+} as const satisfies Record<string, Partial<AvatarColors>>;
+
+export type PaletteName = keyof typeof PALETTES;
+
+// ── look ────────────────────────────────────────────────────────────────────
+
+export interface AvatarLook {
+  /**
+   * `cel`: flat two-tone shading whose shaded crescent moves with state.
+   * `flat`: one solid colour. `soft`: a smooth gradient, the roundest look.
+   */
+  shading: 'cel' | 'flat' | 'soft';
+  /** How far the shaded crescent reaches in `cel` shading. 0 hides it. */
+  shadeDepth: number;
+  /** The small highlight chip. */
+  highlight: boolean;
+  /** The contact shadow under the body. */
+  shadow: boolean;
+  /** Cheeks colour when it is pleased. */
+  blush: boolean;
+  /** Rings that pulse outward on send, done and needs-you. */
+  ripples: boolean;
+  /** The loop lines. */
+  rings: boolean;
+  /** Dots for tool calls and subagents. */
+  electrons: boolean;
+  /** Short trails behind fast electrons. */
+  trails: boolean;
+  /** 0..1: how much the silhouette changes shape with state. 0 keeps a circle. */
+  morph: number;
+  /** Eye thickness, in avatar units (the body's radius is 26). */
+  eyeWidth: number;
+  /** Eye height when open. */
+  eyeHeight: number;
+  /** Distance from the centre line to each eye. */
+  eyeSpacing: number;
+  /** Vertical position of the eyes. Negative is higher. */
+  eyeY: number;
+  /** Degrees both eyes lean at rest. */
+  eyeLean: number;
+  /** How far the eyes travel when looking around. 1 is the designed amount. */
+  eyeReach: number;
+  /**
+   * `anime`: dark glossy eyes with white glints. `glow`: solid light eyes, like a
+   * screen.
+   */
+  eyeStyle: 'anime' | 'glow';
+  /** Something each person picks for it to wear. Its eyes always stay readable. */
+  wearable: WearableName;
+  /** Size of held props. They are drawn oversized on purpose; 1 is the designed size. */
+  propScale: number;
+  /** Holds a prop for what the agent is doing: book, magnifier, pencil, wrench, globe. */
+  activityProps: boolean;
+  /**
+   * Which prop goes with each kind of tool, where you want something other
+   * than the usual: a name from `customProps`, a built-in prop, or `none`.
+   * For example `{ other: 'gear' }` gives unrecognised tools your own prop.
+   */
+  kindProps: Partial<Record<ToolKind, string>>;
+  /** Props for moments: party hat on celebrate, nightcap asleep, bandage after a failure. */
+  momentProps: boolean;
+  /** Little hands that appear to hold, wave and clap. */
+  hands: boolean;
+  /** Little feet that appear when it walks or jumps. */
+  feet: boolean;
+  /** A mouth that appears to yawn, gasp, shout and grin. */
+  mouth: boolean;
+}
+
+// ── behaviour ───────────────────────────────────────────────────────────────
+
+export interface AvatarEmotes {
+  /** z z z while asleep. */
+  sleep: boolean;
+  /** ! or ? while blocked on the user. */
+  attention: boolean;
+  /** Sparkles on done and celebrate. */
+  celebrate: boolean;
+  /** Hearts when petted. */
+  love: boolean;
+  /** Stars circling when dizzy. */
+  dizzy: boolean;
+  /** A drop when something fails. */
+  sweat: boolean;
+  /** Notes when it whistles out of boredom. */
+  music: boolean;
+  /** A thought bubble while thinking. */
+  thinking: boolean;
+  /** Manga marks: anger vein, gloom lines, shock ticks, star and spiral eyes, nose bubble. */
+  manga: boolean;
+  /** Confetti on celebrate. */
+  confetti: boolean;
+  /** A lightbulb when a long think ends. */
+  idea: boolean;
+  /** Manga sound effects, lettered in katakana: ゴゴゴ, ドンッ, ガーン. */
+  sfx: boolean;
+}
+
+export interface AvatarBehavior {
+  /** Size of every movement. 0 is nearly still, 1 is designed, up to about 1.5. */
+  motion: number;
+  /** Springiness. 0 settles without overshoot, 1 is designed, 1.5 is rubbery. */
+  bounce: number;
+  /**
+   * How quickly the face moves from one expression to the next. 0 eases over
+   * about half a second with no overshoot; 1 snaps, the way limited anime does.
+   */
+  snap: number;
+  /** How often it fidgets when idle or bored. 0 never, 1 designed, 2 twice as often. */
+  fidgets: number;
+  /** Gets visibly bored when the agent is busy but nothing arrives for a long while. */
+  boredom: boolean;
+  /** Blink frequency. 1 is designed. */
+  blinkRate: number;
+  /** Perks up when the pointer is over it. */
+  hover: boolean;
+  /** Idle gaze jumps between points like real eyes, rather than drifting. */
+  saccades: boolean;
+  /**
+   * How loud "needs you" is. 0.4 is a modest badge, 1 is a big ! in a shout
+   * bubble with a wave, 1.5 is theatrical. Let each person set this.
+   */
+  attention: number;
+  /** How much it strolls along its ledge when idle. 0 stays put. Needs a perch. */
+  roam: number;
+  /** Shows the power-up transformation on `power_up`. Off ignores those events. */
+  powerUp: boolean;
+  /**
+   * How long a quiet stretch has to be before boredom starts to show: the
+   * agent is busy but nothing is arriving. It builds from there and is
+   * complete at three times this. The length of the run does not matter; a
+   * run that stays busy never bores it.
+   */
+  boredAfterMs: number;
+  /** When blocked on the user: delay before the first wave. */
+  needsFirstWaveMs: number;
+  /** When blocked on the user: delay before waves start repeating. */
+  needsRepeatFromMs: number;
+  /** When blocked on the user: gap between repeated waves. */
+  needsRepeatEveryMs: number;
+  emotes: AvatarEmotes;
+  /**
+   * Pastimes: every so often it does something for itself, picked at random:
+   * sips a coffee, eats a cookie, plays a handheld, blows a gum bubble, reads
+   * a comic, listens to a song, throws a paper plane, stretches, juggles,
+   * nods off for a second, sneezes, blows bubbles, takes a selfie, and more.
+   * Only while idle and
+   * awake, or while waiting on work that has gone quiet.
+   */
+  pastimes: boolean;
+  /** The shortest wait between two pastimes. Default 15 minutes. */
+  pastimeEveryMs: number;
+  /** Up to this much more, at random, on top of that. Default 5 minutes. */
+  pastimeJitterMs: number;
+  /** Which pastimes may be picked. */
+  pastimeKinds: Record<PastimeName, boolean>;
+  /**
+   * Mix feelings into pastimes. Each pastime has several versions with their
+   * own outcome (the game is won or lost, the coffee is good or too hot), is
+   * played in a mood picked at random, and ends on a feeling that follows from
+   * what happened. Off always plays the version where things go well, plainly.
+   */
+  pastimeFeelings: boolean;
+  /**
+   * Let its inner life show: how the session has been going (pleased after
+   * turns that finish, wound up after failures, worn out after long work)
+   * colours how it idles, which pastime it reaches for and in what mood.
+   * Off, it is the same every time.
+   */
+  life: boolean;
+  /**
+   * Follow the time of day: coffee and stretches in the morning, stargazing
+   * and yawns at night, a moon over it while it sleeps, and a hello the first
+   * time it sees you each day.
+   */
+  dayNight: boolean;
+  /**
+   * Superpowers: spectacular special moves, performed when asked for (a
+   * right-click or Alt+click on the avatar, or a `superpower` event). Off by
+   * default; nothing ever plays by itself.
+   */
+  superpowers: boolean;
+}
+
+export interface AvatarConfig {
+  look: AvatarLook;
+  behavior: AvatarBehavior;
+  /** Props you drew yourself, by name. See `defineProps`. */
+  customProps: PropRegistry;
+}
+
+/** What `resolveConfig` accepts on top of a personality. */
+export type ConfigOverrides = DeepPartial<Omit<AvatarConfig, 'customProps'>> & { customProps?: PropRegistry };
+
+export const DEFAULT_CONFIG: AvatarConfig = {
+  customProps: {},
+  look: {
+    shading: 'cel',
+    shadeDepth: 1,
+    highlight: true,
+    shadow: true,
+    blush: true,
+    ripples: true,
+    rings: true,
+    electrons: true,
+    trails: true,
+    morph: 1,
+    eyeWidth: 8.4,
+    eyeHeight: 19,
+    eyeSpacing: 10.4,
+    eyeY: -2.5,
+    eyeLean: 7,
+    eyeReach: 1,
+    eyeStyle: 'anime',
+    wearable: 'none',
+    propScale: 1,
+    activityProps: true,
+    kindProps: {},
+    momentProps: true,
+    hands: true,
+    feet: true,
+    mouth: true,
+  },
+  behavior: {
+    motion: 1,
+    bounce: 1,
+    snap: 0.35,
+    fidgets: 1,
+    boredom: true,
+    blinkRate: 1,
+    hover: true,
+    saccades: true,
+    attention: 1,
+    roam: 1,
+    pastimes: true,
+    pastimeEveryMs: 900_000,
+    pastimeJitterMs: 300_000,
+    pastimeKinds: Object.fromEntries(PASTIMES.map((name) => [name, true])) as Record<PastimeName, boolean>,
+    pastimeFeelings: true,
+    life: true,
+    dayNight: true,
+    superpowers: false,
+    powerUp: true,
+    boredAfterMs: 120_000,
+    needsFirstWaveMs: 20_000,
+    needsRepeatFromMs: 60_000,
+    needsRepeatEveryMs: 12_000,
+    emotes: {
+      sleep: true,
+      attention: true,
+      celebrate: true,
+      love: true,
+      dizzy: true,
+      sweat: true,
+      music: true,
+      thinking: true,
+      manga: true,
+      confetti: true,
+      idea: true,
+      sfx: true,
+    },
+  },
+};
+
+/** Named temperaments: starting points for `behavior`. */
+export const PERSONALITIES = {
+  /** Honest status and little else. */
+  calm: {
+    behavior: {
+      motion: 0.6,
+      bounce: 0.3,
+      snap: 0.1,
+      fidgets: 0,
+      boredom: false,
+      hover: false,
+      attention: 0.4,
+      roam: 0,
+      pastimes: false,
+      life: false,
+      dayNight: false,
+      superpowers: false,
+      emotes: {
+        celebrate: false,
+        love: false,
+        dizzy: false,
+        music: false,
+        manga: false,
+        confetti: false,
+        idea: false,
+        sfx: false,
+        thinking: false,
+      },
+    },
+  },
+  /** The designed character. */
+  balanced: {},
+  /** Bigger, bouncier, busier. */
+  playful: {
+    behavior: {
+      motion: 1.25,
+      bounce: 1.4,
+      snap: 0.65,
+      fidgets: 1.9,
+      attention: 1.3,
+      roam: 1.6,
+      pastimeEveryMs: 480_000,
+      pastimeJitterMs: 240_000,
+      emotes: { thinking: true },
+    },
+  },
+} as const satisfies Record<string, ConfigOverrides>;
+
+export type PersonalityName = keyof typeof PERSONALITIES;
+
+/** Defaults, then a personality, then your own overrides. */
+export function resolveConfig(
+  personality: PersonalityName = 'balanced',
+  overrides: ConfigOverrides = {},
+): AvatarConfig {
+  const preset: ConfigOverrides = PERSONALITIES[personality];
+  return {
+    customProps: overrides.customProps ?? DEFAULT_CONFIG.customProps,
+    look: { ...DEFAULT_CONFIG.look, ...defined(preset.look), ...defined(overrides.look) },
+    behavior: {
+      ...DEFAULT_CONFIG.behavior,
+      ...defined(preset.behavior),
+      ...defined(overrides.behavior),
+      emotes: {
+        ...DEFAULT_CONFIG.behavior.emotes,
+        ...defined(preset.behavior?.emotes),
+        ...defined(overrides.behavior?.emotes),
+      },
+      pastimeKinds: {
+        ...DEFAULT_CONFIG.behavior.pastimeKinds,
+        ...defined(preset.behavior?.pastimeKinds),
+        ...defined(overrides.behavior?.pastimeKinds),
+      },
+    },
+  };
+}
+
+function defined<T extends object>(value: T | undefined): Partial<T> {
+  const out: Partial<T> = {};
+  if (!value) return out;
+  for (const key of Object.keys(value) as (keyof T)[]) {
+    if (value[key] !== undefined) out[key] = value[key];
+  }
+  return out;
+}
