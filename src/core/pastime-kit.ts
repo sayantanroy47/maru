@@ -75,8 +75,14 @@ export interface StageKit {
   hand(x: number, y: number, wx?: number, wy?: number): void;
   /** True exactly once, the first frame `q` has passed `when`. For one-shot effects. */
   once(name: string, when: number): boolean;
-  /** True at most once every `ms`. For steam, drips, anything that repeats. */
-  every(ms: number): boolean;
+  /**
+   * True at most once every `ms`. For steam, drips, anything that repeats.
+   * Each call keeps its own timer, so several can run at once. Name the timer
+   * with `id` when the interval changes over time (`every(lerp(150, 45, k), 'volley')`)
+   * or when calls sharing an interval are made only on some frames; unnamed,
+   * a call is known by its interval and its order among such calls.
+   */
+  every(ms: number, id?: string): boolean;
   /** Alternates between -1 and 1 each time `every` fires. */
   flip(): number;
   /** Let a particle go: it drifts and fades by itself. `x`, `y` are relative to the body. */

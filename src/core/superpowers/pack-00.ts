@@ -4,7 +4,13 @@
  * A superpower is staged in beats, each a `bell()` or `smoothstep()` of `q`
  * (0..1 through the move). `pose` bends the face and body; `stage` draws.
  * Everything is multiplied by presence (`k` in pose; the kit does it for
- * `back`, `front`, `tint`, `grow` and `fade`), so the move eases in and out.
+ * `back`, `front`, `tint`, `grow`, `fade` and the camera), so the move eases
+ * in and out.
+ *
+ * It is also directed like a shot: the camera pushes in on the strain, jumps
+ * back when the power bursts, and the picture shakes with it. Light is drawn
+ * with the `glow…` and `soft…` paints, and rubble is thrown with weight and
+ * lands on the ground (`floor`, `bounce`).
  */
 import { blend, fierce, squeeze, wide } from '../expressions';
 import { bell } from '../pastime-kit';
@@ -18,7 +24,10 @@ import type { SuperpowerDef } from '../superpower-kit';
  * golden spikes, a blaze of golden aura, lightning crawling over it.
  */
 const spikeBurst: SuperpowerDef = {
-  ms: 4_600,
+  // Written at 4.6 s and since made longer: the strain and the blaze take their time, the burst does not.
+  ms: 7_200,
+  scriptMs: 4_600,
+  quick: [[0.2, 0.3]],
   pose(p, { q, e, k }) {
     const strain = bell(q, 0, 0.04, 0.2, 0.235);
     const roar = bell(q, 0.2, 0.235, 0.33, 0.4);
@@ -51,6 +60,11 @@ const spikeBurst: SuperpowerDef = {
     const flicker = Math.max(bell(q, 0.11, 0.116, 0.136, 0.142), bell(q, 0.162, 0.168, 0.19, 0.196));
     const gold = Math.max(flicker, on);
 
+    // The shot: push in while it strains and the ground trembles, jump back as it bursts, settle wide.
+    const wideShot = smoothstep(0.222, 0.25, q);
+    kit.camera(lerp(1 + 0.16 * smoothstep(0, 0.2, q), 0.86 + 0.06 * smoothstep(0.3, 0.6, q), wideShot), 0, lerp(-2, -8, wideShot));
+    kit.shake(1.3 * smoothstep(0.02, 0.2, q) * strain);
+
     // Fists clenched at its sides, shaking with the rest of it.
     const shake = 1.1 * Math.sin(e / 26) * strain;
     kit.hand(-25 + shake, 11 - 3 * roar);
@@ -61,6 +75,11 @@ const spikeBurst: SuperpowerDef = {
       kit.spawn({ kind: 'pebble', life: 900, x: -34 + 68 * kit.random(), y: 25, vy: -20 - 16 * kit.random(), scale0: 0.8 + 0.6 * kit.random(), scale1: 0.6, spin: 120 * kit.flip() });
     }
 
+    if (on > 0.01) {
+      // The world darkens round it and the light pours off it.
+      kit.back('veilDark', 0, 0, 0, 1, 0.5 * on);
+      kit.back('haloGold', 0, -4, 0, 1.25 + 0.08 * Math.sin(e / 120) + 0.5 * roar, 0.85 * on);
+    }
     if (gold > 0.01) {
       kit.back('goldSpikes', 0, -5 - 1.5 * roar, 0, 1 + 0.06 * roar, gold);
       // A touch of light on the body itself. Keep a tint faint: a strong one muddies the avatar's own colour.
@@ -72,14 +91,37 @@ const spikeBurst: SuperpowerDef = {
       kit.back('goldAura', 0, 0, 0, 1.04 + 0.05 * Math.sin(e / 90), 0.9 * on, flip);
       if (roar < 0.3 && kit.every(380)) {
         kit.spawn({ kind: 'bolt', life: 190, x: -30 + 60 * kit.random(), y: -26 + 44 * kit.random(), scale0: 0.8, scale1: 1.1, rot0: 360 * kit.random() });
+        // The ground keeps giving up rubble to the aura for as long as it burns.
+        if (kit.random() < 0.45) {
+          kit.spawn({ kind: 'pebble', life: 1_100, x: -36 + 72 * kit.random(), y: 25, vy: -26 - 14 * kit.random(), scale0: 0.9 + 0.5 * kit.random(), scale1: 0.5, spin: 140 * kit.flip() });
+        }
       }
     }
 
     // The burst: an impact frame, a shockwave, the yell.
     kit.flash(bell(q, 0.222, 0.232, 0.244, 0.29));
     if (kit.once('burst', 0.232)) {
+      kit.jolt(8);
       kit.spawn({ kind: 'shockRing', life: 520, scale0: 0.5, scale1: 2.7 });
-      kit.shout('うおおおっ!', -34, -44, -10, 'fxGold', 1.45, 1_200);
+      // The ground breaks: rubble is thrown clear, falls, bounces and lies where it lands.
+      for (let i = 0; i < 9; i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        kit.spawn({
+          kind: 'pebble',
+          life: 2_400,
+          x: side * (10 + 14 * kit.random()),
+          y: 22,
+          vx: side * (40 + 110 * kit.random()),
+          vy: -(120 + 150 * kit.random()),
+          gravity: 520,
+          floor: 26,
+          bounce: 0.42,
+          scale0: 1 + 0.9 * kit.random(),
+          scale1: 0.9,
+          spin: side * (200 + 300 * kit.random()),
+        });
+      }
+      kit.shout('うおおおっ!', -34, -44, -10, 'fxGold', 1.45, 1_500);
       for (let i = 0; i < 6; i++) {
         const angle = (i / 6) * Math.PI * 2 + 0.4;
         kit.spawn({ kind: 'spark', life: 520, x: 20 * Math.cos(angle), y: 20 * Math.sin(angle), vx: 60 * Math.cos(angle), vy: 60 * Math.sin(angle), scale0: 1.2, scale1: 0.4, spin: 200 });

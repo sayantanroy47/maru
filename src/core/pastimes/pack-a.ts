@@ -390,7 +390,7 @@ const movie: PastimeDef = {
         if (kit.once('sniff1', 0.555)) kit.letter('ぐすっ', -34, -30, -10);
         if (kit.once('uu', 0.66)) kit.letter('うぅっ…', 28, -34, 8);
         if (kit.once('sniff2', 0.805)) kit.letter('ぐすっ', 28, -30, 10);
-        if (q > 0.5 && q < 0.9 && kit.every(q > 0.62 ? 280 : 620)) kit.tear();
+        if (q > 0.5 && q < 0.9 && kit.every(q > 0.62 ? 280 : 620, 'tears')) kit.tear();
         const sob = bell(q, 0.6, 0.65, 0.86, 0.9);
         const moved = bell(q, 0.34, 0.38, 0.95, 0.99);
         if (s.chew > 0.05) mouth = say(0.7 * chomp(e, 110) * s.chew, 0);
@@ -2085,7 +2085,7 @@ const magic: PastimeDef = {
           smoke(kit, cx, cy, 3);
         }
         // More come, and then more, and off they hop.
-        if (q > 0.57 && q < 0.92 && kit.every(q > 0.66 ? 150 : 320)) {
+        if (q > 0.57 && q < 0.92 && kit.every(q > 0.66 ? 150 : 320, 'drips')) {
           // Off to the right, or high over its head to the left: never across its face.
           const left = kit.random() < 0.35;
           kit.spawn({
@@ -2393,7 +2393,7 @@ const tea: PastimeDef = {
 
     // Steam off the cup, while it is not at its mouth. Held up in front, the
     // steam drifts off to one side, so it never clouds its eyes.
-    if (v !== 'spilled' && q > 0.12 && q < 0.92 && cupRot > -6 && cupY > 0 && kit.every(v === 'hot' ? 200 : 420)) {
+    if (v !== 'spilled' && q > 0.12 && q < 0.92 && cupRot > -6 && cupY > 0 && kit.every(v === 'hot' ? 200 : 420, 'steam')) {
       const held = take > 0.5;
       kit.spawn({
         kind: 'steam',

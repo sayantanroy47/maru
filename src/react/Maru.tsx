@@ -42,9 +42,10 @@ import {
   type PersonalityName,
 } from '../core/config';
 import { AvatarEngine, createAvatarEngine, describeSnapshot, type EngineOptions } from '../core/engine';
+import { stageZoom } from '../core/superpowers';
 import type { SpriteFrame, WorldInput } from '../core/flair';
 import { MAX_PROP_SHAPES, fitProp, type PropDef, type PropRegistry, type PropShape } from '../core/props';
-import { SPRITES, type Paint, type Shape, type SpriteKind } from '../core/shapes';
+import { FX_NAMES, SPRITES, type Paint, type Shape, type SpriteKind } from '../core/shapes';
 import { World, type Ledge } from '../core/world';
 
 /** Preset sizes in CSS pixels. */
@@ -207,7 +208,12 @@ export function Maru({
   // Props are usually object literals, so key the memo on their contents.
   const configKey = JSON.stringify([calm ? 'calm' : personality, look, behavior]);
   const config = useMemo(
-    () => resolveConfig(calm ? 'calm' : personality, { look, behavior, customProps }),
+    () => {
+      const resolved = resolveConfig(calm ? 'calm' : personality, { look, behavior, customProps });
+      // Calm is status only: no superpower plays, whatever `behavior` asks for.
+      if (calm) resolved.behavior.superpowers = false;
+      return resolved;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [configKey, customProps],
   );
@@ -235,12 +241,16 @@ export function Maru({
   const nextLedgeId = useRef(1);
 
   // Latest values the frame loop and listeners read without re-subscribing.
-  const live = useRef({ calm, trackCursor, getCaretPoint, perch, attentionTarget, size });
-  live.current = { calm, trackCursor, getCaretPoint, perch, attentionTarget, size };
+  const stage = config.behavior.superpowerStage;
+  const live = useRef({ calm, trackCursor, getCaretPoint, perch, attentionTarget, size, stage });
+  live.current = { calm, trackCursor, getCaretPoint, perch, attentionTarget, size, stage };
 
   const paint = useCallback((frame: Frame) => {
     const rootEl = root.current;
-    if (rootEl) paintFrame(rootEl, nodes.current, cache.current, frame);
+    if (!rootEl) return;
+    cache.current.size = live.current.size;
+    cache.current.stage = live.current.stage;
+    paintFrame(rootEl, nodes.current, cache.current, frame);
   }, []);
 
   useEffect(() => {
@@ -708,7 +718,9 @@ export function Maru({
             <stop offset="1" stopColor="#000" stopOpacity="0.34" />
           </radialGradient>
         </defs>
-  
+
+        {/* Everything drawn, in one group, so a superpower can move the camera. */}
+        <g ref={node('scene')}>
         <g className="maru-backdrop">
           {Array.from({ length: MAX_BACKDROP }, (_, i) => (
             <g key={i} ref={node(`backdrop-${i}`)} opacity={0} />
@@ -808,6 +820,7 @@ export function Maru({
           {Array.from({ length: MAX_EMOTES }, (_, i) => (
             <g key={i} ref={node(`emote-${i}`)} opacity={0} />
           ))}
+        </g>
         </g>
       </svg>
     ),
@@ -980,7 +993,18 @@ export interface PaintCache {
   superpower: string | null;
   tintAmount: number;
   tintPaint: string;
+  eyePaint: string | null;
   bodyOpacity: number;
+  /** The camera's transform, as last written, and the numbers it was built from. */
+  camera: string;
+  cameraAt: [zoom: number, rot: number, x: number, y: number];
+  /**
+   * Not a record but an input: the avatar's size in pixels and the size its
+   * superpowers were framed for, set before painting so a wide shot can be
+   * fitted to a small avatar (see `stageZoom`). 0 leaves the camera as framed.
+   */
+  size: number;
+  stage: number;
   path: string;
   aura: boolean;
   /** `translate(x y)` for the body's position, rebuilt when it moves. */
@@ -1044,12 +1068,17 @@ const DOT_NODES = {
 
 export function createPaintCache(): PaintCache {
   return {
+    size: 0,
+    stage: 0,
+    cameraAt: [Number.NaN, 0, 0, 0],
     tone: '',
     pastime: null,
     superpower: null,
     tintAmount: Number.NaN,
     tintPaint: '',
+    eyePaint: null,
     bodyOpacity: Number.NaN,
+    camera: '',
     path: '',
     aura: false,
     shift: '',
@@ -1157,9 +1186,42 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
     }
     set(el.tintPath, 'opacity', n(tintAmount));
   }
+  // A superpower may give it eyes of another colour for a while.
+  if (frame.eyePaint !== seen.eyePaint) {
+    seen.eyePaint = frame.eyePaint;
+    const eyes = el.eyes as SVGElement | null | undefined;
+    if (eyes) {
+      if (frame.eyePaint) eyes.style.setProperty('--mr-eye', PAINT[frame.eyePaint] ?? PAINT.paper);
+      else eyes.style.removeProperty('--mr-eye');
+    }
+  }
   if (frame.bodyOpacity !== seen.bodyOpacity) {
     seen.bodyOpacity = frame.bodyOpacity;
     set(el.body, 'opacity', n(frame.bodyOpacity));
+  }
+  // A superpower may pull the camera back, push it in, lean it or shake it.
+  const cam = frame.camera;
+  if (!cam) {
+    if (seen.camera !== '') {
+      seen.camera = '';
+      seen.cameraAt[0] = Number.NaN;
+      set(el.scene, 'transform', '');
+    }
+  } else {
+    const zoom = stageZoom(cam.zoom, seen.size, seen.stage);
+    const at = seen.cameraAt;
+    // Unchanged numbers: nothing to build or write.
+    if (zoom !== at[0] || cam.rot !== at[1] || cam.x !== at[2] || cam.y !== at[3]) {
+      at[0] = zoom;
+      at[1] = cam.rot;
+      at[2] = cam.x;
+      at[3] = cam.y;
+      const camera = `scale(${zoom.toFixed(4)}) rotate(${n(cam.rot)}) translate(${n(-cam.x)} ${n(-cam.y)})`;
+      if (camera !== seen.camera) {
+        seen.camera = camera;
+        set(el.scene, 'transform', camera);
+      }
+    }
   }
   if (frame.superpower !== seen.superpower) {
     seen.superpower = frame.superpower;
@@ -1229,7 +1291,7 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
     set(el.ringsBack, 'transform', seen.shift);
     set(el.ringsFront, 'transform', seen.shift);
     set(el.arcs, 'transform', seen.shift);
-    set(el.held, 'transform', seen.shift);
+    // Not the held layer: hands and props already carry the body's position.
   }
   if (changed(v, G_SHADOW, frame.bodyX, frame.shadowScale, frame.shadowOpacity)) {
     set(el.shadow, 'transform', `translate(${n(frame.bodyX)} 0) scale(${n(frame.shadowScale)} 1)`);
@@ -1415,7 +1477,7 @@ function paintDots(
 }
 
 /** Each named paint is a CSS variable set on the root. */
-const PAINT: Record<Paint, string> = {
+const PAINT = {
   ink: 'var(--mr-ink)',
   outline: 'var(--mr-outline)',
   paper: 'var(--mr-paper)',
@@ -1452,7 +1514,66 @@ const PAINT: Record<Paint, string> = {
   fxBlack: 'var(--mr-fx-black)',
   fxGrey: 'var(--mr-fx-grey)',
   fxBrown: 'var(--mr-fx-brown)',
-};
+} as Record<Paint, string>;
+// The paints that are light (`glowBlue`, `softGold`, `beamRed`) fall back to
+// their flat colour wherever a gradient cannot be used.
+const LIGHTS = ['glow', 'soft', 'beam'] as const;
+for (const name of FX_NAMES) for (const light of LIGHTS) PAINT[`${light}${name}`] = `var(--mr-fx-${name.toLowerCase()})`;
+const LIGHT_PAINT = new RegExp(`^(${LIGHTS.join('|')})(${FX_NAMES.join('|')})$`);
+
+/** Each drawing's own gradients: made the first time a sprite asks for one. */
+const gradients = new WeakMap<SVGSVGElement, { defs: SVGDefsElement; prefix: string; made: Set<string> }>();
+let nextGradients = 1;
+
+type Stop = readonly [at: number, colour: string, opacity: number];
+function lightStops(light: string, name: string): readonly Stop[] {
+  const colour = `var(--mr-fx-${name.toLowerCase()})`;
+  // Dark energy has a black heart and a purple rim; everything else burns white.
+  const dark = name === 'Black';
+  const heart = dark ? colour : '#fff';
+  const rim = dark ? 'var(--mr-fx-purple)' : colour;
+  if (light === 'glow') return [[0, heart, 1], [0.22, heart, 0.96], [0.5, rim, 0.85], [0.78, rim, 0.35], [1, rim, 0]];
+  if (light === 'soft') return [[0, colour, 0.85], [0.5, colour, 0.6], [1, colour, 0]];
+  return [[0, rim, 0], [0.18, rim, 0.8], [0.4, heart, 1], [0.6, heart, 1], [0.82, rim, 0.8], [1, rim, 0]];
+}
+
+/** The fill or stroke for a sprite's shape: a gradient for the paints that are light, else the colour. */
+function lightOf(slot: SVGElement, value: string | undefined): string {
+  if (!value) return 'none';
+  const match = LIGHT_PAINT.exec(value);
+  const svg = match ? slot.ownerSVGElement : null;
+  if (!match || !svg) return paintOf(value);
+  let own = gradients.get(svg);
+  if (!own) {
+    const defs = document.createElementNS(SVG_NS, 'defs') as SVGDefsElement;
+    svg.appendChild(defs);
+    own = { defs, prefix: `maru-light-${nextGradients++}`, made: new Set() };
+    gradients.set(svg, own);
+  }
+  const id = `${own.prefix}-${value}`;
+  if (!own.made.has(value)) {
+    own.made.add(value);
+    const light = match[1] ?? 'glow';
+    const gradient = document.createElementNS(SVG_NS, light === 'beam' ? 'linearGradient' : 'radialGradient');
+    gradient.setAttribute('id', id);
+    if (light === 'beam') {
+      // Across the bar, not along it: draw beams lying flat and turn the sprite.
+      gradient.setAttribute('x1', '0');
+      gradient.setAttribute('y1', '0');
+      gradient.setAttribute('x2', '0');
+      gradient.setAttribute('y2', '1');
+    }
+    for (const [at, colour, opacity] of lightStops(light, match[2] ?? 'White')) {
+      const stop = document.createElementNS(SVG_NS, 'stop');
+      stop.setAttribute('offset', String(at));
+      stop.style.stopColor = colour;
+      stop.style.stopOpacity = String(opacity);
+      gradient.appendChild(stop);
+    }
+    own.defs.appendChild(gradient);
+  }
+  return `url(#${id})`;
+}
 
 /** A named paint as its CSS variable; anything else is taken as a CSS colour. */
 function paintOf(value: string | undefined): string {
@@ -1532,8 +1653,8 @@ function paintSprite(
           continue;
         }
         path.setAttribute('d', typeof shape.d === 'string' ? shape.d : '');
-        path.style.fill = paintOf(shape.fill);
-        path.style.stroke = paintOf(shape.stroke);
+        path.style.fill = lightOf(slot, shape.fill);
+        path.style.stroke = lightOf(slot, shape.stroke);
         path.style.strokeWidth = String(shape.width ?? 0);
         path.style.opacity = String(shape.opacity ?? 1);
       }

@@ -343,7 +343,7 @@ export function Playground() {
         <h1>Maru</h1>
         <p>
           Prototype. Click to poke, stroke to pet, drag and throw, double-click for a side chat,
-          right-click for the menu. <a href="#settings">The settings panel</a> · <a href="#art">Art board: every drawing, large</a>
+          right-click for the menu. <a href="#settings">The settings panel</a> · <a href="#super">Superpowers</a> · <a href="#art">Art board: every drawing, large</a>
         </p>
       </header>
 

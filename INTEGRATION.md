@@ -317,7 +317,7 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 - If the settings screen must be built in the harness's own toolkit, follow [SETTINGS.md](SETTINGS.md). It specifies every control, the key it changes, its range and default, the layout and the behaviour, and how to check a rebuilt panel against this one. The model needs no React: import `sanitizeSettings`, `settingsToProps` and the control table `FINE_CONTROLS` from `maru-buddy/core` and draw the controls from the table.
 - Position along the composer (`align`) is not a control: save it from `perch.onAlignChange` when the user drags the avatar.
 - Reduced motion needs no setting: `reducedMotion` defaults to `'auto'` and follows the operating system.
-- A right-click menu on the avatar (`onOpenMenu`) is the natural place for Hide, Calm mode and "Settings…".
+- A right-click menu on the avatar (`onOpenMenu`) is the natural place for Hide, Calm mode, "Settings…" and, while superpowers are on, "Superpower" (Step 7).
 
 **Its inner life** is kept separately from the settings, because it is the avatar's state and not the user's choice. Give the engine a key and it looks after itself: `useAvatarEngine({ persistKey: 'avatar-life' })`. Without it the avatar starts fresh at every launch, greets the user again and forgets how the day has gone.
 
@@ -328,6 +328,8 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 The flag says the mode is on; the avatar decides how hard to show it. It charges and bursts once when the mode turns on, **blazes only while the agent is working**, settles to a quiet glow with a few embers when the turn ends, flares up again when the next turn starts, and shows nothing while asleep or offline. So leaving max effort on all day does not mean a bonfire over the composer all day.
 
 **Pastimes.** Nothing to wire. Every 15 to 20 minutes, while it is idle and awake or waiting on quiet work, it does something for itself (sips coffee, watches a film, is visited by a cat; 39 in all, each with three to five ways of turning out and a feeling that follows from it). They stop the moment anything real happens. Offer the user a switch for `behavior.pastimes` next to calm mode, and do not send `pastime` events on a timer of your own: the avatar already schedules them.
+
+**Superpowers.** Off unless the user switches them on (`superpowers` in the settings object). On, an Alt+click makes it perform a special move, a different one each time; so does a right-click if the harness gave it no menu. If the harness passes `onOpenMenu`, add a "Superpower" item to that menu, shown only while the setting is on, that calls `avatar.send({ type: 'superpower' })`. Never send that event from a timer or in response to what the agent does: they play only when the user asks. They draw outside the avatar's box for a few seconds (a beam off to the right, a glow around it), so do not clip the avatar's container.
 
 **Its mood.** Also nothing to wire. Finished turns lift its spirits, failures and failing tools wind it up, long work wears it out, and rest undoes all three; that shows on its face and in what it does with its free time. The one word for it is `avatar.getSnapshot().mood`. Do not set it from the harness: it is only honest if it follows the events.
 

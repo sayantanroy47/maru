@@ -276,6 +276,15 @@ export interface AvatarBehavior {
    * default; nothing ever plays by itself.
    */
   superpowers: boolean;
+  /**
+   * How big, in pixels, the avatar the superpowers were framed for. A wide
+   * shot pulls the camera back so a far target or a giant fits; on an avatar
+   * smaller than this it pulls back only as far as keeps the picture the size
+   * it was framed at, and never shrinks the avatar below its own size, so a
+   * small avatar stays readable in a wide shot. Lower keeps a small avatar's
+   * superpowers more compact; 0 leaves every shot exactly as framed.
+   */
+  superpowerStage: number;
 }
 
 export interface AvatarConfig {
@@ -336,6 +345,7 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     life: true,
     dayNight: true,
     superpowers: false,
+    superpowerStage: 110,
     powerUp: true,
     boredAfterMs: 120_000,
     needsFirstWaveMs: 20_000,

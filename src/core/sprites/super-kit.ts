@@ -34,6 +34,12 @@ const sprites = {
     { d: circle(0, 0, 30), stroke: 'fxWhite', width: 3.2 },
     { d: circle(0, 0, 26), stroke: 'fxWhite', width: 1.2, opacity: 0.5 },
   ],
+  /** Light pouring off something powerful: a golden glow, white-hot at its heart. Draw it behind the body. */
+  haloGold: [{ d: circle(0, 0, 50), fill: 'glowGold' }],
+  /** The world going dark round a great power: a wide, soft-edged shadow to draw behind everything. Fade it in gently. */
+  veilDark: [{ d: circle(0, 0, 130), fill: 'softBlack' }],
+  /** The world whiting out: for the instant of a blast. */
+  veilWhite: [{ d: circle(0, 0, 130), fill: 'softWhite' }],
   /** A bit of rubble, lifted off the ground by sheer power. */
   pebble: [{ d: 'M-3.2 1.6L-1.8 -2.6L2 -3L3.6 0.4L1.2 3L-2 2.8Z', fill: 'fxGrey', stroke: 'outline', width: 1.1 }],
   /** A crown of upright golden spikes. Draw it behind the body so only the tips show above its head. */

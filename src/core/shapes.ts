@@ -18,6 +18,30 @@ import { SPRITES_F } from './sprites/pack-f';
 import { SPRITES_SUPER_01 } from './sprites/super-01';
 import { SPRITES_SUPER_02 } from './sprites/super-02';
 import { SPRITES_SUPER_03 } from './sprites/super-03';
+import { SPRITES_SUPER_04 } from './sprites/super-04';
+import { SPRITES_SUPER_05 } from './sprites/super-05';
+import { SPRITES_SUPER_06 } from './sprites/super-06';
+import { SPRITES_SUPER_07 } from './sprites/super-07';
+import { SPRITES_SUPER_08 } from './sprites/super-08';
+import { SPRITES_SUPER_09 } from './sprites/super-09';
+import { SPRITES_SUPER_10 } from './sprites/super-10';
+import { SPRITES_SUPER_11 } from './sprites/super-11';
+import { SPRITES_SUPER_12 } from './sprites/super-12';
+import { SPRITES_SUPER_13 } from './sprites/super-13';
+import { SPRITES_SUPER_14 } from './sprites/super-14';
+import { SPRITES_SUPER_15 } from './sprites/super-15';
+import { SPRITES_SUPER_16 } from './sprites/super-16';
+import { SPRITES_SUPER_17 } from './sprites/super-17';
+import { SPRITES_SUPER_18 } from './sprites/super-18';
+import { SPRITES_SUPER_19 } from './sprites/super-19';
+import { SPRITES_SUPER_20 } from './sprites/super-20';
+import { SPRITES_SUPER_21 } from './sprites/super-21';
+import { SPRITES_SUPER_22 } from './sprites/super-22';
+import { SPRITES_SUPER_23 } from './sprites/super-23';
+import { SPRITES_SUPER_24 } from './sprites/super-24';
+import { SPRITES_SUPER_25 } from './sprites/super-25';
+import { SPRITES_SUPER_26 } from './sprites/super-26';
+import { SPRITES_SUPER_27 } from './sprites/super-27';
 import { SPRITES_SUPER_KIT } from './sprites/super-kit';
 
 /** A named colour. Renderers map these to the `--maru-*` colours. */
@@ -58,7 +82,19 @@ export type Paint =
   | 'fxWhite'
   | 'fxBlack'
   | 'fxGrey'
-  | 'fxBrown';
+  | 'fxBrown'
+  // The same colours as light rather than as paint. `glow…` is a white-hot
+  // heart fading out through the colour to nothing: an orb, a flash, a blast.
+  // `soft…` is the colour alone, fading to nothing at the edge: haze, an aura,
+  // a darkened sky. `beam…` is a bar of light: white down the middle, the
+  // colour either side, nothing at the top and bottom edges.
+  | `glow${FxName}`
+  | `soft${FxName}`
+  | `beam${FxName}`;
+
+/** The fixed colours, by the name that follows `fx`, `glow`, `soft` and `beam`. */
+export type FxName = 'Red' | 'Orange' | 'Gold' | 'Green' | 'Cyan' | 'Blue' | 'Purple' | 'Pink' | 'White' | 'Black' | 'Grey' | 'Brown';
+export const FX_NAMES: readonly FxName[] = ['Red', 'Orange', 'Gold', 'Green', 'Cyan', 'Blue', 'Purple', 'Pink', 'White', 'Black', 'Grey', 'Brown'];
 
 export interface Shape {
   d: string;
@@ -211,7 +247,7 @@ type CoreSpriteKind =
   | Exclude<WearableName, 'none'>;
 
 /** No sprite has more shapes than this. */
-export const MAX_SPRITE_SHAPES = 8;
+export const MAX_SPRITE_SHAPES = 16;
 
 const HEART =
   'M0 4.4C-6.2 0.2 -4.8 -4.6 -2.3 -4.6C-0.9 -4.6 0 -3.6 0 -2.6C0 -3.6 0.9 -4.6 2.3 -4.6C4.8 -4.6 6.2 0.2 0 4.4Z';
@@ -1095,6 +1131,30 @@ export const SPRITES = {
   ...SPRITES_SUPER_01,
   ...SPRITES_SUPER_02,
   ...SPRITES_SUPER_03,
+  ...SPRITES_SUPER_04,
+  ...SPRITES_SUPER_05,
+  ...SPRITES_SUPER_06,
+  ...SPRITES_SUPER_07,
+  ...SPRITES_SUPER_08,
+  ...SPRITES_SUPER_09,
+  ...SPRITES_SUPER_10,
+  ...SPRITES_SUPER_11,
+  ...SPRITES_SUPER_12,
+  ...SPRITES_SUPER_13,
+  ...SPRITES_SUPER_14,
+  ...SPRITES_SUPER_15,
+  ...SPRITES_SUPER_16,
+  ...SPRITES_SUPER_17,
+  ...SPRITES_SUPER_18,
+  ...SPRITES_SUPER_19,
+  ...SPRITES_SUPER_20,
+  ...SPRITES_SUPER_21,
+  ...SPRITES_SUPER_22,
+  ...SPRITES_SUPER_23,
+  ...SPRITES_SUPER_24,
+  ...SPRITES_SUPER_25,
+  ...SPRITES_SUPER_26,
+  ...SPRITES_SUPER_27,
 } satisfies Record<string, readonly Shape[]>;
 
 export type SpriteKind = keyof typeof SPRITES;

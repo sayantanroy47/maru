@@ -37,6 +37,7 @@ export type FineBehavior = Pick<
   | 'saccades'
   | 'roam'
   | 'boredAfterMs'
+  | 'superpowerStage'
   | 'needsFirstWaveMs'
   | 'needsRepeatFromMs'
   | 'needsRepeatEveryMs'
@@ -318,6 +319,10 @@ export const FINE_CONTROLS: readonly FineControl[] = [
   toggle('motion', 'settings', 'touchable', 'Poke, pet and drag'),
   toggle('motion', 'behavior', 'hover', 'Perks up on hover'),
   toggle('motion', 'behavior', 'boredom', 'Gets bored'),
+  range('motion', 'behavior', 'superpowerStage', 'Superpowers framed for', [0, 200, 10], {
+    unit: 'px',
+    hint: 'A smaller avatar keeps its own size in wide shots; 0 plays them exactly as written',
+  }),
 
   // Timing.
   range('timing', 'settings', 'sleepAfterMin', 'Falls asleep after', [0.5, 30, 0.5], { unit: 'min', hint: 'Of nothing happening at all' }),
@@ -412,9 +417,9 @@ function sanitizeFine(value: unknown): AvatarFineTuning {
 }
 
 /**
- * Settings as they come back from storage, made whole: anything missing,
- * out of range or left over from another version falls back to the default,
- * and anything unknown is dropped.
+ * Settings as they come back from storage, made whole: anything missing or
+ * left over from another version falls back to the default, a number out of
+ * range is brought within it, and anything unknown is dropped.
  */
 export function sanitizeSettings(value: unknown): AvatarSettings {
   const from = record(value) as Partial<Record<keyof AvatarSettings, unknown>>;

@@ -37,7 +37,7 @@ import { WORK_PROPS } from '../examples/props';
  *                                         moments of a superpower; `at` is the fraction of its length
  *
  * Extras: size=140, palette=mint, theme=light, mood=grumpy, wearing=cap, eyes=glow,
- * hour=23 (the time its clock says), hold=1 (hold a feeling for four seconds).
+ * hour=23 (the time its clock says), hold=1 (hold a feeling for four seconds), stage=80 (the size superpowers are framed for; 0 frames them exactly as written).
  */
 export function Look({ query }: { query: string }) {
   const params = new URLSearchParams(query);
@@ -52,6 +52,8 @@ export function Look({ query }: { query: string }) {
       wearable: (params.get('wearing') as WearableName | null) ?? 'none',
       eyeStyle: params.get('eyes') === 'glow' ? 'glow' : 'anime',
     },
+    // stage=<px>: the size superpowers are framed for (behavior.superpowerStage).
+    behavior: { superpowers: true, ...(params.has('stage') ? { superpowerStage: Number(params.get('stage')) || 0 } : {}) },
   };
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -210,7 +212,7 @@ function Moment({ label, setup, at, look, size, hour }: { label: string; setup: 
   return (
     <figure className="look-cell" data-reached={reached || undefined}>
       <div className="look-stage" style={{ width: size * 2, height: size * 2.1 }}>
-        <Maru engine={engine} size={size} trackCursor={false} interactive={false} customProps={WORK_PROPS} behavior={{ superpowers: true }} {...look} />
+        <Maru engine={engine} size={size} trackCursor={false} interactive={false} customProps={WORK_PROPS} {...look} />
       </div>
       <figcaption>{label}</figcaption>
     </figure>

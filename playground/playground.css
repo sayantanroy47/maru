@@ -590,3 +590,48 @@ button.primary {
 .look-cell[data-reached] { outline: 0; }
 .look-stage { display: grid; place-items: center; padding-top: 20%; }
 .look-cell figcaption { padding: 4px 8px 8px; text-align: center; font: 12px/1.3 system-ui; opacity: 0.75; }
+
+/* ── superpowers stage ────────────────────────────────────────────────────── */
+
+.super-stage {
+  position: relative;
+  height: min(62vh, 520px);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  /* Moves reach well outside the avatar: let them, inside the stage. */
+  overflow: hidden;
+}
+.super-spot {
+  position: absolute;
+  /* In the middle: each move points its own camera at whatever needs the room. */
+  left: 50%;
+  bottom: 34%;
+  transform: translateX(-50%);
+}
+.super-now {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  font: 600 13px/1 ui-monospace, 'Cascadia Code', Consolas, monospace;
+  color: var(--dim);
+}
+.super-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin: 14px 0;
+}
+.super-bar label {
+  color: var(--dim);
+}
+.super-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 8px;
+}
+.super-grid button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}

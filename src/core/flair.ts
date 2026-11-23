@@ -66,6 +66,12 @@ export interface ParticleSpec {
   scale1: number;
   rot0: number;
   spin: number;
+  /** The height of the ground: with it the particle bounces and comes to rest. Needs `gravity`. */
+  floor?: number;
+  /** How much of its speed a bounce keeps, 0..1. */
+  bounce?: number;
+  /** How quickly the air slows it, per second. Ignored once it has a `floor` to bounce on. */
+  drag?: number;
   text?: string;
   tone?: Paint;
 }
@@ -132,10 +138,14 @@ export interface FlairFrame {
   flash: number;
   /** A colour washed over the body, under the eyes; null for none. */
   tint: { paint: Paint; amount: number } | null;
+  /** The eyes in another colour; null for their own. */
+  eyePaint: Paint | null;
   /** The whole body larger or smaller, from where it stands. 1 is its own size. */
   bodyScale: number;
   /** The body itself fading: 0 is gone. */
   bodyOpacity: number;
+  /** Where the picture looks from while a superpower directs it; null for the plain view. */
+  camera: { x: number; y: number; zoom: number; rot: number } | null;
   powered: boolean;
   /** One-shot: stroll this many pixels along the ledge. */
   stroll: number | null;
@@ -1295,8 +1305,10 @@ export class Flair {
       arcs: this.arcPaths,
       flash,
       tint: show.tint,
+      eyePaint: show.eyes,
       bodyScale: show.size,
       bodyOpacity: show.fade,
+      camera: show.camera,
       powered: a > 0.6,
       stroll,
       goHome,
