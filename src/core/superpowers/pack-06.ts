@@ -89,7 +89,8 @@ let shiftTicks = 0;
  * back of its neck like a cork, the giant boils away to steam, and it drops
  * onto the ground below, then blows on its sore hand with a tear in its eye.
  */
-const boltShift: SuperpowerDef = {
+const lightningBoltShift: SuperpowerDef = {
+  title: 'Lightning Bolt Shift',
   ms: SHIFT_MS,
   pose(p, { q, e, k }) {
     const b = shiftAt(q);
@@ -443,7 +444,8 @@ function fistAt(q: number): number {
  * trembles and one manly tear rolls down. It lowers the fist, the wind drops,
  * and it wipes its eye quickly and glances round in case anyone saw.
  */
-const heartSalute: SuperpowerDef = {
+const fistToHeartSalute: SuperpowerDef = {
+  title: 'Fist-to-Heart Salute',
   ms: SALUTE_MS,
   pose(p, { q, e, k }) {
     const gather = bell(q, L(250), L(600), EYES_OPEN - L(60), EYES_OPEN);
@@ -613,7 +615,8 @@ function lapX(q: number): number {
  * holds it out with a faint smirk. Punishment: it runs laps as the sun goes
  * down, and collapses.
  */
-const potatoHalf: SuperpowerDef = {
+const sharedPotatoPunishment: SuperpowerDef = {
+  title: 'Shared Potato Punishment',
   ms: SPUD_MS,
   pose(p, { q, e, k }) {
     const eating = bell(q, P(200), P(500), CLICK - P(100), CLICK);
@@ -780,7 +783,8 @@ const VISOR = { x: 0, y: -62 };
  * embarrassed, while the kitten nuzzles it. Then the armour is gone and the
  * small one is holding the kitten, which pats its face.
  */
-const armourCat: SuperpowerDef = {
+const emptyArmourKitten: SuperpowerDef = {
+  title: 'Empty Armour Kitten',
   ms: ARMOUR_MS,
   pose(p, { q, k }) {
     const holding = bell(q, SUIT_OFF, SUIT_OFF + A(150), A(7_100), A(7_450));
@@ -937,7 +941,8 @@ const swingAt = (q: number): number => SWING_END * Math.pow(Math.min(1, Math.max
  * stars round its head. It runs out of steam, sulks, sidles up to a ruler,
  * measures itself, and stretches up on tiptoe; it is not enough.
  */
-const shortFuse: SuperpowerDef = {
+const shortFuseEruption: SuperpowerDef = {
+  title: 'Short-Fuse Eruption',
   ms: FUSE_MS,
   pose(p, { q, e, k }) {
     const content = bell(q, 0, F(200), F(500), F(700));
@@ -1153,4 +1158,4 @@ const shortFuse: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_06: Record<string, SuperpowerDef> = { boltShift, heartSalute, potatoHalf, armourCat, shortFuse };
+export const SUPERPOWERS_06: Record<string, SuperpowerDef> = { lightningBoltShift, fistToHeartSalute, sharedPotatoPunishment, emptyArmourKitten, shortFuseEruption };

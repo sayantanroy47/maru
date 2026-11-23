@@ -112,7 +112,8 @@ function drawWolf(kit: SuperKit, white: number, x: number, face: number, s: numb
  * face, and bowls it clean over onto its back; they sink back into the shadow
  * and it bounces upright.
  */
-const shadowHounds: SuperpowerDef = {
+const shadowWolfPair: SuperpowerDef = {
+  title: 'Shadow Wolf Pair',
   ms: HOUND_MS,
   pose(p, { q, e, k }) {
     const b = houndBeats(q);
@@ -354,7 +355,8 @@ function cutBeats(q: number): typeof CUT {
  * tie off, winds it round its fist, and blue power flares up round it:
  * past working hours. There is nothing left to hit. It sighs.
  */
-const ratioCut: SuperpowerDef = {
+const preciseStoneCut: SuperpowerDef = {
+  title: 'Precise Stone Cut',
   ms: CUT_MS,
   pose(p, { q, e, k }) {
     const b = cutBeats(q);
@@ -651,7 +653,8 @@ function rockAt(q: number): typeof ROCK {
  * trembling. Let go, it drops and lies still. Then the price: a hoarse cough,
  * a swig of throat medicine, collar zipped back up, and a one-word reply.
  */
-const wordBind: SuperpowerDef = {
+const spokenStopCommand: SuperpowerDef = {
+  title: 'Spoken Stop Command',
   ms: WORD_MS,
   pose(p, { q, e, k }) {
     const b = wordBeats(q);
@@ -885,7 +888,8 @@ function shotBeats(q: number): typeof SHOT {
  * the wall, three bounces and in. The can is knocked flying. Smoke curls off
  * the barrel; it is very cool about it; the parrot shrieks in its ear.
  */
-const ricochetShot: SuperpowerDef = {
+const bankedRifleShot: SuperpowerDef = {
+  title: 'Banked Rifle Shot',
   ms: SHOT_MS,
   pose(p, { q, e, k }) {
     const b = shotBeats(q);
@@ -1102,7 +1106,8 @@ const AT = { x: 0, y: 0 };
  * and it is so moved by its own beauty it weeps rivers. Then the muscles go
  * down with a hiss, and it is a small round thing again, rather embarrassed.
  */
-const sparkleFlex: SuperpowerDef = {
+const sparklingMusclePose: SuperpowerDef = {
+  title: 'Sparkling Muscle Pose',
   ms: FLEX_MS,
   pose(p, { q, e, k }) {
     const b = flexBeats(q);
@@ -1274,4 +1279,4 @@ const sparkleFlex: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_07: Record<string, SuperpowerDef> = { shadowHounds, ratioCut, wordBind, ricochetShot, sparkleFlex };
+export const SUPERPOWERS_07: Record<string, SuperpowerDef> = { shadowWolfPair, preciseStoneCut, spokenStopCommand, bankedRifleShot, sparklingMusclePose };

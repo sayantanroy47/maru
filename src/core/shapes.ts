@@ -442,7 +442,14 @@ const CORE_SPRITES: Record<CoreSpriteKind, readonly Shape[]> = {
   eyeCross: [{ d: 'M-3.8 -3.8L3.8 3.8M3.8 -3.8L-3.8 3.8', stroke: 'eye', width: 2.6 }],
 
   // ── body parts that only appears when needed ─────────────────────────────────
-  hand: [{ d: circle(0, 0, 4.4), fill: 'body', stroke: 'outline', width: 1.4 }],
+  // A mitten, fingers up, with a thumb low on its left. Not a plain ring: two
+  // rings held together under the mouth read as a snout, and a thumb makes it
+  // a hand at any size. The rig turns it to point away from the body and
+  // mirrors the left one, so both thumbs sit on the inside.
+  hand: [
+    { d: tilted(-3.3, 1.2, 1.9, 2.5, -32), fill: 'body', stroke: 'outline', width: 1.3 },
+    { d: ellipse(0.5, -0.4, 3.9, 4.7), fill: 'body', stroke: 'outline', width: 1.4 },
+  ],
   foot: [{ d: ellipse(0, 0, 5.2, 2.9), fill: 'shade', stroke: 'outline', width: 1.2 }],
 
   // ── held props, drawn big ─────────────────────────────────────────────────

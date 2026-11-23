@@ -122,7 +122,8 @@ function thrustAt(ms: number): typeof THRUST {
  * a heartbeat while wings of light bloom out of the target. It floats back,
  * still smiling. The dummy sags, and keels over. A hand to its cheek: oh my.
  */
-const butterflySting: SuperpowerDef = {
+const wingedNeedleDash: SuperpowerDef = {
+  title: 'Winged Needle Dash',
   ms: STING_MS,
   pose(p, { q, e, k }) {
     const ms = q * STING_MS;
@@ -411,7 +412,8 @@ const FLIGHT: Flight = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
  * rolling away across the field. In the clearing smoke the headband has
  * slipped down over one eye. It leaves it there. Very flashy.
  */
-const flashyBlades: SuperpowerDef = {
+const chainedCleaverWheel: SuperpowerDef = {
+  title: 'Chained Cleaver Wheel',
   ms: FLASHY_MS,
   pose(p, { q, e, k }) {
     const ms = q * FLASHY_MS;
@@ -745,7 +747,8 @@ function layRibbon(ms: number, e: number): void {
  * the blade round its middle again, and then, having been watched, goes pink
  * and hides its face in its hands.
  */
-const ribbonBlade: SuperpowerDef = {
+const ribbonBladeDash: SuperpowerDef = {
+  title: 'Ribbon Blade Dash',
   ms: RIBBON_MS,
   pose(p, { q, e, k }) {
     const ms = q * RIBBON_MS;
@@ -947,7 +950,8 @@ function headBeats(ms: number): typeof HEAD {
  * two halves that thud to the ground. Not a scratch. Then it notices what it
  * has done, and bows to the halves, twice, very sorry.
  */
-const ironHead: SuperpowerDef = {
+const ironHeadbutt: SuperpowerDef = {
+  title: 'Iron Headbutt',
   ms: HEAD_MS,
   pose(p, { q, e, k }) {
     const ms = q * HEAD_MS;
@@ -1147,7 +1151,8 @@ function gourdBeats(ms: number): typeof GOURD {
  * creaking and cracking, until it bursts with a bang and rains down in
  * pieces. Light-headed, it wobbles and tips over.
  */
-const gourdBurst: SuperpowerDef = {
+const gourdBlowBurst: SuperpowerDef = {
+  title: 'Gourd Blow Burst',
   ms: GOURD_MS,
   pose(p, { q, e, k }) {
     const ms = q * GOURD_MS;
@@ -1373,7 +1378,8 @@ function beanBeats(ms: number): typeof BEAN {
  * flying off and fluttering down to the floor, lands, and flexes, good as
  * new and glowing with it. Then, contented, it pats its round, full belly.
  */
-const beanRevive: SuperpowerDef = {
+const healingBeanRevival: SuperpowerDef = {
+  title: 'Healing Bean Revival',
   ms: BEAN_MS,
   pose(p, { q, e, k }) {
     const ms = q * BEAN_MS;
@@ -1522,4 +1528,4 @@ const beanRevive: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_27: Record<string, SuperpowerDef> = { butterflySting, flashyBlades, ribbonBlade, ironHead, gourdBurst, beanRevive };
+export const SUPERPOWERS_27: Record<string, SuperpowerDef> = { wingedNeedleDash, chainedCleaverWheel, ribbonBladeDash, ironHeadbutt, gourdBlowBurst, healingBeanRevival };

@@ -178,7 +178,8 @@ const dunkBallAfter = (t: number): Flight => tossAt((t - DUNK_HIT - 80) / 1_000,
  * bent rim, swinging, grinning, while the ball bounces away and the board
  * creaks. It drops, looks up: the rim sags a little further. It hops home.
  */
-const rimSlam: SuperpowerDef = {
+const rimRattlingDunk: SuperpowerDef = {
+  title: 'Rim-Rattling Dunk',
   ms: DUNK_MS,
   pose(p, { e, k }) {
     const t = dunkT(e);
@@ -645,7 +646,8 @@ function shotBall(e: number): typeof SHOT_BALL {
  * the goal and straight through the net. Back to it: still up on one leg in
  * the follow-through, wobbling, until it topples onto its seat, pleased.
  */
-const flameShot: SuperpowerDef = {
+const burningVolleyShot: SuperpowerDef = {
+  title: 'Burning Volley Shot',
   ms: SHOT_MS,
   pose(p, { e, k }) {
     const at = shotPlace(e);
@@ -990,7 +992,8 @@ const SPIKE_REBOUND: Toss = { x: FLOOR_X, y: FLOOR_Y, vx: 120, vy: -300, gravity
  * ball into a line of light that booms on the far floor. It drops, lands,
  * roars; a feather floats down onto its head, and it shakes it off.
  */
-const bigSpike: SuperpowerDef = {
+const wingedQuickSpike: SuperpowerDef = {
+  title: 'Winged Quick Spike',
   ms: SPIKE_MS,
   pose(p, { e, k }) {
     const t = spikeT(e);
@@ -1352,7 +1355,8 @@ const ZONE_DROP: Toss = { x: ZONE_HOOP_X, y: ZONE_RIM_Y + 18, vx: -30, vy: 120, 
  * gutters out; it is suddenly spent, steaming; behind it the defenders
  * topple, one, two, three. It trudges home.
  */
-const zoneEye: SuperpowerDef = {
+const glowingEyeDribble: SuperpowerDef = {
+  title: 'Glowing Eye Dribble',
   ms: ZONE_MS,
   pose(p, { e, k }) {
     const at = zonePlace(e);
@@ -1682,7 +1686,8 @@ function bagSwing(t: number): number {
  * bonks the avatar on the head, and it wobbles, seeing stars, then shakes it
  * off and knocks its gloves together, ready again.
  */
-const figureEightHooks: SuperpowerDef = {
+const figureEightHookCombo: SuperpowerDef = {
+  title: 'Figure-Eight Hook Combo',
   ms: WEAVE_MS,
   pose(p, { e, k }) {
     const t = weaveT(e);
@@ -2040,7 +2045,8 @@ const LOB_ARC = { x: 0, y: 0 };
  * crater in the court and blows the receiver over. Its own cap, flicked off
  * by the smash, drops back down over its eyes. Pushed up: cool as anything.
  */
-const kickServe: SuperpowerDef = {
+const kickingTennisServe: SuperpowerDef = {
+  title: 'Kicking Tennis Serve',
   ms: SERVE_MS,
   pose(p, { e, k }) {
     const at = servePlace(e);
@@ -2449,7 +2455,8 @@ function roseFlight(e: number, headX: number, headY: number, handX: number, hand
  * bow. A single rose is thrown from the crowd, lands on its head, and is
  * caught; it blushes.
  */
-const glitterSpin: SuperpowerDef = {
+const glitterIceSpin: SuperpowerDef = {
+  title: 'Glitter Ice Spin',
   ms: SPIN_MS,
   pose(p, { e, k }) {
     const at = spinPlace(e);
@@ -2704,13 +2711,13 @@ const glitterSpin: SuperpowerDef = {
 };
 
 export const SUPERPOWERS_22: Record<string, SuperpowerDef> = {
-  rimSlam,
-  flameShot,
-  bigSpike,
-  zoneEye,
-  figureEightHooks,
-  kickServe,
-  glitterSpin,
+  rimRattlingDunk,
+  burningVolleyShot,
+  wingedQuickSpike,
+  glowingEyeDribble,
+  figureEightHookCombo,
+  kickingTennisServe,
+  glitterIceSpin,
 };
 
 // Type-only reference kept so the shared Targets type stays checked against `pose`.

@@ -50,7 +50,7 @@ type Timings = Required<
 >;
 
 const DEFAULTS: Timings = {
-  sleepAfterMs: 90_000,
+  sleepAfterMs: 1_800_000,
   watchMs: 1_500,
   minHoldMs: 300,
   minToolMs: 450,
@@ -135,6 +135,7 @@ const EVENT_TYPES: ReadonlySet<string> = new Set<AvatarEvent['type']>([
   'power_down',
   'sleep',
   'reset',
+  'wake',
   'poke',
   'pet',
   'flick',
@@ -142,6 +143,8 @@ const EVENT_TYPES: ReadonlySet<string> = new Set<AvatarEvent['type']>([
 const NEEDS_ID: ReadonlySet<string> = new Set(['tool_start', 'tool_end', 'subagent_start', 'subagent_end']);
 /** Bookkeeping events: they are not signs of anyone being there, so they wake nothing. */
 const PASSIVE: ReadonlySet<string> = new Set(['pastime_end', 'life']);
+/** How long it looks drowsy before it drops off: the last stretch of `sleepAfterMs`, at most this. */
+const DROWSY_MS = 60_000;
 
 /**
  * A reasonable guess at what kind of work a tool does, from its name. A
@@ -238,6 +241,14 @@ export class AvatarEngine {
   /** Added to the clock after it jumped back, so time keeps moving forward. */
   private clockOffset = 0;
   private lastActivityAt: number;
+  /**
+   * When it last woke itself for a pastime, or finished one: it is awake and
+   * busy with its own life, though nobody is about. Keeps it awake like
+   * activity does, without counting as anyone being there.
+   */
+  private stirredAt = -Infinity;
+  /** The last sign of anyone, including a pointer moving while it slept. */
+  private presentAt = -Infinity;
   private lastTypingAt = -Infinity;
   private energyValue = 0;
   private energyAt = 0;
@@ -352,6 +363,19 @@ export class AvatarEngine {
    * finished tools leaving, falling asleep. Call it regularly (the renderer
    * does so every frame).
    */
+  /**
+   * Wake from a nap of its own accord, to do something for itself (the
+   * animator calls this when a pastime is due). Unlike an event it is not
+   * activity: nobody is about, so `lastActivityAt` stays where it was and it
+   * dozes off again on the usual timer. Ignored unless it is asleep from
+   * inactivity: never against a `sleep` request.
+   */
+  stir(at?: number): void {
+    if (this.dispatching || this.forcedSleep || this.shown.state !== 'sleeping') return;
+    this.stirredAt = this.time(this.stamp(at), false);
+    this.tick(at);
+  }
+
   tick(at?: number): void {
     if (this.dispatching) return;
     const when = this.stamp(at);
@@ -401,7 +425,7 @@ export class AvatarEngine {
       needsSince: this.needs?.since ?? null,
       energy: this.energy(when),
       turnSince: this.turnSince,
-      lastActivityAt: this.lastActivityAt,
+      lastActivityAt: Math.max(this.lastActivityAt, this.presentAt),
       drowsiness: this.drowsiness(when),
       typing: this.typing(when),
       poweredSince: this.poweredSince,
@@ -528,7 +552,9 @@ export class AvatarEngine {
 
   private apply(event: AvatarEvent, at: number): void {
     this.lastEvent = event.type;
-    if (event.type !== 'sleep' && !PASSIVE.has(event.type)) this.forcedSleep = false;
+    // Anything that is not bookkeeping lifts a sleep request; a pointer moving
+    // somewhere else in the window is presence, not a reason to wake.
+    if (event.type !== 'sleep' && event.type !== 'user_active' && !PASSIVE.has(event.type)) this.forcedSleep = false;
 
     switch (event.type) {
       case 'user_typing':
@@ -538,6 +564,11 @@ export class AvatarEngine {
         this.lastActivityAt = at;
         break;
       case 'user_active':
+        // Someone is about. Awake, that keeps it awake; asleep, it sleeps on.
+        this.presentAt = at;
+        if (this.shown.state !== 'sleeping') this.lastActivityAt = at;
+        break;
+      case 'wake':
         this.lastActivityAt = at;
         break;
       case 'message_sent':
@@ -699,6 +730,8 @@ export class AvatarEngine {
         this.superAsk = { name: typeof event.name === 'string' && event.name !== '' ? event.name : null, at };
         break;
       case 'pastime_end':
+        // Having done something for itself, it is up and about for a while.
+        this.stirredAt = at;
         afterPastime(this.life, event.name, event.good !== false);
         if (event.greeting === true && this.day !== '') this.life.greeted = this.day;
         break;
@@ -825,11 +858,17 @@ export class AvatarEngine {
     return this.opts.sleepAfterMs * (1 - 0.45 * this.life.fatigue);
   }
 
+  /** Since when it has been awake with nothing happening: the last activity, or its own stirring. */
+  private awakeFrom(): number {
+    return Math.max(this.lastActivityAt, this.stirredAt);
+  }
+
   private drowsiness(at: number): number {
     const state = this.shown.state;
     if (state !== 'idle' && state !== 'watching') return 0;
-    const progress = (at - this.lastActivityAt) / this.sleepAfter();
-    const t = clamp((progress - 0.7) / 0.3, 0, 1);
+    const after = this.sleepAfter();
+    const drowsy = Math.min(after * 0.3, DROWSY_MS);
+    const t = clamp((at - this.awakeFrom() - (after - drowsy)) / drowsy, 0, 1);
     return t * t * (3 - 2 * t);
   }
 
@@ -865,7 +904,7 @@ export class AvatarEngine {
       // between steps. Either way the agent is busy, so never show idle.
       return this.runningCount(this.subagents) > 0 ? 'working' : 'thinking';
     }
-    if (this.forcedSleep || at - this.lastActivityAt >= this.sleepAfter()) return 'sleeping';
+    if (this.forcedSleep || at - this.awakeFrom() >= this.sleepAfter()) return 'sleeping';
     if (at - this.lastTypingAt < this.opts.watchMs) return 'watching';
     return 'idle';
   }

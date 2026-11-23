@@ -32,10 +32,10 @@ export { arcAt, jitter, springAt, tossAt } from './physics';
 export type { Flight, Toss } from './physics';
 export { PASTIME_LEANINGS, PASTIME_MS, PASTIME_VERSIONS, pastimeFeelings } from './pastimes';
 export { bell } from './pastime-kit';
-export { SUPERPOWERS, SUPERPOWER_NAMES, stageZoom } from './superpowers';
+export { SUPERPOWERS, SUPERPOWER_NAMES, stageZoom, superpowerTitle } from './superpowers';
 export type { SuperKit, SuperpowerDef } from './superpower-kit';
 export type { PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
-export { NEUTRAL_LIFE, dayPart, lifeMood, sanitizeLife } from './life';
+export { NEUTRAL_LIFE, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
 export { defineTools } from './tools';
 export {
   DEFAULT_SETTINGS,

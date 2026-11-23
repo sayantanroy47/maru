@@ -85,7 +85,8 @@ function fallerAt(e: number): void {
  * kicking, hauls itself back over and hops to its place, as cool as before, a
  * little pink, a bead of sweat.
  */
-const cloakFade: SuperpowerDef = {
+const glassCloakFade: SuperpowerDef = {
+  title: 'Glass Cloak Fade',
   ms: 7_600,
   pose(p, { e, k }) {
     const look = bell(e, 0, 400, OVER - 250, OVER);
@@ -251,7 +252,8 @@ const CODE_COLUMNS = [
  * snap open, green, and blink. The cables yank out and fly away; the code
  * stops; one stray glyph drops on its head.
  */
-const gridScan: SuperpowerDef = {
+const wireframeScan: SuperpowerDef = {
+  title: 'Wireframe Scan',
   ms: 7_400,
   pose(p, { e, k }) {
     const shut = bell(e, 150, 450, BOOT - 50, BOOT + 30);
@@ -425,7 +427,8 @@ function stairsAt(e: number): void {
  * window: one star, twinkling, and then it goes out. A quiet beat. Down again:
  * one eye opens, it looks round to see if anyone saw, and gets up.
  */
-const softBang: SuperpowerDef = {
+const fingerGunFarewell: SuperpowerDef = {
+  title: 'Finger-Gun Farewell',
   ms: 8_600,
   pose(p, { e, k }) {
     stairsAt(e);
@@ -570,7 +573,8 @@ const jumpAt = (e: number): number => {
  * crashing down onto the umbrella at once and pours off its rim, and it roars
  * with joy. Its friend, with no umbrella, is drenched.
  */
-const umbrellaDrop: SuperpowerDef = {
+const rainyBusStopUmbrella: SuperpowerDef = {
+  title: 'Rainy Bus Stop Umbrella',
   ms: 8_000,
   pose(p, { e, k }) {
     const wait = bell(e, 0, 400, 2_000, 2_200);
@@ -769,7 +773,8 @@ function heaveAt(e: number): number {
  * tree is gone like a dream; one little sprout is left, and it is very pleased
  * with it.
  */
-const sproutDance: SuperpowerDef = {
+const growingSproutDance: SuperpowerDef = {
+  title: 'Growing Sprout Dance',
   ms: SD_MS,
   pose(p, { e, k }) {
     const h = heaveAt(e);
@@ -941,7 +946,8 @@ function spiritTilt(e: number, i: number): number {
  * at the empty forest, and a tiny one pops up on top of its head, clicks once,
  * and is gone too.
  */
-const headRattle: SuperpowerDef = {
+const forestSpiritHeadRattle: SuperpowerDef = {
+  title: 'Forest Spirit Head Rattle',
   ms: HR_MS,
   pose(p, { e, k }) {
     const watch = bell(e, 300, 500, TILT_AT - 150, TILT_AT);
@@ -1053,4 +1059,4 @@ const headRattle: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_20: Record<string, SuperpowerDef> = { cloakFade, gridScan, softBang, umbrellaDrop, sproutDance, headRattle };
+export const SUPERPOWERS_20: Record<string, SuperpowerDef> = { glassCloakFade, wireframeScan, fingerGunFarewell, rainyBusStopUmbrella, growingSproutDance, forestSpiritHeadRattle };

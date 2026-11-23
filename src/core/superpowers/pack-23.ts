@@ -131,7 +131,8 @@ function nibAt(e: number): void {
  * it there, chuckling. The light goes back to normal. It lifts the notebook
  * and turns it round to show us: it has drawn a biscuit.
  */
-const blackNotebook: SuperpowerDef = {
+const fiercePenWriting: SuperpowerDef = {
+  title: 'Fierce Pen Writing',
   ms: NOTE_MS,
   pose(p, { e, k }) {
     const look = bell(e, 300, 700, 1_500, 1_800);
@@ -331,7 +332,8 @@ function chipHandAt(e: number): boolean {
  * bursting into glittering dust. It chews, satisfied, and goes straight back
  * to its book as if nothing happened.
  */
-const dramaticChip: SuperpowerDef = {
+const dramaticCrispBite: SuperpowerDef = {
+  title: 'Dramatic Crisp Bite',
   ms: CHIP_MS,
   pose(p, { e, k }) {
     const study = Math.max(bell(e, 300, 700, 2_400, 2_700), bell(e, 5_900, 6_200, 6_900, 7_200));
@@ -507,7 +509,8 @@ function towerCount(e: number): number {
  * drops the top cube in, plop; considers; and drops in the whole rest of the
  * tower, plop plop plop plop, and sips, perfectly content.
  */
-const crouchThink: SuperpowerDef = {
+const sugarCubeTowerThinking: SuperpowerDef = {
+  title: 'Sugar-Cube Tower Thinking',
   ms: THINK_MS,
   pose(p, { e, k }) {
     const crouch = bell(e, 150, 600, 7_000, 7_350);
@@ -676,7 +679,8 @@ const CULPRIT = { x: 104 };
  * it. The figure flinches, sweating. Then it lowers its arm and pushes its
  * glasses up its nose, and they glint.
  */
-const truthPoint: SuperpowerDef = {
+const dramaticDeductionPoint: SuperpowerDef = {
+  title: 'Dramatic Deduction Point',
   ms: POINT_MS,
   pose(p, { e, k }) {
     const think = bell(e, 500, 900, REALISE - 40, REALISE);
@@ -828,7 +832,8 @@ const FREE = 5_150;
  * blinks, puzzled. The commander throws its head back and laughs, and the
  * laugh ends in a cough.
  */
-const redEyeCommand: SuperpowerDef = {
+const redEyeMindCommand: SuperpowerDef = {
+  title: 'Red-Eye Mind Command',
   ms: CMD_MS,
   pose(p, { e, k }) {
     const cool = bell(e, 100, 600, FLING - 40, FLING);
@@ -1030,7 +1035,8 @@ const SHOCK = 3_500;
  * it, and the smugness drops into wide-eyed shock: round eyes, mouth open,
  * lines down its face, a little jump.
  */
-const smugGrin: SuperpowerDef = {
+const smugGrinToShock: SuperpowerDef = {
+  title: 'Smug Grin to Shock',
   ms: SMUG_MS,
   pose(p, { e, k }) {
     const read = bell(e, 450, 700, SMUG - 40, SMUG);
@@ -1153,7 +1159,8 @@ const LANDED = { x: 50, y: GROUND - 10 };
  * stops dead a hand's breadth above it, and floats down to land neatly on
  * the ground. It lets out a long sigh and sinks back down.
  */
-const boredFloat: SuperpowerDef = {
+const boredTelekineticFloat: SuperpowerDef = {
+  title: 'Bored Telekinetic Float',
   ms: FLOAT_MS,
   pose(p, { e, k }) {
     const bored = bell(e, 200, 600, 7_000, 7_300);
@@ -1268,11 +1275,11 @@ const boredFloat: SuperpowerDef = {
 };
 
 export const SUPERPOWERS_23: Record<string, SuperpowerDef> = {
-  blackNotebook,
-  dramaticChip,
-  crouchThink,
-  truthPoint,
-  redEyeCommand,
-  smugGrin,
-  boredFloat,
+  fiercePenWriting,
+  dramaticCrispBite,
+  sugarCubeTowerThinking,
+  dramaticDeductionPoint,
+  redEyeMindCommand,
+  smugGrinToShock,
+  boredTelekineticFloat,
 };

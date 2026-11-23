@@ -97,7 +97,8 @@ const PETALS: readonly SpriteKind[] = ['p16Petal', 'p16PetalW', 'p16PetalB'];
  * lifting on the breeze. It watches with its usual half-lidded calm. A petal
  * drifts down onto its face; it sneezes, and the field shakes loose a flurry.
  */
-const flowerField: SuperpowerDef = {
+const bloomingMeadowStaff: SuperpowerDef = {
+  title: 'Blooming Meadow Staff',
   ms: FF_MS,
   pose(p, { q, e, k }) {
     const calm = bell(q, ff(500), ff(900), ff(FF_TAP + 100), ff(FF_TAP + 400));
@@ -313,7 +314,8 @@ const sbBurst = (q: number): number => bell(q, sb(SB_BURST), sb(SB_BURST + 60), 
  * scars stay on its brow; one last piece sits on its head like a cap until it
  * shakes it off.
  */
-const stoneBreak: SuperpowerDef = {
+const petrifiedThenFreed: SuperpowerDef = {
+  title: 'Petrified Then Freed',
   ms: SB_MS,
   pose(p, { q, e, k }) {
     const look = bell(q, sb(80), sb(260), sb(SB_STONE - 60), sb(SB_STONE));
@@ -557,7 +559,8 @@ const srCoat = (q: number): number => smoothstep(0, sr(400), q) * (1 - smoothste
  * back. One sword is left. It pulls it out, tucks it behind its back, and
  * whistles.
  */
-const swordRain: SuperpowerDef = {
+const endlessSwordField: SuperpowerDef = {
+  title: 'Endless Sword Field',
   ms: SR_MS,
   pose(p, { q, e, k }) {
     const chant = bell(q, sr(100), sr(400), sr(SR_FIRE - 60), sr(SR_FIRE));
@@ -780,7 +783,8 @@ const gsSince = (q: number): number => ((q - gs(GS_SWING + GS_SWING_MS)) * GS_MS
  * leaving a scorched hollow and rubble. Afterwards it is out of breath, the
  * sword's point on the ground; its stomach growls.
  */
-const goldSweep: SuperpowerDef = {
+const goldenLightSwordSlam: SuperpowerDef = {
+  title: 'Golden Light Sword Slam',
   ms: GS_MS,
   pose(p, { q, e, k }) {
     const raise = smoothstep(gs(GS_RAISE), gs(GS_RAISE + GS_RAISE_MS), q);
@@ -1059,7 +1063,8 @@ const ssLast = (e: number): number => {
  * shards of light that drift away. It walks back and sheathes both blades
  * behind its back. A small menu panel pops up beside it; it swipes it away.
  */
-const starStrokes: SuperpowerDef = {
+const starShapedBladeFlurry: SuperpowerDef = {
+  title: 'Star-Shaped Blade Flurry',
   ms: SS_MS,
   pose(p, { q, e, k }) {
     const draw = bell(q, ss(150), ss(500), ss(800), ss(1_000));
@@ -1295,7 +1300,8 @@ const tbBand = (q: number): number => smoothstep(tb(TB_SNAP), tb(TB_SNAP + 20), 
  * down: the band is rather tight. It squeezes, puffs, and the band unravels
  * into threads that fly away.
  */
-const threadBand: SuperpowerDef = {
+const redThreadTransformation: SuperpowerDef = {
+  title: 'Red Thread Transformation',
   ms: TB_MS,
   pose(p, { q, e, k }) {
     const reach = bell(q, tb(100), tb(400), tb(TB_PULL), tb(TB_PULL + 150));
@@ -1443,4 +1449,4 @@ const threadBand: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_16: Record<string, SuperpowerDef> = { flowerField, stoneBreak, swordRain, goldSweep, starStrokes, threadBand };
+export const SUPERPOWERS_16: Record<string, SuperpowerDef> = { bloomingMeadowStaff, petrifiedThenFreed, endlessSwordField, goldenLightSwordSlam, starShapedBladeFlurry, redThreadTransformation };

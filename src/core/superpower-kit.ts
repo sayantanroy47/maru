@@ -54,6 +54,8 @@ export interface SuperKit extends StageKit {
 }
 
 export interface SuperpowerDef {
+  /** What people see: a short plain-English name, two to four words, Title Case. */
+  title: string;
   /** How long it takes, start to finish. Six to eight seconds suits most. */
   ms: number;
   /**

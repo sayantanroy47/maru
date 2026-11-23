@@ -110,7 +110,8 @@ function rubber(kit: SuperKit, fx: number, fy: number, wobble: number, thick: nu
  * The arm snaps home into its own side and the recoil bounces it about like a
  * ball. The dummy crashes down far off; it shakes off the daze and laughs.
  */
-const rubberArm: SuperpowerDef = {
+const stretchingArmPunch: SuperpowerDef = {
+  title: 'Stretching Arm Punch',
   ms: ARM_MS,
   pose(p, { q, e, k }) {
     const ready = bell(q, 0, A(300), A(ARM_FIRE - 40), A(ARM_FIRE));
@@ -328,7 +329,8 @@ function runAt(e: number): typeof RUN {
  * already struck land, one, two, three, and the dummies go flying. It stands
  * steaming; jets home; and with a kettle's whistle steam shoots off its head.
  */
-const steamGear: SuperpowerDef = {
+const steamPumpedDash: SuperpowerDef = {
+  title: 'Steam-Pumped Dash',
   ms: STEAM_MS,
   pose(p, { q, e, k }) {
     const crouch = bell(q, G(500), G(800), G(PUMP_TO), G(RISE + 100));
@@ -564,7 +566,8 @@ function bigFist(e: number, size: number): typeof BIGF {
  * bursts apart. The air rushes out with a long hiss, and with a pop it shrinks
  * to a tiny thing that hops about squeaking, until it pops back.
  */
-const balloonUp: SuperpowerDef = {
+const inflatedGiantFist: SuperpowerDef = {
+  title: 'Inflated Giant Fist',
   ms: BLOW_MS,
   pose(p, { q, e, k }) {
     const resolve = bell(q, 0, B(250), B(BITE), B(BITE + 100));
@@ -787,7 +790,8 @@ function boltAngle(e: number): number {
  * A bolt of lightning cracks down; it grabs it like a stick, waves it about,
  * twirls it overhead and tosses it away, and the white drains out of it.
  */
-const toonForm: SuperpowerDef = {
+const cartoonTransformation: SuperpowerDef = {
+  title: 'Cartoon Transformation',
   ms: TOON_MS,
   pose(p, { q, e, k }) {
     const out = bell(q, 0, C(150), C(1_150), C(1_400));
@@ -996,7 +1000,8 @@ function blade(kit: SuperKit, x: number, y: number, rot: number, scale: number):
  * It puts the blades away, sets off proudly the wrong way, stops, looks round
  * and sheepishly comes back.
  */
-const threeSwords: SuperpowerDef = {
+const threeBladeSlash: SuperpowerDef = {
+  title: 'Three-Blade Slash',
   ms: SWORD_MS,
   pose(p, { q, e, k }) {
     const tie = bell(q, W(400), W(550), W(1_300), W(1_450));
@@ -1170,7 +1175,8 @@ const reachedAt = (d: number): number => PULSE + WAVE_MS * (1 - Math.sqrt(Math.m
  * one stays standing, trembling from head to foot. The pressure lifts; it
  * blinks, looks round at what it has done, and sweats.
  */
-const willPulse: SuperpowerDef = {
+const dreadPressureWave: SuperpowerDef = {
+  title: 'Dread Pressure Wave',
   ms: WILL_MS,
   pose(p, { q, e, k }) {
     const stare = bell(q, V(STARE), V(1_800), V(5_000), V(5_400));
@@ -1337,7 +1343,8 @@ function forearm(kit: SuperKit, x: number, y: number, scale: number, up: number,
  * single tear is carried off sideways. The arms come down, the small ones are
  * gone, and it turns round again, eyes wet, with a small smile.
  */
-const xMark: SuperpowerDef = {
+const blackCrossFarewell: SuperpowerDef = {
+  title: 'Black Cross Farewell',
   ms: MARK_MS,
   pose(p, { q, e, k }) {
     const down = bell(q, X(100), X(500), X(TURN - 150), X(TURN));
@@ -1412,4 +1419,4 @@ const xMark: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_13: Record<string, SuperpowerDef> = { rubberArm, steamGear, balloonUp, toonForm, threeSwords, willPulse, xMark };
+export const SUPERPOWERS_13: Record<string, SuperpowerDef> = { stretchingArmPunch, steamPumpedDash, inflatedGiantFist, cartoonTransformation, threeBladeSlash, dreadPressureWave, blackCrossFarewell };

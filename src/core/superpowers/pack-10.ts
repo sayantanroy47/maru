@@ -104,7 +104,8 @@ function gunAt(q: number): typeof GUN {
  * blows the boulder apart, while the kick throws its arm up and shoves it back
  * across the ledge. It looks at its smoking finger and blows on it.
  */
-const fingerGun: SuperpowerDef = {
+const fingerGunBlast: SuperpowerDef = {
+  title: 'Finger Gun Blast',
   ms: GUN_MS,
   pose(p, { q, e, k }) {
     const aim = gunAim(q);
@@ -371,7 +372,8 @@ function traceAt(q: number): typeof TRACE {
  * high into the air. When it stops, one last tiny star dribbles out of its
  * fist and drops at its feet.
  */
-const starFists: SuperpowerDef = {
+const constellationPunchFlurry: SuperpowerDef = {
+  title: 'Constellation Punch Flurry',
   ms: STAR_MS,
   pose(p, { q, e, k }) {
     const aura = starAura(q);
@@ -634,7 +636,8 @@ const pointY = (py: number, by: number): number => GROUND + BOULDER_SCALE * py -
  * bursts apart from inside. It never looks back. A last pebble drops out of
  * the sky onto its head; it keeps its cool, mostly.
  */
-const delayedHits: SuperpowerDef = {
+const hundredJabFlurry: SuperpowerDef = {
+  title: 'Hundred Jab Flurry',
   ms: JAB_MS,
   pose(p, { q, e, k }) {
     const crack = jabCrack(q);
@@ -879,7 +882,8 @@ function cleaverAt(q: number): typeof CLEAVE {
  * shoulder, and the weight of it tips it over backwards; it totters and only
  * just keeps its feet.
  */
-const blackCrescent: SuperpowerDef = {
+const blackPowerCrescentSlash: SuperpowerDef = {
+  title: 'Black Power Crescent Slash',
   ms: CLEAVE_MS,
   pose(p, { q, e, k }) {
     const raise = clvRaise(q) * (1 - clvSwing(q));
@@ -1077,7 +1081,8 @@ const relTrip = (q: number): number => bell(q, TRIP, TRIP + rt(90), rt(7_300), r
  * falls in two halves. Pleased, it steps forward, treads on the hem of the
  * too-long coat and falls flat on its face.
  */
-const bladeRelease: SuperpowerDef = {
+const bladeUnleashingTransformation: SuperpowerDef = {
+  title: 'Blade Unleashing Transformation',
   ms: RELEASE_MS,
   pose(p, { q, e, k }) {
     const level = relLevel(q);
@@ -1293,7 +1298,8 @@ const blastPale = (q: number): number => bell(q, bt(7_250), bt(7_550), bt(8_250)
  * the light dies the hill is gone, a smoking hollow in its place. It throws up
  * a V for victory; then it goes pale and deflates, out of magic.
  */
-const giantBlast: SuperpowerDef = {
+const giantRedSphereBlast: SuperpowerDef = {
+  title: 'Giant Red Sphere Blast',
   ms: BLAST_MS,
   pose(p, { q, e, k }) {
     const chant = blastChant(q);
@@ -1529,7 +1535,8 @@ const nineDizzy = (q: number): number => smoothstep(nt(5_400), nt(5_600), q) * (
  * stands there, swirly-eyed and swaying, with a soft confused sound, and
  * wobbles home.
  */
-const nineStrikes: SuperpowerDef = {
+const nineStrikeBladeDash: SuperpowerDef = {
+  title: 'Nine-Strike Blade Dash',
   ms: NINE_MS,
   pose(p, { q, e, k }) {
     const set = nineSet(q);
@@ -1704,11 +1711,11 @@ const nineStrikes: SuperpowerDef = {
 };
 
 export const SUPERPOWERS_10: Record<string, SuperpowerDef> = {
-  fingerGun,
-  starFists,
-  delayedHits,
-  blackCrescent,
-  bladeRelease,
-  giantBlast,
-  nineStrikes,
+  fingerGunBlast,
+  constellationPunchFlurry,
+  hundredJabFlurry,
+  blackPowerCrescentSlash,
+  bladeUnleashingTransformation,
+  giantRedSphereBlast,
+  nineStrikeBladeDash,
 };

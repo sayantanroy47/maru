@@ -4,7 +4,7 @@ import { resolveConfig, type AvatarBehavior, type AvatarConfig, type DeepPartial
 import { AvatarEngine, type EngineOptions } from './engine';
 import { PASTIMES, type AvatarEvent, type PastimeName } from './events';
 import { PASTIME_LEANINGS, PASTIME_VERSIONS } from './pastimes';
-import { dayPart, lifeMood, sanitizeLife, type AvatarLife } from './life';
+import { NEUTRAL_LIFE, ageStoredLife, dayPart, lifeMood, passTime, sanitizeLife, type AvatarLife } from './life';
 
 const DAY = '2026-01-15';
 const at = (hour: number, minute = 0) => () => new Date(2026, 0, 15, hour, minute);
@@ -414,5 +414,27 @@ describe('stalled', () => {
     expect(s.run(20_000).emotes.some((emote) => emote.kind === 'pip')).toBe(true);
     s.send({ type: 'tool_progress', id: 'a' });
     expect(s.run(1_500).emotes.some((emote) => emote.kind === 'pip')).toBe(false);
+  });
+});
+
+describe('time away', () => {
+  it('does not wear it out in one step when a laptop slept mid-turn', () => {
+    const life = { ...NEUTRAL_LIFE };
+    passTime(life, 8 * 60 * 60_000, 'busy', false);
+    expect(life.fatigue).toBeLessThan(0.06);
+  });
+
+  it('ages a stored life by the time it was put away', () => {
+    const life = { ...NEUTRAL_LIFE, fatigue: 0.9, stress: 0.7, spirits: -0.6 };
+    ageStoredLife(life, 10 * 60 * 60_000);
+    expect(life.fatigue).toBeLessThan(0.01);
+    expect(life.stress).toBeLessThan(0.01);
+    expect(life.spirits).toBeGreaterThan(-0.1);
+  });
+
+  it('ages nothing when the clock went backwards', () => {
+    const life = { ...NEUTRAL_LIFE, fatigue: 0.9 };
+    ageStoredLife(life, -5_000);
+    expect(life.fatigue).toBe(0.9);
   });
 });

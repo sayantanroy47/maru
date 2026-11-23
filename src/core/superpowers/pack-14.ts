@@ -121,7 +121,8 @@ function sackAt(rot: number): void {
  * colour snaps back and every knife lands at once. The dummy rocks, then
  * slowly tips over backwards with a thud. It looks very pleased with itself.
  */
-const timeStop: SuperpowerDef = {
+const frozenTimeBladeVolley: SuperpowerDef = {
+  title: 'Frozen Time Blade Volley',
   ms: STOP_MS,
   pose(p, { e, k }) {
     const eye = bell(e, 200, 500, S_YELL - 80, S_YELL);
@@ -362,7 +363,8 @@ const snapIn = (e: number, at: number): number => {
  * leant back the other way, one arm thrown straight out, pointing at its
  * opponent. It holds that too. Then it lets go, and its back gives a crick.
  */
-const menacingPose: SuperpowerDef = {
+const contortedFashionPose: SuperpowerDef = {
+  title: 'Contorted Fashion Pose',
   ms: POSE_MS,
   pose(p, { e, k }) {
     const one = snapIn(e, P_ONE) * (1 - smoothstep(P_TWO - 40, P_TWO + 60, e));
@@ -528,7 +530,8 @@ function spiritAt(e: number): void {
  * its pieces thrown far and tumbling to rest. The figure sinks back into it,
  * and it blows on the tip of its pointing finger.
  */
-const spiritFlurry: SuperpowerDef = {
+const spiritFistFlurry: SuperpowerDef = {
+  title: 'Spirit Fist Flurry',
   ms: FLURRY_MS,
   pose(p, { e, k }) {
     const cool = bell(e, 100, 400, F_SINK, F_GONE);
@@ -738,7 +741,8 @@ const FREEZE_CAM = { zoom: 0.78, x: 40, y: -40 };
  * bottom with a squash and the pot lands right side up on its head. Stars. It totters home
  * with the plant still on.
  */
-const cliffhanger: SuperpowerDef = {
+const freezeFrameCliffhanger: SuperpowerDef = {
+  title: 'Freeze-Frame Cliffhanger',
   ms: CLIFF_MS,
   pose(p, { e, k }) {
     cliffBody(e, CLIFF);
@@ -932,7 +936,8 @@ const punchX = (e: number): number => lerp(PUNCH_X * smoothstep(N_WALK, N_RAISE 
  * the way to the horizon. The rain stops. It stands there with its fist out
  * in the sunshine, then sighs, disappointed, and plods home.
  */
-const plainPunch: SuperpowerDef = {
+const singlePlainPunch: SuperpowerDef = {
+  title: 'Single Plain Punch',
   ms: PUNCH_MS,
   pose(p, { e, k }) {
     const bored = bell(e, 100, 400, 7_100, 7_450);
@@ -1117,7 +1122,8 @@ const blankness = (e: number): number => smoothstep(O_RANT + 500, O_CLOSE, e) * 
  * letters, an ordinary word of assent. The rival deflates with a hiss,
  * shrinks and topples over backwards.
  */
-const okFace: SuperpowerDef = {
+const deflatingBlankFace: SuperpowerDef = {
+  title: 'Deflating Blank Face',
   ms: OK_MS,
   pose(p, { e, k }) {
     const listen = bell(e, O_IN, O_IN + 250, O_RANT + 400, O_RANT + 800);
@@ -1212,10 +1218,10 @@ const okFace: SuperpowerDef = {
 };
 
 export const SUPERPOWERS_14: Record<string, SuperpowerDef> = {
-  timeStop,
-  menacingPose,
-  spiritFlurry,
-  cliffhanger,
-  plainPunch,
-  okFace,
+  frozenTimeBladeVolley,
+  contortedFashionPose,
+  spiritFistFlurry,
+  freezeFrameCliffhanger,
+  singlePlainPunch,
+  deflatingBlankFace,
 };

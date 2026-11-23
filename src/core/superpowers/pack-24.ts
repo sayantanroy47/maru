@@ -195,7 +195,8 @@ const edMove: MoveFn = (r, move, f, ms) => {
  * pointed straight up at the sky, the other hand on its hip, a wink. It holds
  * it a beat too long, the finger trembles, and it lets out a puff.
  */
-const endingDance: SuperpowerDef = {
+const fiveCopyFinaleDance: SuperpowerDef = {
+  title: 'Five-Copy Finale Dance',
   ms: ED_MS,
   pose(p, { q, e, k }) {
     const ms = q * ED_MS;
@@ -390,7 +391,8 @@ const csMove: MoveFn = (r, move, f, ms) => {
  * with the pom-pom punched up and out, arm pumps swapping on every beat, a
  * spin with the pom-poms swinging round, a V, and the kick pose with a wink.
  */
-const clapStepDance: SuperpowerDef = {
+const pomPomCheerRoutine: SuperpowerDef = {
+  title: 'Pom-Pom Cheer Routine',
   ms: CS_MS,
   pose(p, { q, k }) {
     const ms = q * CS_MS;
@@ -548,7 +550,8 @@ const sfMove: MoveFn = (r, move, f, ms) => {
  * the ribbon off. It catches the ribbon and pops it back on, a little embarrassed.
  * The flicks leave soft smears, the way a traced, fluid move does.
  */
-const swayFlickDance: SuperpowerDef = {
+const idolRibbonDance: SuperpowerDef = {
+  title: 'Idol Ribbon Dance',
   ms: SF_MS,
   pose(p, { q, k }) {
     const ms = q * SF_MS;
@@ -687,7 +690,8 @@ const PM_SNOW: readonly SpriteKind[] = ['p24SnowA', 'p24SnowB', 'p24SnowC'];
  * and it is back, small, peeking out of a cardboard fruit box. The box drops
  * away and it pulls itself together.
  */
-const panicMelt: SuperpowerDef = {
+const panicMeltdown: SuperpowerDef = {
+  title: 'Panic Meltdown',
   ms: PM_MS,
   pose(p, { q, e, k }) {
     const ms = q * PM_MS;
@@ -832,7 +836,8 @@ const RP_DARK = 6_650;
  * down over its head and switches on, for no reason at all; it looks up at it,
  * puzzled; it goes off and away.
  */
-const rosePetals: SuperpowerDef = {
+const rosePetalWelcomeBow: SuperpowerDef = {
+  title: 'Rose Petal Welcome Bow',
   ms: RP_MS,
   pose(p, { q, e, k }) {
     const ms = q * RP_MS;
@@ -1022,7 +1027,8 @@ const TB_LAND = 6_900;
  * sweeps it off its feet; wings of light open behind it and it floats there in
  * bliss while flowers fall; at last it drifts back down, blissful and flushed.
  */
-const tasteBurst: SuperpowerDef = {
+const deliciousOmeletteBurst: SuperpowerDef = {
+  title: 'Delicious Omelette Burst',
   ms: TB_MS,
   pose(p, { q, e, k }) {
     const ms = q * TB_MS;
@@ -1195,7 +1201,8 @@ const pandaOf = (ms: number): number => (ms >= SS_SWAP && ms < SS_BACK ? 1 : 0);
  * a startled mark on it. A kettle tips over its head and pours hot water; a
  * puff, and it is itself again, steaming gently. Then it sneezes.
  */
-const splashSwap: SuperpowerDef = {
+const coldSplashSwap: SuperpowerDef = {
+  title: 'Cold Splash Swap',
   ms: SS_MS,
   pose(p, { q, e, k }) {
     const ms = q * SS_MS;
@@ -1341,4 +1348,4 @@ const splashSwap: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_24: Record<string, SuperpowerDef> = { endingDance, clapStepDance, swayFlickDance, panicMelt, rosePetals, tasteBurst, splashSwap };
+export const SUPERPOWERS_24: Record<string, SuperpowerDef> = { fiveCopyFinaleDance, pomPomCheerRoutine, idolRibbonDance, panicMeltdown, rosePetalWelcomeBow, deliciousOmeletteBurst, coldSplashSwap };

@@ -143,7 +143,8 @@ function countAt(ms: number): number {
  * and hanging. Then the power gives out: the rocks come down, bounce and
  * lie, it sags, spent, and the last one comes down on its head. 1%.
  */
-const percentBurst: SuperpowerDef = {
+const hundredPercentBurst: SuperpowerDef = {
+  title: 'Hundred Percent Burst',
   ms: BURST_MS,
   pose(p, { q, e, k }) {
     const ms = q * BURST_MS;
@@ -431,7 +432,8 @@ const windMs = (ms: number): number => (ms < HIT ? ms : ms < HIT + HOLD ? HIT : 
  * up as they wheel into a vortex, and it starts to rain. Back on it: its
  * fist has gone purple and sore, and it blows on it, eyes watering.
  */
-const windFist: SuperpowerDef = {
+const greenStormPunch: SuperpowerDef = {
+  title: 'Green Storm Punch',
   ms: FIST_MS,
   pose(p, { q, e, k }) {
     const ms = q * FIST_MS;
@@ -685,7 +687,8 @@ function halfBeats(ms: number): typeof HALF {
  * bursts out and swallows everything. Out of the steam it shivers, winds
  * up, and sneezes a puff of steam.
  */
-const halfIceFire: SuperpowerDef = {
+const frostAndFlameHalves: SuperpowerDef = {
+  title: 'Frost and Flame Halves',
   ms: HALF_MS,
   pose(p, { q, e, k }) {
     const ms = q * HALF_MS;
@@ -957,7 +960,8 @@ const LOG_LAND = SAW_DONE + 60 + 1_000 * (0.32 + Math.sqrt((2 * (GROUND - CUT_Y 
  * enthusiasm, chips spraying; the top goes over and thumps down. It jumps,
  * beams, gives one more rev for luck, and hops home as the saws wind down.
  */
-const cordRev: SuperpowerDef = {
+const pullCordSawCharge: SuperpowerDef = {
+  title: 'Pull-Cord Saw Charge',
   ms: CORD_MS,
   pose(p, { q, e, k }) {
     const ms = q * CORD_MS;
@@ -1181,7 +1185,8 @@ function rankBeats(ms: number): typeof RANK {
  * down. It gives a small nod. They sink back into the shadow, the pool
  * draws back under it, and the light comes back.
  */
-const shadowSoldiers: SuperpowerDef = {
+const shadowKnightArmy: SuperpowerDef = {
+  title: 'Shadow Knight Army',
   ms: RANK_MS,
   pose(p, { q, e, k }) {
     const ms = q * RANK_MS;
@@ -1335,7 +1340,8 @@ function winBeats(ms: number): typeof WIN {
  * its head, eyes glowing, and a little up-arrow and +1 float off. It looks
  * itself over for the difference, and gives a small, pleased hop.
  */
-const systemPanel: SuperpowerDef = {
+const levelUpChoicePanel: SuperpowerDef = {
+  title: 'Level-Up Choice Panel',
   ms: PANEL_MS,
   pose(p, { q, e, k }) {
     const ms = q * PANEL_MS;
@@ -1464,4 +1470,4 @@ const systemPanel: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_15: Record<string, SuperpowerDef> = { percentBurst, windFist, halfIceFire, cordRev, shadowSoldiers, systemPanel };
+export const SUPERPOWERS_15: Record<string, SuperpowerDef> = { hundredPercentBurst, greenStormPunch, frostAndFlameHalves, pullCordSawCharge, shadowKnightArmy, levelUpChoicePanel };

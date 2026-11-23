@@ -26,6 +26,7 @@ import {
 import type { Paint, SpriteKind } from './shapes';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
 import { tossAt, type Flight, type Toss } from './physics';
+import { idleCalm } from './life';
 
 /**
  * Turns the engine's state into a drawing, every frame. Framework-free: it
@@ -626,6 +627,8 @@ export class Animator {
     // A pastime that ran its course did something for it: a coffee wakes it up.
     const ended = this.flair.takePastimeEnd();
     if (ended) engine.send({ type: 'pastime_end', ...ended }, now);
+    // A pastime is due while it naps: it wakes itself up for it.
+    if (this.flair.takePastimeStir()) engine.stir(now);
     const tone = toneFor(view);
 
     // The animator's own symbols go after the flair's, in one list.
@@ -1328,14 +1331,14 @@ export class Animator {
     if (mode !== this.fidgetMode) {
       this.fidgetMode = mode;
       this.fidget = null;
-      this.nextFidgetAt = now + this.fidgetGap(mode, boredom) * 0.6;
+      this.nextFidgetAt = now + this.fidgetGap(mode, boredom, now - view.stateSince) * 0.6;
     }
     if (boredom > 0) p.lid = Math.max(p.lid, 0.22 * boredom);
     if (mode === 'none') return;
 
     if (this.fidget && now - this.fidget.since >= FIDGET_MS[this.fidget.kind]) {
       this.fidget = null;
-      this.nextFidgetAt = now + this.fidgetGap(mode, boredom);
+      this.nextFidgetAt = now + this.fidgetGap(mode, boredom, now - view.stateSince);
     }
     if (!this.fidget && now >= this.nextFidgetAt) {
       const pool = mode === 'idle' ? IDLE_FIDGETS : BORED_FIDGETS;
@@ -1474,9 +1477,10 @@ export class Animator {
     }
   }
 
-  private fidgetGap(mode: 'idle' | 'bored' | 'none', boredom: number): number {
+  private fidgetGap(mode: 'idle' | 'bored' | 'none', boredom: number, idleMs: number): number {
     const rate = Math.max(0.1, this.config.behavior.fidgets);
-    if (mode === 'idle') return (7_000 + this.random() * 11_000) / rate;
+    // Idle a long while, it settles down.
+    if (mode === 'idle') return ((7_000 + this.random() * 11_000) * idleCalm(idleMs)) / rate;
     // The more bored, the more often.
     return (lerp(16_000, 7_000, boredom) + this.random() * 6_000) / rate;
   }

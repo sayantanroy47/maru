@@ -69,7 +69,8 @@ const TIP_Y = STAFF_Y + 7.4 * Math.sin((STAFF_ROT * Math.PI) / 180) - 32.4 * Mat
  * climbs into the sky and cools to smoke. Then, every drop of magic spent, it
  * topples flat on its face, and says one small, satisfied word.
  */
-const bigBlastFlop: SuperpowerDef = {
+const onceADayFireBlast: SuperpowerDef = {
+  title: 'Once-a-Day Fire Blast',
   ms: BLAST_MS,
   pose(p, { q, e, k }) {
     const ms = q * BLAST_MS;
@@ -376,7 +377,8 @@ const SHARD: Flight = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
  * time darts aside; the pot smashes where it stood. It wipes its brow,
  * pleased with itself, and a second pot lands on its head.
  */
-const rewindRoll: SuperpowerDef = {
+const rewindReset: SuperpowerDef = {
+  title: 'Rewind Reset',
   ms: REW_MS,
   pose(p, { q, e, k }) {
     const ms = q * REW_MS;
@@ -655,7 +657,8 @@ const CATCH_MS = (() => {
  * a jolt and the rain falls. It steams, overheated and a little wobbly, and
  * opens the can.
  */
-const neonDash: SuperpowerDef = {
+const cyberReflexDash: SuperpowerDef = {
+  title: 'Cyber Reflex Dash',
   ms: DASH_MS,
   pose(p, { q, e, k }) {
     const ms = q * DASH_MS;
@@ -891,7 +894,8 @@ function kickHeight(ms: number): number {
  * knocked flying. The jets sputter; it drops back down beside the smoking
  * footprints and hops about on a burnt foot, still grinning.
  */
-const fireKick: SuperpowerDef = {
+const fireJetKick: SuperpowerDef = {
+  title: 'Fire Jet Kick',
   ms: KICK_MS,
   pose(p, { q, e, k }) {
     const ms = q * KICK_MS;
@@ -1172,7 +1176,8 @@ const BUNNY_GONE: readonly number[] = BUNNIES_X.map((bx) => {
  * along the shelf; then, cloth pulled down, it drinks tea from a cup held by
  * the rim from above.
  */
-const cleanFreak: SuperpowerDef = {
+const franticCleaningSweep: SuperpowerDef = {
+  title: 'Frantic Cleaning Sweep',
   ms: CLEAN_MS,
   pose(p, { q, e, k }) {
     const ms = q * CLEAN_MS;
@@ -1556,7 +1561,8 @@ function pitchHand(ms: number): void {
  * another. Steam rises off it; the fur goes; it pushes a pair of small round
  * glasses up its nose.
  */
-const beastPitch: SuperpowerDef = {
+const stoneScatterKick: SuperpowerDef = {
+  title: 'Stone-Scatter Kick',
   ms: PITCH_MS,
   pose(p, { q, e, k }) {
     const ms = q * PITCH_MS;
@@ -1811,4 +1817,4 @@ const beastPitch: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_17: Record<string, SuperpowerDef> = { bigBlastFlop, rewindRoll, neonDash, fireKick, cleanFreak, beastPitch };
+export const SUPERPOWERS_17: Record<string, SuperpowerDef> = { onceADayFireBlast, rewindReset, cyberReflexDash, fireJetKick, franticCleaningSweep, stoneScatterKick };

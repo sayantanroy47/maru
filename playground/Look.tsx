@@ -33,7 +33,7 @@ import { WORK_PROPS } from '../examples/props';
  *                                         of its length, and past 1 is the feeling after it
  *   #look?feeling=cry&at=150,500,900,1400 moments of a feeling, in ms after it starts
  *   #look?event=turn_done&at=200,600,1200 moments after any event with no fields
- *   #look?superpower=spikeBurst&at=0.1,0.3,0.5,0.7,0.9
+ *   #look?superpower=goldenTransformation&at=0.1,0.3,0.5,0.7,0.9
  *                                         moments of a superpower; `at` is the fraction of its length
  *
  * Extras: size=140, palette=mint, theme=light, mood=grumpy, wearing=cap, eyes=glow,

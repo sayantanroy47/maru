@@ -168,7 +168,8 @@ function windLean(e: number, most: number): number {
  * shut (everything still in the air drops), winds the beads back on, and
  * stands panting. A last leaf flutters down and settles on its head.
  */
-const palmVortex: SuperpowerDef = {
+const palmWindVortex: SuperpowerDef = {
+  title: 'Palm Wind Vortex',
   ms: VORTEX_MS,
   pose(p, { e, k }) {
     const look = bell(e, 150, 550, 2_000, 2_250);
@@ -489,7 +490,8 @@ function bowAt(e: number): void {
  * lowers the bow; a small pink shard of a jewel comes twinkling back across
  * from where the cloud was, and it catches it, pleased.
  */
-const pureArrow: SuperpowerDef = {
+const purifyingLightArrow: SuperpowerDef = {
+  title: 'Purifying Light Arrow',
   ms: ARROW_MS,
   pose(p, { e, k }) {
     const calm = bell(e, 0, 400, A_DRAW, A_DRAW + 300);
@@ -780,7 +782,8 @@ function boneAt(e: number, bodyX: number, bodyY: number): void {
  * skidding back right into the cat, who flattens. Then the cat hops up onto
  * the boomerang it is holding, and it slings the lot back over its shoulder.
  */
-const bigBoomerang: SuperpowerDef = {
+const giantBoneBoomerang: SuperpowerDef = {
+  title: 'Giant Bone Boomerang',
   ms: BOOM_MS,
   pose(p, { e, k }) {
     const haul = bell(e, B_HAUL, B_HAUL + 200, B_HAUL + 650, B_HAUL + 850);
@@ -1044,7 +1047,8 @@ function dragonAt(e: number, at: number): void {
  * crashes down. It sheathes the blade. Home again, it sits with a boxed lunch
  * and shouts that it is tasty after every bite, eyes as wide as ever.
  */
-const flameCharge: SuperpowerDef = {
+const flamingManeCharge: SuperpowerDef = {
+  title: 'Flaming Mane Charge',
   ms: CHARGE_MS,
   pose(p, { e, k }) {
     const stare = smoothstep(0, 500, e) * (1 - smoothstep(8_000, 8_450, e));
@@ -1333,7 +1337,8 @@ const turned = (x: number, y: number, rot: number, out: { x: number; y: number }
  * proud; shrinks small again, toddles back into the box and the door shuts. A
  * big hand comes down and pats the box, twice. Then out it pops, itself again.
  */
-const bambooKick: SuperpowerDef = {
+const bambooMouthedKick: SuperpowerDef = {
+  title: 'Bamboo-Mouthed Kick',
   ms: BOX_MS,
   pose(p, { e, k }) {
     const hopIn = bell(e, 50, 200, 450, 620);
@@ -1516,4 +1521,4 @@ const bambooKick: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_08: Record<string, SuperpowerDef> = { palmVortex, pureArrow, bigBoomerang, flameCharge, bambooKick };
+export const SUPERPOWERS_08: Record<string, SuperpowerDef> = { palmWindVortex, purifyingLightArrow, giantBoneBoomerang, flamingManeCharge, bambooMouthedKick };

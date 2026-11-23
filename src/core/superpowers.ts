@@ -22,6 +22,11 @@ export type { SuperKit, SuperpowerDef } from './superpower-kit';
 /** Every superpower's name, in the order the packs list them. */
 export const SUPERPOWER_NAMES: readonly string[] = Object.keys(SUPERPOWERS);
 
+/** What people see for a superpower: its plain-English title. An unknown id gives itself back. */
+export function superpowerTitle(id: string): string {
+  return SUPERPOWERS[id]?.title ?? id;
+}
+
 /**
  * The zoom to draw a superpower's camera at on an avatar `size` pixels wide,
  * when the moves were framed for one `stage` pixels wide (see

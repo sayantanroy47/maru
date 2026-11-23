@@ -205,7 +205,8 @@ const LAY = new Float64Array(40);
  * and slumps to the ground. The spray rains down, a few drops land on its
  * head, and it shakes itself dry like a puppy.
  */
-const waveSlash: SuperpowerDef = {
+const waveCrestBladeSlash: SuperpowerDef = {
+  title: 'Wave-Crest Blade Slash',
   ms: WS_MS,
   pose(p, { q, e, k }) {
     const set = smoothstep(ws(0.3), ws(0.9), q) * (1 - smoothstep(ws(6.5), ws(7.0), q));
@@ -535,7 +536,8 @@ function postTop(q: number, x0: number): typeof POST_FALL {
  * the blade and slides it home, click. A beat later the post behind it falls
  * in two. The bubble pops, it wakes, looks round, and has no idea.
  */
-const thunderDash: SuperpowerDef = {
+const sleepwalkLightningDash: SuperpowerDef = {
+  title: 'Sleepwalk Lightning Dash',
   ms: TD_MS,
   pose(p, { q, e, k }) {
     const doze = smoothstep(0, td(0.35), q);
@@ -837,7 +839,8 @@ const danceAt = (q: number): number => {
  * of steam, and when the circle closes a sun blazes up behind. The ring burns
  * and falls as embers; it drops to the ground, overheated, steaming.
  */
-const sunDance: SuperpowerDef = {
+const flamingCircleSweep: SuperpowerDef = {
+  title: 'Flaming Circle Sweep',
   ms: SD_MS,
   pose(p, { q, e, k }) {
     const memory = bell(q, 0, sd(0.3), SD_IGNITE - sd(0.1), SD_IGNITE);
@@ -1130,7 +1133,8 @@ function boarBounce(q: number): typeof BOUNCE {
  * to land on its bottom, dizzy, the mask knocked crooked, stars circling. It
  * squares up for another go, and its legs give way.
  */
-const boarCharge: SuperpowerDef = {
+const twinBladeTuskCharge: SuperpowerDef = {
+  title: 'Twin-Blade Tusk Charge',
   ms: BC_MS,
   pose(p, { q, e, k }) {
     const landed = bell(q, BC_LAND - bc(0.02), BC_LAND + bc(0.04), BC_LAND + bc(0.1), BC_LAND + bc(0.3));
@@ -1363,4 +1367,4 @@ const boarCharge: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_03: Record<string, SuperpowerDef> = { waveSlash, thunderDash, sunDance, boarCharge };
+export const SUPERPOWERS_03: Record<string, SuperpowerDef> = { waveCrestBladeSlash, sleepwalkLightningDash, flamingCircleSweep, twinBladeTuskCharge };

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { DEFAULT_CONFIG, Maru, PALETTES, SUPERPOWERS, SUPERPOWER_NAMES, useAvatarEngine, type PaletteName } from '../src';
+import { DEFAULT_CONFIG, Maru, PALETTES, SUPERPOWERS, SUPERPOWER_NAMES, superpowerTitle, useAvatarEngine, type PaletteName } from '../src';
 
 const SIZES = [32, 40, 44, 60, 96, 140] as const;
 /** What the moves can be framed for: 0 is exactly as written. */
@@ -80,7 +80,7 @@ export function Superpowers() {
           />
         </div>
         <div className="super-now" aria-live="polite">
-          {playing ?? (queue !== null ? '…' : 'idle')}
+          {playing ? superpowerTitle(playing) : queue !== null ? '…' : 'idle'}
         </div>
       </div>
 
@@ -131,8 +131,8 @@ export function Superpowers() {
 
       <div className="super-grid">
         {SUPERPOWER_NAMES.map((name) => (
-          <button key={name} type="button" aria-pressed={playing === name} onClick={() => play(name)}>
-            {name}
+          <button key={name} type="button" title={name} aria-pressed={playing === name} onClick={() => play(name)}>
+            {superpowerTitle(name)}
           </button>
         ))}
       </div>

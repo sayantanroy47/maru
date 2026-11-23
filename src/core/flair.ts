@@ -12,7 +12,7 @@ import {
   wide,
   type Targets,
 } from './expressions';
-import { dayPart } from './life';
+import { dayPart, idleCalm } from './life';
 import { Pastimes } from './pastimes';
 import { Superpowers } from './superpowers';
 import { emitKind, fitProp, isBuiltInProp, type PropDef, type PropHold, type PropPoint, type PropShape } from './props';
@@ -160,7 +160,7 @@ const arcPath = (arc: { d: string }): string => arc.d;
 /** How often the aura's flames are redrawn. Faster than this the eye sees no difference. */
 const FLAME_MS = 33;
 /** What the mouth's path is while it is shut and not drawn. */
-const MOUTH_SHUT = 'M-2.2 11.6A2.2 0.01 0 0 1 2.2 11.6A2.2 0.01 0 0 1 -2.2 11.6Z';
+const MOUTH_SHUT = 'M-2.2 11.6C-2.2 11.59 2.2 11.59 2.2 11.6C2.2 11.61 -2.2 11.61 -2.2 11.6Z';
 /** How long it gathers energy before the transformation bursts. */
 const POWER_CHARGE_MS = 950;
 /** How much of the aura is left while the mode is on but nothing is happening. */
@@ -226,6 +226,7 @@ export class Flair {
 
   private readonly mouthOpen = new Spring(0, 300, 24);
   private readonly mouthWide = new Spring(0, 260, 24);
+  private readonly mouthTilt = new Spring(0, 220, 22);
   private readonly feetOut = new Spring(0, 320, 24);
   private readonly glyph = new Spring(0, 320, 26);
   private glyphKind: SpriteKind = 'eyeStar';
@@ -291,6 +292,11 @@ export class Flair {
   /** A pastime that has just run to its end, once. */
   takePastimeEnd(): { name: PastimeName; good: boolean; greeting: boolean } | null {
     return this.pastimes.takeEnded();
+  }
+
+  /** Whether a pastime that is due wants it woken from its nap. */
+  takePastimeStir(): boolean {
+    return this.pastimes.takeStir();
   }
 
   /** Which way that pastime is turning out. */
@@ -834,7 +840,7 @@ export class Flair {
     if (behavior.life && !still && view.reaction === null && !this.pastimes.active && now >= this.nextLifeAt) {
       const awake = view.state === 'idle' || view.state === 'watching';
       const { spirits, stress } = view.life;
-      this.nextLifeAt = now + 6_000 + this.host.random() * 8_000;
+      this.nextLifeAt = now + (6_000 + this.host.random() * 8_000) * (awake ? idleCalm(now - view.stateSince) : 1);
       if (awake && stress > 0.6 && manga) {
         // A shaky breath.
         this.host.spawn({ ...FREE, kind: 'puff', born: now, life: 800, x: body.x + 6, y: body.y + 12, vx: 10, vy: 2, scale0: 0.4, scale1: 1 });
@@ -1161,6 +1167,7 @@ export class Flair {
     // ── a mouth, only when it has something to say with it ────────────────
     let open = 0;
     let grin = 0;
+    let tilt = 0;
     if (look.mouth && !still) {
       const burst = now - this.powerBurstSince;
       if (burst >= 0 && burst < 900) {
@@ -1168,7 +1175,7 @@ export class Flair {
         open = 1;
         grin = 0.6;
       } else if (feeling !== null) {
-        [open, grin] = feelingMouth(feeling, now, actElapsed);
+        [open, grin, tilt = 0] = feelingMouth(feeling, now, actElapsed);
       } else if (view.reaction === 'celebrate' && elapsed > CELEBRATE.crouch) {
         open = 0.85;
         grin = 1;
@@ -1190,7 +1197,7 @@ export class Flair {
         // Talking: the mouth moves only while text is really arriving.
         open = (0.18 + 0.5 * Math.abs(Math.sin(now / 70))) * view.energy;
       } else if (play.mouth) {
-        [open, grin] = play.mouth;
+        [open, grin, tilt = 0] = play.mouth;
       } else if (ctx.fidget?.kind === 'yawn') {
         open = Math.sin(Math.PI * ctx.fidget.q);
       } else if (ctx.fidget?.kind === 'whistle') {
@@ -1199,12 +1206,15 @@ export class Flair {
     }
     this.mouthOpen.target = open;
     this.mouthWide.target = grin;
+    // A smirk lifts the corner on the side it is looking towards.
+    this.mouthTilt.target = tilt * (body.eyeShiftX < -0.3 ? -1 : 1);
     const mouthOpen = clamp(step(this.mouthOpen), 0, 1.1);
     const mouthWide = clamp(step(this.mouthWide), 0, 1);
+    const mouthTilt = clamp(step(this.mouthTilt), -1, 1);
     const mouthShown = clamp(mouthOpen * 4, 0, 1);
     const mouth = {
       // Shut, it is not drawn at all, so there is no path worth building.
-      d: mouthShown <= 0 ? MOUTH_SHUT : mouthPath(body.eyeShiftX * 0.8, look.eyeY + look.eyeHeight / 2 + 4.6 + body.eyeShiftY * 0.6, mouthOpen, mouthWide),
+      d: mouthShown <= 0 ? MOUTH_SHUT : mouthPath(body.eyeShiftX * 0.8, look.eyeY + look.eyeHeight / 2 + 4.6 + body.eyeShiftY * 0.6, mouthOpen, mouthWide, mouthTilt),
       opacity: mouthShown,
     };
 
@@ -1290,7 +1300,7 @@ export class Flair {
       !this.supers.active &&
       now >= this.nextStrollAt
     ) {
-      this.nextStrollAt = now + (16_000 + this.host.random() * 28_000) / behavior.roam;
+      this.nextStrollAt = now + ((16_000 + this.host.random() * 28_000) * idleCalm(now - view.stateSince)) / behavior.roam;
       stroll = (this.host.random() < 0.5 ? -1 : 1) * (50 + this.host.random() * 110);
     }
 
@@ -1517,7 +1527,11 @@ export class Flair {
         x: body.x + x + (job?.wx ?? 0),
         y: body.y + y + (job?.wy ?? 0),
         scale: out,
-        rot: 0,
+        // Fingers point away from the middle of the body; the left hand is
+        // mirrored so both thumbs are on the inside. From the springs, not the
+        // wobble, so the hand turns smoothly.
+        sx: hand.side,
+        rot: (Math.atan2(x, -(y - 2)) * 180) / Math.PI,
         opacity: clamp(out * 2.5, 0, 1),
       });
     });
@@ -2649,13 +2663,14 @@ const FREE = {
 const n2 = (value: number): string => (Math.round(value * 100) / 100).toString();
 
 /** How the mouth is held for each feeling: how far open, and how much of a grin. */
-function feelingMouth(emotion: Emotion, now: number, e: number): [number, number] {
+function feelingMouth(emotion: Emotion, now: number, e: number): [number, number] | [number, number, number] {
   switch (emotion) {
     case 'relieved':
       // Blowing the breath out, then a small easy smile.
       return e < 1_050 ? [0.15 + 0.4 * smoothstep(300, 450, e), 0] : [0.22, 0.9];
     case 'smug':
-      return [0.2, 1];
+      // A one-sided smirk.
+      return [0.34, 0.8, 1];
     case 'curious':
       return [0.2, 0];
     case 'bored':
@@ -2663,9 +2678,11 @@ function feelingMouth(emotion: Emotion, now: number, e: number): [number, number
     case 'awe':
       return [0.55 + 0.05 * Math.sin(now / 300), 0];
     case 'disgust':
-      return [0.3, 0.55];
+      // Curled down on one side.
+      return [0.3, 0.55, -0.7];
     case 'mischief':
-      return e < 620 ? [0.06, 0.6] : [0.55 + 0.1 * Math.sin(now / 75), 1];
+      // A sly half-smile, then the snicker breaks out of one side of it.
+      return e < 620 ? [0.12, 0.7, 1] : [0.55 + 0.1 * Math.sin(now / 75), 1, 0.55];
     case 'grateful':
       return [0.28, 1];
     case 'excited':
@@ -3057,16 +3074,28 @@ function feelingReach(emotion: Emotion, at: number, still: boolean, reach: Reach
 /**
  * A small mouth. One shape throughout: round when surprised or yawning, and
  * as it turns into a grin the top flattens while the bottom deepens, so it
- * morphs from one to the other with no jump.
+ * morphs from one to the other with no jump. `tilt` (-1..1) makes it
+ * lopsided: one corner lifts and reaches out, the other drops and tucks in,
+ * and the bottom deepens on the lifted side, which is what reads as a smirk.
  */
-function mouthPath(cx: number, cy: number, open: number, grin: number): string {
+function mouthPath(cx: number, cy: number, open: number, grin: number, tilt = 0): string {
   const rx = 2.2 + 3.2 * grin;
   const ry = Math.max(0.01, (0.5 + 3.4 * (1 - grin * 0.3)) * open);
   const top = Math.max(0.01, ry * (1 - grin));
   const bottom = ry * (1 + 0.7 * grin);
+  // Corners: the lifted one (on the +x side for positive tilt) rises and moves out.
+  const lift = tilt * (1.1 + 0.9 * grin);
+  const lx = cx - rx * (1 - 0.22 * tilt);
+  const rxp = cx + rx * (1 + 0.22 * tilt);
+  const ly = cy + lift;
+  const ry2 = cy - lift;
+  // A half-ellipse as one cubic: control points 4/3 of the height out.
+  const k = 4 / 3;
+  const bl = bottom * (1 - 0.35 * tilt);
+  const br = bottom * (1 + 0.35 * tilt);
   return (
-    `M${n2(cx - rx)} ${n2(cy)}A${n2(rx)} ${n2(top)} 0 0 1 ${n2(cx + rx)} ${n2(cy)}` +
-    `A${n2(rx)} ${n2(bottom)} 0 0 1 ${n2(cx - rx)} ${n2(cy)}Z`
+    `M${n2(lx)} ${n2(ly)}C${n2(lx)} ${n2(ly - top * k)} ${n2(rxp)} ${n2(ry2 - top * k)} ${n2(rxp)} ${n2(ry2)}` +
+    `C${n2(rxp)} ${n2(ry2 + br * k)} ${n2(lx)} ${n2(ly + bl * k)} ${n2(lx)} ${n2(ly)}Z`
   );
 }
 

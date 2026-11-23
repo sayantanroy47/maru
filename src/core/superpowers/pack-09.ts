@@ -268,7 +268,8 @@ function rideCamera(kit: SuperKit, q: number): void {
  * somersaults off on to the ground; the cloud zips away into the sky and is a
  * twinkle; it waves after it, a little dizzy.
  */
-const cloudRide: SuperpowerDef = {
+const goldenCloudRide: SuperpowerDef = {
+  title: 'Golden Cloud Ride',
   ms: RIDE_MS,
   pose(p, { q, e, k }) {
     ride(q);
@@ -610,7 +611,8 @@ function craterCamera(kit: SuperKit, q: number): void {
  * crater, curled up exactly so, sooty, twitching, groaning. At last it sits
  * up, dazed, coughs a puff of smoke, stars round its head.
  */
-const craterPose: SuperpowerDef = {
+const sproutBurstCrater: SuperpowerDef = {
+  title: 'Sprout-Burst Crater',
   ms: CRATER_MS,
   pose(p, { q, e, k }) {
     const proud = craterProud(q);
@@ -894,7 +896,8 @@ function volleyCamera(kit: SuperKit, q: number): void {
  * the wind takes the smoke away: not a scratch, a glint, silence. Cut back:
  * its face falls, and it goes pale.
  */
-const energyBarrage: SuperpowerDef = {
+const goldenBlastVolley: SuperpowerDef = {
+  title: 'Golden Blast Volley',
   ms: VOLLEY_MS,
   pose(p, { q, e, k }) {
     const stance = volleyStance(q);
@@ -1211,7 +1214,8 @@ function squadCamera(kit: SuperKit, q: number): void {
  * dominoes, leaving the last one standing alone, looking round, until it goes
  * over too.
  */
-const squadPose: SuperpowerDef = {
+const fourCloneSquadPose: SuperpowerDef = {
+  title: 'Four-Clone Squad Pose',
   ms: SQUAD_MS,
   pose(p, { q, e, k }) {
     const main = squadMain(q);
@@ -1499,7 +1503,8 @@ function sealCamera(kit: SuperKit, q: number): void {
  * it on, slaps a paper seal across it, and sags against it, spent. The lid
  * rattles once; it hops up and sits on it, arms folded, and then hops home.
  */
-const jarSeal: SuperpowerDef = {
+const cloudSealingWhirlwind: SuperpowerDef = {
+  title: 'Cloud-Sealing Whirlwind',
   ms: SEAL_MS,
   pose(p, { q, e, k }) {
     const set = sealSet(q);
@@ -1859,7 +1864,8 @@ function redCamera(kit: SuperKit, q: number): void {
  * bursts. The aura gutters out in steam; then everything aches at once, and
  * it shuffles home stiff as a board, creaking at every step.
  */
-const redMultiplier: SuperpowerDef = {
+const crimsonPowerUpRush: SuperpowerDef = {
+  title: 'Crimson Power-Up Rush',
   ms: RED_MS,
   pose(p, { q, e, k }) {
     const gather = redGather(q);
@@ -2089,4 +2095,4 @@ const redMultiplier: SuperpowerDef = {
     };
   },
 };
-export const SUPERPOWERS_09: Record<string, SuperpowerDef> = { cloudRide, craterPose, energyBarrage, squadPose, jarSeal, redMultiplier };
+export const SUPERPOWERS_09: Record<string, SuperpowerDef> = { goldenCloudRide, sproutBurstCrater, goldenBlastVolley, fourCloneSquadPose, cloudSealingWhirlwind, crimsonPowerUpRush };

@@ -37,6 +37,7 @@ export type FineBehavior = Pick<
   | 'saccades'
   | 'roam'
   | 'boredAfterMs'
+  | 'pastimeWakeMs'
   | 'superpowerStage'
   | 'needsFirstWaveMs'
   | 'needsRepeatFromMs'
@@ -135,7 +136,7 @@ export const DEFAULT_SETTINGS: AvatarSettings = {
   reducedMotion: 'auto',
   followPointer: true,
   touchable: true,
-  sleepAfterMin: 1.5,
+  sleepAfterMin: 30,
   fine: { colors: {}, look: {}, behavior: {}, emotes: {} },
   align: 0.08,
 };
@@ -325,8 +326,12 @@ export const FINE_CONTROLS: readonly FineControl[] = [
   }),
 
   // Timing.
-  range('timing', 'settings', 'sleepAfterMin', 'Falls asleep after', [0.5, 30, 0.5], { unit: 'min', hint: 'Of nothing happening at all' }),
+  range('timing', 'settings', 'sleepAfterMin', 'Falls asleep after', [1, 120, 1], { unit: 'min', hint: 'Of nobody about and nothing happening' }),
   range('timing', 'behavior', 'boredAfterMs', 'Gets bored after', [0.5, 10, 0.5], { ...MINUTES, hint: 'Of the agent being busy with nothing arriving' }),
+  range('timing', 'behavior', 'pastimeWakeMs', 'Wakes for pastimes', [0, 240, 15], {
+    ...MINUTES,
+    hint: 'For this long after anyone was about; 0 never',
+  }),
   range('timing', 'behavior', 'needsFirstWaveMs', 'First wave', [5, 120, 5], { ...SECONDS, hint: 'After it starts needing you' }),
   range('timing', 'behavior', 'needsRepeatFromMs', 'Waves again from', [10, 300, 10], SECONDS),
   range('timing', 'behavior', 'needsRepeatEveryMs', 'Then every', [4, 60, 1], SECONDS),
@@ -452,7 +457,7 @@ export function sanitizeSettings(value: unknown): AvatarSettings {
     reducedMotion: oneOf(from.reducedMotion, REDUCED, d.reducedMotion),
     followPointer: flag(from.followPointer, d.followPointer),
     touchable: flag(from.touchable, d.touchable),
-    sleepAfterMin: within(from.sleepAfterMin, 0.5, 30, d.sleepAfterMin),
+    sleepAfterMin: within(from.sleepAfterMin, 1, 120, d.sleepAfterMin),
     fine: sanitizeFine(from.fine),
     align: within(from.align, 0, 1, d.align),
   };

@@ -73,7 +73,8 @@ const spatT = (q: number): number => ((q - SLAM_AT) * GATE_MS) / 1000;
  * the door slams in a white flash, it bounces on the floor; dazed, a last
  * glyph pops out of its ear as the white fades.
  */
-const gateOpen: SuperpowerDef = {
+const knowledgeGateOpening: SuperpowerDef = {
+  title: 'Knowledge Gate Opening',
   ms: GATE_MS,
   pose(p, { q, e, k }) {
     const lost = bell(q, 0, 0.03, 0.12, 0.15);
@@ -351,7 +352,8 @@ function shellHand(kit: SuperKit, x: number, y: number, hard: boolean, rot = 0):
  * its shoulder. Then an itch it cannot get at through the shell: claws
  * clicking. It gives up, the shell flakes away, and it scratches at last.
  */
-const carbonShield: SuperpowerDef = {
+const hexagonShieldWall: SuperpowerDef = {
+  title: 'Hexagon Shield Wall',
   ms: SHELL_MS,
   pose(p, { q, e, k }) {
     const cocky = bell(q, 0, 0.05, 0.76, 0.8);
@@ -601,7 +603,8 @@ const meekOf = (q: number): number => bell(q, MEEK_FROM, 0.66, 0.85, MEEK_TO);
  * dents pop out. Good as new: it flexes again, gleaming, and a bolt drops off
  * and bounces away. It glances left in alarm.
  */
-const wrenchBonk: SuperpowerDef = {
+const wrenchBonkScolding: SuperpowerDef = {
+  title: 'Wrench Bonk Scolding',
   ms: WRENCH_MS,
   pose(p, { q, e, k }) {
     const proud = bell(q, 0.02, 0.06, 0.24, 0.27);
@@ -858,7 +861,8 @@ const TOPPLE_AT = 0.6;
  * It blows on its claws, sniffs, then shakes out its stinging hand, and
  * bounds back home over the rubble.
  */
-const clawArcs: SuperpowerDef = {
+const clawedCrescentLeap: SuperpowerDef = {
+  title: 'Clawed Crescent Leap',
   ms: CLAW_MS,
   pose(p, { q, e, k }) {
     leapAt(q);
@@ -1117,7 +1121,8 @@ function poofCloud(kit: SuperKit, at: number, x: number, y: number, big: number)
  * still but for the tail, which twitches; a bead of sweat; the leaf slips
  * off. Pop: itself again, sheepish, scratching its head.
  */
-const leafTrick: SuperpowerDef = {
+const leafTransformationTrick: SuperpowerDef = {
+  title: 'Leaf Transformation Trick',
   ms: LEAF_MS,
   pose(p, { q, e, k }) {
     const watch = bell(q, 0, 0.02, 0.05, 0.06);
@@ -1367,7 +1372,8 @@ function whipHand(q: number, e: number): void {
  * the boulder slides down along the cut and crashes to the ground. A blade of
  * cut grass drifts down onto its head; it does not deign to notice.
  */
-const lightWhip: SuperpowerDef = {
+const lightWhipLash: SuperpowerDef = {
+  title: 'Light Whip Lash',
   ms: WHIP_MS,
   pose(p, { q, e, k }) {
     const cold = bell(q, 0, 0.04, 0.66, 0.7);
@@ -1527,4 +1533,4 @@ const lightWhip: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_26: Record<string, SuperpowerDef> = { gateOpen, carbonShield, wrenchBonk, clawArcs, leafTrick, lightWhip };
+export const SUPERPOWERS_26: Record<string, SuperpowerDef> = { knowledgeGateOpening, hexagonShieldWall, wrenchBonkScolding, clawedCrescentLeap, leafTransformationTrick, lightWhipLash };

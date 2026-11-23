@@ -60,7 +60,8 @@ const fright = (q: number): number => {
  * Then it all boils away into steam, and when the steam clears it is standing
  * there alone, a wisp of steam rising off its own head. It smiles, sheepish.
  */
-const wallPeek: SuperpowerDef = {
+const giantOverTheWall: SuperpowerDef = {
+  title: 'Giant Over the Wall',
   ms: 8_500,
   pose(p, { q, e, k }) {
     const calm = bell(q, 0, 0.02, 0.09, WP_STRIKE);
@@ -342,7 +343,8 @@ const spinTurns = (q: number): number => 3.5 * smoothstep(GS_AT, GS_BACK, q);
  * again, a swing home, and it lands light, cool and half-lidded; then it
  * wobbles, dizzy from all that spinning.
  */
-const gearSwing: SuperpowerDef = {
+const grapplingGearSwing: SuperpowerDef = {
+  title: 'Grappling Gear Swing',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const ready = bell(q, 0, 0.04, GS_FIRE, GS_GO);
@@ -557,7 +559,8 @@ const FALL_TOSS = { x: PILLAR_X, y: 26 - PILLAR_H, vx: 60, vy: -80, gravity: 520
  * hands, very pleased; the fist creaks, cracks, topples off and lands with a
  * thud. It smiles, sheepish, and the stone sinks back into the ground.
  */
-const clapSpark: SuperpowerDef = {
+const clapGroundSpikes: SuperpowerDef = {
+  title: 'Clap Ground Spikes',
   ms: 7_400,
   pose(p, { q, e, k }) {
     const breath = bell(q, 0.01, 0.03, 0.08, 0.1);
@@ -790,7 +793,8 @@ const wickRun = (q: number): number => smoothstep(SF_SNAP + 0.006, SF_BOOM, q);
  * grey cloud has drifted over; it raises the glove again, a raindrop lands
  * on it, and the snap is nothing but a damp fizzle. It droops.
  */
-const snapFlare: SuperpowerDef = {
+const fingerSnapFireBlast: SuperpowerDef = {
+  title: 'Finger-Snap Fire Blast',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const cool = bell(q, 0.02, 0.07, 0.6, 0.66);
@@ -1009,7 +1013,8 @@ function gripAt(q: number, e: number): void {
  * which bursts apart. The weight of the blade drags it a step on; it shrinks
  * back to the old blade, which it rests on its shoulder: unimpressed.
  */
-const windScar: SuperpowerDef = {
+const awakenedFangBlade: SuperpowerDef = {
+  title: 'Awakened Fang Blade',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const hold = bell(q, 0, 0.03, 0.05, 0.07);
@@ -1275,7 +1280,8 @@ const deeper = (q: number): number => smoothstep((SC_HITS[0] as number) - 0.006,
  * deeper still. A twitch of an ear. It peels itself up, ears still flat,
  * grumbling, and dusts itself off.
  */
-const sitCommand: SuperpowerDef = {
+const commandWordSlam: SuperpowerDef = {
+  title: 'Command Word Slam',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const smug = bell(q, 0.02, 0.06, SC_WORD, SC_WORD + 0.015);
@@ -1428,4 +1434,4 @@ const sitCommand: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_04: Record<string, SuperpowerDef> = { wallPeek, gearSwing, clapSpark, snapFlare, windScar, sitCommand };
+export const SUPERPOWERS_04: Record<string, SuperpowerDef> = { giantOverTheWall, grapplingGearSwing, clapGroundSpikes, fingerSnapFireBlast, awakenedFangBlade, commandWordSlam };

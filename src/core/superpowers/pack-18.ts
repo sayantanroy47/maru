@@ -84,7 +84,8 @@ const bikeCamX = (ms: number): number => clamp(riderX(ms) + 34, 40, 330);
  * behind it. A close look: the cool, level stare. Then the foot turns out to
  * be rather hot.
  */
-const bikeSlide: SuperpowerDef = {
+const nightMotorbikeSlide: SuperpowerDef = {
+  title: 'Night Motorbike Slide',
   ms: BIKE_MS,
   pose(p, { q, e, k }) {
     const ms = q * BIKE_MS;
@@ -350,7 +351,8 @@ function fistAt(ms: number, e: number): typeof FIST | null {
  * for a while. The fist comes back, wrist first and rather sheepish, steering
  * by little puffs, and clicks home.
  */
-const rocketFist: SuperpowerDef = {
+const rocketFistPunch: SuperpowerDef = {
+  title: 'Rocket Fist Punch',
   ms: FIST_MS,
   pose(p, { q, e, k }) {
     const ms = q * FIST_MS;
@@ -555,7 +557,8 @@ function jetAt(ms: number): typeof JET {
  * until three far-off drones vanish in a string of bursts. The smoke drifts
  * back over it, and it coughs.
  */
-const jetFold: SuperpowerDef = {
+const jetFoldTransformation: SuperpowerDef = {
+  title: 'Jet Fold Transformation',
   ms: JET_MS,
   pose(p, { q, e, k }) {
     const ms = q * JET_MS;
@@ -816,7 +819,8 @@ function holdAt(ms: number): typeof HOLD {
  * slides off and falls. The blade goes out; the hilt goes back; its eyes
  * switch off, and its head lets off steam.
  */
-const lightBlade: SuperpowerDef = {
+const mechAwakeningLightBlade: SuperpowerDef = {
+  title: 'Mech Awakening Light Blade',
   ms: BLADE_MS,
   pose(p, { q, e, k }) {
     const ms = q * BLADE_MS;
@@ -1003,7 +1007,8 @@ const plainX = (ms: number): number => -LANE * Math.cos(Math.PI * 2 * clamp((ms 
  * a red rush and afterimages behind it, a number called at each lap. The
  * plain one gets back puffed out and sits down. The red one is already there.
  */
-const redThrice: SuperpowerDef = {
+const tripleSpeedDash: SuperpowerDef = {
+  title: 'Triple Speed Dash',
   ms: RED_MS,
   pose(p, { q, e, k }) {
     const ms = q * RED_MS;
@@ -1118,7 +1123,8 @@ const GLINTS = [2_100, 3_500, 4_550] as const;
  * glasses alone, blank with light. A tiny smirk shows at the edge of its
  * hands. Then the lights come up.
  */
-const steepledHands: SuperpowerDef = {
+const steepledHandsAtDesk: SuperpowerDef = {
+  title: 'Steepled Hands at Desk',
   ms: DESK_MS,
   pose(p, { q, e, k }) {
     const ms = q * DESK_MS;
@@ -1186,4 +1192,4 @@ const steepledHands: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_18: Record<string, SuperpowerDef> = { bikeSlide, rocketFist, jetFold, lightBlade, redThrice, steepledHands };
+export const SUPERPOWERS_18: Record<string, SuperpowerDef> = { nightMotorbikeSlide, rocketFistPunch, jetFoldTransformation, mechAwakeningLightBlade, tripleSpeedDash, steepledHandsAtDesk };

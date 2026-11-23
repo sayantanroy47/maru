@@ -61,7 +61,7 @@ const TRIALS: readonly { label: string; hint: string; start: AvatarEvent[]; afte
   { label: 'Done', hint: 'A turn finished', start: [{ type: 'message_sent' }, { type: 'turn_done' }] },
   { label: 'Fail', hint: 'A turn failed', start: [{ type: 'message_sent' }, { type: 'turn_failed' }] },
   { label: 'Needs you', hint: 'Waiting for your approval', start: [{ type: 'needs_input', reason: 'approval' }], after: [3_600, [{ type: 'input_resolved' }]] },
-  { label: 'Sleep', hint: 'Nothing has happened for a while', start: [{ type: 'sleep' }], after: [4_000, [{ type: 'user_active' }]] },
+  { label: 'Sleep', hint: 'Nothing has happened for a while', start: [{ type: 'sleep' }], after: [4_000, [{ type: 'wake' }]] },
 ];
 
 /**

@@ -151,7 +151,8 @@ function berserkTall(ms: number, e: number): number {
  * light goes out of its eyes; it blinks, finds itself on a rock, and hops
  * sheepishly home.
  */
-const berserkLunge: SuperpowerDef = {
+const restrainedBeastPounce: SuperpowerDef = {
+  title: 'Restrained Beast Pounce',
   ms: BERSERK_MS,
   pose(p, { q, e, k }) {
     const ms = q * BERSERK_MS;
@@ -473,7 +474,8 @@ const STONE = { x: 0, y: 0, turn: 0 };
  * off and thumps to the ground. It knocks on the empty air to check: tock,
  * tock; and the third time the barrier bonks it back.
  */
-const hexBarrier: SuperpowerDef = {
+const octagonBarrierBlock: SuperpowerDef = {
+  title: 'Octagon Barrier Block',
   ms: BARRIER_MS,
   pose(p, { q, e, k }) {
     const ms = q * BARRIER_MS;
@@ -683,7 +685,8 @@ function speaker(ms: number): number {
  * to each, bewildered, sweating; then it understands, blushes, smiles, and
  * says thank you, and the whole ring claps on as the sky fades.
  */
-const applauseRing: SuperpowerDef = {
+const applauseRingEnding: SuperpowerDef = {
+  title: 'Applause Ring Ending',
   ms: APPLAUSE_MS,
   pose(p, { q, e, k }) {
     const ms = q * APPLAUSE_MS;
@@ -844,7 +847,8 @@ function drillSize(ms: number): number {
  * size. It rides the drill straight up, and the point tears a hole through the
  * clouds; a twinkle in the sky. Then it falls back down, flat, shades flying.
  */
-const skyDrill: SuperpowerDef = {
+const skyPiercingDrill: SuperpowerDef = {
+  title: 'Sky-Piercing Drill',
   ms: DRILL_MS,
   pose(p, { q, e, k }) {
     const ms = q * DRILL_MS;
@@ -1053,7 +1057,8 @@ function riseAt(ms: number): number {
  * long, heroic moment. Then the wind drops, the cape flops, and in the
  * silence it glances back at it.
  */
-const armsFoldedRise: SuperpowerDef = {
+const armsFoldedRisingPose: SuperpowerDef = {
+  title: 'Arms-Folded Rising Pose',
   ms: RISE_MS,
   pose(p, { q, e, k }) {
     const ms = q * RISE_MS;
@@ -1249,7 +1254,8 @@ function lockJolt(ms: number, rise: number, hold: number, fall: number): number 
  * the sky, against a blaze of light, and the blade gleams. Then the parts fall
  * off one by one, clattering, and it hops out of the boots.
  */
-const dockCombine: SuperpowerDef = {
+const threeMachineCombine: SuperpowerDef = {
+  title: 'Three-Machine Combine',
   ms: DOCK_MS,
   pose(p, { q, e, k }) {
     const ms = q * DOCK_MS;
@@ -1456,7 +1462,8 @@ const FLIGHT = { x: 0, y: 0, hx: 0, hy: -1 };
  * pleased with itself. The jets cough, sputter and cut out; it hangs there a
  * moment, looks down, and drops.
  */
-const jetHover: SuperpowerDef = {
+const rocketBootHover: SuperpowerDef = {
+  title: 'Rocket Boot Hover',
   ms: JET_MS,
   pose(p, { q, e, k }) {
     const ms = q * JET_MS;
@@ -1601,11 +1608,11 @@ const jetHover: SuperpowerDef = {
 };
 
 export const SUPERPOWERS_19: Record<string, SuperpowerDef> = {
-  berserkLunge,
-  hexBarrier,
-  applauseRing,
-  skyDrill,
-  armsFoldedRise,
-  dockCombine,
-  jetHover,
+  restrainedBeastPounce,
+  octagonBarrierBlock,
+  applauseRingEnding,
+  skyPiercingDrill,
+  armsFoldedRisingPose,
+  threeMachineCombine,
+  rocketBootHover,
 };

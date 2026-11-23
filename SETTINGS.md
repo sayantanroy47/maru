@@ -63,7 +63,7 @@ A rebuilt panel must produce the same object. Reuse these functions from `maru-b
 | `reducedMotion` | string | `auto`, `on`, `off` | `auto` | prop `reducedMotion`: `'auto'`, `true`, `false` |
 | `followPointer` | boolean | | `true` | prop `trackCursor` |
 | `touchable` | boolean | | `true` | prop `interactive` |
-| `sleepAfterMin` | number, minutes | 0.5 to 30 | `1.5` | engine option `sleepAfterMs`, through `settingsToEngineOptions` |
+| `sleepAfterMin` | number, minutes | 1 to 120 | `30` | engine option `sleepAfterMs`, through `settingsToEngineOptions` |
 | `fine` | object | see section 5 | all four maps empty | `colors`, `look`, `behavior`, `behavior.emotes` |
 | `align` | number | 0 to 1 | `0.08` | `perch.align`. Not a control: saved from `perch.onAlignChange` when the avatar is dragged |
 
@@ -251,8 +251,9 @@ Beside the group's heading: "Every other dial", or "Reset {n} changed" as a link
 
 | Control | Key | Kind | Range | Shows by default | Becomes |
 |---|---|---|---|---|---|
-| Falls asleep after | `sleepAfterMin` | slider | 0.5 to 30, step 0.5 (min) | 1.5 | engine option `sleepAfterMs` (× 60 000) |
+| Falls asleep after | `sleepAfterMin` | slider | 1 to 120, step 1 (min) | 30 | engine option `sleepAfterMs` (× 60 000) |
 | Gets bored after | `fine.behavior.boredAfterMs` | slider | 0.5 to 10, step 0.5 (min) | 2 | `behavior.boredAfterMs` (× 60 000) |
+| Wakes for pastimes | `fine.behavior.pastimeWakeMs` | slider | 0 to 240, step 15 (min) | 60 | `behavior.pastimeWakeMs` (× 60 000); 0 never wakes for one |
 | First wave | `fine.behavior.needsFirstWaveMs` | slider | 5 to 120, step 5 (s) | 20 | `behavior.needsFirstWaveMs` (× 1 000) |
 | Waves again from | `fine.behavior.needsRepeatFromMs` | slider | 10 to 300, step 10 (s) | 60 | `behavior.needsRepeatFromMs` (× 1 000) |
 | Then every | `fine.behavior.needsRepeatEveryMs` | slider | 4 to 60, step 1 (s) | 12 | `behavior.needsRepeatEveryMs` (× 1 000) |

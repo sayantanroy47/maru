@@ -169,7 +169,8 @@ function swapView(ms: number): typeof VIEW {
  * feint: nothing moves. It checks. Relief. No glow anywhere: only the swap and
  * the smack of palms.
  */
-const clapSwap: SuperpowerDef = {
+const clapPositionSwap: SuperpowerDef = {
+  title: 'Clap Position Swap',
   ms: SWAP_MS,
   pose(p, { q, k }) {
     const b = swapBeats(q);
@@ -407,7 +408,8 @@ function rabbitView(ms: number): typeof VIEW {
  * watches the whole lot sink back into the shadow. Walking home, it finds one
  * last rabbit sitting on its head, which hops off into the dark.
  */
-const rabbitFlood: SuperpowerDef = {
+const shadowRabbitFlood: SuperpowerDef = {
+  title: 'Shadow Rabbit Flood',
   ms: RABBIT_MS,
   pose(p, { q, e, k }) {
     const b = rabbitBeats(q);
@@ -667,7 +669,8 @@ function nailView(ms: number): typeof VIEW {
  * on the hammer; behind it the boulder splits and the top half crashes down.
  * Proud. The straw doll, toppled by the crash, lies flat; a sweat drop.
  */
-const nailHammer: SuperpowerDef = {
+const hammerAndNailBarrage: SuperpowerDef = {
+  title: 'Hammer-and-Nail Barrage',
   ms: NAIL_MS,
   pose(p, { q, e, k }) {
     const b = nailBeats(q);
@@ -982,7 +985,8 @@ function inkView(ms: number): typeof VIEW {
  * cackles at it. Its own hand slaps that cheek, hard. It rubs it, teary, and
  * sighs.
  */
-const inkMarks: SuperpowerDef = {
+const inkMarkedTransformation: SuperpowerDef = {
+  title: 'Ink-Marked Transformation',
   ms: INK_MS,
   pose(p, { q, e, k }) {
     const b = inkBeats(q);
@@ -1266,7 +1270,8 @@ function maskView(ms: number, n: number): typeof VIEW {
  * blade up out of it with a snap, then a long saw; grinning, it flicks the
  * next one, and out pops a little spoon. Sheepish, it folds it all away.
  */
-const quickDisguise: SuperpowerDef = {
+const rapidFaceSwap: SuperpowerDef = {
+  title: 'Rapid Face Swap',
   ms: MASK_MS,
   pose(p, { q, e, k }) {
     const b = maskBeats(q);
@@ -1498,7 +1503,8 @@ function chopView(ms: number): typeof VIEW {
  * ashtray beside it with a clink; and goes back to its noodles, glasses
  * fogging up in the steam.
  */
-const chopstickCatch: SuperpowerDef = {
+const chopstickBulletCatch: SuperpowerDef = {
+  title: 'Chopstick Bullet Catch',
   ms: CHOP_MS,
   pose(p, { q, e, k }) {
     const b = chopBeats(q);
@@ -1654,4 +1660,4 @@ const chopstickCatch: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_25: Record<string, SuperpowerDef> = { clapSwap, rabbitFlood, nailHammer, inkMarks, quickDisguise, chopstickCatch };
+export const SUPERPOWERS_25: Record<string, SuperpowerDef> = { clapPositionSwap, shadowRabbitFlood, hammerAndNailBarrage, inkMarkedTransformation, rapidFaceSwap, chopstickBulletCatch };

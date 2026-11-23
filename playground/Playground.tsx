@@ -7,6 +7,7 @@ import {
   PASTIMES,
   PASTIME_VERSIONS,
   SUPERPOWER_NAMES,
+  superpowerTitle,
   PALETTES,
   PERSONALITIES,
   WEARABLES,
@@ -396,6 +397,10 @@ export function Playground() {
                 getCaretPoint={caretPoint}
                 onSideChat={() => setSideChat(true)}
                 onOpenMenu={setMenu}
+                actions={[
+                  // A choice of the host's own in the right-click menu.
+                  { id: 'break', label: 'Take a break', onSelect: () => engine.send({ type: 'pastime' }) },
+                ]}
               />
             )}
             {sideChat && (
@@ -522,8 +527,8 @@ export function Playground() {
           <Group title="Superpowers: right-click or Alt+click it, or pick one">
             <button onClick={() => send({ type: 'superpower' })}>Surprise me</button>
             {SUPERPOWER_NAMES.map((name) => (
-              <button key={name} onClick={() => send({ type: 'superpower', name })}>
-                {name}
+              <button key={name} title={name} onClick={() => send({ type: 'superpower', name })}>
+                {superpowerTitle(name)}
               </button>
             ))}
           </Group>

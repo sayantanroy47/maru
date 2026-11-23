@@ -170,7 +170,7 @@ describe('superpowers', () => {
 });
 
 describe('a superpower made longer', () => {
-  const def = { ms: 8_000, scriptMs: 5_000, quick: [[0.4, 0.5]] as const, pose: () => {}, stage: () => null };
+  const def = { title: 'Test Move', ms: 8_000, scriptMs: 5_000, quick: [[0.4, 0.5]] as const, pose: () => {}, stage: () => null };
 
   it('runs through all its beats, start to finish, never backwards', () => {
     expect(beatsAt(def, 0)).toBe(0);
@@ -282,11 +282,11 @@ describe('every superpower', () => {
 
   it('can direct the camera: pull back, shake, and hand the view back afterwards', () => {
     const s = setup({ superpowers: true, fidgets: 0 });
-    s.engine.send({ type: 'superpower', name: 'spikeBurst' });
+    s.engine.send({ type: 'superpower', name: 'goldenTransformation' });
     let widest = 1;
     let closest = 1;
     let moved = 0;
-    s.run(SUPERPOWERS.spikeBurst!.ms, (frame) => {
+    s.run(SUPERPOWERS.goldenTransformation!.ms, (frame) => {
       if (!frame.camera) return;
       widest = Math.min(widest, frame.camera.zoom);
       closest = Math.max(closest, frame.camera.zoom);

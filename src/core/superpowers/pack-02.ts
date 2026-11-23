@@ -107,7 +107,8 @@ function kickAt(t: number, peak: number): number {
   return s * Math.exp(1 - s);
 }
 
-const twinOrbs: SuperpowerDef = {
+const twinOrbMerge: SuperpowerDef = {
+  title: 'Twin Orb Merge',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const b = orbBeats(q);
@@ -392,7 +393,8 @@ function voidBeats(q: number): typeof VOID {
   return VOID;
 }
 
-const domainOpen: SuperpowerDef = {
+const voidRealmShatter: SuperpowerDef = {
+  title: 'Void Realm Shatter',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const b = voidBeats(q);
@@ -613,7 +615,8 @@ function sparkBeats(q: number): typeof SPARK {
   return SPARK;
 }
 
-const blackSpark: SuperpowerDef = {
+const darkLightningPunches: SuperpowerDef = {
+  title: 'Dark Lightning Punches',
   ms: SPARK_MS,
   pose(p, { q, e, k }) {
     const b = sparkBeats(q);
@@ -858,7 +861,8 @@ function slimX(q: number): number {
   return q < 0.425 ? lerp(0, SLUMP_X, smoothstep(0.015, CRASH, q)) : dashX(q);
 }
 
-const slimDown: SuperpowerDef = {
+const leanFormDash: SuperpowerDef = {
+  title: 'Lean Form Dash',
   ms: SLIM_MS,
   pose(p, { q, e, k }) {
     const b = slimBeats(q);
@@ -1178,7 +1182,8 @@ const GUN_FALL = { x: MUZZLE.x + 10, y: MUZZLE.y, vx: 40, vy: -80, gravity: 620,
 const SWEET_DROP = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
 const SWEET_FALL = { x: MEET_AT.x, y: MEET_AT.y, vx: -30, vy: -60, gravity: 520, floor: COUNTER_TOP - 3, bounce: 0.5, grip: 0.8, spin: -400 };
 
-const shopFight: SuperpowerDef = {
+const shopCounterShowdown: SuperpowerDef = {
+  title: 'Shop Counter Showdown',
   ms: SHOP_MS,
   pose(p, { q, e, k }) {
     const b = shopBeats(q);
@@ -1361,4 +1366,4 @@ const shopFight: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_02: Record<string, SuperpowerDef> = { twinOrbs, domainOpen, blackSpark, slimDown, shopFight };
+export const SUPERPOWERS_02: Record<string, SuperpowerDef> = { twinOrbMerge, voidRealmShatter, darkLightningPunches, leanFormDash, shopCounterShowdown };

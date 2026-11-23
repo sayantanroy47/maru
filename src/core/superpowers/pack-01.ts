@@ -82,7 +82,8 @@ function cbBeats(q: number): void {
  * rock gives way and the head runs on out of sight. The beam thins and is
  * gone; the palms smoke, and it blows on them.
  */
-const cuppedBeam: SuperpowerDef = {
+const chargedPalmBeam: SuperpowerDef = {
+  title: 'Charged Palm Beam',
   ms: CB_MS,
   pose(p, { q, e, k }) {
     cbBeats(q);
@@ -372,7 +373,8 @@ function orbAt(q: number): void {
  * and a dome of light swells where it lands; the shock races back across the
  * ground and shoves the thrower. It is left spent, and sits down with a sigh.
  */
-const gatherSphere: SuperpowerDef = {
+const gatheredEnergySphere: SuperpowerDef = {
+  title: 'Gathered Energy Sphere',
   ms: GS_MS,
   pose(p, { q, e, k }) {
     gsBeats(q);
@@ -694,7 +696,8 @@ function mirrored(kit: SuperKit, kind: SpriteKind, scale: number, size: number):
  * fingertips in an arch. Perfectly symmetric, and dead serious. A flash
  * swallows both, and one stands there, a size bigger, very pleased with itself.
  */
-const fusionDance: SuperpowerDef = {
+const mirrorStepMerge: SuperpowerDef = {
+  title: 'Mirror-Step Merge',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const take = danceTake(q);
@@ -881,7 +884,8 @@ const blinkHome = (q: number): number => (q < BLINK_OUT[0] || q >= BLINK_IN[3] ?
  * time. Then it lowers its hand, opens its eyes, and checks both ways to see
  * where it has been.
  */
-const blinkAway: SuperpowerDef = {
+const twoFingerTeleport: SuperpowerDef = {
+  title: 'Two-Finger Teleport',
   ms: 7_000,
   pose(p, { q, e, k }) {
     const focus = blinkFocus(q);
@@ -1021,7 +1025,8 @@ const meterValue = (read: number): number => Math.floor(4 + 10 ** (5.05 * read *
  * and it bursts with a pop and a puff of smoke, leaving soot on its face and
  * a dazed blink.
  */
-const powerReadout: SuperpowerDef = {
+const powerLevelReadout: SuperpowerDef = {
+  title: 'Power Level Readout',
   ms: 8_000,
   pose(p, { q, e, k }) {
     const smug = meterSmug(q);
@@ -1176,4 +1181,4 @@ const powerReadout: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_01: Record<string, SuperpowerDef> = { cuppedBeam, gatherSphere, fusionDance, blinkAway, powerReadout };
+export const SUPERPOWERS_01: Record<string, SuperpowerDef> = { chargedPalmBeam, gatheredEnergySphere, mirrorStepMerge, twoFingerTeleport, powerLevelReadout };

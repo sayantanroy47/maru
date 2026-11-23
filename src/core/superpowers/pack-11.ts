@@ -131,7 +131,8 @@ function ssCamera(kit: SuperKit, e: number): void {
  * and over, to crash down far off. Its own eyes go round and round, and it
  * staggers home.
  */
-const spinSphere: SuperpowerDef = {
+const cloneBuiltWindSphere: SuperpowerDef = {
+  title: 'Clone-Built Wind Sphere',
   ms: SS_MS,
   pose(p, { e, k }) {
     const hop = Math.sin(Math.PI * span(e, 0, 450));
@@ -405,7 +406,8 @@ function scHop(e: number): number {
  * along the crowd one after another, until it stands alone in the smoke,
  * pleased with itself.
  */
-const shadowCopies: SuperpowerDef = {
+const crowdOfCopies: SuperpowerDef = {
+  title: 'Crowd of Copies',
   ms: SC_MS,
   pose(p, { e, k }) {
     const seal = bell(e, 300, 600, SC_BURST + 80, SC_BURST + 300);
@@ -633,7 +635,8 @@ function lpCamera(kit: SuperKit, e: number): void {
  * lightning fizzles; its hand tingles, it shakes it out, a wisp of smoke
  * comes off it, and it walks home.
  */
-const lightningPalm: SuperpowerDef = {
+const handHeldLightningRush: SuperpowerDef = {
+  title: 'Hand-Held Lightning Rush',
   ms: LP_MS,
   pose(p, { e, k }) {
     const hop = Math.sin(Math.PI * span(e, 0, LP_CROUCH));
@@ -889,7 +892,8 @@ function lsCamera(kit: SuperKit, e: number): void {
  * go? Pull back: it is standing far off to the right, arms folded, smug. The
  * log goes in a puff and it strolls back.
  */
-const logSwap: SuperpowerDef = {
+const logStandInSwap: SuperpowerDef = {
+  title: 'Log Stand-In Swap',
   ms: LS_MS,
   pose(p, { e, k }) {
     const idle = smoothstep(0, 300, e) * (1 - smoothstep(LS_GLINT, LS_GLINT + 100, e));
@@ -1055,7 +1059,8 @@ function arCamera(kit: SuperKit, e: number): void {
  * it comes tearing in from the left, skids to a stop in the same pose, and
  * holds it, deadly serious, before standing up.
  */
-const armsBackRun: SuperpowerDef = {
+const armsBackSprint: SuperpowerDef = {
+  title: 'Arms-Back Sprint',
   ms: AR_MS,
   pose(p, { e, k }) {
     const rock = bell(e, AR_LEAN - 100, AR_LEAN + 150, AR_LEAN + 250, AR_LEAN + 450);
@@ -1232,7 +1237,8 @@ function seCamera(kit: SuperKit, e: number): void {
  * the same breath. The rival gapes. The red fades, and it rubs its aching
  * eyes.
  */
-const spinEyes: SuperpowerDef = {
+const mirrorSightEyes: SuperpowerDef = {
+  title: 'Mirror-Sight Eyes',
   ms: SE_MS,
   pose(p, { e, k }) {
     const turn = smoothstep(0, 400, e) * (1 - smoothstep(SE_RUB - 200, SE_RUB, e));
@@ -1361,4 +1367,4 @@ const spinEyes: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_11: Record<string, SuperpowerDef> = { spinSphere, shadowCopies, lightningPalm, logSwap, armsBackRun, spinEyes };
+export const SUPERPOWERS_11: Record<string, SuperpowerDef> = { cloneBuiltWindSphere, crowdOfCopies, handHeldLightningRush, logStandInSwap, armsBackSprint, mirrorSightEyes };

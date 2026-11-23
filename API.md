@@ -31,7 +31,7 @@ import { createAvatarEngine, describeSnapshot, guessToolKind } from 'maru-buddy/
 - [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
 - [Tools and props](#tools-and-props): `defineTools`, `ToolLook`, `ToolTableOptions`, `ToolTable`, `defineProps`, `PropDef`, `PropShape`, `PropPoint`, `PropHold`, `PropMotion`, `PropEmit`, `PropPaint`, `PropRegistry`, `BUILT_IN_PROPS`, `BuiltInProp`, `isBuiltInProp`, `MAX_PROP_SHAPES`, `DEFAULT_PROP_SIZE`, `checkProp`, `fitProp`, `PropFit`
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `pastimeFeelings`
-- [Superpowers](#superpowers): `SuperpowerDef`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `stageZoom`
+- [Superpowers](#superpowers): `SuperpowerDef`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
 - [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`
 - [World and ledges](#world-and-ledges): `World`, `Ledge`, `WorldMode`, `WorldOptions`, `WorldFrame`
@@ -99,7 +99,9 @@ Only `engine` is required. The defaults below are the values the component uses 
 | `interactive` | `boolean` | `true` | Poke, pet, drag and flick. |
 | `getCaretPoint` | `() => { x: number; y: number } \| null` | none | Viewport coordinates of the text caret, so the avatar can watch typing. |
 | `onSideChat` | `() => void` | none | Called on double-click, or on Enter when focused. |
-| `onOpenMenu` | `(position: { x: number; y: number }) => void` | none | Called on right-click, or on the context-menu key when focused. |
+| `onOpenMenu` | `(position: { x: number; y: number }) => void` | none | Your own menu. With the action menu on it is the menu's last item, "More…"; with `actionMenu={false}`, it is called on right-click or on the context-menu key when focused. |
+| `actionMenu` | `boolean` | `true` | A right-click, the context-menu key or Shift+F10 opens a small text-only bubble just above its head: "Open side chat" (with `onSideChat`), "Play a superpower" (while those are on), your `actions`, and "More…" (with `onOpenMenu`). With only one item, a right-click does that one. Colours: `--maru-menu-bg`, `-fg`, `-muted`, `-border`, `-hover`, `-focus`. |
+| `actions` | `readonly MaruAction[] \| ((builtIn: readonly MaruAction[]) => readonly MaruAction[])` | none | Choices of your own for the menu, each `{ id, label, onSelect, disabled? }`. A list goes after the built-in ones and before "More…"; a function gets the built-in ones and returns the whole menu (at most twelve). |
 | `label` | `string` | `'Maru'` | The name used in the accessible label. |
 | `styleNonce` | `string` | none | A nonce for the stylesheet the avatar injects. Needed only if the Content Security Policy does not allow inline styles. |
 | `className` | `string` | none | Class name added to the root element. |
@@ -273,6 +275,10 @@ The engine rejects these, and reports each through `onInvalid`:
 - `pastime` or `pastime_end` with a `name` not in `PASTIMES`, a `mood` not in `PASTIME_MOODS`, or a `feeling` that is neither in `EMOTIONS` nor `'none'`; `pastime_end` also needs a `name`;
 - `life` without a `set` object.
 
+#### `stir(at?)`
+
+Wakes it from a nap of its own accord. The animator calls this when a pastime is due while it sleeps from inactivity (see `behavior.pastimeWakeMs`); a host has no need to. It is not activity: `lastActivityAt` stays where it was, so it dozes off again on the usual timer. Ignored unless it is asleep from inactivity, and never overrides a `sleep` request.
+
 #### `tick(at?)`
 
 Advances everything that changes with time: reactions expire, held states release, finished tools leave, and it falls asleep. Call it regularly. The React component does so on every frame. It does nothing while an event is being handled.
@@ -344,7 +350,7 @@ interface EngineOptions {
 |---|---|---|
 | `now` | `performance.now()`, else `Date.now()` | The clock, in milliseconds. Pass a fake clock in tests. |
 | `wallClock` | `() => new Date()` | The time of day, for morning and night. |
-| `sleepAfterMs` | `90000` | Dozes off after this long with no user or agent activity. When tired it sleeps sooner. |
+| `sleepAfterMs` | `1800000` | Dozes off after this long with no user or agent activity (a finished pastime also keeps it up), looking drowsy for the last minute. When tired it sleeps sooner. Asleep, an agent event, typing, `wake` (the pointer over it) or a pastime coming due wakes it; a pointer moving elsewhere (`user_active`) does not. |
 | `watchMs` | `1500` | Keeps looking at the composer this long after the last keystroke. |
 | `minHoldMs` | `300` | A state must be shown at least this long before a calmer one replaces it. |
 | `minToolMs` | `450` | A tool's electron stays at least this long, so short calls are still seen. |
@@ -434,7 +440,8 @@ The union of every event the engine accepts: 36 variants, listed in the table be
 | `type` | Payload | Meaning |
 |---|---|---|
 | `user_typing` | none | A keystroke in the composer. |
-| `user_active` | none | Any other sign that the user is present, such as pointer movement or focus. |
+| `user_active` | none | Any other sign that the user is present, such as pointer movement or focus. Keeps it awake and counts as someone about, but does not wake it once asleep. |
+| `wake` | none | Wakes it gently. The component sends it when the pointer comes over the avatar. |
 | `message_sent` | none | The user submitted a message. Starts a turn. |
 | `thinking_start` | none | Reasoning has begun. Starts a turn. |
 | `thinking_end` | none | Reasoning has ended. |
@@ -458,7 +465,7 @@ The union of every event the engine accepts: 36 variants, listed in the table be
 | `online` | none | The network is back. |
 | `celebrate` | none | A real success worth marking, such as tests passing or a pull request merging. |
 | `express` | `emotion: Emotion`, `ms?: number` | Acts out a feeling now, whatever the agent is doing. `ms` is clamped to 200 to 10000. Without it, the feeling's own length from [`EMOTION_MS`](#emotion_ms) is used. |
-| `pastime` | `name?`, `version?`, `mood?`, `feeling?` | Plays a pastime now. It acts only while the avatar is idle and awake. Any part left out is picked at random. |
+| `pastime` | `name?`, `version?`, `mood?`, `feeling?` | Plays a pastime now, waking it if it is asleep. It acts only while the avatar is idle. Any part left out is picked at random. |
 | `superpower` | `name?: string` | Performs a superpower now: the one named, or one at random. Does nothing unless `behavior.superpowers` is on. |
 | `pastime_end` | `name: PastimeName`, `good?: boolean`, `greeting?: boolean` | A pastime ran to its end. The component sends this itself. `greeting: true` marks the day's hello as done. |
 | `life` | `set: Partial<AvatarLife>` | Sets the inner life directly, to restore a saved one or to try things out. Fields left out are kept. |
@@ -786,6 +793,7 @@ interface AvatarBehavior {
   roam: number;
   powerUp: boolean;
   boredAfterMs: number;
+  pastimeWakeMs: number;
   needsFirstWaveMs: number;
   needsRepeatFromMs: number;
   needsRepeatEveryMs: number;
@@ -818,11 +826,12 @@ How the avatar moves and what it reacts to.
 | `roam` | `number` | `1` | How much it strolls along its ledge when idle. 0 stays put. Needs a perch. |
 | `powerUp` | `boolean` | `true` | Shows the power-up transformation on `power_up`. Off ignores those events. |
 | `boredAfterMs` | `number` | `120000` | How long a quiet stretch must be before boredom starts to show. It is complete at three times this value. |
+| `pastimeWakeMs` | `number` | `3600000` | When a pastime is due while it naps from inactivity, it wakes itself up for it (`AvatarEngine.stir`) and dozes off again, for this long after the last real activity. `0` never wakes for one. |
 | `needsFirstWaveMs` | `number` | `20000` | When blocked on the user: the delay before the first wave. |
 | `needsRepeatFromMs` | `number` | `60000` | When blocked on the user: the delay before waves start repeating. |
 | `needsRepeatEveryMs` | `number` | `12000` | When blocked on the user: the gap between repeated waves. |
 | `emotes` | [`AvatarEmotes`](#avataremotes) | all `true` | Which little symbols it may show. |
-| `pastimes` | `boolean` | `true` | Does small things for itself now and then, while idle and awake or waiting on quiet work. |
+| `pastimes` | `boolean` | `true` | Does small things for itself now and then, while idle (waking from a nap for one, see `pastimeWakeMs`) or waiting on quiet work. |
 | `pastimeEveryMs` | `number` | `900000` | The shortest wait between two pastimes: 15 minutes by default. |
 | `pastimeJitterMs` | `number` | `300000` | Up to this much more, at random, on top of `pastimeEveryMs`: 5 minutes by default. |
 | `pastimeKinds` | `Record<PastimeName, boolean>` | all `true` | Which pastimes may be picked. |
@@ -1110,7 +1119,7 @@ The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. The other 
 ```ts
 type FineBehavior = Pick<AvatarBehavior,
   'bounce' | 'snap' | 'fidgets' | 'boredom' | 'blinkRate' | 'hover' | 'saccades' | 'roam'
-  | 'boredAfterMs' | 'superpowerStage' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
+  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
 ```
 
 The parts of [`AvatarBehavior`](#avatarbehavior) that fine tuning can change. The rest are set by the top-level settings, such as `motion`, `attention` and the pastime switches.
@@ -1778,6 +1787,7 @@ Imported from `maru-buddy/core`. A superpower is a short, spectacular move, abou
 
 ```ts
 interface SuperpowerDef {
+  title: string;
   ms: number;
   scriptMs?: number;
   quick?: readonly (readonly [number, number])[];
@@ -1790,6 +1800,7 @@ A superpower. It is written like a pastime: `pose` shapes the face and body each
 
 | Field | Description |
 |---|---|
+| `title` | What people see: a short plain-English name, two to four words, Title Case. Shown by [`superpowerTitle`](#superpowertitle). |
 | `ms` | How long it takes, start to finish. Six to eight seconds suits most. |
 | `scriptMs` | The length its beats were written for, when `ms` has since been made longer. The move then plays to `ms`, and `q` still runs 0 to 1 through the beats as written. Used only with `scriptMs`. |
 | `quick` | Stretches of the beats, each `[from, to]` in `q`, that keep the speed they were written at however long `ms` is: an impact, a dash, a snap. They must be in order and must not overlap. Used only with `scriptMs`. |
@@ -1845,6 +1856,14 @@ const SUPERPOWER_NAMES: readonly string[];
 ```
 
 The keys of [`SUPERPOWERS`](#superpowers-1), in the order the packs list them.
+
+### `superpowerTitle`
+
+```ts
+function superpowerTitle(id: string): string
+```
+
+What people see for a superpower: its `title`, such as "Golden Transformation" for `goldenTransformation`. An id that is not a superpower gives itself back.
 
 ### `stageZoom`
 

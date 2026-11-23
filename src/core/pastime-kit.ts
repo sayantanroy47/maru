@@ -25,8 +25,12 @@ export interface PastimeVersion {
 }
 
 export interface PastimeStage {
-  /** Mouth: how open (0..1) and how wide a grin (0..1), or null to leave it alone. */
-  mouth: [number, number] | null;
+  /**
+   * Mouth: how open (0..1), how wide a grin (0..1) and, optionally, how
+   * lopsided (-1..1, positive lifts the corner on the side it is looking
+   * towards: a smirk), or null to leave it alone.
+   */
+  mouth: [number, number] | [number, number, number] | null;
   /** Something to wear on its head for the moment. */
   head: SpriteKind | null;
 }

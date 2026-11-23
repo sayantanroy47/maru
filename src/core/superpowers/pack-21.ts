@@ -123,7 +123,8 @@ function goldCamera(kit: SuperKit, e: number): void {
  * spills through, bouncing and rolling across the floor. It fades away, and
  * the gold lying there crumbles into dirt. A small bow to where it stood.
  */
-const goldNugget: SuperpowerDef = {
+const goldOfferingRefusal: SuperpowerDef = {
+  title: 'Gold Offering Refusal',
   ms: GOLD_MS,
   pose(p, { e, k }) {
     const notice = bell(e, 500, 900, 1_900, 2_100);
@@ -337,7 +338,8 @@ function broomCamera(kit: SuperKit, e: number): void {
  * too steep and too fast: a thump, a bounce, a roll; the broom skids off and
  * the cat lands on its head.
  */
-const broomFly: SuperpowerDef = {
+const broomFlightRide: SuperpowerDef = {
+  title: 'Broom Flight Ride',
   ms: BROOM_MS,
   pose(p, { e, k }) {
     broomAt(e);
@@ -617,7 +619,8 @@ function walkCamera(kit: SuperKit, e: number): void {
  * sits down with a thump, the heap sinks away, and one last sooty cough puffs
  * out over its face.
  */
-const walkingLegs: SuperpowerDef = {
+const walkingIronFortress: SuperpowerDef = {
+  title: 'Walking Iron Fortress',
   ms: WALK_MS,
   pose(p, { e, k }) {
     const legs = legsOut(e);
@@ -865,7 +868,8 @@ function waveCamera(kit: SuperKit, e: number): void {
  * the fish dives from under it and it drops into the sea with a splash, and
  * comes up on its ledge soaked as the storm clears, shaking itself dry.
  */
-const waveRun: SuperpowerDef = {
+const waveRidingRun: SuperpowerDef = {
+  title: 'Wave-Riding Run',
   ms: WAVE_MS,
   pose(p, { e, k }) {
     runAt(e);
@@ -1053,7 +1057,8 @@ function giantCamera(kit: SuperKit, e: number, g: number): void {
  * every avatar bursts out of it and flies home, and it shrinks back in three
  * pops, left a little scrambled, pixels circling its head.
  */
-const pixelGiant: SuperpowerDef = {
+const digitalPixelGiant: SuperpowerDef = {
+  title: 'Digital Pixel Giant',
   ms: GIANT_MS,
   pose(p, { e, k }) {
     const glitch = bell(e, 100, 300, 1_300, 1_600);
@@ -1308,7 +1313,8 @@ function driftCamera(kit: SuperKit, e: number): void {
  * handbrake goes on with a clunk and the water slops over the side. A puff,
  * and it is itself again, dripping, beside a little puddle.
  */
-const cupDrift: SuperpowerDef = {
+const fullCupMountainDrift: SuperpowerDef = {
+  title: 'Full-Cup Mountain Drift',
   ms: DRIFT_MS,
   pose(p, { e, k }) {
     const crouch = bell(e, 0, 250, 380, 480);
@@ -1438,4 +1444,4 @@ const DRIFT_POOFS: readonly (readonly [string, number])[] = [
   ['poofOut', POOF_OUT],
 ];
 
-export const SUPERPOWERS_21: Record<string, SuperpowerDef> = { goldNugget, broomFly, walkingLegs, waveRun, pixelGiant, cupDrift };
+export const SUPERPOWERS_21: Record<string, SuperpowerDef> = { goldOfferingRefusal, broomFlightRide, walkingIronFortress, waveRidingRun, digitalPixelGiant, fullCupMountainDrift };

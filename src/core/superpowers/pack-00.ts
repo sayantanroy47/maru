@@ -23,7 +23,8 @@ import type { SuperpowerDef } from '../superpower-kit';
  * then it throws its head back and roars, and stands transformed: upright
  * golden spikes, a blaze of golden aura, lightning crawling over it.
  */
-const spikeBurst: SuperpowerDef = {
+const goldenTransformation: SuperpowerDef = {
+  title: 'Golden Transformation',
   // Written at 4.6 s and since made longer: the strain and the blaze take their time, the burst does not.
   ms: 7_200,
   scriptMs: 4_600,
@@ -132,4 +133,4 @@ const spikeBurst: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_00: Record<string, SuperpowerDef> = { spikeBurst };
+export const SUPERPOWERS_00: Record<string, SuperpowerDef> = { goldenTransformation };

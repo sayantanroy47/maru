@@ -80,7 +80,8 @@ function dbCamera(kit: SuperKit): void {
  * roars a while and cuts out. A neat round hole, glowing and smoking. It
  * blows the smoke off its fingertips.
  */
-const drillBeam: SuperpowerDef = {
+const spiralDrillBeam: SuperpowerDef = {
+  title: 'Spiral Drill Beam',
   ms: DB_MS,
   pose(p, { q, e, k }) {
     const plant = dbPlant(q);
@@ -355,7 +356,8 @@ function dsCamera(kit: SuperKit): void {
  * of the rock slides along the cut, tips and crashes down beside the stump.
  * It shakes out its stinging palm.
  */
-const discSaw: SuperpowerDef = {
+const spinningDiscThrow: SuperpowerDef = {
+  title: 'Spinning Disc Throw',
   ms: DS_MS,
   pose(p, { q, e, k }) {
     const plant = dsPlant(q);
@@ -608,7 +610,8 @@ function fistX(e: number, t: number, reach: number): number {
  * a wave tears across the whole field, the ground splits. The light gutters
  * and goes out, and it flops, spent, and its stomach growls.
  */
-const silverCalm: SuperpowerDef = {
+const silverEyedDodge: SuperpowerDef = {
+  title: 'Silver-Eyed Dodge',
   ms: SC_MS,
   pose(p, { q, e, k }) {
     const on = scOn(q);
@@ -841,7 +844,8 @@ function sfCamera(kit: SuperKit): void {
  * reels about, hands clamped over its eyes, tears flying. It opens its eyes,
  * looks, and grins.
  */
-const sunFlash: SuperpowerDef = {
+const blindingLightFlash: SuperpowerDef = {
+  title: 'Blinding Light Flash',
   ms: SF_MS,
   pose(p, { q, e, k }) {
     const set = sfSet(q);
@@ -1110,7 +1114,8 @@ function wdCamera(kit: SuperKit): void {
  * the tail; the balls rise, turn to stone and shoot off one by one; the sky
  * clears. It eats the cookie.
  */
-const wishDragon: SuperpowerDef = {
+const wishGrantingDragon: SuperpowerDef = {
+  title: 'Wish-Granting Dragon',
   ms: WD_MS,
   pose(p, { q, e, k }) {
     const call = wdCall(q);
@@ -1358,5 +1363,5 @@ const wishDragon: SuperpowerDef = {
 };
 
 
-export const SUPERPOWERS_05: Record<string, SuperpowerDef> = { drillBeam, discSaw, silverCalm, sunFlash, wishDragon };
+export const SUPERPOWERS_05: Record<string, SuperpowerDef> = { spiralDrillBeam, spinningDiscThrow, silverEyedDodge, blindingLightFlash, wishGrantingDragon };
 

@@ -84,7 +84,8 @@ const tsDizzy = (e: number): number => bell(e, LAND_MS + 250, LAND_MS + 420, 7_9
  * vanishes in a puff, leaving it hanging in the air for a beat before it
  * drops the whole long way down, and lies there dizzy.
  */
-const toadSummon: SuperpowerDef = {
+const giantToadSummon: SuperpowerDef = {
+  title: 'Giant Toad Summon',
   ms: TS_MS,
   pose(p, { e, k }) {
     const bite = tsBite(e);
@@ -461,7 +462,8 @@ function weightAt(side: number, e: number): typeof WEIGHT {
  * craters smoking. The wind of its own run catches up with it a moment later
  * and makes it squint.
  */
-const dropWeights: SuperpowerDef = {
+const ankleWeightsDrop: SuperpowerDef = {
+  title: 'Ankle Weights Drop',
   ms: DW_MS,
   pose(p, { e, k }) {
     const look = dwLook(e);
@@ -749,7 +751,8 @@ function fistAt(e: number): typeof FIST {
  * pieces. Held, savoured, the dust drifting. Then the fist stings, and it
  * shakes it out and hops home.
  */
-const rockPaperPunch: SuperpowerDef = {
+const rockPaperScissorsPunch: SuperpowerDef = {
+  title: 'Rock-Paper-Scissors Punch',
   ms: RP_MS,
   pose(p, { e, k }) {
     const crouch = rpCrouch(e);
@@ -994,7 +997,8 @@ const sbSheepish = (e: number): number => bell(e, JOLT_MS + 450, JOLT_MS + 650, 
  * flying, smoking. The crackle dies down; one last bit of static zaps the
  * avatar and it jumps.
  */
-const sparkBlink: SuperpowerDef = {
+const lightningSpeedBlink: SuperpowerDef = {
+  title: 'Lightning Speed Blink',
   ms: SB_MS,
   pose(p, { e, k }) {
     const charge = sbCharge(e);
@@ -1233,7 +1237,8 @@ function palmAt(e: number): typeof PALM_AT {
  * handprint pressed into the ground where the boulder was. The giant fades
  * away. It bows again, then peeks one eye open at what it did.
  */
-const palmGiant: SuperpowerDef = {
+const giantSpiritPalm: SuperpowerDef = {
+  title: 'Giant Spirit Palm',
   ms: PG_MS,
   pose(p, { e, k }) {
     const bow = pgBow(e);
@@ -1391,4 +1396,4 @@ const palmGiant: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_12: Record<string, SuperpowerDef> = { toadSummon, dropWeights, rockPaperPunch, sparkBlink, palmGiant };
+export const SUPERPOWERS_12: Record<string, SuperpowerDef> = { giantToadSummon, ankleWeightsDrop, rockPaperScissorsPunch, lightningSpeedBlink, giantSpiritPalm };

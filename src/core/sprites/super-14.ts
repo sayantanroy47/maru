@@ -363,7 +363,7 @@ const sprites = {
     { d: circle(0, 0, 2.2), fill: 'glowPurple', opacity: 0.8 },
   ],
 
-  // ── the cliffhanger ─────────────────────────────────────────────────────
+  // ── the freeze-frame cliffhanger ─────────────────────────────────────────────────────
   /** The sepia of a frozen frame, behind everything: a warm brown wash, the ground a shade darker. */
   p14SepiaPanel: [
     { d: ellipse(0, 0, 240, 180), fill: 'softBrown' },

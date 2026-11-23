@@ -331,6 +331,10 @@ const CODA_MS = 1_900;
 const QUIET_BEFORE_BREAK_MS = 20_000;
 /** It has to have been idle this long, so a pastime never tramples the end of a turn. */
 const SETTLE_MS = 2_500;
+/** It wakes this long before a pastime is due, so it has come round by the time it starts. */
+const WAKE_BEFORE_MS = 60_000;
+/** How often it may ask to be woken for a pastime that is due, if the first ask is refused. */
+const STIR_RETRY_MS = 5_000;
 /** How long it idles before saying hello, the first time it sees you each day. */
 const HELLO_AFTER_MS = 4_000;
 
@@ -385,6 +389,9 @@ export class Pastimes {
   private readonly timers = new RepeatTimers();
   private nextMoodAt = 0;
   private flip = 1;
+  /** A pastime is due while it naps: it wants waking, until someone collects that. */
+  private stir = false;
+  private stirAskedAt = -Infinity;
   /** One that ran to its end, until someone collects it. */
   private ended: { name: PastimeName; good: boolean; greeting: boolean } | null = null;
 
@@ -403,6 +410,13 @@ export class Pastimes {
   /** The mood the current pastime is being played in. */
   get mood(): PastimeMood | null {
     return this.current?.mood ?? null;
+  }
+
+  /** True once when a pastime is due and it is napping: for waking the engine (`AvatarEngine.stir`). */
+  takeStir(): boolean {
+    const stir = this.stir;
+    this.stir = false;
+    return stir;
   }
 
   /** A pastime that has just run to its end, once: for telling the engine what it did for it. */
@@ -472,6 +486,25 @@ export class Pastimes {
     }
 
     if (this.nextAt === 0) this.nextAt = now + this.gap(config) * (0.35 + 0.3 * this.host.random());
+
+    // Coming due while it naps from having nothing to do, and someone was
+    // about not long ago: it wakes itself a minute early, comes round, plays
+    // it when it is due, and stays up (the engine counts a finished pastime
+    // as keeping it awake). Asked at most every few seconds, in case the
+    // engine says no.
+    if (
+      !this.current &&
+      behavior.pastimes &&
+      !still &&
+      view.state === 'sleeping' &&
+      now >= this.nextAt - WAKE_BEFORE_MS &&
+      behavior.pastimeWakeMs > 0 &&
+      now - view.lastActivityAt < behavior.pastimeWakeMs &&
+      now - this.stirAskedAt > STIR_RETRY_MS
+    ) {
+      this.stir = true;
+      this.stirAskedAt = now;
+    }
 
     // Asked for by name: play it now, if it is free to.
     const ask = view.pastimeAsk;

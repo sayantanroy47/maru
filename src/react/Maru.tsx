@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -46,7 +47,9 @@ import { stageZoom } from '../core/superpowers';
 import type { SpriteFrame, WorldInput } from '../core/flair';
 import { MAX_PROP_SHAPES, fitProp, type PropDef, type PropRegistry, type PropShape } from '../core/props';
 import { FX_NAMES, SPRITES, type Paint, type Shape, type SpriteKind } from '../core/shapes';
+import { ageStoredLife } from '../core/life';
 import { World, type Ledge } from '../core/world';
+import { ActionMenu, type MaruAction } from './ActionMenu';
 
 /** Preset sizes in CSS pixels. */
 export const AVATAR_SIZES = { small: 32, medium: 44, large: 60 } as const;
@@ -125,8 +128,25 @@ export interface MaruProps {
   getCaretPoint?: () => { x: number; y: number } | null;
   /** Double-click, or Enter when focused. */
   onSideChat?: () => void;
-  /** Right-click, or the context-menu key when focused. */
+  /**
+   * Your own menu. With the action menu on it is its last item, "More…";
+   * with it off, a right-click or the context-menu key opens yours directly.
+   */
   onOpenMenu?: (position: { x: number; y: number }) => void;
+  /**
+   * The small text bubble that opens just above its head on a right-click (or
+   * the context-menu key). On by default. It lists a side chat (when
+   * `onSideChat` is given), a superpower (when those are on), your `actions`,
+   * and "More…" (when `onOpenMenu` is given). Off, a right-click goes straight
+   * to `onOpenMenu`, or asks for a superpower.
+   */
+  actionMenu?: boolean;
+  /**
+   * Choices of your own for the menu. A list is added after the built-in ones
+   * and before "More…"; a function is given the built-in ones and returns the
+   * whole menu, to reorder, drop or replace them.
+   */
+  actions?: readonly MaruAction[] | ((builtIn: readonly MaruAction[]) => readonly MaruAction[]);
   /** Name used in the accessible label. */
   label?: string;
   /**
@@ -187,6 +207,8 @@ export function Maru({
   getCaretPoint,
   onSideChat,
   onOpenMenu,
+  actionMenu = true,
+  actions,
   label = 'Maru',
   styleNonce,
   className,
@@ -657,8 +679,49 @@ export function Maru({
     if (floating) world.release(0, 0);
   };
 
+  const [menu, setMenu] = useState<{
+    anchor: { left: number; top: number; width: number; height: number };
+    at: { x: number; y: number };
+    focusFirst: boolean;
+  } | null>(null);
+
+  /** What the menu would hold right now, built-in choices first. */
+  const menuActions = (at: { x: number; y: number }): MaruAction[] => {
+    const builtIn: MaruAction[] = [];
+    if (onSideChat) builtIn.push({ id: 'chat', label: 'Open side chat', onSelect: onSideChat });
+    if (playful && config.behavior.superpowers) {
+      builtIn.push({ id: 'superpower', label: 'Play a superpower', onSelect: () => engine.send({ type: 'superpower' }) });
+    }
+    let list: readonly MaruAction[] = typeof actions === 'function' ? actions(builtIn) : [...builtIn, ...(actions ?? [])];
+    if (typeof actions !== 'function' && onOpenMenu) {
+      list = [...list, { id: 'more', label: 'More…', onSelect: () => onOpenMenu(at) }];
+    }
+    return list.slice(0, 12);
+  };
+
+  const openMenu = (at: { x: number; y: number }, focusFirst: boolean): boolean => {
+    if (!actionMenu || !root.current) return false;
+    const list = menuActions(at);
+    if (list.length === 0) return false;
+    // One choice is no choice: just do it, as a right-click always has.
+    if (list.length === 1) {
+      if (!list[0]!.disabled) list[0]!.onSelect();
+      return true;
+    }
+    const rect = root.current.getBoundingClientRect();
+    setMenu({ anchor: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, at, focusFirst });
+    return true;
+  };
+
+  const closeMenu = useCallback((returnFocus: boolean) => {
+    setMenu(null);
+    if (returnFocus) root.current?.focus();
+  }, []);
+
   const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
-    if (onOpenMenu) {
+    if (openMenu({ x: event.clientX, y: event.clientY }, false)) {
+      event.preventDefault();
+    } else if (onOpenMenu) {
       event.preventDefault();
       onOpenMenu({ x: event.clientX, y: event.clientY });
     } else if (playful && config.behavior.superpowers) {
@@ -676,10 +739,15 @@ export function Maru({
       event.preventDefault();
       if (playful) engine.send({ type: 'poke' });
     } else if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const at = { x: rect.left + rect.width / 2, y: rect.top };
+      if (openMenu(at, true)) {
+        event.preventDefault();
+        return;
+      }
       if (!onOpenMenu) return;
       event.preventDefault();
-      const rect = event.currentTarget.getBoundingClientRect();
-      onOpenMenu({ x: rect.left + rect.width / 2, y: rect.top });
+      onOpenMenu(at);
     }
   };
 
@@ -847,6 +915,8 @@ export function Maru({
       onPointerCancel={onPointerCancel}
       onPointerEnter={() => {
         animator.inputs.hover = playful;
+        // The pointer coming over it wakes it; moving elsewhere only keeps it awake.
+        if (interactive) engine.send({ type: 'wake' });
         wakeRef.current?.();
       }}
       onPointerLeave={() => {
@@ -861,8 +931,25 @@ export function Maru({
     </div>
   );
 
+  const menuLayer = menu ? (
+    <ActionMenu
+      items={menuActions(menu.at)}
+      anchor={menu.anchor}
+      focusFirst={menu.focusFirst}
+      still={still}
+      colorStyle={colorStyle as CSSProperties}
+      styleNonce={styleNonce}
+      onClose={closeMenu}
+    />
+  ) : null;
+
   // Standing on the host's UI means living outside it, in a layer of its own.
-  return floating && typeof document !== 'undefined' ? createPortal(avatar, document.body) : avatar;
+  return (
+    <>
+      {floating && typeof document !== 'undefined' ? createPortal(avatar, document.body) : avatar}
+      {menuLayer}
+    </>
+  );
 }
 
 export interface MaruSpriteProps {
@@ -874,6 +961,8 @@ export interface MaruSpriteProps {
   size?: number;
   /** Draw the body underneath: for wearables, which are drawn to sit on it. */
   onBody?: boolean;
+  /** Zoom in on the drawing so it fills the box: for icons, whatever the drawing's own size. */
+  fill?: boolean;
   palette?: PaletteName;
   colors?: Partial<AvatarColors>;
   /** See `MaruProps.styleNonce`. */
@@ -890,6 +979,7 @@ export function MaruSprite({
   prop,
   size = 48,
   onBody = false,
+  fill = false,
   palette,
   colors,
   styleNonce,
@@ -902,6 +992,23 @@ export function MaruSprite({
     if (value) vars[COLOR_VARIABLES[key]] = value;
   }
   const view = onBody ? '-36 -52 72 82' : '-30 -30 60 60';
+  const svgRef = useRef<SVGSVGElement>(null);
+  const drawnRef = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    if (!fill || !svgRef.current || !drawnRef.current) return;
+    try {
+      const b = drawnRef.current.getBBox();
+      if (b.width <= 0 || b.height <= 0) return;
+      // Square, centred, with room for the outline.
+      const side = Math.max(b.width, b.height) * 1.12 + 2;
+      svgRef.current.setAttribute(
+        'viewBox',
+        `${b.x + b.width / 2 - side / 2} ${b.y + b.height / 2 - side / 2} ${side} ${side}`,
+      );
+    } catch {
+      // Not laid out (a test DOM): keep the usual box.
+    }
+  }, [fill, kind, prop]);
   const fit = prop ? fitProp(prop) : null;
   const shapes: readonly (Shape | PropShape)[] = prop ? prop.shapes.slice(0, MAX_PROP_SHAPES) : kind ? SPRITES[kind] : [];
   return (
@@ -909,10 +1016,10 @@ export function MaruSprite({
       className={className ? `maru-root ${className}` : 'maru-root'}
       style={{ width: size, height: size, cursor: 'default', ...(vars as CSSProperties) }}
     >
-      <svg className="maru-svg" viewBox={view} width={size} height={size} aria-hidden="true" focusable="false">
+      <svg ref={svgRef} className="maru-svg" viewBox={view} width={size} height={size} aria-hidden="true" focusable="false">
         <style nonce={styleNonce}>{CSS}</style>
         {onBody && <circle className="maru-body" r={BODY_RADIUS} />}
-        <g transform={fit ? `scale(${fit.k}) translate(${-fit.ox} ${-fit.oy})` : undefined}>
+        <g ref={drawnRef} transform={fit ? `scale(${fit.k}) translate(${-fit.ox} ${-fit.oy})` : undefined}>
           {shapes.map((shape, index) => (
             <path
               key={index}
@@ -946,7 +1053,7 @@ export function useAvatarEngine(options?: EngineOptions & { persistKey?: string 
   });
   useEffect(() => {
     if (!key || typeof window === 'undefined') return;
-    const save = () => writeStored(key, engine.getLife());
+    const save = () => writeStored(key, { ...engine.getLife(), savedAt: Date.now() });
     const timer = window.setInterval(save, 15_000);
     window.addEventListener('pagehide', save);
     return () => {
@@ -963,7 +1070,25 @@ function readStored(key: string | undefined): Record<string, unknown> | undefine
   if (!key || typeof window === 'undefined') return undefined;
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(key) ?? 'null');
-    return stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : undefined;
+    if (!stored || typeof stored !== 'object') return undefined;
+    const life = { ...(stored as Record<string, unknown>) };
+    // Age it by the time it was put away, so yesterday's tiredness has slept off.
+    const { savedAt, spirits, stress, fatigue } = life;
+    delete life.savedAt;
+    if (
+      typeof savedAt === 'number' &&
+      typeof spirits === 'number' &&
+      typeof stress === 'number' &&
+      typeof fatigue === 'number' &&
+      [savedAt, spirits, stress, fatigue].every(Number.isFinite)
+    ) {
+      const aged = { spirits, stress, fatigue, turns: 0, greeted: null };
+      ageStoredLife(aged, Date.now() - savedAt);
+      life.spirits = aged.spirits;
+      life.stress = aged.stress;
+      life.fatigue = aged.fatigue;
+    }
+    return life;
   } catch {
     return undefined;
   }
