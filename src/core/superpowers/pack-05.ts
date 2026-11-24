@@ -570,7 +570,7 @@ const spinningDiscThrow: SuperpowerDef = {
 // The silver calm.
 // ═════════════════════════════════════════════════════════════════════════
 
-const SC_MS = 8_400;
+const SC_MS = 8_800;
 const sc = (ms: number): number => ms / SC_MS;
 /** The eyes open and the form takes hold. */
 const WAKE_MS = 1_300;
@@ -580,9 +580,9 @@ const WAKE_MS = 1_300;
  * stepped aside from the straight one, a little hop over the low one.
  */
 const PUNCH_AT = [2_500, 3_000, 3_450] as const;
-const PUNCH_Y = [-31, 0, 23] as const;
+const PUNCH_Y = [-34, 0, 23] as const;
 const PUNCH_REACH = [2, 5, 2] as const;
-const FIST_SIZE = 0.8;
+const FIST_SIZE = 0.85;
 const SLIP_X = [-2, -31, -2] as const;
 const SLIP_Y = [8, 0, -22] as const;
 const SLIP_SQUASH = [-0.28, 0, 0.06] as const;
@@ -596,25 +596,35 @@ const SWAY_SQUASH = [-0.28, 0.05, -0.28, 0.05] as const;
 const BLAST_SPEED = 0.95;
 /** The haymaker, stopped dead on one fingertip; a held beat; then it bursts. */
 const TAP_MS = 4_880;
-const BURST_MS = 5_250;
-const TAP_X = 27;
-const TAP_Y = -4;
+const BURST_MS = 5_650;
+/** The hand it holds up for the stop, from its middle: arm's length out to the right, a little above centre. */
+const STOP_HAND_X = 33;
+const STOP_HAND_Y = -5;
+const STOP_HAND_SIZE = 1.25;
+/** The fingertip, where the knuckles stop (p05Finger's tip is 14.5 out). Everything here is from the body's centre. */
+const TAP_X = STOP_HAND_X + 14.5 * STOP_HAND_SIZE;
+const TAP_Y = STOP_HAND_Y;
+/** The haymaker's size, and how far it is drawn back, off the right of the shot, before it comes in. */
+const BIG_SIZE = 1.15;
+const BIG_BACK = 140;
 /** Where the fist waits, off to the right of the shot. */
-const FIST_OFF = 250;
+const FIST_OFF = 400;
+/** The right edge of the shot during the punches is about x = 120: past it the arm fades out over 50 units. */
+const ARM_GONE_AT = 115;
 
-const scOn = (q: number): number => smoothstep(sc(WAKE_MS - 40), sc(WAKE_MS + 60), q) * (1 - smoothstep(sc(6_100), sc(6_500), q));
+const scOn = (q: number): number => smoothstep(sc(WAKE_MS - 40), sc(WAKE_MS + 60), q) * (1 - smoothstep(sc(6_500), sc(6_900), q));
 /** The aura guttering: it flickers out unevenly as the form runs out. */
 function scGutter(q: number, e: number): number {
-  if (q < sc(5_700)) return 1;
-  const fade = 1 - smoothstep(sc(5_700), sc(6_450), q);
+  if (q < sc(6_100)) return 1;
+  const fade = 1 - smoothstep(sc(6_100), sc(6_850), q);
   const stutter = Math.sin(e / 23) + Math.sin(e / 61);
   return stutter > 0.6 - fade ? fade : 0.12 * fade;
 }
 /** A slip: there in two frames, no wind-up; held while the blow passes; back softly. */
 const slip = (q: number, t: number): number => bell(q, sc(t - 75), sc(t - 35), sc(t + 200), sc(t + 500));
 const sway = (q: number, t: number): number => bell(q, sc(t - 90), sc(t - 40), sc(t + 40), sc(t + 100));
-const scFlop = (q: number): number => bell(q, sc(6_350), sc(6_650), sc(7_900), sc(8_250));
-const scLift = (q: number): number => bell(q, sc(4_620), sc(4_840), sc(5_500), sc(5_900));
+const scFlop = (q: number): number => bell(q, sc(6_750), sc(7_050), sc(8_300), sc(8_650));
+const scLift = (q: number): number => bell(q, sc(4_520), sc(4_800), sc(5_900), sc(6_300));
 /** Where the slips and sways have put it, away from its own spot. */
 const SLID = { x: 0, y: 0, rot: 0, squash: 0 };
 function scSlid(q: number): typeof SLID {
@@ -637,13 +647,19 @@ function scSlid(q: number): typeof SLID {
   }
   return SLID;
 }
-/** The fist, in the world: where its knuckles are for punch `i` at time `e`. */
+/**
+ * The fist, in the world: where its knuckles are for punch `i` at time `e`.
+ * In from well off the right in one stroke, gathering speed, so it crosses
+ * the shot in a blink; held out a moment; then drawn back the same way.
+ */
 function fistX(e: number, t: number, reach: number): number {
-  if (e < t - 380 || e > t + 420) return FIST_OFF;
-  if (e < t - 140) return lerp(FIST_OFF, 120, smoothstep(t - 380, t - 140, e));
-  if (e < t - 50) return lerp(120, reach, smoothstep(t - 140, t - 50, e));
+  if (e < t - 200 || e > t + 400) return FIST_OFF;
+  if (e < t - 50) {
+    const u = (e - (t - 200)) / 150;
+    return lerp(FIST_OFF, reach, u * u);
+  }
   if (e < t + 140) return reach;
-  return lerp(reach, FIST_OFF, smoothstep(t + 140, t + 420, e));
+  return lerp(reach, FIST_OFF, smoothstep(t + 140, t + 400, e));
 }
 
 /**
@@ -674,6 +690,8 @@ const silverEyedDodge: SuperpowerDef = {
     p.slant = lerp(p.slant, 0, calm * k);
     p.gazeX = lerp(p.gazeX, 0, calm * k);
     p.gazeY = lerp(p.gazeY, 0, calm * k);
+    // For the stop it does not even look at the fist: its eyes stay off to the other side.
+    p.gazeX = lerp(p.gazeX, -0.25, scLift(q) * calm * k);
     p.y -= 1.5 * calm * k;
     p.y += 0.5 * Math.sin(e / 400) * calm * k;
     // The slips and sways: the body is elsewhere, the face does not change.
@@ -704,8 +722,11 @@ const silverEyedDodge: SuperpowerDef = {
 
     // The shots: close on the eyes for the hush, out to give the attacks room, wide for the burst, home for the flop.
     // The pull out is slow and the burst is a hard cut behind the white frame.
-    if (q < sc(BURST_MS)) glide(kit, smoothstep(sc(WAKE_MS), sc(WAKE_MS + 1_000), q), 1.45, 0, 0.58, 18, -90);
-    else glide(kit, smoothstep(sc(5_900), sc(6_700), q), 0.48, 88, 1, 0, -40);
+    // For the stop it leans in slowly on the finger and the fist, so the held picture reads.
+    const lean = smoothstep(sc(TAP_MS - 250), sc(TAP_MS + 450), q);
+    if (q < sc(BURST_MS) && lean > 0) glide(kit, lean, 0.58, 15, 0.86, 30, -38);
+    else if (q < sc(BURST_MS)) glide(kit, smoothstep(sc(WAKE_MS), sc(WAKE_MS + 1_000), q), 1.45, 0, 0.58, 18, -90);
+    else glide(kit, smoothstep(sc(6_300), sc(7_100), q), 0.48, 88, 1, 0, -40);
     if (kit.once('burstCut', sc(BURST_MS))) kit.cut();
     kit.shake(0.9 * aura * smoothstep(sc(WAKE_MS), sc(WAKE_MS + 500), q) * (1 - smoothstep(sc(2_200), sc(2_500), q)));
 
@@ -734,40 +755,56 @@ const silverEyedDodge: SuperpowerDef = {
       kit.shout('キィィン', -46, -46, -8, 'fxCyan', 1.2, 1_300);
     }
 
-    // The fist: three punches, then the big one, all from off to the right of the shot.
-    let fx = FIST_OFF;
-    let fy = 0;
-    let swing = 0;
+    // The fists: three punches, then the big one, each its own arm, straight in from off to the right of the
+    // shot along its own line and straight back out the same way. Body-relative, like the hand that stops it.
+    // The arm fades out to nothing behind its cuff, and the whole arm fades as it leaves the shot, so nothing
+    // of it lingers past the right edge of the picture.
+    const arm = (x: number, y: number, rot: number, size: number, alpha: number): void => {
+      if (alpha <= 0.01) return;
+      kit.front('p05ArmTail', x, y, rot, size, alpha);
+      kit.front('p05Fist', x, y, rot, size, alpha);
+    };
     for (let i = 0; i < PUNCH_AT.length; i++) {
       const t = PUNCH_AT[i] ?? 0;
-      const x = fistX(e, t, PUNCH_REACH[i] ?? 0);
-      if (x < fx) {
-        fx = x;
-        fy = PUNCH_Y[i] ?? 0;
-        swing = e > t - 140 && e < t - 50 ? 1 : 0;
+      const fx = fistX(e, t, PUNCH_REACH[i] ?? 0);
+      if (fx >= FIST_OFF) continue;
+      const fy = PUNCH_Y[i] ?? 0;
+      arm(fx - bodyX, fy - bodyY, 0, FIST_SIZE, 1 - smoothstep(ARM_GONE_AT, ARM_GONE_AT + 50, fx));
+      if (e > t - 120 && e < t - 50 && fx < ARM_GONE_AT - 20 && tick) {
+        for (const dy of [-10, 3.6, 17]) kit.spawn({ kind: 'dashLine', life: 160, x: fx - bodyX + 50 + 40 * kit.random(), y: fy - bodyY + dy, rot0: 0, scale0: 1.6, scale1: 0.6 });
       }
     }
-    const big = e > TAP_MS - 420 && e < BURST_MS;
-    if (big) {
-      // The haymaker: drawn back further, glowing red, then in.
-      fx = e < TAP_MS - 140 ? lerp(FIST_OFF, 150, smoothstep(TAP_MS - 420, TAP_MS - 140, e)) : lerp(150, TAP_X + 1, smoothstep(TAP_MS - 140, TAP_MS - 10, e));
-      fy = TAP_Y;
-      swing = e > TAP_MS - 140 && e < TAP_MS ? 1 : 0;
-      // Held on the fingertip, juddering against it.
-      if (e >= TAP_MS) fx = TAP_X + 1 + 0.9 * Math.sin(e / 9) * (1 - smoothstep(TAP_MS + 120, TAP_MS + 300, e));
-    }
-    if (e >= BURST_MS) {
-      // Blown away by the burst, tumbling off the right of the shot.
-      const t = (e - BURST_MS) / 1_000;
-      fx = TAP_X + 1 + 1_100 * t;
-      fy = TAP_Y - 160 * t;
-    }
-    if (fx < FIST_OFF && fx < 600) {
-      const size = big || e >= BURST_MS ? 1.05 : FIST_SIZE;
-      if (big) kit.front('p05RedHaze', fx - bodyX + 10, fy - bodyY, 0, size * (1 + 0.05 * Math.sin(e / 30)), 0.9);
-      kit.front('p05Fist', fx - bodyX, fy - bodyY, e >= BURST_MS ? -(e - BURST_MS) * 0.25 : 0, size, 1);
-      if (swing > 0 && tick) {
-        for (const dy of [-13, 0, 13]) kit.spawn({ kind: 'dashLine', life: 160, x: fx - bodyX + 50 + 40 * kit.random(), y: fy - bodyY + dy, rot0: 0, scale0: 1.6, scale1: 0.6 });
+    if (e > TAP_MS - 420) {
+      let x: number;
+      let y = TAP_Y;
+      let rot = 0;
+      if (e < TAP_MS - 140) {
+        // Drawn back, glowing red, just off the edge of the shot.
+        x = lerp(FIST_OFF, BIG_BACK, smoothstep(TAP_MS - 420, TAP_MS - 140, e));
+      } else if (e < TAP_MS) {
+        // Then in, gathering speed all the way: it is going flat out when it meets the finger.
+        const u = (e - (TAP_MS - 140)) / 140;
+        x = lerp(BIG_BACK, TAP_X, u * u);
+      } else if (e < BURST_MS) {
+        // Stopped dead, knuckles on the fingertip, straining: it shudders back and up and down, never into it.
+        const strain = 1 - 0.5 * smoothstep(TAP_MS, TAP_MS + 200, e);
+        x = TAP_X + strain * 0.45 * (1 + Math.sin(e / 5.3));
+        y = TAP_Y + strain * 0.5 * Math.sin(e / 7.9);
+      } else {
+        // Blown straight back the way it came by the burst, twisting a little.
+        const t = (e - BURST_MS) / 1_000;
+        x = TAP_X + 1_400 * t;
+        y = TAP_Y - 50 * t;
+        rot = -12 * Math.min(1, 4 * t);
+      }
+      // Out of the wide shot after the burst it fades a little later, past that shot's edge.
+      const alpha = e < BURST_MS ? 1 - smoothstep(ARM_GONE_AT, ARM_GONE_AT + 50, x) : 1 - smoothstep(190, 250, x);
+      if (alpha > 0.01) {
+        if (e < BURST_MS) kit.front('p05RedHaze', x + 10, y + 4, 0, BIG_SIZE * (1 + 0.05 * Math.sin(e / 30)), 0.9 * alpha);
+        arm(x, y, rot, BIG_SIZE, alpha);
+        if (e > TAP_MS - 140 && e < TAP_MS && x < ARM_GONE_AT - 20 && tick) {
+          for (const dy of [-12, 4.5, 21]) kit.spawn({ kind: 'dashLine', life: 160, x: x + 50 + 40 * kit.random(), y: y + dy, rot0: 0, scale0: 1.6, scale1: 0.6 });
+        }
       }
     }
 
@@ -799,20 +836,24 @@ const silverEyedDodge: SuperpowerDef = {
     }
     if (kit.once('volley', sc(BLAST_AT[0] - 200))) kit.shout('ドドドッ', 70, -60, 8, 'fxRed', 1.4, 900);
 
-    // Hands: loose at its sides; then one lifts, unhurried, and a single finger meets the fist.
+    // Hands: loose at its sides; then one lifts, unhurried, a single finger held out at arm's length, and the fist meets it.
     const lift = scLift(q);
     kit.hand(-23, 13 + 3 * flop, 0.6, 0.6);
     if (lift > 0.01) {
-      kit.front('fusePoint', lerp(22, TAP_X - 11, lift), lerp(13, TAP_Y, lift), lerp(160, 90, lift), 1.15);
+      kit.front('p05Finger', lerp(23, STOP_HAND_X, lift), lerp(13, STOP_HAND_Y, lift), lerp(70, 0, lift), lerp(0.95, STOP_HAND_SIZE, lift));
     } else kit.hand(23, 13 + 3 * flop, 0.6, 0.6);
 
-    // The tap: a hit-stop, then a held silence.
+    // The tap: a hit-stop, a small shock ring off the fingertip, then a held silence, the air still shivering round the contact.
     if (kit.once('tap', sc(TAP_MS))) {
       kit.jolt(4);
-      kit.spawn({ kind: 'glint', life: 300, x: TAP_X, y: TAP_Y, scale0: 2, scale1: 0.3, spin: 200 });
-      kit.letter('ピタッ', TAP_X - 10, TAP_Y - 34, 8);
+      kit.spawn({ kind: 'p05SoftRing', life: 420, x: TAP_X, y: TAP_Y, scale0: 0.12, scale1: 0.75 });
+      kit.spawn({ kind: 'glint', life: 260, x: TAP_X, y: TAP_Y, scale0: 1.4, scale1: 0.2, spin: 200 });
+      kit.letter('ピタッ', TAP_X - 6, TAP_Y - 30, 8);
     }
-    if (kit.once('silence', sc(TAP_MS + 250))) kit.letter('…', -20, -44, 0);
+    if (q > sc(TAP_MS + 200) && q < sc(BURST_MS - 100) && kit.every(260, 'shiver')) {
+      kit.spawn({ kind: 'p05SoftRing', life: 360, x: TAP_X, y: TAP_Y, scale0: 0.1, scale1: 0.42 });
+    }
+    if (kit.once('silence', sc(TAP_MS + 300))) kit.letter('…', -20, -44, 0);
 
     // The burst: a white frame, the jolt, pressure tearing out across the whole field, the ground splitting.
     kit.flash(bell(q, sc(BURST_MS - 15), sc(BURST_MS), sc(BURST_MS + 40), sc(BURST_MS + 80)));
@@ -835,17 +876,17 @@ const silverEyedDodge: SuperpowerDef = {
       }
     }
     // The wind of it, streaming away to the right.
-    if (q > sc(BURST_MS) && q < sc(5_900) && tick) {
+    if (q > sc(BURST_MS) && q < sc(6_300) && tick) {
       kit.spawn({ kind: 'dashLine', life: 260, x: 20 + 120 * kit.random(), y: -60 + 80 * kit.random(), vx: 420, rot0: 0, scale0: 1.6, scale1: 0.6 });
     }
     // The ground it stood on, split.
-    const cracked = smoothstep(sc(BURST_MS), sc(BURST_MS + 60), q) * (1 - smoothstep(sc(7_650), sc(8_050), q));
+    const cracked = smoothstep(sc(BURST_MS), sc(BURST_MS + 60), q) * (1 - smoothstep(sc(8_050), sc(8_450), q));
     if (cracked > 0.01) kit.back('p05Crack', 22 - bodyX, GROUND - bodyY, 0, 1.4, cracked);
 
     // Spent, and hungry.
-    if (kit.once('limp', sc(6_500))) kit.letter('へなへな…', -44, -36, -6);
-    if (kit.once('sweat', sc(6_650))) kit.sweat();
-    if (kit.once('growl', sc(7_200))) kit.shout('ぐぅぅ〜', 16, 22, 6, 'fxOrange', 1.1, 1_000);
+    if (kit.once('limp', sc(6_900))) kit.letter('へなへな…', -44, -36, -6);
+    if (kit.once('sweat', sc(7_050))) kit.sweat();
+    if (kit.once('growl', sc(7_600))) kit.shout('ぐぅぅ〜', 16, 22, 6, 'fxOrange', 1.1, 1_000);
 
     return { mouth: flop > 0.2 ? [0.3 * flop, 0] : lift > 0.5 ? [0.04, 0.3] : null, head: null };
   },

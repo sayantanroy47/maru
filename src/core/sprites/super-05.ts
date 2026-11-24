@@ -107,6 +107,14 @@ const HAZE_IN_A = shimmer(5, 3, 12);
 const HAZE_IN_B = shimmer(11, 3, 13);
 const WISPS_A = 'M-33 8Q-37 -4 -32 -14Q-28 -24 -33 -34M33 4Q37 -8 32 -18Q28 -28 33 -38M-14 -40Q-17 -50 -12 -58M12 -42Q15 -52 10 -60M1 -46Q-2 -56 3 -66';
 const WISPS_B = 'M-34 2Q-38 -10 -33 -20Q-29 -30 -34 -40M34 10Q38 -2 33 -12Q29 -22 34 -32M-9 -44Q-12 -54 -7 -62M16 -40Q19 -50 14 -58M-22 -36Q-25 -44 -21 -50';
+/**
+ * A clenched fist seen from the side, knuckles to -x, left open at the wrist
+ * (x = 45.6) where the forearm takes over: the back of the hand along the top,
+ * four finger knuckles bulging down the front, the middle one at the origin.
+ */
+/** Three specks on the rim of a soft fade's box: its centre at x = 106, half a width of 54, far taller than the arm. */
+const SPECKS = 'M52 5h0.01v0.01ZM106 -595h0.01v0.01ZM106 605h0.01v0.01Z';
+const FIST_SIDE = 'M45.6 18.6C36 26.4 21.6 30 9.6 27Q-1.2 21.6 4.8 16.2Q-2.64 10.8 4.2 5.4Q-4.5 0 4.8 -5.4Q-4.2 -10.8 8.4 -16.2C19.2 -19.8 36 -18 45.6 -8.4';
 
 // ── the sparring partner ─────────────────────────────────────────────────
 
@@ -378,25 +386,62 @@ const sprites = {
     { d: 'M-10.4 -9.5V4.5M10.4 -9.5V4.5', stroke: 'fxWhite', width: 5, opacity: 0.7 },
   ],
   /**
-   * A huge fist punching in from the right, knuckles at the origin: a forearm
-   * tapering to a red-cuffed wrist, a rounded elbow, the upper arm angled up
-   * and away off to +x. Shaded underneath, lit along the top.
+   * A huge arm punching in from the right, dead straight along its own line.
+   * The origin is the front of the middle knuckle, the striking point; the
+   * arm's centre line runs 5 below it. A clenched fist seen from the thumb
+   * side: four finger knuckles stacked down the front, the creases between
+   * them running back, the thumb wrapped across the top two. The wrist, a
+   * forearm thickening toward the elbow, and the turned-back cuff of a red
+   * sleeve at x = 96 to 108. Draw p05ArmTail under it at the same place: the
+   * sleeve beyond, fading out to nothing by x = 160.
    */
   p05Fist: [
-    { d: 'M158 -22L286 -96L312 -52L186 20Z', fill: 'fxGrey', stroke: 'outline', width: O },
-    { d: 'M176 4L300 -70L312 -52L186 20Z', fill: 'outline', opacity: 0.22 },
-    { d: circle(173, 0, 22), fill: 'fxGrey', stroke: 'outline', width: O },
-    { d: 'M30 -14C80 -16 128 -23 172 -22L174 22C128 22 80 18 30 14Z', fill: 'fxGrey', stroke: 'outline', width: O },
-    { d: 'M30 6C80 8 128 10 173 11L174 22C128 22 80 18 30 14Z', fill: 'outline', opacity: 0.22 },
-    { d: 'M40 -10C88 -12 130 -17 166 -17M188 -14L290 -76', stroke: 'fxWhite', width: 1.6, opacity: 0.4 },
-    { d: 'M72 -3Q112 -8 150 -5M164 -13Q178 0 164 13', stroke: 'outline', width: 1.1, opacity: 0.4 },
-    { d: 'M28 -16L48 -16.6V16.6L28 16Z', fill: 'fxRed', stroke: 'outline', width: O },
-    { d: 'M32 -10L45 -10M32 10L45 10', stroke: 'outline', width: 1.3, opacity: 0.5 },
-    { d: 'M2 -20H24Q34 -20 34 -10V12Q34 22 24 22H4Q-4 22 -4 14V-12Q-4 -20 2 -20Z', fill: 'fxGrey', stroke: 'outline', width: O },
-    { d: 'M-4 4Q-4 22 4 22H24Q34 22 34 12V8Q20 14 -4 4Z', fill: 'outline', opacity: 0.2 },
-    { d: 'M-4 -10H8M-4 0H8M-3.4 10H8', stroke: 'outline', width: 1.5 },
-    { d: 'M-1 -17Q-3 -13 -1 -11M-2 -7Q-3.6 -4 -2 -2M-2 3Q-3.6 6 -2 8', stroke: 'fxWhite', width: 1.2, opacity: 0.55 },
-    { d: 'M6 12Q14 6 24 8Q29 10 27 15Q17 17 8 18Z', fill: 'fxGrey', stroke: 'outline', width: 1.4 },
+    { d: 'M36 -8C58 -9.5 80 -14 102 -14L102 24C80 25 58 20.5 36 18Z', fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: 'M36 11C58 14.5 80 17.5 102 17.5L102 24C80 25 58 20.5 36 18Z', fill: 'outline', opacity: 0.22 },
+    { d: 'M96 -17.5C98.5 -9 98.5 19 96 27.5L108 27.8V-17.8Z', fill: 'fxRed', stroke: 'outline', width: O },
+    { d: 'M96 -17.5C98.5 -9 98.5 19 96 27.5L108 27.8V-17.8Z', fill: 'outline', opacity: 0.3 },
+    { d: `${FIST_SIDE}Z`, fill: 'fxGrey' },
+    { d: 'M45.6 12C34.8 19.2 20.4 21.6 6.6 21Q3.6 24.6 9.6 27C21.6 30 36 26.4 45.6 18.6Z', fill: 'outline', opacity: 0.22 },
+    { d: FIST_SIDE, stroke: 'outline', width: O },
+    { d: 'M4.8 16.2Q9.6 16.1 14.4 18M4.2 5.4Q9.6 5.3 15.6 6.7M4.8 -5.4Q7.2 -5.5 9.6 -5', stroke: 'outline', width: 1.5 },
+    { d: 'M60 2Q80 -2 94 -1.5', stroke: 'outline', width: 1.3, opacity: 0.35 },
+    // The thumb, wrapped over the top two fingers: inked only along its tip and underside, so it grows out of the hand.
+    { d: 'M40 -2.6C30 -1.4 18 -1.8 11.4 -3.6C8.4 -4.8 8.2 -9.4 10.8 -11.2C14 -13 18 -13.6 22 -13.8L40 -11Z', fill: 'fxGrey' },
+    { d: 'M40 -2.6C30 -1.4 18 -1.8 11.4 -3.6C8.4 -4.8 8.2 -9.4 10.8 -11.2C14 -13 18 -13.6 22 -13.8', stroke: 'outline', width: 1.5 },
+    { d: 'M13.9 -10.3Q11.3 -7.7 13.4 -5', stroke: 'outline', width: 1.1, opacity: 0.6 },
+    {
+      d: 'M12 -14.9C20.4 -17.5 32.4 -16.6 40.8 -11.3M2.2 -2.8Q1.4 0 2.4 2.2M3.8 8Q3 10.8 4 12.6M5.6 18.6Q5 20.8 6 22.2M48 -6.6C66 -8 84 -11.6 98 -11.8',
+      stroke: 'fxWhite',
+      width: 1.6,
+      opacity: 0.5,
+    },
+  ],
+  /**
+   * The sleeve beyond p05Fist's cuff, fading out to nothing toward x = 160,
+   * so the arm reaches in from past the frame without drawing far outside it.
+   * The soft paint is a radial fade over the shape's own bounding box, so
+   * each fill carries three specks far off (themselves on the fully faded
+   * rim) that put the box's centre at the cuff and stretch it tall: the fade
+   * then runs along the arm only. The inked edges fade in steps alongside.
+   */
+  p05ArmTail: [
+    { d: `M104 -17.8H160V28H104Z${SPECKS}`, fill: 'softRed' },
+    { d: `M108 -15.6H160V-13.4H108Z${SPECKS}`, fill: 'softWhite', opacity: 0.6 },
+    { d: 'M106 -17.8H120M106 28H120', stroke: 'outline', width: O, opacity: 0.8 },
+    { d: 'M120 -17.8H132M120 28H132', stroke: 'outline', width: O, opacity: 0.45 },
+    { d: 'M132 -17.8H144M132 28H144', stroke: 'outline', width: O, opacity: 0.2 },
+  ],
+  /**
+   * Its own small hand, held up calmly with one finger out: a mitten curled
+   * shut, the index finger pointing to +x along y = 0, its tip at x = 14.5
+   * (the round end of the stroke), the thumb tucked over the curled fingers.
+   */
+  p05Finger: [
+    { d: 'M2.4 0L12.4 0', stroke: 'outline', width: 4.2 },
+    { d: ellipse(0, 1.6, 4.9, 4.6), fill: 'body', stroke: 'outline', width: 1.4 },
+    { d: 'M2.4 0L12.4 0', stroke: 'body', width: 1.8 },
+    { d: 'M2.6 2.4Q4.8 2.6 4.6 4.2M0.8 4.4Q2.8 5 2.4 6', stroke: 'outline', width: 0.9, opacity: 0.7 },
+    { d: 'M-2.6 -1.2Q0.4 -2.8 3.2 -1.6', stroke: 'outline', width: 0.9, opacity: 0.7 },
   ],
   /** Red power round the fist as it winds up the big one. */
   p05RedHaze: [

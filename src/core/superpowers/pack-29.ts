@@ -3,13 +3,14 @@
  * pack-00.ts is the worked example. Names are generic: no show, character or
  * technique names anywhere in this file.
  *
- * Five more homages to the martial-arts saga, its golden forms and its gods:
+ * Six more homages to the martial-arts saga, its golden forms and its gods:
  * the bored god's open palm that quietly erases a boulder into rising violet
  * ash; the second golden ascension, born of grief, wrapped in crackling
  * lightning; the third, whose endless scream shakes the world while a mane of
  * gold pours to the ground; the pink beam from a floppy antenna that turns a
  * dummy into a sweet; and a last, dignified stand in a dome of white-gold
- * light that leaves a crater and a very sooty survivor.
+ * light that leaves a crater and a very sooty survivor; and the proud
+ * destroyer's form, a violet flame that grows with every blow it takes.
  *
  * The drawings are in ../sprites/super-29.ts.
  */
@@ -1287,4 +1288,516 @@ const lastBlastStand: SuperpowerDef = {
   },
 };
 
-export const SUPERPOWERS_29: Record<string, SuperpowerDef> = { destructionPalm, crackleAscension, longHairAscension, candyRayTreat, lastBlastStand };
+// ═════════════════════════════════════════════════════════════════════════
+// The destroyer's pride: the form that grows stronger with every blow.
+// ═════════════════════════════════════════════════════════════════════════
+
+const PRIDE_MS = 8_000;
+/** The training blaster, off to the right in the world, and how big it is drawn. */
+const TUR_X = 126;
+const TUR_SCALE = 1.45;
+/** Its muzzle and its middle, in the world. */
+const MUZZLE_X = TUR_X - 36 * TUR_SCALE;
+const MUZZLE_Y = GROUND - 27 * TUR_SCALE;
+const TUR_MID_Y = GROUND - 26 * TUR_SCALE;
+/** The beats: the power gathers, the form bursts out, the volley, the strike, the pride. */
+const GATHER = 0.06;
+const BURST = 0.16;
+const REFOLD = 0.22;
+/** The four big blasts it takes (the moment each lands), then a rapid barrage. */
+const HITS = [0.3, 0.35, 0.4, 0.445] as const;
+const HIT_NAMES = ['hit0', 'hit1', 'hit2', 'hit3'] as const;
+const SCUFFS = ['p29ScuffA', 'p29ScuffB', 'p29ScuffC', 'p29ScuffD'] as const;
+/** Where on it each big blast lands, from the body's centre. */
+const HIT_AT: readonly (readonly [number, number])[] = [
+  [24, 6],
+  [22, -12],
+  [21, -2],
+  [25, 12],
+];
+const BARRAGE_FROM = 0.47;
+const BARRAGE_N = 6;
+const BARRAGE_STEP = 0.0075;
+const BARRAGE_NAMES = ['bar0', 'bar1', 'bar2', 'bar3', 'bar4', 'bar5'] as const;
+const SMOKE_AT = BARRAGE_FROM + BARRAGE_N * BARRAGE_STEP;
+const REVEAL = 0.555;
+/** How long a blast takes to cross, in q (about a tenth of a second). */
+const FLIGHT = 0.0125;
+const WIND = 0.59;
+const THROW = 0.65;
+const STRIKE = 0.672;
+const ERASED = 0.8;
+const BRUSH = 0.825;
+const FOLD_AGAIN = 0.885;
+const HMPH = 0.895;
+
+const prideGather = (q: number): number => smoothstep(GATHER, GATHER + 0.03, q) * (1 - smoothstep(BURST - 0.004, BURST, q));
+/** The form itself: on from the burst, gone again at the end. */
+const prideForm = (q: number): number => smoothstep(BURST - 0.004, BURST, q) * (1 - smoothstep(0.86, 0.93, q));
+/** Arms folded: at the start, again for the first blows, and at the end. */
+const prideFold = (q: number): number =>
+  Math.max(1 - smoothstep(GATHER - 0.015, GATHER + 0.005, q), bell(q, REFOLD, REFOLD + 0.03, HITS[1] + 0.012, HITS[1] + 0.03), smoothstep(FOLD_AGAIN, FOLD_AGAIN + 0.02, q));
+/** How many blows it has taken, eased: each one makes it stronger. */
+function prideLevel(q: number): number {
+  let n = 0;
+  for (const h of HITS) n += smoothstep(h, h + 0.012, q);
+  n += 1.2 * smoothstep(BARRAGE_FROM, SMOKE_AT + 0.01, q);
+  return n * (1 - smoothstep(ERASED, 0.9, q));
+}
+/** A flare right after each blow, dying away over a third of a second. */
+function prideFlare(q: number): number {
+  let f = 0;
+  for (const h of HITS) if (q >= h) f = Math.max(f, Math.exp(-(q - h) * 70));
+  if (q >= REVEAL) f = Math.max(f, 1.3 * Math.exp(-(q - REVEAL) * 40));
+  return f;
+}
+/** The time since the last blow landed, in seconds, or -1 if none has. */
+function sinceHit(q: number): number {
+  let last = -1;
+  for (const h of HITS) if (q >= h) last = h;
+  for (let i = 0; i < BARRAGE_N; i++) {
+    const h = BARRAGE_FROM + i * BARRAGE_STEP + FLIGHT;
+    if (q >= h && h > last) last = h;
+  }
+  return last < 0 ? -1 : ((q - last) * PRIDE_MS) / 1000;
+}
+const prideWind = (q: number): number => smoothstep(WIND, WIND + 0.04, q) * (1 - smoothstep(THROW - 0.002, THROW + 0.004, q));
+const prideThrown = (q: number): number => smoothstep(THROW - 0.002, THROW + 0.006, q) * (1 - smoothstep(0.74, 0.8, q));
+const prideBrush = (q: number): number => bell(q, BRUSH, BRUSH + 0.012, FOLD_AGAIN - 0.008, FOLD_AGAIN + 0.004);
+/**
+ * The hair worn on its head. The head slot changes one drawing for another by
+ * sinking it into the head and springing the new one up (about 0.15 s each
+ * way), so the violet is asked for that long before the burst: the hair is
+ * sucked down as the strain peaks and blasts up violet in the flash. It drops
+ * back to black at HAIR_BLACK, and sinks away at the end.
+ */
+const HAIR_VIOLET = BURST - 0.017;
+const HAIR_BLACK = 0.882;
+const HAIR_GONE = 0.95;
+const prideHairKind = (q: number): 'p29PrideHair' | 'p29PrideHairBlack' | null =>
+  q >= HAIR_GONE ? null : q >= HAIR_VIOLET && q < HAIR_BLACK ? 'p29PrideHair' : 'p29PrideHairBlack';
+
+/**
+ * The destroyer's pride. Its hair stands up black and proud; it waits with
+ * its arms folded and a smirk while a training blaster far off whirs up. It
+ * gathers itself, shaking, cinders rising, violet showing through its hair,
+ * until a tall violet flame bursts out of it: hair deep violet, eyes magenta,
+ * a black heart licking up inside the aura. It laughs, folds its arms again
+ * and lets the blaster pound it. It does not guard or dodge: each blast that
+ * lands makes the flame flare higher and the grin wider, and leaves a scuff
+ * it plainly enjoys; after two it spreads its arms for more, and a barrage
+ * buries it in smoke. The smoke clears on its widest grin. It pulls a fist
+ * back, a violet-black orb with a white-hot heart gathers in it, and it
+ * hurls it: the blaster is swallowed by a black sphere, burns violet and comes
+ * apart into rising violet motes. Its flame settles; it brushes the scuffs
+ * off, folds its arms and turns its nose up.
+ */
+const destroyerPrideForm: SuperpowerDef = {
+  title: "Destroyer's Pride Form",
+  ms: PRIDE_MS,
+  pose(p, { q, e, k }) {
+    const gather = prideGather(q);
+    const form = prideForm(q);
+    const fold = prideFold(q);
+    const level = prideLevel(q);
+    const wind = prideWind(q);
+    const thrown = prideThrown(q);
+    const brush = prideBrush(q);
+    const hmph = smoothstep(HMPH, HMPH + 0.02, q) * (1 - smoothstep(0.96, 0.99, q));
+    const t = sinceHit(q);
+    // Smug from the start: half-lidded, chin up, looking at the blaster.
+    const smug = 1 - smoothstep(GATHER, GATHER + 0.03, q);
+    blend(p, halfLid, smug * k);
+    p.gazeX = lerp(p.gazeX, 0.7, smug * k);
+    p.rot -= 3 * smug * k;
+    // Gathering: crouched low and square, eyes screwed shut, shaking harder and harder.
+    const grip = smoothstep(GATHER, BURST, q);
+    blend(p, squeeze, gather * k);
+    p.y += 2.6 * gather * k;
+    p.square += 0.12 * gather * k;
+    p.stretch -= 0.05 * gather * k;
+    p.x += (0.3 + 1.3 * grip) * jitter(e, 41) * gather * k;
+    // The burst: thrown tall, eyes wide for a moment.
+    const burst = bell(q, BURST - 0.004, BURST, BURST + 0.02, BURST + 0.05);
+    blend(p, wide, burst * k);
+    p.stretch += 0.1 * burst * k;
+    // In the form: broader and squarer, fierce, eyes slanted hard, gaze on the blaster.
+    blend(p, fierce, form * (1 - burst) * k);
+    p.slant = lerp(p.slant, -16, form * k);
+    p.lid = lerp(p.lid, 0.3, form * (1 - burst) * k);
+    p.square += (0.08 + 0.02 * level) * form * k;
+    p.gazeX = lerp(p.gazeX, 0.85, form * k);
+    p.gazeY = lerp(p.gazeY, -0.05, form * k);
+    p.y -= 1.2 * form * k;
+    p.blush *= 1 - form * k;
+    // Each blow: rocked back on its heels and straight up again (it never steps back), a squint for a frame.
+    if (t >= 0 && q < WIND) {
+      const s = springAt(t, 2.6, 5);
+      p.x -= 5 * s * k;
+      p.rot -= 7 * s * k;
+      blend(p, squeeze, 0.6 * Math.max(0, 1 - t / 0.09) * k);
+    }
+    // Buried in smoke, then revealed with its widest grin, eyes wide and gleeful.
+    const glee = bell(q, REVEAL - 0.005, REVEAL + 0.01, WIND, WIND + 0.02);
+    blend(p, wide, 0.4 * glee * k);
+    // The wind-up: leaning back, coiled; the throw: thrown forward, then settling.
+    p.rot -= 8 * wind * k;
+    p.x -= 4 * wind * k;
+    p.y += 1.5 * wind * k;
+    if (q >= THROW) {
+      const s = springAt(((q - THROW) * PRIDE_MS) / 1000, 1.6, 3.5);
+      p.rot += 10 * s * thrown * k;
+      p.x += 7 * s * thrown * k;
+    }
+    // Brushing off a scuff: a glance down at its shoulder.
+    p.gazeX = lerp(p.gazeX, 0.5, brush * k);
+    p.gazeY = lerp(p.gazeY, 0.5, brush * k);
+    // Arms folded, nose in the air, eyes shut, looking away: the pride.
+    blend(p, happy, 0.8 * hmph * k);
+    p.rot -= 9 * hmph * k;
+    p.gazeX = lerp(p.gazeX, -0.6, hmph * k);
+    p.gazeY = lerp(p.gazeY, -0.4, hmph * k);
+    p.stretch += 0.04 * hmph * k;
+    // A touch puffed up with arms folded at the start.
+    p.stretch += 0.02 * fold * smug * k;
+  },
+  stage(kit) {
+    const { q, e } = kit;
+    const gather = prideGather(q);
+    const form = prideForm(q);
+    const fold = prideFold(q);
+    const level = prideLevel(q);
+    const flare = prideFlare(q);
+    const wind = prideWind(q);
+    const thrown = prideThrown(q);
+    const brush = prideBrush(q);
+    const bx = kit.body.x;
+    const by = kit.body.y;
+
+    // The shots (the camera glides; every change is a slow driven push or pull): medium on it, smug,
+    // the blaster only heard off to the right; a slow push in as it gathers and bursts; a slow pull back
+    // that reveals the blaster for the volley and the strike; in to medium for its pride.
+    const pushIn = smoothstep(0.035, 0.14, q);
+    const pullOut = smoothstep(0.175, 0.29, q);
+    const settle = smoothstep(0.79, 0.875, q);
+    const close = pushIn * (1 - pullOut);
+    // A creep in on it as the smoke clears and the orb gathers; back out with the throw to follow the orb.
+    const creep = smoothstep(REVEAL - 0.01, WIND + 0.03, q) * (1 - smoothstep(WIND + 0.03, THROW + 0.008, q));
+    const opening = 1 - smoothstep(0.1, 0.2, q);
+    let zoom = Math.exp(lerp(Math.log(lerp(0.5, 0.86, opening)), Math.log(1.1), close) + Math.log(1.25) * creep);
+    let camX = lerp(lerp(lerp(44, 8, opening), 2, close), 12, creep);
+    zoom = Math.exp(lerp(Math.log(zoom), Math.log(0.95), settle));
+    camX = lerp(camX, 4, settle);
+    kit.camera(zoom, camX);
+    kit.shake((0.3 + 1.6 * smoothstep(GATHER, BURST, q) ** 2) * gather + 1.2 * wind * smoothstep(WIND, THROW, q));
+    // It bulks up a little with every blow.
+    kit.grow(1 + 0.025 * level * form);
+
+    // The sky darkens violet round the form; deepest as the orb gathers.
+    const sky = smoothstep(GATHER + 0.02, BURST, q) * (0.45 + 0.1 * level + 0.25 * wind) * (1 - smoothstep(0.84, 0.94, q));
+    if (sky > 0.01) kit.back('p29RuinSky', 0, -40, 0, 1.4, Math.min(0.9, sky));
+
+    // ── the training blaster ────────────────────────────────────────────
+    const tx = TUR_X - bx;
+    const ty = GROUND - by;
+    const burn = smoothstep(STRIKE + 0.004, STRIKE + 0.02, q);
+    const shrink = smoothstep(0.68, ERASED, q);
+    let kick = 0;
+    for (const h of HITS) if (q >= h - FLIGHT) kick = Math.max(kick, Math.exp(-(q - h + FLIGHT) * 90));
+    for (let i = 0; i < BARRAGE_N; i++) {
+      const h = BARRAGE_FROM + i * BARRAGE_STEP;
+      if (q >= h) kick = Math.max(kick, 0.6 * Math.exp(-(q - h) * 120));
+    }
+    if (burn < 1) kit.back('p29Turret', tx + 3 * kick, ty, 0, TUR_SCALE, 1 - burn);
+    if (burn > 0 && shrink < 1) {
+      const fl = 1 + 0.04 * Math.sin(e / 30);
+      kit.back('p29TurretBurn', tx, ty, 0, TUR_SCALE * (1 - 0.85 * shrink) * fl, burn * (1 - smoothstep(0.74, ERASED, q)));
+    }
+    // It whirs up at the start, its lens glowing; the muzzle glows before every shot.
+    if (kit.once('whir', 0.02)) kit.shout('ウィィン', 34, -46, 8, 'fxOrange', 0.9, 900);
+    if (kit.once('whir2', REFOLD + 0.03)) kit.shout('キュイィン', TUR_X - bx - 24, -54, 8, 'fxOrange', 1, 900);
+    let charge = 0;
+    for (const h of HITS) charge = Math.max(charge, bell(q, h - FLIGHT - 0.03, h - FLIGHT - 0.004, h - FLIGHT, h - FLIGHT + 0.004));
+    charge = Math.max(charge, bell(q, BARRAGE_FROM - 0.03, BARRAGE_FROM - 0.004, SMOKE_AT - 0.004, SMOKE_AT));
+    if (charge > 0.01) kit.front('p29MuzzleGlow', MUZZLE_X - bx, MUZZLE_Y - by, e / 5, 0.6 + 0.6 * charge, charge);
+
+    // ── the volley: four big blasts, then a barrage ─────────────────────
+    // Each blast flies from the muzzle to where it lands on the body, a short trail behind it.
+    for (let i = 0; i < HITS.length + BARRAGE_N; i++) {
+      const big = i < HITS.length;
+      const land = big ? (HITS[i] ?? 0) : BARRAGE_FROM + (i - HITS.length) * BARRAGE_STEP + FLIGHT;
+      const at = big ? (HIT_AT[i] ?? [16, 0]) : ([14 + ((i * 7) % 9), -14 + ((i * 11) % 26)] as const);
+      const f = (q - (land - FLIGHT)) / FLIGHT;
+      if (f < 0 || f >= 1) continue;
+      const sx0 = MUZZLE_X - bx;
+      const sy0 = MUZZLE_Y - by;
+      const x = lerp(sx0, at[0], f);
+      const y = lerp(sy0, at[1], f);
+      const ang = (Math.atan2(sy0 - at[1], sx0 - at[0]) * 180) / Math.PI;
+      const sc = big ? 1 : 0.7;
+      kit.front('p29BlastTrail', x, y, ang, sc, 0.9, Math.min(Math.hypot(x - sx0, y - sy0), 40) / 100 / sc);
+      kit.front('p29Blast', x, y, e / 2, sc);
+    }
+    // The four big blows: an impact frame, the blast bursting on it, smoke, a jolt, the flame flaring, a scuff.
+    let hitFlash = 0;
+    for (let i = 0; i < HITS.length; i++) {
+      const h = HITS[i] ?? 0;
+      hitFlash = Math.max(hitFlash, bell(q, h - 0.001, h, h + 0.003, h + 0.006));
+      const name = HIT_NAMES[i];
+      const at = HIT_AT[i];
+      if (name && at && kit.once(name, h)) {
+        kit.jolt(3 + 0.8 * i);
+        kit.spawn({ kind: 'p29HitBurst', life: 260, x: at[0], y: at[1], rot0: 30 * i, scale0: 0.6 + 0.1 * i, scale1: 1.2 + 0.15 * i });
+        kit.spawn({ kind: 'smokePuff', life: 800, x: at[0] + 10, y: at[1] - 4, vx: 40, vy: -40, drag: 2, scale0: 0.7, scale1: 1.6 });
+        kit.spawn({ kind: 'smokePuff', life: 700, x: at[0] + 6, y: at[1] + 4, vx: 20, vy: -50, drag: 2, scale0: 0.5, scale1: 1.3 });
+        for (let j = 0; j < 5; j++) {
+          kit.spawn({ kind: 'spark', life: 360, x: at[0], y: at[1], vx: 40 + 120 * kit.random(), vy: -90 + 140 * kit.random(), drag: 3, scale0: 0.8, scale1: 0.3 });
+        }
+        // The power answering the blow: cinders thrown up out of the top of its flame.
+        for (let j = 0; j < 6 + 2 * i; j++) {
+          kit.spawn({ kind: j % 2 === 0 ? 'p29Ash' : 'p29Cinder', life: 700, x: -30 + 60 * kit.random(), y: -40 - 20 * kit.random(), vx: -40 + 80 * kit.random(), vy: -120 - 80 * kit.random(), drag: 2.5, gravity: -20, scale0: 1.5, scale1: 0.3 });
+        }
+        kit.shout(i === 0 ? 'ドガッ' : i === 1 ? 'ボンッ' : i === 2 ? 'ドゴォッ' : 'ズドンッ', 34 + 6 * i, -40 - 8 * i, 10, 'fxOrange', 1 + 0.15 * i, 700);
+      }
+    }
+    // The barrage: a stream of smaller blasts, each a small burst and a puff.
+    for (let i = 0; i < BARRAGE_N; i++) {
+      const h = BARRAGE_FROM + i * BARRAGE_STEP + FLIGHT;
+      hitFlash = Math.max(hitFlash, 0.6 * bell(q, h - 0.001, h, h + 0.002, h + 0.004));
+      const name = BARRAGE_NAMES[i];
+      if (name && kit.once(name, h)) {
+        const x = 14 + ((i * 7) % 9);
+        const y = -14 + ((i * 11) % 26);
+        kit.jolt(2);
+        kit.spawn({ kind: 'p29HitBurst', life: 200, x, y, rot0: 40 * i, scale0: 0.6, scale1: 1.2 });
+        kit.spawn({ kind: 'smokePuff', life: 650, x: x - 6, y, vx: 20 - 50 * kit.random(), vy: -30, drag: 2, scale0: 1.2, scale1: 2.4 });
+      }
+    }
+    if (kit.once('barrage', BARRAGE_FROM + FLIGHT)) kit.shout('ドドドドドッ', 40, -66, 8, 'fxOrange', 1.4, 900);
+    // The smoke that buries it, the flame glowing through, then torn away from the inside.
+    if (kit.once('smoke', SMOKE_AT)) {
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        kit.spawn({ kind: 'smokePuff', life: 480 + 60 * (i % 3), x: 22 * Math.cos(a), y: -4 + 20 * Math.sin(a), vx: 12 * Math.cos(a), vy: -10 + 8 * Math.sin(a), drag: 1.5, scale0: 2.2, scale1: 3.2 });
+      }
+    }
+    if (kit.once('reveal', REVEAL)) {
+      kit.jolt(4);
+      kit.spawn({ kind: 'shockRing', life: 500, y: -6, scale0: 0.8, scale1: 3.6 });
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2 + 0.4;
+        kit.spawn({ kind: 'smokePuff', life: 600, x: 26 * Math.cos(a), y: -4 + 24 * Math.sin(a), vx: 140 * Math.cos(a), vy: 100 * Math.sin(a), drag: 3.5, scale0: 1.8, scale1: 2.6 });
+      }
+      kit.shout('ハハハハッ!!', -20, -92, -8, 'fxPink', 1.5, 1_000);
+    }
+
+    // ── its scuffs: one more with every blow; brushed off at the end ────
+    const brushed = smoothstep(BRUSH + 0.01, FOLD_AGAIN - 0.01, q);
+    for (let i = 0; i < SCUFFS.length; i++) {
+      const h = HITS[i] ?? 0;
+      const on = smoothstep(h, h + 0.004, q) * (1 - brushed);
+      const kind = SCUFFS[i];
+      if (on > 0.01 && kind) kit.front(kind, 0, 0, 0, 1, on);
+    }
+    if (q > HITS[1] && q < WIND && kit.every(420, 'singe')) kit.spawn({ kind: 'steamPuff', life: 600, x: 14 + 6 * kit.random(), y: -12 + 20 * kit.random(), vy: -26, scale0: 0.25, scale1: 0.6 });
+
+    // ── the hair: black and proud, violet in the form ───────────────────
+    // One piece, worn on the head (returned as `head` below), so it sits on the skull and moves exactly with
+    // the body: its squash, its lean, the bulk it gains with every blow, and it trails a touch when a blow
+    // rocks it back. The colour changes inside the head slot's own swap (it sinks into the head and springs
+    // back up): sucked down as the strain peaks and blasting up violet in the burst's flash; dropping back
+    // to black in a puff of violet smoke as it says hmph.
+    const hair = prideHairKind(q);
+    // Violet light wells up behind the hair twice before it breaks; and once more as the form leaves it.
+    const peek = Math.max(bell(q, 0.105, 0.108, 0.114, 0.118), bell(q, 0.132, 0.135, 0.143, 0.147));
+    const leave = bell(q, HAIR_BLACK, HAIR_BLACK + 0.008, HAIR_BLACK + 0.02, HAIR_BLACK + 0.036);
+    const glow = Math.max(peek, leave);
+    if (glow > 0.01) kit.back('p29PrideGlow', 0, -40, 0, 0.9 + 0.2 * glow, glow);
+    if (kit.once('peek1', 0.107) || kit.once('peek2', 0.134)) {
+      for (let j = 0; j < 5; j++) {
+        kit.spawn({ kind: j % 2 === 0 ? 'p29Ash' : 'p29Cinder', life: 600, x: -24 + 48 * kit.random(), y: -50 - 24 * kit.random(), vx: -20 + 40 * kit.random(), vy: -70 - 50 * kit.random(), drag: 2, gravity: -20, scale0: 1.2, scale1: 0.3 });
+      }
+    }
+    // The violet goes out of the hair as it drops and comes back up black: a last breath of violet ash.
+    if (kit.once('hairDrop', HAIR_BLACK + 0.006)) {
+      for (let j = 0; j < 10; j++) {
+        kit.spawn({ kind: j % 2 === 0 ? 'p29Ash' : 'p29Cinder', life: 800, x: -22 + 44 * kit.random(), y: -26 - 26 * kit.random(), vx: -40 + 80 * kit.random(), vy: -70 - 60 * kit.random(), drag: 2.2, gravity: -20, scale0: 1.4, scale1: 0.3 });
+      }
+    }
+
+    // ── gathering and the burst ─────────────────────────────────────────
+    if (gather > 0.01 && kit.every(lerp(160, 50, smoothstep(GATHER, BURST, q)), 'cinders')) {
+      const x = kit.flip() * (14 + 40 * kit.random());
+      kit.spawn({ kind: kit.random() < 0.6 ? 'p29Ash' : 'p29Cinder', life: 900, x, y: GROUND - 4, vx: -0.3 * x, vy: -70 - 60 * kit.random(), gravity: -30, scale0: 1.2, scale1: 0.3, spin: 120 * kit.flip() });
+    }
+    if (gather > 0.3 && kit.every(260, 'grit')) kit.spawn({ kind: 'pebble', life: 900, x: kit.flip() * (20 + 30 * kit.random()), y: GROUND - 2, vy: -40 - 40 * kit.random(), scale0: 0.7, scale1: 0.4, spin: 200 * kit.flip() });
+    if (peek > 0.01) kit.tint('fxPurple', 0.25 * peek);
+    if (kit.once('strain', GATHER + 0.02)) kit.shout('はああぁ…っ', -64, -44, -8, 'paper', 1, 1_400);
+    if (kit.once('rumble', 0.11)) kit.shout('ゴゴゴゴ', 30, -50, 8, 'fxPurple', 1.1, 1_100);
+    kit.flash(Math.max(hitFlash, bell(q, BURST - 0.003, BURST, BURST + 0.004, BURST + 0.01)));
+    if (kit.once('burst', BURST)) {
+      kit.jolt(8);
+      kit.shout('ゴォォッ!!', -40, -86, -8, 'fxPurple', 1.8, 1_100);
+      kit.spawn({ kind: 'shockRing', life: 520, y: -6, scale0: 0.6, scale1: 3.6 });
+      kit.spawn({ kind: 'p09DustRing', life: 900, y: GROUND - 2, scale0: 1, scale1: 5 });
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI * (0.1 + 0.8 * (i / 9));
+        kit.spawn({ kind: i % 2 === 0 ? 'p29Ash' : 'p29Cinder', life: 900, x: 20 * Math.cos(a), y: -4 + 20 * Math.sin(a), vx: 160 * Math.cos(a), vy: 160 * Math.sin(a), drag: 3, gravity: -20, scale0: 1.6, scale1: 0.4 });
+      }
+    }
+    if (kit.once('laugh', 0.185)) kit.shout('ハハッ', 30, -60, 8, 'fxPink', 1.1, 900);
+
+    // ── the aura: a tall violet flame, flaring with every blow ──────────
+    if (form > 0.01) {
+      const slot = Math.floor(e / 55) % 3;
+      const kind = slot === 0 ? 'p29PrideAuraA' : slot === 1 ? 'p29PrideAuraB' : 'p29PrideAuraC';
+      const pop = 1 + 0.35 * springAt(((q - BURST) * PRIDE_MS) / 1000, 2, 3.5) * smoothstep(BURST, BURST + 0.003, q);
+      const size = (0.82 + 0.1 * level + 0.32 * flare + 0.12 * wind) * pop * (1 + 0.03 * Math.sin(e / 45));
+      const fade = form * (1 - 0.35 * smoothstep(ERASED, 0.86, q));
+      kit.back(kind, 0, 0, 0, size, fade, slot === 1 ? -1 : 1);
+      kit.tint('fxPurple', (0.12 + 0.05 * level) * form);
+      if (form > 0.5 && q < 0.88) kit.eyes('fxPink');
+      // Cinders and motes streaming up through it, faster as it grows.
+      if (q < 0.86 && kit.every(lerp(200, 70, Math.min(1, level / 5)), 'motes')) {
+        const x = kit.flip() * (10 + 30 * kit.random()) * size;
+        kit.spawn({ kind: kit.random() < 0.5 ? 'p29Ash' : 'p29Cinder', life: 800, x, y: 10 + 10 * kit.random(), vy: -80 - 60 * size, gravity: -40, wobble: 6, wobbleRate: 3, scale0: 1.1, scale1: 0.3 });
+      }
+    }
+
+    // ── the strike ──────────────────────────────────────────────────────
+    // The fist pulls back; the orb gathers in it, black wisps curling off a white-hot heart.
+    const orbFlick = Math.floor(e / 70) % 2 === 0 ? 'p29RuinOrbA' : 'p29RuinOrbB';
+    const handBackX = -32;
+    const handBackY = -6;
+    if (wind > 0.01) {
+      const grow = smoothstep(WIND, THROW - 0.01, q);
+      kit.front(orbFlick, handBackX - 6, handBackY - 4, e / 8, (0.5 + 1.6 * grow) * (1 + 0.06 * Math.sin(e / 40)), wind);
+      if (kit.every(90, 'orbPull')) {
+        const a = kit.random() * Math.PI * 2;
+        kit.spawn({ kind: 'p29Cinder', life: 360, x: handBackX - 6 + 34 * Math.cos(a), y: handBackY - 4 + 34 * Math.sin(a), vx: -90 * Math.cos(a), vy: -90 * Math.sin(a), scale0: 1, scale1: 0.4 });
+      }
+    }
+    if (kit.once('gatherOrb', WIND + 0.01)) kit.shout('ギュオォォ', -50, -48, -8, 'fxPurple', 1.1, 800);
+    // Thrown: the orb streaks across to the blaster.
+    const sx0 = 36;
+    const sy0 = -4;
+    const flight = (q - THROW) / (STRIKE - THROW);
+    if (flight >= 0 && flight < 1) {
+      const ex = tx;
+      const ey = TUR_MID_Y - by;
+      const x = lerp(sx0, ex, flight * flight * (1.6 - 0.6 * flight));
+      const y = lerp(sy0, ey, flight);
+      const ang = (Math.atan2(sy0 - ey, sx0 - ex) * 180) / Math.PI;
+      kit.front('p29RuinTrail', x, y, ang, 1.5, 1, Math.max(0.1, Math.hypot(x - sx0, y - sy0) / 150));
+      kit.front(orbFlick, x, y, e / 6, 1.7);
+    }
+    if (kit.once('throw', THROW)) {
+      kit.jolt(3);
+      kit.shout('だあぁっ!!', 26, -66, 6, 'fxPink', 1.7, 1_000);
+      kit.spawn({ kind: 'p29Ripple', life: 300, x: sx0, y: sy0, scale0: 0.3, scale1: 1.2 });
+    }
+    // The strike: an impact frame, a black sphere swallowing the blaster, a ring a beat later.
+    const sphere = bell(q, STRIKE - 0.002, STRIKE + 0.006, STRIKE + 0.03, 0.72);
+    if (sphere > 0.01) {
+      const grow = 0.5 + 0.7 * smoothstep(STRIKE - 0.002, STRIKE + 0.012, q) - 0.4 * smoothstep(STRIKE + 0.03, 0.72, q);
+      kit.front('p29RuinBurst', tx, TUR_MID_Y - by, e / 10, grow * (1 + 0.04 * Math.sin(e / 30)), sphere);
+    }
+    const hitStop = bell(q, STRIKE - 0.002, STRIKE, STRIKE + 0.008, STRIKE + 0.012);
+    if (hitStop > 0.01) kit.front('veilWhite', tx, TUR_MID_Y - by, 0, 0.7, 0.85 * hitStop);
+    if (kit.once('strike', STRIKE)) {
+      kit.jolt(8);
+      kit.shout('ズオォッ!!', TUR_X - bx - 50, -96, 8, 'fxPurple', 1.8, 1_200);
+    }
+    if (kit.once('ring', STRIKE + 0.015)) {
+      kit.spawn({ kind: 'p29Ripple', life: 500, x: tx, y: TUR_MID_Y - by, scale0: 0.8, scale1: 1.2 });
+      kit.spawn({ kind: 'p29GroundRipple', life: 900, x: tx, y: ty - 1, scale0: 1, scale1: 4.5 });
+    }
+    // It comes apart into violet motes rising from its whole shape, then from what is left near the ground.
+    if (burn > 0.5 && q < ERASED - 0.04 && kit.every(30, 'erase')) {
+      const s = TUR_SCALE * (1 - 0.85 * shrink);
+      for (let i = 0; i < 3; i++) {
+        kit.spawn({
+          kind: kit.random() < 0.8 ? 'p29Ash' : 'p29AshChip',
+          life: 900 + 400 * kit.random(),
+          x: tx + (-34 + 50 * kit.random()) * s,
+          y: ty - (4 + 40 * kit.random()) * s,
+          vx: -6 + 20 * kit.random(),
+          vy: -30 - 50 * kit.random(),
+          gravity: -20,
+          wobble: 6 + 6 * kit.random(),
+          wobbleRate: 2 + 2 * kit.random(),
+          scale0: 1.3 + 0.8 * kit.random(),
+          scale1: 0.2,
+          spin: 90 * kit.flip(),
+        });
+      }
+    }
+    const scar = smoothstep(0.7, ERASED, q) * (1 - smoothstep(0.88, 0.95, q));
+    if (scar > 0.01) kit.back('p29Scorch', tx, ty, 0, 0.9, scar);
+
+    // ── the aftermath: brushing off the scuffs, arms folded, nose up ────
+    if (brush > 0.01) {
+      if (kit.every(110, 'brushFlecks')) kit.spawn({ kind: 'pebble', life: 500, x: 16 + 6 * kit.random(), y: -4 + 10 * kit.random(), vx: 30 + 30 * kit.random(), vy: -30, gravity: 300, floor: GROUND - by, bounce: 0.2, scale0: 0.45, scale1: 0.35 });
+    }
+    if (kit.once('pat', BRUSH + 0.012)) kit.shout('パッパッ', 40, -36, 8, 'paper', 0.95, 900);
+    if (kit.once('hmph', HMPH + 0.01)) kit.shout('フンッ!', -26, -60, -8, 'paper', 1.4, 600);
+
+    // ── hands ───────────────────────────────────────────────────────────
+    if (q > 0.005 && q < 0.97) {
+      const foldOp = fold * (1 - smoothstep(0.95, 0.97, q));
+      if (foldOp > 0.5) {
+        kit.front('p11Folded', 0, 2 - 1.5 * fold, 0, 1, foldOp);
+      } else if (wind > 0.01 || (q >= THROW && thrown > 0.05)) {
+        // The wind-up: the throwing fist cocked back low behind it, the other hand out toward the blaster.
+        // The throw: punched straight out, then lowered slowly while it watches.
+        const out = smoothstep(THROW - 0.002, THROW + 0.006, q);
+        const lower = smoothstep(0.7, 0.78, q);
+        kit.hand(lerp(lerp(24, handBackX, wind), lerp(38, 26, lower), out), lerp(lerp(10, handBackY, wind), lerp(-4, 10, lower), out));
+        kit.hand(lerp(lerp(-24, 26, wind), lerp(-26, -24, lower), out), lerp(lerp(10, -2, wind), lerp(12, 11, lower), out));
+      } else if (brush > 0.01) {
+        // One hand flicking the dust off its far shoulder, briskly; the other at its side.
+        const flick = Math.sin(e / 40);
+        kit.hand(lerp(-24, 10 + 5 * flick, brush), lerp(11, -10 + 4 * flick, brush));
+        kit.hand(24, 11);
+      } else if (gather > 0.01 || q < BURST + 0.05) {
+        // Fists clenched low at its sides, trembling; flung down and out by the burst.
+        const t = 0.6 * jitter(e, 43) * gather;
+        const burstOut = bell(q, BURST - 0.004, BURST, BURST + 0.02, BURST + 0.05);
+        kit.hand(-26 - 5 * burstOut + t, 12 + 4 * burstOut);
+        kit.hand(26 + 5 * burstOut + t, 12 + 4 * burstOut);
+      } else if (q > HITS[1] + 0.012 && q < WIND) {
+        // Arms spread wide, palms up: come on, then.
+        const open = smoothstep(HITS[1] + 0.012, HITS[1] + 0.035, q);
+        const beckon = 2 * Math.sin(e / 160);
+        kit.hand(lerp(-24, -36, open), lerp(11, -2 + beckon, open));
+        kit.hand(lerp(24, 36, open), lerp(11, -2 - beckon, open));
+      } else {
+        kit.hand(-24, 11);
+        kit.hand(24, 11);
+      }
+    }
+    if (kit.once('more', HITS[1] + 0.03)) kit.shout('ハッハッ!', -40, -66, -8, 'fxPink', 1.1, 900);
+
+    // The mouth: a smirk; gritted while it gathers; a yell at the burst; a grin that widens with every
+    // blow; a laugh as the smoke clears; a yell on the throw; a hmph.
+    const glee = bell(q, REVEAL - 0.005, REVEAL + 0.01, WIND - 0.01, WIND + 0.01);
+    const burstYell = bell(q, BURST - 0.004, BURST, BURST + 0.03, BURST + 0.05);
+    const yell = bell(q, THROW - 0.004, THROW, THROW + 0.03, THROW + 0.05);
+    const hmph = smoothstep(HMPH, HMPH + 0.02, q);
+    const laugh = 0.5 + 0.5 * Math.sin(e / 70);
+    return {
+      mouth:
+        yell > 0.05 ? [0.85 * yell, 0.3] :
+        burstYell > 0.05 ? [0.9 * burstYell, 0.2] :
+        glee > 0.05 ? [0.35 + 0.4 * laugh * glee, 1] :
+        wind > 0.3 ? [0.08, 0.9, 0.6] :
+        gather > 0.3 ? [0.12, 0.2, -0.3] :
+        hmph > 0.3 ? [0, 0.35, -0.8] :
+        form > 0.3 ? [0.05 + 0.04 * level, Math.min(1, 0.45 + 0.12 * level), 0.6 - 0.08 * level] :
+        [0, 0.55, 0.8],
+      head: hair,
+    };
+  },
+};
+
+export const SUPERPOWERS_29: Record<string, SuperpowerDef> = { destructionPalm, crackleAscension, longHairAscension, candyRayTreat, lastBlastStand, destroyerPrideForm };

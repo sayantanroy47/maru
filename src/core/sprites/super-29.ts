@@ -7,7 +7,10 @@
  * ground that tear loose; a floppy pink antenna, its zig-zag beam and the
  * wrapped sweet it makes of a training dummy; and the white-gold light that
  * pours out of a braced body, its pillar, its dome, the crater it leaves and
- * the singed tufts on top afterwards.
+ * the singed tufts on top afterwards; and the proud destroyer's form: upswept
+ * hair black then violet, a tall violet flame with a black heart, a training
+ * blaster and its orange blasts, scuffs, and a violet-black orb with a
+ * white-hot heart that swallows the blaster.
  *
  * Every name here starts with `p29`, so no two packs can pick the same name.
  *
@@ -428,7 +431,261 @@ function imp(mood: 'jeer' | 'dazed' | 'scared'): readonly Shape[] {
   ];
 }
 
+// ── the destroyer's pride form ──────────────────────────────────────────────
+
+/**
+ * The proud upswept hair, one piece: it covers the crown of the head from
+ * temple to temple, its hairline cut back high at the temples and dipping to a
+ * sharp widow's peak in the middle of the forehead (above the eyes, between
+ * them), and above the head it stands straight up in one tall mass of sharp
+ * spikes like a flame, highest in the middle, the outer spikes flaring out.
+ * Body coordinates (the head is a circle of radius 26 round the origin); worn
+ * on the head, so it squashes, leans and grows with the body.
+ */
+const PRIDE_HAIR =
+  // Up the left side from the temple, spike by spike...
+  'M-25.6 -7.6L-28.2 -19L-32.6 -37L-26.4 -34L-30.4 -57L-21.4 -49L-20.4 -72L-12 -58L-5.4 -87L0.8 -63' +
+  // ...over the top and down the right side to the other temple...
+  'L9 -81L12.6 -58L21.6 -71L21.8 -49L29.8 -56L26 -35L31.6 -37L27.4 -19L25.6 -7.6' +
+  // ...and back along the hairline: high at the temple corners, down to the peak.
+  'L23 -10.4Q21.6 -15.6 15.4 -19.6Q9.6 -19.8 4.6 -16.8L0 -12.6L-4.6 -16.8Q-9.6 -19.8 -15.4 -19.6Q-21.6 -15.6 -23 -10.4Z';
+/** The shadow side: the right of the mass, and down the right of the crown to the hairline. */
+const PRIDE_HAIR_SHADE =
+  'M0.8 -63L9 -81L12.6 -58L21.6 -71L21.8 -49L29.8 -56L26 -35L31.6 -37L27.4 -19L25.6 -7.6L23 -10.4' +
+  'Q21.6 -15.6 15.4 -19.6Q14 -28 15.6 -36Q10 -46 0.8 -63Z';
+/** A few strands sweeping up from the hairline into the spikes. */
+const PRIDE_HAIR_STRANDS = 'M-17 -20Q-23 -36 -28 -52M-8 -20Q-12 -44 -18 -66M-2 -17Q-3 -50 -5 -80M6 -19Q9 -46 11 -70M14 -21Q19 -38 25 -52';
+/** Light catching the spikes on their left edges. */
+const PRIDE_HAIR_LIGHT = 'M-27.2 -22L-31 -33M-26.8 -40L-29.6 -53M-15.6 -53L-19.6 -68M-5 -60L-5.4 -81M4.4 -57L8.4 -75';
+/** The widow's peak and the temple corners, crisp, so the hairline reads at a glance. */
+const PRIDE_HAIRLINE = 'M23 -10.4Q21.6 -15.6 15.4 -19.6Q9.6 -19.8 4.6 -16.8L0 -12.6L-4.6 -16.8Q-9.6 -19.8 -15.4 -19.6Q-21.6 -15.6 -23 -10.4';
+
+function prideHair(fill: 'fxBlack' | 'fxPurple'): readonly Shape[] {
+  const dark = fill === 'fxBlack';
+  return [
+    // A soft halo of its own light round the hair (the form only).
+    ...(dark ? [] : [{ d: PRIDE_HAIR, fill: 'softPink', opacity: 0.5 } as const]),
+    { d: PRIDE_HAIR, fill, stroke: dark ? 'fxGrey' : 'outline', width: O },
+    // Deep violet, darker than the flame round it, so it stands out against the aura.
+    ...(dark ? [] : [{ d: PRIDE_HAIR, fill: 'fxBlack', opacity: 0.52 } as const]),
+    { d: PRIDE_HAIR_SHADE, fill: dark ? 'outline' : 'fxBlack', opacity: dark ? 0.6 : 0.35 },
+    { d: PRIDE_HAIR_STRANDS, stroke: dark ? 'fxGrey' : 'outline', width: 0.9, opacity: dark ? 0.28 : 0.35 },
+    { d: PRIDE_HAIR_LIGHT, stroke: dark ? 'fxBlue' : 'fxPink', width: 1.6, opacity: dark ? 0.55 : 0.85 },
+    { d: 'M-5 -66L-5.4 -81M-27.8 -24L-30.6 -31', stroke: 'fxWhite', width: 0.9, opacity: dark ? 0.35 : 0.7 },
+    { d: PRIDE_HAIRLINE, stroke: 'outline', width: 1.4 },
+  ];
+}
+
+/**
+ * A tall flame round the body, many licking tongues that curl as they rise,
+ * highest over the head: the destroyer's flame, not a spiky blaze. `h` is how
+ * tall the middle tongue reaches above the ground line (y = 28).
+ */
+function prideFlame(seed: number, w: number, h: number): string {
+  const tongues = 9;
+  let d = `M${r2(-34 * w)} 28`;
+  for (let i = 0; i < tongues; i++) {
+    const t = (i + 0.5) / tongues;
+    const x = (-40 + 80 * t) * w;
+    const crown = 1 - Math.pow(Math.abs(t - 0.5) * 2, 1.7);
+    const tipY = 28 - (0.42 + 0.58 * crown) * h * (0.86 + 0.24 * noise(i, seed));
+    const valleyX = (-40 + 80 * (i / tongues)) * w;
+    const valleyY = 28 - (0.24 + 0.36 * crown) * h * (0.8 + 0.3 * noise(i, seed + 2));
+    const curl = (noise(i, seed + 4) - 0.5) * 16 * w;
+    if (i > 0) d += `Q${r2(valleyX - 2 * w)} ${r2(valleyY + 6)} ${r2(valleyX)} ${r2(valleyY)}`;
+    // Up one side of the tongue, curling over at the tip, and down the other.
+    d += `Q${r2(x - 7 * w + curl)} ${r2((valleyY + tipY) / 2)} ${r2(x + curl)} ${r2(tipY)}`;
+    const nextX = (-40 + 80 * ((i + 1) / tongues)) * w;
+    d += `Q${r2(x + 3 * w)} ${r2((valleyY + tipY) / 2 + 4)} ${r2((x + nextX) / 2 + 2 * w)} ${r2(tipY + (28 - tipY) * 0.35)}`;
+  }
+  return d + `L${r2(34 * w)} 28Z`;
+}
+
+/** Thin curling wisps of dark destruction energy rising through the flame. */
+function prideWisps(seed: number): string {
+  let d = '';
+  for (let i = 0; i < 5; i++) {
+    const x = -30 + 15 * i + 6 * (noise(i, seed) - 0.5);
+    const top = -40 - 50 * (1 - Math.abs(i - 2) / 3) - 12 * noise(i, seed + 1);
+    const c = (noise(i, seed + 2) - 0.5) * 20;
+    d += `M${r2(x)} 18Q${r2(x + c)} ${r2(top * 0.45)} ${r2(x - c * 0.4)} ${r2(top * 0.75)}Q${r2(x - c)} ${r2(top * 0.9)} ${r2(x + c * 0.3)} ${r2(top)}`;
+  }
+  return d;
+}
+
+function prideAura(seed: number): readonly Shape[] {
+  const outer = prideFlame(seed, 1.08, 132);
+  return [
+    { d: ellipse(0, -26, 64, 82), fill: 'softPurple', opacity: 0.55 },
+    { d: outer, fill: 'softPurple', opacity: 0.95 },
+    { d: prideFlame(seed, 1, 120), fill: 'fxPurple', opacity: 0.5 },
+    // The black heart of destruction energy licking up inside it, its rim violet.
+    { d: prideFlame(seed + 3, 0.78, 98), fill: 'glowBlack', opacity: 0.75 },
+    { d: prideWisps(seed), stroke: 'fxBlack', width: 3.6, opacity: 0.55 },
+    { d: prideWisps(seed), stroke: 'fxPurple', width: 1.1, opacity: 0.8 },
+    // A magenta glow close round the body.
+    { d: prideFlame(seed + 7, 0.62, 70), fill: 'softPink', opacity: 0.85 },
+    // A crisp edge so it holds on a light page.
+    { d: prideFlame(seed, 1, 120), stroke: 'fxPink', width: 1, opacity: 0.75 },
+    { d: ellipse(0, 27, 40, 4.4), fill: 'glowPurple', opacity: 0.85 },
+    {
+      d: star(4, 2.6, 0.8, -90, -34, -52 + 8 * noise(1, seed)) + star(4, 2.2, 0.7, -90, 30, -70 + 8 * noise(2, seed)) + star(4, 1.8, 0.6, -90, 8, -104),
+      fill: 'fxWhite',
+      opacity: 0.85,
+    },
+  ];
+}
+
+/** The training blaster: a squat metal dome on three legs, one round orange lens, a barrel pointing left. Origin on the ground. */
+const TUR_LEGS = 'M-12 0L-6 -14L-3 -13L-8 0ZM12 0L6 -14L3 -13L8 0ZM-1.6 0L-1.6 -14L1.6 -14L1.6 0Z';
+const TUR_DOME = 'M-15 -16C-16 -30 -9 -40 0 -40C9 -40 16 -30 15 -16Z';
+const TUR_BASE = 'M-17 -17H17V-12H-17Z';
+const TUR_BARREL = 'M-12 -31H-34V-23H-12Z';
+const TUR_MUZZLE = 'M-37 -33H-32V-21H-37Z';
+const TUR_SHADE = 'M6 -38C12 -34 15 -26 15 -16L5 -16C8 -24 8 -32 6 -38Z';
+/** The whole silhouette, for the violet burn. */
+const TUR_ALL = TUR_LEGS + TUR_DOME + TUR_BASE + TUR_BARREL + TUR_MUZZLE + 'M-1 -40L-1 -48L1 -48L1 -40Z';
+
+function turret(burn: boolean): readonly Shape[] {
+  if (burn) {
+    return [
+      { d: ellipse(0, -22, 42, 34), fill: 'softPurple', opacity: 0.9 },
+      { d: TUR_ALL, fill: 'fxPurple', stroke: 'fxPink', width: 1.8 },
+      { d: TUR_DOME, fill: 'glowBlack', opacity: 0.8 },
+      { d: 'M-10 -34L-4 -28L-8 -22M4 -36L8 -26L3 -20M-28 -27L-20 -26M-6 -6L-4 -12M6 -4L5 -10', stroke: 'fxPink', width: 1.4 },
+      { d: 'M-10 -34L-4 -28L-8 -22M4 -36L8 -26L3 -20M-28 -27L-20 -26', stroke: 'fxWhite', width: 0.6 },
+      { d: TUR_ALL, stroke: 'fxWhite', width: 0.6, opacity: 0.7 },
+    ];
+  }
+  return [
+    { d: ellipse(0, 0, 22, 2.6), fill: 'softBlack', opacity: 0.7 },
+    { d: TUR_LEGS, fill: 'metalShade', stroke: 'outline', width: 1.2 },
+    { d: TUR_BARREL, fill: 'metalShade', stroke: 'outline', width: 1.4 },
+    { d: 'M-30 -29H-14', stroke: 'fxWhite', width: 1, opacity: 0.45 },
+    { d: TUR_MUZZLE, fill: 'metal', stroke: 'outline', width: 1.4 },
+    { d: 'M-1 -40L-1 -48L1 -48L1 -40Z' + circle(0, -49, 2), fill: 'metalShade', stroke: 'outline', width: 1 },
+    { d: TUR_DOME, fill: 'metal', stroke: 'outline', width: O },
+    { d: TUR_SHADE, fill: 'outline', opacity: 0.25 },
+    { d: 'M-11 -24C-12 -31 -7 -37 -1 -38', stroke: 'fxWhite', width: 1.4, opacity: 0.6 },
+    { d: 'M-14 -24H14M-4 -40V-24', stroke: 'outline', width: 0.9, opacity: 0.45 },
+    { d: TUR_BASE, fill: 'metalShade', stroke: 'outline', width: 1.3 },
+    { d: circle(-3, -29, 5.6), fill: 'fxBlack', stroke: 'outline', width: 1.2 },
+    { d: circle(-3, -29, 3.8), fill: 'glowOrange' },
+    { d: circle(-4.4, -30.4, 1.1), fill: 'fxWhite' },
+    { d: circle(-13, -14.5, 0.9) + circle(-6, -14.5, 0.9) + circle(6, -14.5, 0.9) + circle(13, -14.5, 0.9), fill: 'outline', opacity: 0.6 },
+  ];
+}
+
+/** A dark-violet orb with a white-hot heart, black wisps curling off it. */
+function ruinOrb(seed: number): readonly Shape[] {
+  const w = seed > 2 ? -1 : 1;
+  const wisps = `M-4 -7Q${-9 * w} -13 -4 -18Q${2 * w} -22 -2 -27M5 -6Q${10 * w} -11 7 -17M-7 3Q-14 2 -16 -4M6 6Q12 9 15 4`;
+  return [
+    { d: circle(0, 0, 24), fill: 'softPurple', opacity: 0.85 },
+    { d: circle(0, 0, 14), fill: 'glowPurple' },
+    { d: wisps, stroke: 'fxBlack', width: 3.4, opacity: 0.6 },
+    { d: wisps, stroke: 'fxPurple', width: 1.2 },
+    { d: circle(0, 0, 10), fill: 'glowBlack' },
+    { d: circle(0, 0, 10.4), stroke: 'fxPurple', width: 1.6 },
+    { d: crackleRing(10.6, seed, 5), stroke: 'fxPink', width: 0.9 },
+    { d: circle(0, 0, 5.6), fill: 'glowWhite' },
+    { d: circle(0, 0, 2.6), fill: 'fxWhite' },
+    { d: circle(14 * Math.cos(seed), 14 * Math.sin(seed), 1) + circle(-13 * Math.sin(seed), 12 * Math.cos(seed), 0.8), fill: 'fxPink' },
+  ];
+}
+
+/** Scuffs and smudges from the blasts: soot, a few scratches, a fleck of light. Body coordinates; drawn in front. */
+function scuff(x: number, y: number, r: number, turn: number): readonly Shape[] {
+  const c = Math.cos(turn);
+  const s = Math.sin(turn);
+  const p = (u: number, v: number): string => `${r2(x + u * c - v * s)} ${r2(y + u * s + v * c)}`;
+  return [
+    { d: ellipse(x, y, r * 1.3, r), fill: 'softBlack', opacity: 0.85 },
+    { d: `M${p(-r, -0.4 * r)}L${p(0.8 * r, -0.9 * r)}M${p(-0.7 * r, 0.3 * r)}L${p(r, -0.1 * r)}M${p(-0.3 * r, 0.8 * r)}L${p(0.6 * r, 0.5 * r)}`, stroke: 'outline', width: 1.2, opacity: 0.75 },
+    { d: `M${p(-0.6 * r, -0.9 * r)}L${p(0.2 * r, -1.2 * r)}`, stroke: 'fxWhite', width: 0.9, opacity: 0.6 },
+  ];
+}
+
 const sprites = {
+  // ── the destroyer's pride form ───────────────────────────────────────────
+  /** Its own proud upswept hair, black, widow's peak and all, in one piece. Body coordinates; worn on the head. */
+  p29PrideHairBlack: prideHair('fxBlack'),
+  /** The same hair turned deep violet by the form, glowing faintly. */
+  p29PrideHair: prideHair('fxPurple'),
+  /** Violet light welling up behind the head before the form breaks out: a soft glow, about 70 across. */
+  p29PrideGlow: [
+    { d: ellipse(0, 0, 36, 44), fill: 'softPurple', opacity: 0.9 },
+    { d: ellipse(0, 8, 24, 30), fill: 'softPink', opacity: 0.7 },
+  ],
+  /** The destroyer's flame aura: tall violet tongues, a black heart, a magenta glow; three to flicker between. Draw behind the body. */
+  p29PrideAuraA: prideAura(2),
+  p29PrideAuraB: prideAura(11),
+  p29PrideAuraC: prideAura(23),
+  /** A dark sky going violet round the form. Radius about 170. */
+  p29RuinSky: [
+    { d: ellipse(0, 0, 175, 125), fill: 'softPurple', opacity: 0.75 },
+    { d: ellipse(0, 10, 120, 80), fill: 'softBlack', opacity: 0.45 },
+  ],
+  /** The training blaster that pounds it. Origin on the ground; its barrel points left. */
+  p29Turret: turret(false),
+  /** The blaster lit violet as it comes apart. */
+  p29TurretBurn: turret(true),
+  /** The glow at the blaster's muzzle before it fires. */
+  p29MuzzleGlow: [
+    { d: circle(0, 0, 11), fill: 'softOrange' },
+    { d: circle(0, 0, 5.6), fill: 'glowOrange' },
+    { d: circle(0, 0, 1.8), fill: 'fxWhite' },
+  ],
+  /** An orange energy blast in flight. */
+  p29Blast: [
+    { d: circle(0, 0, 12), fill: 'softOrange' },
+    { d: circle(0, 0, 7.4), fill: 'glowOrange' },
+    { d: circle(0, 0, 7.4), stroke: 'fxOrange', width: 1.1, opacity: 0.85 },
+    { d: circle(-1, -1, 3), fill: 'fxWhite' },
+  ],
+  /** Its trail, one hundred long along +x from the blast, fading as it goes: stretch with `sx`. */
+  p29BlastTrail: [
+    { d: 'M0 -7Q-4 0 0 7L100 1.2L100 -1.2Z', fill: 'softOrange', opacity: 0.8 },
+    { d: 'M0 -4.4Q-2.6 0 0 4.4L100 0.6L100 -0.6Z', fill: 'beamOrange' },
+  ],
+  /** A blast bursting on it: a hard orange star, a white heart. */
+  p29HitBurst: [
+    { d: circle(0, 0, 17), fill: 'softOrange' },
+    { d: star(8, 15, 5.4, -80), fill: 'fxOrange', stroke: 'fxGold', width: 0.8 },
+    { d: star(8, 8.4, 3.2, -62), fill: 'fxWhite' },
+    { d: circle(0, 0, 3.2), fill: 'glowWhite' },
+  ],
+  /** Scuffs it picks up, one per hit: right cheek, right brow, left brow, lower left. */
+  p29ScuffA: scuff(17, 7, 4.4, 0.4),
+  p29ScuffB: scuff(14, -17, 3.8, -0.3),
+  p29ScuffC: scuff(-15, -16, 3.6, 0.5),
+  p29ScuffD: scuff(-17, 13, 4, -0.5),
+  /** The destruction orb it throws: a violet-black ball with a white-hot heart. Two to flick between. */
+  p29RuinOrbA: ruinOrb(1.3),
+  p29RuinOrbB: ruinOrb(3.1),
+  /** The orb's trail, one hundred long along +x behind it: a black bar with a violet rim and a white core. Stretch with `sx`. */
+  p29RuinTrail: [
+    { d: 'M0 -12Q-6 0 0 12L100 2L100 -2Z', fill: 'softPurple', opacity: 0.8 },
+    { d: 'M0 -8Q-4 0 0 8L100 1.4L100 -1.4Z', fill: 'beamBlack' },
+    { d: 'M0 -4Q-2 0 0 4L100 0.6L100 -0.6Z', fill: 'beamPurple' },
+    { d: 'M0 -1.4L70 -0.3L70 0.3L0 1.4Z', fill: 'fxWhite', opacity: 0.85 },
+  ],
+  /** The destruction sphere swallowing what it hits: violet haze, a black heart, a white flash in the middle, a hard rim. */
+  p29RuinBurst: [
+    { d: circle(0, 0, 60), fill: 'softPurple' },
+    { d: circle(0, 0, 40), fill: 'glowBlack', opacity: 0.92 },
+    { d: circle(0, 0, 40), stroke: 'fxPurple', width: 3.4 },
+    { d: circle(0, 0, 41.6), stroke: 'fxPink', width: 1.1, opacity: 0.9 },
+    { d: crackleRing(40, 7, 9), stroke: 'fxPink', width: 1.2 },
+    { d: circle(0, 0, 16), fill: 'glowWhite' },
+    { d: circle(0, 0, 5), fill: 'fxWhite' },
+  ],
+  /** A black cinder with a violet rim, rising off the aura. */
+  p29Cinder: [
+    { d: circle(0, 0, 3.6), fill: 'softPurple' },
+    { d: 'M0 -2.6L1.6 0L0 2.6L-1.6 0Z', fill: 'fxBlack', stroke: 'fxPink', width: 0.7 },
+  ],
+
   // ── the erasure ──────────────────────────────────────────────────────────
   /** A relaxed open palm, fingers up, thumb out to the left. Origin at the heel of the palm. */
   p29Palm: [
