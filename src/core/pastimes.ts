@@ -22,6 +22,7 @@ import type { BodyState, FlairContext, FlairHost, ParticleSpec, SpriteFrame } fr
 import { dayPart, lifeMood, type DayPart, type LifeMood } from './life';
 import { MOUTH, bell, type PastimeDef, type PastimeStage, type PastimeVersion, type StageKit } from './pastime-kit';
 import { EXTRA_PASTIMES } from './pastimes/index';
+import { RepeatTimers } from './repeat';
 import type { SpriteKind } from './shapes';
 import { Spring, clamp, lerp, smoothstep } from './spring';
 
@@ -330,6 +331,10 @@ const CODA_MS = 1_900;
 const QUIET_BEFORE_BREAK_MS = 20_000;
 /** It has to have been idle this long, so a pastime never tramples the end of a turn. */
 const SETTLE_MS = 2_500;
+/** It wakes this long before a pastime is due, so it has come round by the time it starts. */
+const WAKE_BEFORE_MS = 60_000;
+/** How often it may ask to be woken for a pastime that is due, if the first ask is refused. */
+const STIR_RETRY_MS = 5_000;
 /** How long it idles before saying hello, the first time it sees you each day. */
 const HELLO_AFTER_MS = 4_000;
 
@@ -380,9 +385,13 @@ export class Pastimes {
   private idleSince: number | null = null;
   /** One-shot effects already fired, by name. */
   private fired = new Set<string>();
-  private nextTickAt = 0;
+  /** The timers behind `every`: one per call (see `RepeatTimers`). */
+  private readonly timers = new RepeatTimers();
   private nextMoodAt = 0;
   private flip = 1;
+  /** A pastime is due while it naps: it wants waking, until someone collects that. */
+  private stir = false;
+  private stirAskedAt = -Infinity;
   /** One that ran to its end, until someone collects it. */
   private ended: { name: PastimeName; good: boolean; greeting: boolean } | null = null;
 
@@ -401,6 +410,13 @@ export class Pastimes {
   /** The mood the current pastime is being played in. */
   get mood(): PastimeMood | null {
     return this.current?.mood ?? null;
+  }
+
+  /** True once when a pastime is due and it is napping: for waking the engine (`AvatarEngine.stir`). */
+  takeStir(): boolean {
+    const stir = this.stir;
+    this.stir = false;
+    return stir;
   }
 
   /** A pastime that has just run to its end, once: for telling the engine what it did for it. */
@@ -471,6 +487,25 @@ export class Pastimes {
 
     if (this.nextAt === 0) this.nextAt = now + this.gap(config) * (0.35 + 0.3 * this.host.random());
 
+    // Coming due while it naps from having nothing to do, and someone was
+    // about not long ago: it wakes itself a minute early, comes round, plays
+    // it when it is due, and stays up (the engine counts a finished pastime
+    // as keeping it awake). Asked at most every few seconds, in case the
+    // engine says no.
+    if (
+      !this.current &&
+      behavior.pastimes &&
+      !still &&
+      view.state === 'sleeping' &&
+      now >= this.nextAt - WAKE_BEFORE_MS &&
+      behavior.pastimeWakeMs > 0 &&
+      now - view.lastActivityAt < behavior.pastimeWakeMs &&
+      now - this.stirAskedAt > STIR_RETRY_MS
+    ) {
+      this.stir = true;
+      this.stirAskedAt = now;
+    }
+
     // Asked for by name: play it now, if it is free to.
     const ask = view.pastimeAsk;
     let wanted: PastimeName | null = null;
@@ -522,7 +557,7 @@ export class Pastimes {
       this.stoppedAt = null;
       this.last = wanted;
       this.fired.clear();
-      this.nextTickAt = now;
+      this.timers.reset(`pastime ${wanted}/${version?.name ?? ''}`);
       this.nextMoodAt = now + 600;
       this.presence.value = 0;
     }
@@ -2136,9 +2171,9 @@ export class Pastimes {
       this.fired.add(name);
       return true;
     };
-    const every = (ms: number): boolean => {
-      if (!live || now < this.nextTickAt) return false;
-      this.nextTickAt = now + ms;
+    this.timers.frame();
+    const every = (ms: number, id?: string): boolean => {
+      if (!this.timers.due(ms, now, live, id)) return false;
       this.flip = -this.flip;
       return true;
     };
@@ -2239,7 +2274,7 @@ export class Pastimes {
         put('mug', x, y, tilt, 1.05);
         hands.push({ x: x + 14 * size * Math.cos((tilt * Math.PI) / 180), y: y + 2 + 14 * size * Math.sin((tilt * Math.PI) / 180) });
         // Steam, while there is coffee and the mug is not at its mouth.
-        if (v !== 'empty' && b.sip < 0.4 && every(v === 'hot' ? 240 : 430)) {
+        if (v !== 'empty' && b.sip < 0.4 && every(v === 'hot' ? 240 : 430, 'steam')) {
           spawn({ kind: 'steam', life: 1_250, x: x - 2 + 4 * this.host.random(), y: y - 14, vy: -9, wobble: 2.6, wobbleRate: 3.4, scale0: 0.75, scale1: 1.3 });
         }
         if (v === 'hot') {
@@ -2391,7 +2426,7 @@ export class Pastimes {
           put('console', 0, y, 6 * Math.sin(e / 210) * playing + 8 * Math.sin((q - 0.78) * 30) * elated, 1.05);
           const half = 17 * size;
           hands.push({ x: -half, y: y + 1, wy: (1.2 + push) * Math.sin(e / 40) * playing }, { x: half, y: y + 1, wy: (1.2 + push) * Math.cos(e / 33) * playing });
-          if (playing > 0.5 && every(520 - 300 * push)) {
+          if (playing > 0.5 && every(520 - 300 * push, 'taps')) {
             spawn({ kind: this.flip > 0 ? 'spark' : 'glint', life: 420, x: this.flip * (8 + 8 * this.host.random()), y: 6, vy: -14, scale0: 0.5, scale1: 1.2, spin: 180 });
           }
           if (once('piko', 0.12)) letter('ピコピコ', -34, -30, -10);
@@ -2473,7 +2508,7 @@ export class Pastimes {
             const blink = q < 0.585 ? (Math.sin(e / 140) > -0.2 ? 1 : 0.15) : 1;
             put(q < 0.585 ? 'batteryLow' : 'batteryDead', -27, -30, 8, 1.25 + 0.35 * bell(q, 0.585, 0.59, 0.61, 0.64), blink * (1 - smoothstep(0.88, 0.94, q)));
           }
-          if (playing > 0.5 && every(520 - 250 * frantic)) {
+          if (playing > 0.5 && every(520 - 250 * frantic, 'taps')) {
             spawn({ kind: this.flip > 0 ? 'spark' : 'glint', life: 420, x: this.flip * (8 + 8 * this.host.random()), y: 6, vy: -14, scale0: 0.5, scale1: 1.2, spin: 180 });
           }
           if (once('piko', 0.1)) letter('ピコピコ', -34, -30, -10);
@@ -2706,7 +2741,7 @@ export class Pastimes {
         const beat = Math.sin((e / (ballad ? 1_300 : 560)) * Math.PI * 2);
         const lift = ballad ? 1.5 : 4;
         hands.push({ x: -29, y: 6, wy: -lift * Math.max(0, beat) }, { x: 29, y: 6, wy: -lift * Math.max(0, -beat) });
-        if (emotes.music && every(ballad ? 950 : 470)) {
+        if (emotes.music && every(ballad ? 950 : 470, 'notes')) {
           spawn({ kind: 'note', life: ballad ? 1_800 : 1_300, x: 26 * this.flip, y: -24, vx: (ballad ? 3 : 7) * this.flip, vy: ballad ? -7 : -13, wobble: 3, wobbleRate: ballad ? 2 : 5, scale0: 1.3, scale1: 1.9, rot0: 12 * this.flip });
         }
         if (ballad && once('tear', 0.62)) tear();
@@ -3950,7 +3985,7 @@ export class Pastimes {
           put('brush', x, MOUTH.y + 0.5, 6 * Math.sin(e / 300), 1.1);
           hands.push({ x: x + 17 * size, y: MOUTH.y + 2 });
         }
-        if (brushing > 0.5 && every(foam ? 150 : 320)) {
+        if (brushing > 0.5 && every(foam ? 150 : 320, 'foam')) {
           spawn({ kind: 'puff', life: 520, x: MOUTH.x + 5 * this.flip, y: MOUTH.y + 3, vx: 6 * this.flip, vy: 5, scale0: 0.35, scale1: 0.8 });
         }
         if (once('shaka', 0.18)) letter('シャカシャカ', -38, -30, -10);

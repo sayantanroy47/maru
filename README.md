@@ -41,7 +41,7 @@ npm install ../maru-buddy/maru-buddy-0.1.0.tgz
 
 `package.json` is marked `private` so it cannot be published to the public registry by accident. To publish to an internal registry, remove that flag and add `publishConfig.registry`.
 
-It needs React and React DOM 18 or later. It ships ES modules with type declarations, about 41 kB gzipped, and has no other dependencies. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
+It needs React and React DOM 18 or later. It ships ES modules with type declarations, about 780 kB gzipped once minified, most of it the superpowers' drawings and staging (they load with the rest even while the setting is off), and has no other dependencies. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
 
 ## Use it
 
@@ -72,7 +72,8 @@ function Composer() {
       }}
       attentionTarget={approveButtonRef} // it looks between this and the user when blocked
       onSideChat={openSideChat}          // double-click, or Enter when focused
-      onOpenMenu={openAvatarMenu}        // right-click
+      onOpenMenu={openAvatarMenu}        // "More…" in the right-click menu
+      actions={[{ id: 'hide', label: 'Hide', onSelect: hideAvatar }]}
     />
   );
 }
@@ -80,7 +81,7 @@ function Composer() {
 
 ## Wiring it into a harness
 
-**[INTEGRATION.md](INTEGRATION.md) is the step-by-step procedure**, written so an agent can follow it: survey the harness, write the bridge, mount the component, verify, with a symptom-to-cause table and a definition of done. What follows here is the summary.
+**[API.md](API.md) documents every export**, both entry points, with its signature, defaults and what it is for. **[INTEGRATION.md](INTEGRATION.md) is the step-by-step procedure**, written so an agent can follow it: survey the harness, write the bridge, mount the component, verify, with a symptom-to-cause table and a definition of done. What follows here is the summary.
 
 The avatar has one input, `avatar.send(event)`. Everything it shows follows from the events it is sent, so the integration is one function that listens to your harness and translates. [examples/bridge.ts](examples/bridge.ts) is a complete version, [examples/bridge.test.ts](examples/bridge.test.ts) tests it without a browser, and [examples/Composer.tsx](examples/Composer.tsx) mounts it; the mapping is:
 
@@ -173,6 +174,37 @@ Without `perch` it renders in place and you position it yourself; it then stays 
 
 The package knows nothing about the harness. `maru-buddy/core` is the framework-free part (engine, animator, config) for a different renderer.
 
+## The action menu
+
+A right-click on the avatar (or the context-menu key, or Shift+F10, when it is focused) opens a small bubble just above its head, with a tail pointing down at it, like a notification. It is text only and deliberately plain: the page's own font, a quiet light or dark card that follows the page's `color-scheme`, a hairline border and a soft shadow. A choice, Escape, a click anywhere else, a scroll or a resize closes it.
+
+It fills itself from what you gave it, in this order:
+
+| Item | There when |
+|---|---|
+| Open side chat | you passed `onSideChat` |
+| Play a superpower | `behavior.superpowers` is on and it is not in calm mode |
+| yours | you passed `actions` |
+| More… | you passed `onOpenMenu`; it is called with the click's position, for a native menu of your own |
+
+```tsx
+<Maru
+  engine={avatar}
+  onSideChat={openSideChat}
+  onOpenMenu={openAvatarMenu}
+  actions={[
+    { id: 'hide', label: 'Hide', onSelect: hideAvatar },
+    { id: 'settings', label: 'Settings…', onSelect: openSettings },
+  ]}
+/>
+```
+
+To reorder or drop the built-in items, pass a function instead of a list: `actions={(builtIn) => [...mine, ...builtIn.filter((a) => a.id !== 'chat')]}` (with a function, "More…" is yours to add too). It holds at most twelve. With only one item to show, a right-click simply does that one. `actionMenu={false}` turns it off: a right-click then goes to `onOpenMenu`, or asks for a superpower.
+
+Its colours can be set from outside: `--maru-menu-bg`, `--maru-menu-fg`, `--maru-menu-muted` (disabled items), `--maru-menu-border`, `--maru-menu-hover` and `--maru-menu-focus` (the keyboard focus ring; the body colour by default).
+
+To the keyboard and screen readers it is a menu: the first item takes focus when it was opened from the keyboard, the arrow keys, Home and End move through it, Enter chooses, Escape closes it and gives focus back to the avatar, and Tab leaves it. It drops below the avatar when there is no room above.
+
 ## Props for your own tools
 
 The six tool kinds each have a built-in prop. For a tool of your own you can draw one, say how it is held and how it moves, and name it when the tool starts:
@@ -259,7 +291,7 @@ That is 39 pastimes and 157 versions. A few of them: the film is a comedy, a tea
 
 The first 25 pastimes are drawn in [src/core/pastimes.ts](src/core/pastimes.ts). The rest are each a `PastimeDef` (see [src/core/pastime-kit.ts](src/core/pastime-kit.ts)) in a file under [src/core/pastimes/](src/core/pastimes), with their props in a pack under [src/core/sprites/](src/core/sprites): that is the way to add one.
 
-**When.** One plays 15 to 20 minutes after the last, never the same one twice running. It plays only when nothing needs attention: while idle and awake, or while waiting on work that has gone quiet for 20 seconds (it puts its tool down for the break). Anything real, such as a message, tool output, a request for input or a poke, puts it away at once, without the feeling. It never plays in calm mode or with reduced motion. Because it falls asleep after 90 idle seconds, a pastime that came due while it slept plays the next time it is idle and awake, typically just after a turn ends.
+**When.** One plays 15 to 20 minutes after the last, never the same one twice running. It plays only when nothing needs attention: while idle, or while waiting on work that has gone quiet for 20 seconds (it puts its tool down for the break). A finished pastime keeps it up for another `sleepAfterMs` (half an hour), so while someone is around it stays awake between them. If one comes due while it sleeps, it wakes itself a minute early, comes round, plays it, and stays up. It wakes itself like this for an hour after anyone was last about (an agent event, typing, the pointer; `pastimeWakeMs`), then sleeps on until someone is back, so an unattended screen goes still and stays still all night. It never wakes against a `sleep` request. Anything real, such as a message, tool output, a request for input or a poke, puts a pastime away at once, without the feeling. It never plays in calm mode or with reduced motion.
 
 **Which.** What it reaches for depends on the hour and on how it is (see "Its inner life"): coffee, a stretch and its teeth in the morning; noodles at lunch; stargazing only after dark; a stress ball or meditation when it is wound up; a nap or coffee when it is worn out; dancing and juggling when it is happy. Wound up, more goes wrong; in good spirits, more goes right.
 
@@ -267,6 +299,7 @@ The first 25 pastimes are drawn in [src/core/pastimes.ts](src/core/pastimes.ts).
 |---|---|---|
 | `pastimes` | `true` | Play them at all |
 | `pastimeEveryMs` | `900000` | Shortest wait between two |
+| `pastimeWakeMs` | `3600000` | When one is due while it naps, it wakes itself up for it and dozes off again, for this long after anyone was last about (an agent event, typing, the pointer). 0: never, so a quiet spell is all sleep |
 | `pastimeJitterMs` | `300000` | Up to this much more, at random |
 | `pastimeKinds` | all `true` | Which may be picked, for example `{ sneeze: false }` |
 | `pastimeFeelings` | `true` | Versions, moods and feeling endings. Off, each always goes well and plays plainly |
@@ -297,10 +330,253 @@ What they change:
 |---|---|---|
 | `life` | `true` | Let its inner life show. Off, it is the same every time (the numbers are still kept) |
 | `dayNight` | `true` | Follow the time of day: hour-fitting pastimes, the moon, the daily hello |
+| `superpowers` | `false` | Perform a special move when asked (Alt+click, "Play a superpower" in the right-click menu, or a `superpower` event). Never by itself |
+| `superpowerStage` | `110` | The avatar size, in pixels, the moves are framed for. On a smaller avatar a wide shot keeps the avatar its own size instead of shrinking it; 0 plays every shot exactly as written |
+
+## Superpowers
+
+Pure entertainment, off by default. Switch on `behavior.superpowers` (the **Superpowers** switch in the settings panel) and a right-click or Alt+click makes it perform a special move: about eight seconds of full manga staging, with a long wind-up, a held beat, an impact frame, lettering and an aftermath. Each one is a homage to a kind of moment anyone who watches action anime will know, performed by a small round thing that takes it entirely seriously.
+
+There is nothing to earn and nothing to unlock. Asking plays one at random, and none comes round again until every one has played.
+
+| Id | Title | What it does |
+|---|---|---|
+| `goldenTransformation` | Golden Transformation | Strains, fists clenched, while rubble lifts off the ground; roars; stands transformed in a blaze of gold with a crown of upright spikes |
+| `chargedPalmBeam` | Charged Palm Beam | Cups a growing ball of light at its hip through four slow beats, then thrusts both palms forward and fires a beam off the edge of the screen |
+| `gatheredEnergySphere` | Gathered Energy Sphere | Arms straight up, motes of light drifting in from everywhere to a sphere bigger than itself, which it heaves away |
+| `mirrorStepMerge` | Mirror-Step Merge | Splits in two; the pair shuffle together in mirrored steps, touch fingertips, and merge into one bigger, prouder self |
+| `twoFingerTeleport` | Two-Finger Teleport | Two fingers to its forehead, and it is gone: there, then there, then home again |
+| `powerLevelReadout` | Power Level Readout | An eyepiece reads a number that climbs, and climbs, and bursts |
+| `twinOrbMerge` | Twin Orb Merge | A blue orb in one hand, a red in the other; brought together into a violet one, held pinched, and flicked away to carve a groove along the ledge |
+| `voidRealmShatter` | Void Realm Shatter | A hand sign, a quiet word, and a starry void swells out around it with a vast pale eye; then the void cracks and falls away |
+| `darkLightningPunches` | Dark Lightning Punches | A punch that lands so exactly the frame turns black and red for an instant. Its fist stings afterwards |
+| `leanFormDash` | Lean Form Dash | Round and steaming in glasses; a burst of steam and it stands tall, lean and fast; one bite of a bun and it is round again |
+| `shopCounterShowdown` | Shop Counter Showdown | Unwraps a sweet. A shot rings out; only its eyes move; it spits the sweet and knocks the bullet out of the air |
+| `waveCrestBladeSlash` | Wave-Crest Blade Slash | A long breath, then one flat cut that trails a rolling woodblock wave; the boulder beside it slides apart a beat later |
+| `sleepwalkLightningDash` | Sleepwalk Lightning Dash | Nods off with a bubble at its nose, sinks into a crouch still asleep, and is suddenly past the post with a line of lightning behind it. The post falls in two as the blade clicks home, and it wakes up confused |
+| `flamingCircleSweep` | Flaming Circle Sweep | A black blade heats to red and sweeps a ring of fire round it while a sun blazes up behind |
+| `twinBladeTuskCharge` | Twin-Blade Tusk Charge | A boar mask drops onto it, two saw-toothed swords spring out, and it charges head first into a tree |
+| `giantOverTheWall` | Giant Over the Wall | Lightning, steam, a great wall. A huge red hand hooks over the top, and something enormous looks over at the tiny people below |
+| `grapplingGearSwing` | Grappling Gear Swing | Wires shoot out and bite; it swings across on them and spins like a top inside a ring of blade light |
+| `clapGroundSpikes` | Clap Ground Spikes | Claps, slaps both palms to the ground, and a stone fist rises on a crackle of blue light. A pebble drops off it and bonks it |
+| `fingerSnapFireBlast` | Finger-Snap Fire Blast | A snap of a gloved hand, a line of fire, an explosion. Then a rain cloud drifts over and the next snap fizzles |
+| `awakenedFangBlade` | Awakened Fang Blade | A battered old sword throbs and becomes a huge fang of a blade; one swing sends golden streaks tearing along the ground |
+| `commandWordSlam` | Command Word Slam | Dog ears and a string of beads. The beads glow, it is slammed flat on its face, and it gets up grumbling |
+| `spiralDrillBeam` | Spiral Drill Beam | Two fingers to its brow through a long crackling charge, then a thin beam with a corkscrew round it drills a neat hole through a boulder. It peers through the hole |
+| `spinningDiscThrow` | Spinning Disc Throw | One hand straight up; a flat disc spins up over the palm, whirring; thrown, it passes through a tree, and the top slides off a moment later |
+| `silverEyedDodge` | Silver-Eyed Dodge | Silver eyes and a shimmering aura; it dodges everything thrown at it by the smallest lean, without looking, then stops a rock with one fingertip |
+| `blindingLightFlash` | Blinding Light Flash | Hands spread beside its face, and a white-out. The bystander reels; so does it, having kept its own eyes open |
+| `wishGrantingDragon` | Wish-Granting Dragon | Seven starred balls pulse together, the sky darkens, and a long green dragon winds up over its head. It wishes for a cookie |
+| `lightningBoltShift` | Lightning Bolt Shift | Bites its hand; a bolt strikes; a shaggy giant of itself roars out of the steam. It pops out of the back of the giant's neck, dizzy |
+| `fistToHeartSalute` | Fist-to-Heart Salute | Fist struck to its heart in a streaming green cloak, feathers blowing past, and one tear |
+| `sharedPotatoPunishment` | Shared Potato Punishment | Eating a potato in the ranks. A huge shadow; a long silence; it offers a very small "half". Laps until sunset |
+| `emptyArmourKitten` | Empty Armour Kitten | A great suit of armour whistles innocently until the chest door creaks open and a kitten looks out |
+| `shortFuseEruption` | Short-Fuse Eruption | A tag saying "small" points down at it. It freezes, then erupts. Afterwards it measures itself, on tiptoe |
+| `shadowWolfPair` | Shadow Wolf Pair | A dog's head in shadow puppetry; the shadow spreads into a pool; two hounds rise out of it and howl. One licks it flat |
+| `preciseStoneCut` | Precise Stone Cut | Deadpan, a line ticked into tenths and lit at seven to three, one unhurried stroke. Then its watch beeps, and overtime begins |
+| `spokenStopCommand` | Spoken Stop Command | Unzips a high collar and says one word; the hopping dummy freezes in mid-air. Then a cough, and throat medicine |
+| `bankedRifleShot` | Banked Rifle Shot | A parrot on its head and a shot aimed the wrong way, banked off a sign, a pan and a bell to knock a can off a post behind it |
+| `sparklingMusclePose` | Sparkling Muscle Pose | The shirt bursts; three bodybuilder poses on enormous arms, in pink sparkles; then it is overcome and weeps |
+| `palmWindVortex` | Palm Wind Vortex | Draws the beads off its bound hand and opens a void in the palm that drags in leaves, a dummy and the lettering, until a wasp comes near |
+| `purifyingLightArrow` | Purifying Light Arrow | A longbow taller than itself, light gathering on the arrowhead, and an arrow of pink-white light that bursts a dark cloud |
+| `giantBoneBoomerang` | Giant Bone Boomerang | Hurls a boomerang bigger than itself, shades its eyes and waits, and catches it on the way back, skidding |
+| `flamingManeCharge` | Flaming Mane Charge | A flame-hemmed cloak, fire spiralling up, gone as a comet and back again; then a boxed lunch, and a shout at every bite |
+| `bambooMouthedKick` | Bamboo-Mouthed Kick | Hops into a wooden box. Pink eyes peer out; it climbs out tiny with a bamboo tube, grows, and lands a kick in pink fire |
+| `goldenCloudRide` | Golden Cloud Ride | Yells at the sky, and a golden cloud swoops down to carry it off; it knocks the top off a far rock spire with a red staff, then waves after the cloud, a little dizzy |
+| `sproutBurstCrater` | Sprout-Burst Crater | Turns its back on a flattened sprout, which wakes, clamps on to its head and bursts; it lies curled in a smoking crater, then sits up dazed with stars round its head |
+| `goldenBlastVolley` | Golden Blast Volley | Fires a volley of golden blasts at a far boulder, faster and faster, then one last blast from both hands; the smoke clears on an unscathed boulder, and its face falls |
+| `fourCloneSquadPose` | Four-Clone Squad Pose | Four smaller copies of it somersault in and strike poses, the tallest leaping to the centre in a sunburst; then the smallest tips over and the whole tableau falls like dominoes, one left standing |
+| `cloudSealingWhirlwind` | Cloud-Sealing Whirlwind | Whirls a sneering dark cloud into a funnel with both palms and drags it down into a rice cooker; then it slaps a paper seal on the lid and sits on it, arms folded |
+| `crimsonPowerUpRush` | Crimson Power-Up Rush | Powers up through three red surges, each bigger, until a crimson aura shatters a far rock with one punch; then everything aches, and it shuffles home stiff as a board, creaking |
+| `fingerGunBlast` | Finger Gun Blast | Aims with a finger-gun and charges a ball of blue-white light at its fingertip, then fires a bolt as big as itself that blows a far boulder apart; it blows on its smoking finger |
+| `constellationPunchFlurry` | Constellation Punch Flurry | Traces a constellation across the sky, its stars streaming down into its fist; then a flurry of punches sends shooting stars hammering a dummy into the air; one last star drops at its feet |
+| `hundredJabFlurry` | Hundred Jab Flurry | Lands a hundred jabs on a boulder, each leaving a glowing point, then walks calmly away; the points flare one by one and the rock bursts from inside; a last pebble bonks its head |
+| `blackPowerCrescentSlash` | Black Power Crescent Slash | Swings a sword taller than itself, looses a crescent of black power that tears across the ground and splits a far spire down the middle; then the blade's weight nearly topples it |
+| `bladeUnleashingTransformation` | Blade Unleashing Transformation | Vanishes in a whirlwind and returns in a long black coat lined in red, with a slim blade; a thin cut splits a falling leaf, then it trips on its too-long hem and falls flat |
+| `giantRedSphereBlast` | Giant Red Sphere Blast | Chants with palms apart, gathering a sphere of red light; a beam blasts a far hill into a smoking hollow, then it throws up a V for victory and deflates, out of magic |
+| `nineStrikeBladeDash` | Nine-Strike Blade Dash | Draws a sword in a blur and lands nine strikes on a straw dummy at once, eight like spokes and one through the middle; it sheathes with a click and wobbles home, swirly-eyed |
+| `cloneBuiltWindSphere` | Clone-Built Wind Sphere | Spins a ball of wind between its palms with a copy's help, then drives it into a far boulder, grinding a spiral into the stone until it bursts; its eyes spin as it staggers home |
+| `crowdOfCopies` | Crowd of Copies | Puffs into a crowd of copies of itself, rows of them off both edges; they all hop into the same sign at once, then the copies pop one after another until it stands alone, pleased |
+| `handHeldLightningRush` | Hand-Held Lightning Rush | Crouches with lightning crackling in one hand and sprints, dragging a trench of lightning behind it to drive the hand into a far boulder; the rock splits in two, and its hand tingles, smoking |
+| `logStandInSwap` | Log Stand-In Swap | A thrown ball hits its cheek, and a puff leaves a stubby log with a startled face where it stood; it turns up far off, arms folded and smug, and strolls back |
+| `armsBackSprint` | Arms-Back Sprint | Leans into a run with both arms flung straight back, blurring off the edge; it tears through a wood, then comes skidding back in the same pose and holds it, deadly serious |
+| `mirrorSightEyes` | Mirror-Sight Eyes | Its eyes turn red with whirling comma marks; it copies a rival's three hand signs at the same instant, mirrored and shouting the same words, leaving the rival gaping; then it rubs its aching eyes |
+| `giantToadSummon` | Giant Toad Summon | Bites its thumb and slaps a palm to the ledge, summoning an enormous orange toad in a blue jacket; the toad rolls its eyes and vanishes, and it drops the long way down, dizzy |
+| `ankleWeightsDrop` | Ankle Weights Drop | Unstraps two weights from its ankles and drops them off a pillar, each landing like a meteor; then a blur, and it is back on the ledge, cool, squinting as its own wind catches up |
+| `rockPaperScissorsPunch` | Rock-Paper-Scissors Punch | Chants rock-paper-scissors with its fist charging gold, each call winding it back further; on rock, it lunges and punches a far boulder into pieces, then shakes out its stinging fist and hops home |
+| `lightningSpeedBlink` | Lightning Speed Blink | Crackles white-blue, then a blue spark carries it to a dummy and back, afterimages arriving late; the dummy is knocked flying, smoking, and a last static zap makes it jump |
+| `giantSpiritPalm` | Giant Spirit Palm | Bows, palms together, as a golden figure ten times its height rises; its hand slams down on a far boulder, leaving a great handprint in the ground; it bows again and peeks one eye open |
+| `stretchingArmPunch` | Stretching Arm Punch | Stretches one arm far back like rubber, then the fist streaks across and sends a dummy spinning into the sky; the arm snaps home, bouncing it about, and it laughs off the daze |
+| `steamPumpedDash` | Steam-Pumped Dash | Pumps up in a crouch, flushing pink and steaming, then a pink jet carries it past three straw dummies; its blows land one after another, sending them flying, and it whistles steam from its head |
+| `inflatedGiantFist` | Inflated Giant Fist | Blows its fist up to several times its size, then hoists it and swings it across; the pillar bursts, the air hisses out, and it shrinks to a squeaking tiny thing until it pops back |
+| `cartoonTransformation` | Cartoon Transformation | Hears its heartbeat as a festive drum and turns white, hair like flame, eyes boing out on springs; it swings a bolt of lightning like a stick, tosses it away, and the white drains out |
+| `threeBladeSlash` | Three-Blade Slash | Grips a blade in each hand and one in its teeth, cutting a boulder in three lines of light; it slides apart in four slices, and it sets off the wrong way and sheepishly comes back |
+| `dreadPressureWave` | Dread Pressure Wave | Stares, red-black lightning crawling round it; a wave of pressure rolls out and topples the onlookers like dominoes, one trembling survivor left; then it looks at what it has done and sweats |
+| `blackCrossFarewell` | Black Cross Farewell | Copies of it line up, each raising an arm with a bandage that unwinds to show a black cross; one tear is blown sideways, and it turns round, eyes wet, with a small smile |
+| `frozenTimeBladeVolley` | Frozen Time Blade Volley | Freezes the world in a sphere of negative colour, throwing knives that hang in mid-air round a dummy, then straightens one crooked blade; the colour snaps back and every knife lands at once |
+| `contortedFashionPose` | Contorted Fashion Pose | Snaps into a contorted pose, leaning back wrong, one hand splayed over an eye glaring between the fingers; a second pose follows, one arm pointing at the rival, and its back gives a crick |
+| `spiritFistFlurry` | Spirit Fist Flurry | Summons a towering violet spirit from its back, which throws a blur of dozens of punches at a boulder, then one huge last punch bursts it apart; it blows on its pointing finger |
+| `freezeFrameCliffhanger` | Freeze-Frame Cliffhanger | Strolls humming under a sill where a flowerpot teeters; the pot falls and it trips, hangs in mid-air for a beat, then lands on its bottom with the pot right way up on its head |
+| `singlePlainPunch` | Single Plain Punch | Throws one ordinary punch at a glowering crag; it bursts, and the blast splits the rain cloud to open a lane of sunshine, in which it stands, sighing, disappointed, before plodding home |
+| `deflatingBlankFace` | Deflating Blank Face | A rival rants at it in bubbles of scribble until the words fill the sky, then runs out of breath; it answers with one tiny two-letter word, and the rival deflates and topples over |
+| `hundredPercentBurst` | Hundred Percent Burst | Takes stone after stone under a deadpan fringe while a counter climbs to 99; at 100 a column of light blasts up, lifting every rock for a hundred paces, then it sags, spent, at 1% |
+| `greenStormPunch` | Green Storm Punch | Charges its fist in green lightning, then a punch sends a wind cone tearing across to burst a far boulder; the updraft wheels clouds into a rainstorm, and its fist goes purple and sore |
+| `frostAndFlameHalves` | Frost and Flame Halves | Frost creeps up one side and flame up the other; it stamps, and a glacier erupts in a row of crags, fire sweeps across, and a steam cloud swallows it, from which it sneezes |
+| `pullCordSawCharge` | Pull-Cord Saw Charge | Yanks a starter cord, and only smoke comes out, until saws sprout from its head and forearms; it saws through a log twice its height, then hops home as the saws wind down |
+| `shadowKnightArmy` | Shadow Knight Army | Its shadow spreads into a pool, and two ranks of shadow knights climb out, blue-eyed; they kneel as one, all but the last, a beat late, then sink back into the shadow |
+| `levelUpChoicePanel` | Level-Up Choice Panel | A blue panel pops up; it reads, taps one of two choices, and a ring of light runs up its body with a floating +1; it checks itself over and gives a small, pleased hop |
+| `bloomingMeadowStaff` | Blooming Meadow Staff | Taps a long red staff on the ground, and a meadow blooms in white, pale blue, pink and yellow, petals lifting on the breeze; a petal lands on its face, and it sneezes them loose |
+| `petrifiedThenFreed` | Petrified Then Freed | Caught by a green wall of light and turned to grey stone, it waits out the years while moss creeps up; a single drop cracks the shell, and it bursts out with a shout |
+| `endlessSwordField` | Endless Sword Field | Chants in a red coat, and the world becomes a dusky plain bristling with swords; swords rain down round it, then the world snaps back, leaving one sword, tucked behind its back as it whistles |
+| `goldenLightSwordSlam` | Golden Light Sword Slam | Lifts a silver sword overhead until it blazes with gold; it brings it down, and a wave of light ploughs across the ground to blast a far crag, leaving it winded, its stomach growling |
+| `starShapedBladeFlurry` | Star-Shaped Blade Flurry | Dashes at a dummy with two swords in a blur of sixteen blows; five strokes hang in the air as a five-pointed star, then a great cross finishes it, shattering into glassy shards |
+| `redThreadTransformation` | Red Thread Transformation | Tugs a red tab, and red threads whip round until a black band with an eye-shaped mark snaps round its middle, giant shears in its hand; then it squeezes, and the band unravels |
+| `onceADayFireBlast` | Once-a-Day Fire Blast | Chants under a darkening sky, stacking magic circles, then casts one huge spell at the horizon: a dome of fire and a mushroom of smoke; spent, it topples flat and says one small, satisfied word |
+| `rewindReset` | Rewind Reset | A flowerpot flattens it under a window, then time winds backwards and it remembers, dodges the pot and wipes its brow, pleased; then a second pot lands on its head |
+| `cyberReflexDash` | Cyber Reflex Dash | Tosses a can and the world all but stops; it dashes a loop through the frozen rain, snatching the can and leaving copies in neon; then the world restarts, and it opens the can, overheated |
+| `fireJetKick` | Fire Jet Kick | Rockets straight up on fire from its soles, then kicks a sheet of flame across the ground into a straw dummy; it drops back beside the scorched footprints, hopping on a burnt foot, still grinning |
+| `franticCleaningSweep` | Frantic Cleaning Sweep | Sweeps a dusty room in a kerchief and face-cloth, scrubs the window and itself, then finds one speck on the shelf and wipes it clean; it sips tea from a cup dangled by its rim |
+| `stoneScatterKick` | Stone-Scatter Kick | Crushes a boulder to gravel and hurls it in a fan across a field, knocking a row of trees flat; then, steaming, it pushes a pair of small round glasses up its nose |
+| `nightMotorbikeSlide` | Night Motorbike Slide | Vanishes, then a red motorbike slides broadside down the night road, sparks flying from its foot; it rocks to a stop with a cool, level stare, though the foot turns out to be rather hot |
+| `rocketFistPunch` | Rocket Fist Punch | Fires an iron fist from its side on a roaring flame, smashing a far boulder to pieces; it stares at its empty wrist, then the fist comes sheepishly back, steering by puffs, and clicks home |
+| `jetFoldTransformation` | Jet Fold Transformation | Dives in as a jet, hovers on jets from its feet, then clanks into a robot; its shoulder pods loose a swarm of missiles that corkscrew into a knot and burst three far drones |
+| `mechAwakeningLightBlade` | Mech Awakening Light Blade | Wakes in a dark hangar, eyes flashing green, and draws a hilt over its shoulder; a pink blade hums out and cuts a post, its top sliding off; then it powers down with steam |
+| `tripleSpeedDash` | Triple Speed Dash | A horn rises and its eyes glow pink; then it dashes the ledge and back three times while a plain copy manages one lap, and it is there when the copy sits down, puffed out |
+| `steepledHandsAtDesk` | Steepled Hands at Desk | Sits behind a desk, white-gloved hands laced before its mouth and tinted glasses hiding its eyes; it says nothing for a long time, then a tiny smirk shows, and the lights come up |
+| `restrainedBeastPounce` | Restrained Beast Pounce | Slumped in restraints, it wakes with a roar, bursts free and pounces across the ground to split a boulder; it howls on top of the rock, then calms down and sheepishly hops home |
+| `octagonBarrierBlock` | Octagon Barrier Block | A boulder hurled at it stops dead against an invisible barrier of orange octagons that rings like glass; it knocks on the air to check, and the third time the barrier bonks it back |
+| `applauseRingEnding` | Applause Ring Ending | Alone in the dark, it sees the dark shatter into a blue sky, with a ring of little figures clapping and calling out congratulations; it blushes, says thank you, and they clap on |
+| `skyPiercingDrill` | Sky-Piercing Drill | Cocky in red shades, it points a finger at the sky; a green spiral drill grows until it towers over it, and it rides it up, tearing a hole through clouds, then falls back flat |
+| `armsFoldedRisingPose` | Arms-Folded Rising Pose | Rises from a ship's hatch in a storm, arms folded and red cape snapping, holding a heroic pose; then the wind drops, the cape flops, and it glances back at the cape |
+| `threeMachineCombine` | Three-Machine Combine | Three machines, yellow, blue and red, dive in and lock on to it with sparks; a sword appears in its hand, and it raises it high, then the parts clatter off and it hops out |
+| `rocketBootHover` | Rocket Boot Hover | Two hair points spring up and red boots snap on; it lifts off, flies a loop across the sky, and hovers back, pleased, until the jets cough out and it drops |
+| `glassCloakFade` | Glass Cloak Fade | Turns to glass on a tower roof and drops down the face of the tower into the city lights; then it hauls itself back over the edge, a little pink, with a bead of sweat |
+| `wireframeScan` | Wireframe Scan | Cables click into the back of its head; it fades to a ghost under a green outline, then its eyes snap open and the cables yank away, and a stray symbol drops on it |
+| `fingerGunFarewell` | Finger-Gun Farewell | On the stairs before dawn, it lifts a finger gun, says one soft word, and tips over; a star over the window twinkles and goes out, then one eye opens to see if anyone saw |
+| `rainyBusStopUmbrella` | Rainy Bus Stop Umbrella | Opens an umbrella under a street lamp beside a huge soft grey friend; rain drips from the trees, and they jump to shake more down, roaring with joy while the friend gets drenched |
+| `growingSproutDance` | Growing Sprout Dance | Heaves itself up on its toes with an umbrella over the rows, sprouting seedlings each time; on the third heave an enormous tree shoots up, then vanishes, leaving one little sprout it is pleased with |
+| `forestSpiritHeadRattle` | Forest Spirit Head Rattle | Among pale spirits in a forest, it clicks its head round with a rattle; the answer runs through the crowd, the furthest one late, then all vanish, and a tiny one clicks on its head |
+| `goldOfferingRefusal` | Gold Offering Refusal | A pale-masked shadow comes to it and offers gold from cupped hands; it shakes its head, no thank you, and the gold spills and crumbles into dirt as the shadow fades |
+| `broomFlightRide` | Broom Flight Ride | Lurches off on a broom with a red bow and a black cat aboard, crashing through trees before soaring past the moon; it comes down fast, rolls, and the cat lands on top of it |
+| `walkingIronFortress` | Walking Iron Fortress | Iron plates clank up round it into a ramshackle house, which strides on four thin bird legs over the hills, chimneys huffing; it sits down with a thump, and one sooty cough puffs out |
+| `waveRidingRun` | Wave-Riding Run | Rides a great indigo fish-wave through a storm, leaping from fish to fish; it waves to a car on the cliff road, then the fish dives and it drops into the sea, soaked |
+| `digitalPixelGiant` | Digital Pixel Giant | Glitches into a digital grid and swallows a stream of icons, growing and reddening until it towers over all; then a fist shockwave stops the countdown, the icons fly home, and it shrinks back scrambled |
+| `fullCupMountainDrift` | Full-Cup Mountain Drift | Becomes a white hatchback with a cup of water in the holder, and drifts round a mountain hairpin without spilling a drop; it parks perfectly, then the handbrake slops the water over the side |
+| `rimRattlingDunk` | Rim-Rattling Dunk | Runs up and leaps, palms the ball and slams it down through the hoop, then hangs from the bent rim, grinning; the rim sags a little further as it drops |
+| `burningVolleyShot` | Burning Volley Shot | Winds up a kick until the boot is behind its head; then the flaming ball climbs a high arc and dives into the top of the goal, and it topples onto its seat, pleased |
+| `wingedQuickSpike` | Winged Quick Spike | Launches above the net, black wings spread at the top; eyes shut in blind trust, it smashes the set ball into a booming line of light, then lands, roaring, a feather shaken off its head |
+| `glowingEyeDribble` | Glowing Eye Dribble | Its eye ignites red and draws one long streak through three defenders, low, over and round, with a pull-up jumper clean through the net; then it is spent, steaming, and the defenders topple |
+| `figureEightHookCombo` | Figure-Eight Hook Combo | Weaves side to side in a figure of eight until it blurs, hooking the bag from each side; the last hook flings the bag high, and it wobbles back, seeing stars |
+| `kickingTennisServe` | Kicking Tennis Serve | Tosses the ball, drops a racket behind its back; the serve corkscrews over the net and kicks up at the receiver's face, and its smash digs a smoking crater, blowing the receiver over |
+| `glitterIceSpin` | Glitter Ice Spin | Glides into a spotlit spin on ice, a camel first, then hands drawn in until it blurs; a four-turn jump lands on one foot; a rose drops onto its head, and it blushes |
+| `fiercePenWriting` | Fierce Pen Writing | Writes in a black notebook in four wild strokes, grinning, with its pen flung aloft; then it turns the page round to show a biscuit it has conjured on the page |
+| `dramaticCrispBite` | Dramatic Crisp Bite | Reading, it lifts a crisp beside its face as if it mattered most; then crunches it with a sound like thunder, the crisp bursting into glitter, and goes straight back to its book |
+| `sugarCubeTowerThinking` | Sugar-Cube Tower Thinking | Perches on a chair, knees to its chin, and stacks sugar cubes into a tower, then drops the whole tower into a teacup, plop after plop, and sips, perfectly content |
+| `dramaticDeductionPoint` | Dramatic Deduction Point | Thinks with a hand at its chin, then its glasses flash white; it points straight at a figure in the shadows across the room, which flinches, and it pushes its glasses up its nose |
+| `redEyeMindCommand` | Red-Eye Mind Command | Flings its red-lined cape wide and throws a hand at a bystander, its bared eye glowing red; the bystander hops three times on command, then the commander laughs and ends with a cough |
+| `smugGrinToShock` | Smug Grin to Shock | Reads someone's scribbled thought bubble, then goes smug, a sly grin and a snicker; a second, alarming thought drops the smugness into wide-eyed shock and a little jump |
+| `boredTelekineticFloat` | Bored Telekinetic Float | Floats a little way off the ground behind green-tinted glasses, unimpressed; a glance rights a toppling pot, lifts a paper plane, and stops a falling book a hand's breadth overhead, then it sinks back down |
+| `fiveCopyFinaleDance` | Five-Copy Finale Dance | Dances with four small copies of itself in a line, through points, hip sways and a jump, ending with one finger to the sky and a wink; it holds the pose a beat too long |
+| `pomPomCheerRoutine` | Pom-Pom Cheer Routine | Shakes pom-poms over its head through a run of cheer moves: step-touches with the poms punched up and out, arm pumps, a spin, a V, and a kick pose with a wink |
+| `idolRibbonDance` | Idol Ribbon Dance | Sways and hops in a soft idol routine, a big black ribbon in its hair; a deep bow knocks the ribbon off, and it catches it and pops it back on, a little embarrassed |
+| `panicMeltdown` | Panic Meltdown | Caught in a spotlight, it breaks down like a bad signal, melts into a puddle, reforms as a jerkily twitching clay figure, then peeks out of a cardboard fruit box and pulls itself together |
+| `rosePetalWelcomeBow` | Rose Petal Welcome Bow | Doors swing open on a gust of rose petals; it poses with a red rose and bows, hand on heart, then a bare bulb drops over its head and switches on for no reason |
+| `deliciousOmeletteBurst` | Delicious Omelette Burst | Eats a spoonful of omelette and freezes, wide-eyed, for two heartbeats; then it erupts in golden rays and flowers, a wave sweeps it off its feet, and it drifts down, blissful and flushed |
+| `coldSplashSwap` | Cold Splash Swap | A bucket of cold water turns it into a small panda, which holds up a startled sign; a kettle of hot water changes it back, and it sneezes, steaming gently |
+| `clapPositionSwap` | Clap Position Swap | Claps and swaps places with a training dummy, then swaps again with a tossed stone, and again, faster, until it is home with no idea where it is; one last feint, and it checks, relieved |
+| `shadowRabbitFlood` | Shadow Rabbit Flood | Laces its hands into a rabbit shadow, and a flood of white rabbits pours out to swallow it; it slips away under cover, and a last rabbit hops off its head into the dark |
+| `hammerAndNailBarrage` | Hammer-and-Nail Barrage | Swings a hammer to fire three glowing nails like bullets into a far boulder; then blue energy bursts out of every nail, the boulder splits in two, and it blows on the hammer, proud |
+| `inkMarkedTransformation` | Ink-Marked Transformation | Gulps down a foul shrivelled thing, and black ink marks creep across its face as its eyes turn red; it fights back, and a mouth opening on its cheek cackles, so it slaps the cheek |
+| `rapidFaceSwap` | Rapid Face Swap | Rips off faces one after another, a workman then a gentleman, to reach itself; a folding tool flicks out a blade, a saw, and finally a little spoon, which it sheepishly folds away |
+| `chopstickBulletCatch` | Chopstick Bullet Catch | Eats noodles calmly behind round glasses while a bullet creeps through the air; at the last instant it plucks it from midair with chopsticks, drops it in an ashtray, and returns to its noodles |
+| `knowledgeGateOpening` | Knowledge Gate Opening | Stands before a vast stone door, which opens on a dark void with a great calm eye; black ribbon arms haul it in, symbols pour into its head, and it is thrown back out, dazed |
+| `hexagonShieldWall` | Hexagon Shield Wall | Seals itself in a glossy black-blue shell of red hexagons; a boulder bursts on it, a sword snaps on its head; then an itch it cannot reach makes the shell flake off |
+| `wrenchBonkScolding` | Wrench Bonk Scolding | Flexes its dented steel arm proudly; a wrench spins across to bonk its head, then it sits meekly to be scolded and repaired, dents popping out, and a bolt bounces away |
+| `clawedCrescentLeap` | Clawed Crescent Leap | Leaps high and dives, claws going through a far boulder in a white flash; it lands well beyond, back to the rock, and as the boulder slides apart it shakes out a stinging hand |
+| `leafTransformationTrick` | Leaf Transformation Trick | Sets a leaf on its head and makes a sign; it pops into a pink balloon, a spinning top, a stone statue, each with its fox tail showing, then is itself again, sheepish |
+| `lightWhipLash` | Light Whip Lash | Gathers light at two fingertips and lashes a yellow-green whip through the grass, mowing it clump by clump and slashing a far boulder in two; it turns away without looking back |
+| `wingedNeedleDash` | Winged Needle Dash | A butterfly settles in its hair and a patterned cloak wraps round it; it leaps in a violet trail, stings a dummy in a blur, and floats back smiling as the dummy keels over |
+| `chainedCleaverWheel` | Chained Cleaver Wheel | Two chained cleavers swing in a wheel of light, scattering bombs that go off in time like drums; a double slam ends with a thunderclap, and the headband slips over one eye |
+| `ribbonBladeDash` | Ribbon Blade Dash | Twirls a ribbon-thin pink blade like a gymnast, then one lash cuts three straw posts' tops clean off; it winds the blade back round its middle and goes pink, hiding its face in its hands |
+| `ironHeadbutt` | Iron Headbutt | Bows politely to a boulder, then rears back and snaps its head into the rock, not a scratch on it; the stone splits in two, and it bows, very sorry, to the halves |
+| `gourdBlowBurst` | Gourd Blow Burst | Blows into gourds one after another, each bigger and the last as big as it is, scarlet and steaming, until one bursts with a bang; then it wobbles and tips over, light-headed |
+| `healingBeanRevival` | Healing Bean Revival | Lies bandaged on a mattress, eyes spinning, until a green bean sails into its mouth; it crunches, eyes snap open, every bandage flies off, and it springs up glowing, patting its full belly |
+| `spreadArmsFlash` | Spread-Arms Flash | The spread-arms flash. Side-on, feet wide, it flings both arms straight out to its sides, palms open and fingers spread |
+| `purpleWaveCannon` | Purple Wave Cannon | Twists back with both palms out at its side, charges a crackling violet orb, sneers, and fires a thick violet beam that clashes with an incoming blue one; the blue one wins and bowls it over |
+| `openPalmStarBlast` | Open-Palm Star Blast | The open-palm star blast. Wide: a boulder stands far off across the ground. It snaps one arm straight out at shoulder height, the palm open and flat at the target like a sign saying stop, the other hand clenched at its side |
+| `fingertipSunSphere` | Fingertip Sun Sphere | The fingertip sun sphere. It hovers, calm, a cruel smirk on its face and a tail swishing behind it, and raises one index finger straight up |
+| `guidingSpiritWave` | Guiding Spirit Wave | The guiding spirit wave. It stands battered, steam coming off it, with only one good hand: the other hangs limp. Its aura burns gold and small blue-white lightning crackles in it |
+| `destructionPalm` | Destruction Palm | The bored god's erasure. It yawns, half-lidded. Far off stands a great boulder |
+| `crackleAscension` | Crackle Ascension | The second golden ascension. A little friend sits crying over its broken pinwheel while two small imps jeer at it |
+| `longHairAscension` | Long-Hair Ascension | The third golden ascension. Already golden, it plants its feet wide, fists clenched at its sides, and screams. And screams |
+| `candyRayTreat` | Candy Ray Treat | The sweet-making ray. Puffed out and gleeful, a floppy pink antenna on its head, it bounces on the spot until it spies a training dummy. A grin; the antenna's tip glows pink and a zig-zag pink ray zaps across with a "bzzt" |
+| `lastBlastStand` | Last Blast Stand | The last stand. It glances back over its shoulder at two little ones with a calm smile, draws them into a hug, then a gentle tap on the back of the neck and they drop off; they float away to safety, out of it |
+| `destroyerPrideForm` | Destroyer's Pride Form | Bursts into a violet flame and lets a blaster pound it unguarded, growing stronger and grinning wider with every hit, then hurls a violet-black orb that dissolves the blaster into motes; arms folded, "hmph" |
+| `flamingThunderDragon` | Flaming Thunder Dragon | The flaming thunder dragon. Wide awake and grave, it sinks into a low crouch, a hand on the hilt of the sheathed sword at its hip, eyes shut |
+| `stillWaterCalm` | Still-Water Calm | The dead calm. It stands perfectly still, sword hanging low and loose in one hand, eyes half shut, and round its feet the ground turns into water so still it is a mirror, a pale calm stretching off to the horizon |
+| `driftingMistBlade` | Drifting Mist Blade | The drifting mist. Blank pale-mint eyes, long hair to the ground, a mint blade hanging loose in one hand: it is not quite paying attention |
+| `galeSlashWhirl` | Gale Slash Whirl | The gale. Veins standing out, eyes bloodshot, teeth bared in a snarl, it holds its green blade high and back |
+| `crimsonBloodBlaze` | Crimson Blood Blaze | The little sister's blood turned to pink fire. Close on it, dressed as she is (a ribbon, a pink collar under a dark coat, a bamboo muzzle), its eyes shut while vine marks creep up its cheek; they snap open pink, the pupils slit |
+| `coinFlipDecision` | Coin Flip Decision | The quiet girl's coin. It stands smiling and silent, a butterfly in its hair, a gold coin in its hand; a little friend in a checked coat trots up and asks it something |
+| `snowflakeCompassStrike` | Snowflake Compass Strike | A demon fighter's compass. Close: it drops into a low, wide stance, one fist forward and one drawn back at the hip, and dark-blue stripes come up on it |
+| `slicingShrineDomain` | Slicing Shrine Domain | The shrine that opens with no walls. Calm, half-lidded and smirking, it brings its hands together into a seal shaped like a little shrine. Close on its eyes: they go red, and small slit eyes open under them |
+| `adaptingWheelTurn` | Adapting Wheel Turn | The wheel that turns once for every blow. A heavy gold wheel with eight handles floats over its head, and a pale, muscular giant with folded wings stands faint behind it |
+| `jackpotReelFever` | Jackpot Reel Fever | The gambler's jackpot. A gaudy parlour lights up round it: pink and green machines, chasing bulbs, three reels spinning over its head |
+| `ringBoundGiantSpirit` | Ring-Bound Giant Spirit | The giant spirit called up through a ring. Calm and gentle, it raises one hand: a small silver ring glints on it. A soft "come" |
+| `blindfoldLiftReveal` | Blindfold Lift Reveal | The blindfold lifted. A black band across its eyes, spiky white hair standing up over it, a cocky grin |
+| `crimsonNeedleBeam` | Crimson Needle Beam | The needle of crimson light. A dark band across the bridge of its nose, two spiky tufts of black hair. Stern, it presses its palms together, fingers straight out at a row of boulders far across the ground |
+| `armBladeTransmute` | Arm Blade Transmute | The steel arm made a blade. A red coat stirring behind it and one steel arm, it claps: blue lightning crackles between the palms |
+| `proudParentPhotos` | Proud Parent Photos | The proud parent. Glasses, stubble, a uniform collar; idling, it catches sight of a tiny passer-by, its glasses flash, and it rushes over waving |
+| `destructionArmMark` | Destruction Arm Mark | The marked arm. The world darkens; scarred across the brow, dark glasses, eyes glinting red, it walks slowly forward, each step heavy |
+| `stretchingSpearFingers` | Stretching Spear Fingers | Fingers that shoot out as blades. Long black hair behind it, a fringe over one eye, violet eyes half-lidded, a smirk. It lifts one gloved hand, fingers spread, and the fingertips glint |
+| `teacherHipThrow` | Teacher Hip Throw | The housewife's throws. Dreadlocks tied back, an apron on, one hand on its hip; a huge bear comes charging |
+| `rooftopMarksmanship` | Rooftop Marksmanship | The marksman on the roof. Short fair hair clipped up at the back, it kneels at the edge of a roof, a long rifle shouldered, the town's roofs far off |
+| `reboundTwisterSpiral` | Rebound Twister Spiral | The blast turned back. A huge broad fang of a sword held ready; far off, a towering beast of dark storm cloud opens its maw and a roaring blast of purple-black power comes down at it |
+| `diamondSpearBarrage` | Diamond Spear Barrage | The crystal blade's barrage. It raises the great fang of a sword high, and the blade turns to crystal from the hilt to the tip, faceted pale blue and white, glittering. Wide: a wall of boulders far off along the ground |
+| `palmPrintSlap` | Palm-Print Slap | The palm-print slap. A monk in a black robe and purple stole, prayer beads on one hand and a ringed staff in the other, eyes closed, serene, holy |
+| `fleaSquashFlutter` | Flea Squash Flutter | The old flea. Close on its cheek: a tiny old flea (bald dome and topknot, a big nose, four little arms, a little robe) hops along and up onto its cheek, and drinks, blissful, swelling round and red. Its eye twitches. SLAP |
+| `newMoonNight` | New Moon Night | The night of the new moon. Night falls, deep blue, the stars come out, and the thin crescent of the moon fades to nothing |
+| `giantWhiteHoundForm` | Giant White Hound Form | The great white hound. Elegant and aloof: a crescent on its brow, two stripes on each cheek, a long white fur boa over its shoulder, cold golden eyes. A green-yellow poison mist curls round it; its eyes turn red, the pupils teal |
+| `explodingHarpoonVolley` | Exploding Harpoon Volley | The spear volley. It swings in on its wires out of the upper left, cloak streaming, and lands in a crouch before a towering plated giant that has its back to it. Close: both forearm launchers come up and lock on the nape |
+| `spinningBladeVortex` | Spinning Blade Vortex | The spinning blade vortex. Bored and cold-eyed, two long blades held backhanded, it stands before a huge hairy long-armed giant that reaches down at it |
+| `crystalCocoon` | Crystal Cocoon | The crystal cocoon. Cornered, two little soldiers closing in on it with blades from either side, it raises its fists: sad, but defiant to the last |
+| `shoulderChargeBreach` | Shoulder Charge Breach | The shoulder charge. Pale gold-white plates crackle into being over its brow, its cheeks and its chest, dark seams between them, steam hissing from the joins, and a great plate over its right shoulder |
+| `redScarfWrap` | Red Scarf Wrap | The red scarf. A cold blue dusk, a few flakes drifting: it is small, a child, shivering, hugging itself, its breath clouding |
+| `commanderChargeAdvance` | Commander Charge Advance | The commander's charge. Low and close on it, astride a galloping horse, one hand only, the blade thrust high, a green cloak streaming: it yells "advance!" |
+| `endlessGiantsMarch` | Endless Giants March | The endless march. Close on it, standing in drifting steam before a colossal skinless giant's feet, the ground shuddering in a slow rhythm; its eyes blank and set |
+| `mindReadDodge` | Mind-Read Dodge | The mind reader. Hands in its pockets, blond hair, green shop apron, utterly bored. The big boss across from it raises his fists; it hears his thoughts click in like a radio, eyes flickering |
+| `householdRuleGlare` | Household Rule Glare | The household rule. Glasses glaring, it squares up to a dummy, and for once it means it: a jagged red aura of real intent flares up round it and its fist burns red. It lunges, and an inch from the target it freezes. A chill |
+| `ferrisWheelCrash` | Ferris Wheel Crash | A night-time fun-park brawl with a bomber: bouncing ball bombs, one popped in a bare fist, a rocket gauntlet met punch for punch, both blown into a Ferris-wheel gondola, and a dizzy tumble out at the bottom |
+| `tipsySwayingFist` | Tipsy Swaying Fist | The tipsy fighter. A haunted house: dark, purple mist on the floor, cold blue wisps drifting. It creeps along, trembling, red braid hanging behind. A ghost shoots up in its face and it leaps a foot in the air |
+| `lastBackpackLeap` | Last Backpack Leap | The last school backpack. A department store: on a stand in a spotlight, the very last of the limited backpacks, and round it a scrum of shoppers, a cloud of dust with arms and handbags flailing out of it. Its glasses flash |
+
+That is 208. `SUPERPOWER_NAMES` lists them. Each is a `SuperpowerDef` (see [src/core/superpower-kit.ts](src/core/superpower-kit.ts)) in a pack under [src/core/superpowers/](src/core/superpowers), with its drawings under [src/core/sprites/](src/core/sprites); [pack-00.ts](src/core/superpowers/pack-00.ts) is a worked example to copy. A move's length is its `ms`. To make one longer without redoing its beats, raise `ms`, give the old length as `scriptMs`, and list the fast beats (an impact, a dash) in `quick`: the slow parts stretch and the fast ones keep their speed.
+
+**Directing one.** A move is staged like a shot from a cartoon, and the kit has what that needs:
+
+| | |
+|---|---|
+| `kit.camera(zoom, x, y, tilt)` | Pull back for a wide shot (`0.5` shows twice as far, so a target can stand far off and a sphere can hang high overhead), push in for a close-up, lean the picture. The ground stays on the composer: the picture grows and shrinks upward from it, so `y` is ignored. The camera glides to each new framing in about a third of a second instead of cutting |
+| `kit.cut()` | A hard cut to the framing just asked for, for a change of scene hidden behind a white-out or an impact flash |
+| `kit.shake(amount)`, `kit.jolt(amount)` | A rumble while power builds; a blow that shakes the picture and dies away |
+| `glow…`, `soft…`, `beam…` paints | The twelve `fx…` colours as light: `glowBlue` is white-hot at its heart and fades out through blue, `softBlack` is a soft-edged shadow, `beamGold` is a bar of light with a white core. For orbs, auras, beams, a darkened sky |
+| `floor`, `bounce`, `drag` on a particle | Rubble that falls, bounces and lies where it lands; a burst that flies out and hangs |
+| `kit.every(ms, id?)` | Smoke, sparks, rain: true at most once every `ms`, each call on a timer of its own. Name the timer when the interval changes over time or the call is made only on some frames (`kit.every(lerp(150, 45, k), 'volley')`); a test fails on any call that needs a name and has none |
+| `tossAt`, `springAt`, `arcAt`, `jitter` | Exact physics as plain functions of time ([src/core/physics.ts](src/core/physics.ts)), for a boulder knocked flying, a recoil that settles, a thrown arc |
+
+A drawing may have up to 16 shapes, and a frame up to 12 drawings behind the body.
+
+**Small avatars.** The moves are framed for an avatar 110 px across. On a smaller one (the presets are 32, 44 and 60 px) a wide shot does not shrink the avatar below its own size: it pulls back only as far as keeps the picture the size it was framed at, so the avatar and the lettering stay readable and the scene takes the room it was designed to take. `behavior.superpowerStage` sets that size: lower keeps a small avatar's moves more compact, 0 plays every shot exactly as written. A renderer of your own can do the same with `stageZoom(frame.camera.zoom, sizeInPixels, stage)`.
+
+The playground has a page for them, `#super`: a stage with room round it, a button for each, and one that plays them all in turn.
+
+**When.** Only when asked, never by itself. Anything real ends one at once: a turn finishing or failing, the agent needing the user, going offline. It wakes up for one, and puts a pastime away for one. None plays in calm mode or with reduced motion.
+
+**Asking.** Alt+click always asks, and the right-click menu has "Play a superpower" while they are on (with nothing else in the menu, a right-click plays one straight away). `avatar.send({ type: 'superpower' })` plays one at random and `{ type: 'superpower', name: 'chargedPalmBeam' }` plays that one. The root element carries `data-superpower` while one plays. They draw well outside the avatar's own box (a beam, a giant behind it, a target far off), so they need room to the sides and above it; the camera keeps a wide scene to about the same footprint by pulling back. Whatever the camera does, the ground the move is drawn on stays on the composer's top edge: nothing sinks into the composer or floats above it. The camera glides between framings rather than cutting, except for the odd hard cut hidden behind a flash. On a light page the moves' dark hazes turn into a faint dusk tint, so they never lay a grey smudge over the app.
 
 ## The settings panel
 
-`<MaruSettings>` is a ready-made panel with every choice a person has, and a live preview that shows what each one does as it is changed. The everyday choices come first; a "Fine tuning" group folds away every other dial in the library, 68 of them: each colour, eye proportions, shading, which parts and emotes show, bounce and snap, and the timings.
+`<MaruSettings>` is a ready-made panel with every choice a person has, and a live preview that shows what each one does as it is changed. The everyday choices come first; a "Fine tuning" group folds away every other dial in the library, 69 of them: each colour, eye proportions, shading, which parts and emotes show, bounce and snap, the timings, and the size superpowers are framed for.
 
 ```tsx
 import { Maru, MaruSettings, sanitizeSettings, settingsToEngineOptions, settingsToProps, useAvatarEngine } from 'maru-buddy';
@@ -357,6 +633,8 @@ It sits beside a text box all day, so it has to cost almost nothing. `npm run be
 | Frames drawn per second: busy / idle / asleep | about 60 / 43 / 30, whatever the screen's refresh rate |
 | DOM attribute writes per busy frame | 41 |
 | Heap over eight simulated hours | 10.9 MB at the start, 12.9 MB at the end, level from about the tenth hour of a longer run |
+| Superpowers, while one plays (real browser, 44 px) | about 1.5 ms of main-thread time a frame against 0.55 idle; layout is most of the rise; up to about 1,000 SVG nodes |
+| Superpowers, memory | the moves' code and drawings add about 1.5 MB when loaded; the first time each is played adds about 8 MB more in a browser (compiled code and drawings). Played over and over (1,300 plays), the heap levels off: there is no leak |
 
 - **It draws only as often as it needs to.** About 60 frames a second while anything moves, 30 at rest, on a timer between frames rather than waking on every refresh of a 144 Hz screen. Any event, pointer movement or hover brings it back to full rate on the next frame.
 - **It writes only what changed.** The painter remembers what it last wrote and skips any part that has not moved; hidden parts are not visited.
@@ -369,13 +647,15 @@ The browser figures were taken with other work running on the machine and on a 1
 
 | Event | Meaning |
 |---|---|
-| `user_typing`, `user_active` | Keystroke in the composer; any other sign of presence |
+| `user_typing`, `user_active` | Keystroke in the composer; any other sign of presence (keeps it awake, but does not wake it from a nap) |
+| `wake` | Wake it gently; the component sends it when the pointer comes over it |
 | `message_sent` | Starts a turn |
 | `thinking_start` / `thinking_end` | Reasoning |
 | `stream_start` / `stream_delta` / `stream_end` | Response text |
 | `activity` | Any other sign of life (reasoning tokens, tool output) |
 | `tool_start {id, kind, prop?}` / `tool_progress` / `tool_end {id, ok}` | One electron per call. `kind`: `read`, `search`, `edit`, `shell`, `web`, `other`. `prop` names a prop of your own for this call |
 | `pastime {name?, version?, mood?, feeling?}` | Play a pastime now: the one named, the version named, or whatever comes up |
+| `superpower {name?}` | Perform a superpower now: the one named, or one at random. Ignored unless `behavior.superpowers` is on |
 | `life {set}` | Set its inner life directly: to restore what was saved, or to try things out |
 | `subagent_start {id}` / `subagent_end {id, ok}` | One satellite each. They survive `turn_done` |
 | `needs_input {reason, id}` / `input_resolved {id}` | Blocked on the user: `approval` or `question`. Ids are optional; with them several requests can be pending |
@@ -407,7 +687,10 @@ Send `activity`, `stream_delta` or `tool_progress` whenever something real happe
 | `trackCursor` | `true` | Eyes follow the pointer; pointer movement keeps it awake |
 | `interactive` | `true` | Poke, pet, drag and flick |
 | `getCaretPoint` | none | Viewport point of the text caret, so it can watch typing |
-| `onSideChat`, `onOpenMenu` | none | Double-click / right-click |
+| `onSideChat` | none | Double-click, Enter, or "Open side chat" in the menu |
+| `onOpenMenu` | none | Your own menu: "More…" in the action menu, or the right-click itself with `actionMenu={false}` |
+| `actionMenu` | `true` | Right-click (or the context-menu key) opens a small text bubble over its head. See "The action menu" |
+| `actions` | none | Choices of your own for the menu: a list added to the built-in ones, or a function that returns the whole menu |
 | `label` | `'Maru'` | Name in the accessible label |
 | `styleNonce` | none | A nonce for the stylesheet it injects, if your Content Security Policy blocks inline styles |
 
@@ -415,7 +698,7 @@ To hide it, do not render it. Size, colour, personality and hiding are per-user 
 
 Everything in the playground's **Customize** panel is one of these props; the panel prints the exact JSX for whatever is dialled in. The only controls that are not props are the playground's own: its theme switch, the simulated agent heartbeat, and "sleeps after", which is the `sleepAfterMs` engine option.
 
-Engine options (`useAvatarEngine({...})`): `sleepAfterMs` (90 000), `watchMs` (1 500), `minHoldMs` (300), `minToolMs` (450), `failedToolMs` (700), `energyHalfLifeMs` (3 000), `now`.
+Engine options (`useAvatarEngine({...})`): `sleepAfterMs` (1 800 000, half an hour), `watchMs` (1 500), `minHoldMs` (300), `minToolMs` (450), `failedToolMs` (700), `energyHalfLifeMs` (3 000), `now`.
 
 ### `colors`
 
@@ -475,6 +758,7 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 | `attention` | `1` | How loud "needs you" is. 0.4: a modest badge. 1: a big ! in a shout bubble, a wave, a ring. 1.5: theatrical. A per-user dial |
 | `roam` | `1` | How much it strolls along its ledge when idle; 0 stays put. Needs `perch` |
 | `powerUp` | `true` | Show the power-up form on `power_up`; off ignores those events |
+| `superpowers` | `false` | Perform a special move when asked (right-click, Alt+click or a `superpower` event). See "Superpowers" |
 | `boredAfterMs` | `120000` | How long a quiet stretch must be before boredom shows: busy, but no `activity`, `stream_delta` or tool events arriving. Complete at three times this. Quiet time drains three times faster than it builds, so an event every 15 s or so holds it off indefinitely, and run length alone never causes it |
 | `needsFirstWaveMs`, `needsRepeatFromMs`, `needsRepeatEveryMs` | `20000`, `60000`, `12000` | Escalation while blocked on the user |
 | `emotes` | | All on by default: `sleep`, `attention`, `celebrate`, `love`, `dizzy`, `sweat`, `music`, `thinking` (thought bubble), `manga` (marks, symbol eyes, tears, soul), `confetti`, `idea`, `sfx` (katakana sound-effect lettering) |
@@ -566,8 +850,8 @@ From the research (web research by subagents; product details are from secondary
 
 - Not tried inside a real Electron app, and the Copilot SDK bridge has not been run against a live session. It compiles against the SDK's 2.0.1 type definitions and passes its tests with a stand-in session, so the order events really arrive in (for example `session.error` before `session.idle`) is taken from the SDK's types and docs, not observed.
 - Looked at as frozen moments with `tools/look.mjs`, in the dark theme at 96 px: all 157 versions of the 39 pastimes at six moments each, the thirty feelings at 44 px, and the 28 wearables while working, asleep and at night. That is stills, not motion: timing and the feel of a movement were judged only for the handful watched live in the playground. Moods other than `easy`, and each ending's other feelings, are covered by tests for bad numbers, not by eye.
-- Hands are plain rings. Two of them held together under the mouth (a wish, a stifled sneeze) can read as a snout.
-- The mouth is always symmetric, so `smug` and `mischief` have no lopsided smirk; the eyes and marks carry them.
+- The hands are mittens with a thumb, turned to point away from the body, and the mouth can be lopsided (a smirk for `smug` and `mischief`, a curl for `disgust`). Both were judged in stills at 200 to 260 px, not yet at 44 px or in motion. Hands drawn by a superpower itself are not turned.
+- The right-click menu was tried in the playground with a mouse and the keyboard, not yet with a screen reader or inside a real Electron window.
 - Not watched end to end by eye: the daily hello at each time of day, the tired and glum looks, strolling, the 20 s wave, boredom, each fidget, petting and heart eyes, the lens flash. The tests run those paths but cannot judge how they look.
 - The inner life's rates (how fast stress fades, how long before it is worn out) are first guesses. They are in one file, `src/core/life.ts`, and want tuning against real sessions.
 - The art is hand-written vector paths. An illustrator would improve it; the sprite format (a list of paths with named colours) is built so drawings can be replaced one at a time.

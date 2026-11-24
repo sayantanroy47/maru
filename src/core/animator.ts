@@ -25,6 +25,8 @@ import {
 } from './flair';
 import type { Paint, SpriteKind } from './shapes';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
+import { tossAt, type Flight, type Toss } from './physics';
+import { idleCalm } from './life';
 
 /**
  * Turns the engine's state into a drawing, every frame. Framework-free: it
@@ -39,8 +41,11 @@ export const MAX_SUBAGENT_ELECTRONS = 4;
 /** Fading copies drawn behind each fast tool electron. */
 export const TRAIL_GHOSTS = 2;
 export const MAX_EMOTES = 96;
+/** Scratch space for particles that bounce or drag. */
+const TOSS: Toss = { x: 0, y: 0, vx: 0, vy: 0 };
+const FLIGHT: Flight = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
 /** Focus lines and sunbursts drawn behind the body. */
-export const MAX_BACKDROP = 3;
+export const MAX_BACKDROP = 12;
 /** Bolts of lightning alive at once. */
 export const MAX_ARCS = 4;
 /** Wearables and moment props drawn on the body. */
@@ -133,8 +138,21 @@ export interface Frame {
   flash: number;
   /** A colour to wash over the body, under the eyes; null for none. */
   tint: { paint: Paint; amount: number } | null;
+  /** A colour to draw the eyes in instead of their own; null for their own. */
+  eyePaint: Paint | null;
   /** 0..1: how much of the body itself is there. 1 except while a superpower fades it. */
   bodyOpacity: number;
+  /**
+   * Where the picture is looking from, while a superpower directs it. It is
+   * pinned at the ground: the line the avatar stands on (`BODY_RADIUS` below
+   * its centre) stays where it is, the point `x` along it is centred,
+   * everything is `zoom` times its size about that point and turned `rot`
+   * degrees, so a wide shot or a close-up grows and shrinks upward from the
+   * host's ledge. `y` is a vertical shake only. Draw it as
+   * `translate(0 R) scale(zoom) rotate(rot) translate(-x, -R - y)` with R =
+   * `BODY_RADIUS`. Null for the plain view.
+   */
+  camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   /** The superpower playing now, if any. */
   superpower: string | null;
   /** Behind the body: focus lines and sunbursts. */
@@ -614,6 +632,8 @@ export class Animator {
     // A pastime that ran its course did something for it: a coffee wakes it up.
     const ended = this.flair.takePastimeEnd();
     if (ended) engine.send({ type: 'pastime_end', ...ended }, now);
+    // A pastime is due while it naps: it wakes itself up for it.
+    if (this.flair.takePastimeStir()) engine.stir(now);
     const tone = toneFor(view);
 
     // The animator's own symbols go after the flair's, in one list.
@@ -665,7 +685,9 @@ export class Animator {
       arcs: atMost(flair.arcs, MAX_ARCS),
       flash: flair.flash,
       tint: flair.tint,
+      eyePaint: flair.eyePaint,
       bodyOpacity: flair.bodyOpacity,
+      camera: flair.camera,
       superpower: this.flair.superpower,
       backdrop: atMost(flair.backdrop, MAX_BACKDROP),
       eyeShine: look.eyeStyle === 'anime' ? shine : NONE,
@@ -981,12 +1003,26 @@ export class Animator {
         if (ms < 0) continue;
         const age = ms / 1000;
         const q = ms / p.life;
+        // One that knows about the ground, or the air, flies by the fuller rules.
+        const physical = p.floor !== undefined || (p.drag !== undefined && p.drag > 0);
+        if (physical) {
+          TOSS.x = p.x;
+          TOSS.y = p.y;
+          TOSS.vx = p.vx;
+          TOSS.vy = p.vy;
+          TOSS.gravity = p.gravity;
+          TOSS.floor = p.floor;
+          TOSS.bounce = p.bounce;
+          TOSS.drag = p.drag;
+          TOSS.spin = p.spin;
+          tossAt(age, TOSS, FLIGHT);
+        }
         frames.push({
           kind: p.kind,
-          x: p.x + p.vx * age + p.wobble * Math.sin(age * p.wobbleRate),
-          y: p.y + p.vy * age + 0.5 * p.gravity * age * age,
+          x: (physical ? FLIGHT.x : p.x + p.vx * age) + p.wobble * Math.sin(age * p.wobbleRate),
+          y: physical ? FLIGHT.y : p.y + p.vy * age + 0.5 * p.gravity * age * age,
           scale: lerp(p.scale0, p.scale1, q) * easeOutBack(Math.min(1, q * 6)),
-          rot: p.rot0 + p.spin * age,
+          rot: p.rot0 + (physical ? FLIGHT.rot : p.spin * age),
           opacity: Math.min(1, q / 0.1) * (1 - smoothstep(0.6, 1, q)),
           text: p.text,
           tone: p.tone,
@@ -1300,14 +1336,14 @@ export class Animator {
     if (mode !== this.fidgetMode) {
       this.fidgetMode = mode;
       this.fidget = null;
-      this.nextFidgetAt = now + this.fidgetGap(mode, boredom) * 0.6;
+      this.nextFidgetAt = now + this.fidgetGap(mode, boredom, now - view.stateSince) * 0.6;
     }
     if (boredom > 0) p.lid = Math.max(p.lid, 0.22 * boredom);
     if (mode === 'none') return;
 
     if (this.fidget && now - this.fidget.since >= FIDGET_MS[this.fidget.kind]) {
       this.fidget = null;
-      this.nextFidgetAt = now + this.fidgetGap(mode, boredom);
+      this.nextFidgetAt = now + this.fidgetGap(mode, boredom, now - view.stateSince);
     }
     if (!this.fidget && now >= this.nextFidgetAt) {
       const pool = mode === 'idle' ? IDLE_FIDGETS : BORED_FIDGETS;
@@ -1446,9 +1482,10 @@ export class Animator {
     }
   }
 
-  private fidgetGap(mode: 'idle' | 'bored' | 'none', boredom: number): number {
+  private fidgetGap(mode: 'idle' | 'bored' | 'none', boredom: number, idleMs: number): number {
     const rate = Math.max(0.1, this.config.behavior.fidgets);
-    if (mode === 'idle') return (7_000 + this.random() * 11_000) / rate;
+    // Idle a long while, it settles down.
+    if (mode === 'idle') return ((7_000 + this.random() * 11_000) * idleCalm(idleMs)) / rate;
     // The more bored, the more often.
     return (lerp(16_000, 7_000, boredom) + this.random() * 6_000) / rate;
   }
@@ -1973,6 +2010,8 @@ function emptyFlair(): FlairFrame {
     arcs: [],
     flash: 0,
     tint: null,
+    eyePaint: null,
+    camera: null,
     bodyScale: 1,
     bodyOpacity: 1,
     powered: false,

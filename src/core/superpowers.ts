@@ -10,6 +10,8 @@ import type { Targets } from './expressions';
 import type { BodyState, FlairContext, FlairHost, ParticleSpec, SpriteFrame } from './flair';
 import type { PastimeStage } from './pastime-kit';
 import type { Paint, SpriteKind } from './shapes';
+import { jitter } from './physics';
+import { RepeatTimers } from './repeat';
 import { Spring, clamp, lerp } from './spring';
 import type { SuperKit, SuperpowerDef } from './superpower-kit';
 import { SUPERPOWERS } from './superpowers/index';
@@ -20,15 +22,71 @@ export type { SuperKit, SuperpowerDef } from './superpower-kit';
 /** Every superpower's name, in the order the packs list them. */
 export const SUPERPOWER_NAMES: readonly string[] = Object.keys(SUPERPOWERS);
 
+/** What people see for a superpower: its plain-English title. An unknown id gives itself back. */
+export function superpowerTitle(id: string): string {
+  return SUPERPOWERS[id]?.title ?? id;
+}
+
+/**
+ * The zoom to draw a superpower's camera at on an avatar `size` pixels wide,
+ * when the moves were framed for one `stage` pixels wide (see
+ * `behavior.superpowerStage`). A close-up is kept as framed. A pull-back on a
+ * smaller avatar keeps the picture as big on screen as it was framed, but never
+ * shrinks the avatar below its own size. A renderer applies this to
+ * `frame.camera.zoom`.
+ */
+export function stageZoom(zoom: number, size: number, stage: number): number {
+  if (!(zoom < 1) || !(size > 0) || !(stage > size)) return zoom;
+  return Math.min(1, (zoom * stage) / size);
+}
+
+/**
+ * How far through its beats a superpower is, `e` milliseconds in. For one
+ * written at its present length that is simply `e / ms`. For one that has been
+ * made longer, the beats marked `quick` pass at the speed they were written
+ * for and everything else is slowed to fill the time.
+ */
+export function beatsAt(def: SuperpowerDef, e: number): number {
+  // A move with no length is over as soon as it starts.
+  if (!(def.ms > 0)) return 1;
+  const script = def.scriptMs;
+  if (!script || script <= 0 || script === def.ms) return clamp(e / def.ms, 0, 1);
+  const quick = def.quick ?? NO_QUICK;
+  let quickMs = 0;
+  for (const [from, to] of quick) quickMs += Math.max(0, to - from) * script;
+  const slowScript = script - quickMs;
+  const slowReal = def.ms - quickMs;
+  // Nothing sensible to stretch: play it evenly.
+  if (slowScript <= 0 || slowReal <= 0) return clamp(e / def.ms, 0, 1);
+  const stretch = slowReal / slowScript;
+  let real = 0;
+  let at = 0;
+  for (const [from, to] of quick) {
+    const slow = Math.max(0, from - at) * script * stretch;
+    if (e <= real + slow) return clamp(at + (e - real) / (script * stretch), 0, 1);
+    real += slow;
+    const fast = Math.max(0, to - from) * script;
+    if (e <= real + fast) return clamp(from + (e - real) / script, 0, 1);
+    real += fast;
+    at = to;
+  }
+  return clamp(at + (e - real) / (script * stretch), 0, 1);
+}
+const NO_QUICK: readonly (readonly [number, number])[] = [];
+
 /** What a superpower asks of the body this frame, beyond what it draws. */
 export interface SuperStage extends PastimeStage {
   tint: { paint: Paint; amount: number } | null;
   flash: number;
   size: number;
   fade: number;
+  /** The eyes in another colour; null for their own. */
+  eyes: Paint | null;
+  /** Where the picture looks from; null for the plain view. */
+  camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
 }
 
-const NOTHING: SuperStage = { mouth: null, head: null, tint: null, flash: 0, size: 1, fade: 1 };
+const NOTHING: SuperStage = { mouth: null, head: null, tint: null, flash: 0, size: 1, fade: 1, eyes: null, camera: null };
 const FREE = { x: 0, y: 0, vx: 0, vy: 0, gravity: 0, wobble: 0, wobbleRate: 0, scale0: 1, scale1: 1, rot0: 0, spin: 0 };
 
 type Reach = { x: number; y: number; wx?: number; wy?: number };
@@ -41,6 +99,10 @@ interface Running {
   needed: boolean;
 }
 
+/** How quickly the camera glides to a new framing: critically damped, settled in about 0.35 s. */
+const CAMERA_STIFFNESS = 160;
+const CAMERA_DAMPING = 2 * Math.sqrt(CAMERA_STIFFNESS);
+
 export class Superpowers {
   private current: Running | null = null;
   private stoppedAt: number | null = null;
@@ -50,10 +112,25 @@ export class Superpowers {
   private bag: string[] = [];
   private last: string | null = null;
   private fired = new Set<string>();
-  private nextTickAt = 0;
+  /** The timers behind `every`: one per call (see `RepeatTimers`). */
+  private readonly timers = new RepeatTimers();
   private flip = 1;
   private started = false;
-  private readonly out: SuperStage = { mouth: null, head: null, tint: null, flash: 0, size: 1, fade: 1 };
+  private readonly out: SuperStage = { mouth: null, head: null, tint: null, flash: 0, size: 1, fade: 1, eyes: null, camera: null };
+  private readonly view = { x: 0, y: 0, zoom: 1, rot: 0, cut: false };
+  /** The stage while only the camera is still gliding home after a move. */
+  private readonly coast: SuperStage = { mouth: null, head: null, tint: null, flash: 0, size: 1, fade: 1, eyes: null, camera: null };
+  /**
+   * The camera glides to where a move asks it to be instead of jumping: zoom
+   * (as its logarithm, so pushing in and pulling back feel the same), pan and
+   * lean, each critically damped and settled in about a third of a second. On
+   * a small avatar sitting on a text box an instant cut reads as a glitch.
+   */
+  private readonly camZoom = new Spring(0, CAMERA_STIFFNESS, CAMERA_DAMPING);
+  private readonly camX = new Spring(0, CAMERA_STIFFNESS, CAMERA_DAMPING);
+  private readonly camRot = new Spring(0, CAMERA_STIFFNESS, CAMERA_DAMPING);
+  /** What is left of the last jolt, in units of shake. */
+  private trauma = 0;
   private readonly wash: { paint: Paint; amount: number } = { paint: 'paper', amount: 0 };
 
   constructor(private readonly host: FlairHost) {}
@@ -101,9 +178,15 @@ export class Superpowers {
           this.stoppedAt = null;
           this.last = name;
           this.fired.clear();
-          this.nextTickAt = now;
+          this.timers.reset(`superpower ${name}`);
           this.flip = 1;
           this.presence.value = 0;
+          this.trauma = 0;
+          for (const spring of [this.camZoom, this.camX, this.camRot]) {
+            spring.value = 0;
+            spring.velocity = 0;
+            spring.target = 0;
+          }
           this.started = true;
         }
       }
@@ -112,6 +195,9 @@ export class Superpowers {
     this.presence.target = this.current && this.stoppedAt === null ? 1 : 0;
     if (still) this.presence.snap();
     else this.presence.step(ctx.dt);
+    // A jolt dies away in about a third of a second.
+    this.trauma = still || !this.current ? 0 : this.trauma * Math.exp(-9 * ctx.dt);
+    if (this.trauma < 0.05) this.trauma = 0;
   }
 
   /** The next one at random: every one plays before any plays twice, and never the same one twice running. */
@@ -124,25 +210,49 @@ export class Superpowers {
     return name ?? null;
   }
 
+  /**
+   * After a move, the camera keeps gliding home on its own rather than
+   * snapping back the moment the move lets go.
+   */
+  private homeward(ctx: FlairContext): SuperStage {
+    const springs = [this.camZoom, this.camX, this.camRot];
+    if (springs.every((spring) => spring.value === 0 && spring.velocity === 0)) return NOTHING;
+    for (const spring of springs) {
+      spring.target = 0;
+      if (ctx.still) spring.snap();
+      else spring.step(ctx.dt);
+    }
+    if (springs.every((spring) => spring.value === 0 && spring.velocity === 0)) return NOTHING;
+    const view = this.view;
+    view.zoom = Math.exp(this.camZoom.value);
+    view.x = this.camX.value;
+    view.y = 0;
+    view.rot = this.camRot.value;
+    view.cut = false;
+    const coast = this.coast;
+    coast.camera = view;
+    return coast;
+  }
+
   /** What it does to the face and body. */
   pose(p: Targets, ctx: FlairContext): void {
     const current = this.current;
     if (!current) return;
     const e = (this.stoppedAt ?? ctx.now) - current.since;
     const k = clamp(this.presence.value, 0, 1);
-    current.def.pose(p, { q: clamp(e / current.def.ms, 0, 1), e, v: '', k, mood: 'easy', ctx });
+    current.def.pose(p, { q: beatsAt(current.def, e), e, v: '', k, mood: 'easy', ctx });
   }
 
   /** Put its drawings in the frame and say what the body, mouth and head do. */
   stage(ctx: FlairContext, body: BodyState, held: SpriteFrame[], hands: Reach[], backdrop: SpriteFrame[], top: SpriteFrame[]): SuperStage {
     const current = this.current;
     const out = clamp(this.presence.value, 0, 1.15);
-    if (!current || out < 0.02) return NOTHING;
+    if (!current || out < 0.02) return this.homeward(ctx);
     const { now, config } = ctx;
     const emotes = config.behavior.emotes;
     const live = this.stoppedAt === null;
     const e = (this.stoppedAt ?? now) - current.since;
-    const q = clamp(e / current.def.ms, 0, 1);
+    const q = beatsAt(current.def, e);
     const k = clamp(out, 0, 1);
     const size = config.look.propScale * out;
     const result = this.out;
@@ -152,9 +262,24 @@ export class Superpowers {
     result.flash = 0;
     result.size = 1;
     result.fade = 1;
+    result.eyes = null;
+    result.camera = null;
+    let zoom = 1;
+    let lookX = 0;
+    let tilt = 0;
+    let shake = 0;
+    let cutNow = false;
+    this.timers.frame();
 
-    const spawn = (particle: Partial<ParticleSpec> & Pick<ParticleSpec, 'kind' | 'life'>): void =>
-      this.host.spawn({ ...FREE, born: now, ...particle, x: body.x + (particle.x ?? 0), y: body.y + (particle.y ?? 0) });
+    const spawn =(particle: Partial<ParticleSpec> & Pick<ParticleSpec, 'kind' | 'life'>): void =>
+      this.host.spawn({
+        ...FREE,
+        born: now,
+        ...particle,
+        x: body.x + (particle.x ?? 0),
+        y: body.y + (particle.y ?? 0),
+        floor: particle.floor === undefined ? undefined : body.y + particle.floor,
+      });
     const shout: SuperKit['shout'] = (text, x, y, rot, tone = 'paper', scale = 1.25, life = 1_000) => {
       if (!emotes.sfx) return;
       spawn({ kind: 'sfx', text, tone, life, x, y, vy: -5, scale0: scale, scale1: scale * 1.14, rot0: rot });
@@ -179,9 +304,8 @@ export class Superpowers {
         this.fired.add(name);
         return true;
       },
-      every: (ms) => {
-        if (!live || now < this.nextTickAt) return false;
-        this.nextTickAt = now + ms;
+      every: (ms, id) => {
+        if (!this.timers.due(ms, now, live, id)) return false;
         this.flip = -this.flip;
         return true;
       },
@@ -215,9 +339,47 @@ export class Superpowers {
       fade: (opacity) => {
         result.fade = lerp(1, clamp(opacity, 0, 1), k);
       },
+      eyes: (paint) => {
+        // Not while the move is still easing in or already easing out.
+        if (k > 0.5) result.eyes = paint;
+      },
+      // `y` is not used any more: the ground stays on the host's ledge.
+      camera: (z, x = 0, _y = 0, lean = 0) => {
+        zoom = clamp(z, 0.25, 4);
+        lookX = x;
+        tilt = lean;
+      },
+      cut: () => {
+        if (live) cutNow = true;
+      },
+      shake: (amount) => {
+        shake = Math.max(shake, clamp(amount, 0, 30));
+      },
+      jolt: (amount) => {
+        if (live) this.trauma = Math.max(this.trauma, clamp(amount, 0, 30));
+      },
       shout,
     };
     const stage = current.def.stage(kit);
+    // The camera eases in and out with the move; a shake rides on top of it.
+    const rumble = (shake + this.trauma) * k;
+    this.camZoom.target = Math.log(lerp(1, zoom, k));
+    this.camX.target = lookX * k;
+    this.camRot.target = tilt * k;
+    const glide = (spring: Spring): number => (ctx.still || cutNow ? spring.snap() : spring.step(ctx.dt));
+    const logZoom = glide(this.camZoom);
+    const panX = glide(this.camX);
+    const lean = glide(this.camRot);
+    if (logZoom !== 0 || panX !== 0 || lean !== 0 || rumble > 0.01) {
+      const view = this.view;
+      view.zoom = Math.exp(logZoom);
+      view.x = panX + (rumble > 0 ? jitter(now, 1) * rumble : 0);
+      // Up and down is only the shake: the ground stays put (see `Frame.camera`).
+      view.y = rumble > 0 ? jitter(now, 2) * rumble : 0;
+      view.rot = lean;
+      view.cut = cutNow;
+      result.camera = view;
+    }
     if (stage) {
       result.mouth = stage.mouth;
       result.head = stage.head;

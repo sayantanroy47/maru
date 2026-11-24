@@ -55,7 +55,7 @@ try {
       `--user-data-dir=${profile}`,
       `--window-size=${width},${height}`,
       // Long enough for the page to load and every moment to be reached.
-      `--virtual-time-budget=${process.env.LOOK_BUDGET ?? 30000}`,
+      `--virtual-time-budget=${process.env.LOOK_BUDGET ?? 60000}`,
       `--screenshot=${target}`,
       `${base}#look?${query}`,
     ],

@@ -1,6 +1,6 @@
 /**
  * What a superpower is made of. A superpower is a short, spectacular special
- * move the avatar performs when asked: three to five seconds, staged like a
+ * move the avatar performs when asked: six to eight seconds, staged like a
  * moment from an action cartoon: a wind-up, a held beat, the release, the
  * aftermath. Each lives in a pack file under `superpowers/`.
  *
@@ -29,13 +29,58 @@ export interface SuperKit extends StageKit {
   grow(factor: number): void;
   /** Fade the body itself: 0 is gone, 1 is there. What it holds and what is drawn round it stay. */
   fade(opacity: number): void;
+  /**
+   * Colour the eyes themselves for this frame: silver, red, pink. They keep
+   * their shape and follow every squash and blink, which a drawing laid over
+   * them cannot. Call it every frame the colour should hold.
+   */
+  eyes(paint: Paint): void;
+  /**
+   * Direct the camera for this frame (call it every frame it should hold).
+   * `zoom` below 1 pulls back for a wide shot, so there is room for distance:
+   * a target far across the ground, a sphere high overhead, a long beam. Above
+   * 1 pushes in: a close-up on the eyes before the release. The ground never
+   * moves: the line it stands on stays on the host's ledge (the composer), and
+   * the picture grows or shrinks upward from it. `x` is the point along the
+   * ground the camera centres on, measured from where the avatar stands at
+   * rest (not from wherever the body has moved to). `y` is ignored (older
+   * moves pass it). `tilt` leans the whole picture about the ground under the
+   * centre, in degrees. It eases in and out with the move by itself, and
+   * glides to each new framing (about a third of a second) instead of cutting.
+   */
+  camera(zoom: number, x?: number, y?: number, tilt?: number): void;
+  /**
+   * A hard cut: this frame the camera jumps straight to what `camera` asked
+   * for instead of gliding there. Only for a real change of scene hidden by
+   * something: a white-out, a flash, an impact frame. Call it once, from
+   * `once(...)`, after `camera`.
+   */
+  cut(): void;
+  /** Shake the whole picture this frame by about `amount` units: a rumble while power builds. */
+  shake(amount: number): void;
+  /** A blow that shakes the whole picture and dies away by itself. Call it once, from `once(...)`. 3 is a hit, 8 is an explosion. */
+  jolt(amount: number): void;
   /** Big lettering in a colour of your choice. Does nothing when lettering is switched off. */
   shout(text: string, x: number, y: number, rot: number, tone?: Paint, scale?: number, life?: number): void;
 }
 
 export interface SuperpowerDef {
-  /** How long it takes, start to finish. Three to five seconds. */
+  /** What people see: a short plain-English name, two to four words, Title Case. */
+  title: string;
+  /** How long it takes, start to finish. Six to eight seconds suits most. */
   ms: number;
+  /**
+   * The length its beats were written for, when `ms` has since been made
+   * longer. The move then plays to `ms`, and `q` still runs 0..1 through the
+   * beats as written: the slow parts take longer, the `quick` parts do not.
+   */
+  scriptMs?: number;
+  /**
+   * Stretches of the beats, each `[from, to]` in `q`, that keep the speed they
+   * were written at however long `ms` is: an impact, a dash, a snap. In order,
+   * not overlapping. Only used with `scriptMs`.
+   */
+  quick?: readonly (readonly [number, number])[];
   /** Shape the face and body for this moment. Called every frame. `at.v` is empty and `at.mood` is `easy`. */
   pose(p: Targets, at: PoseMoment): void;
   /** Place drawings, fire effects, and say what the mouth does. Called every frame. */

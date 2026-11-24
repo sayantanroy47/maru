@@ -343,7 +343,7 @@ describe('power-up intensity', () => {
     scene.run(8_000);
     scene.send({ type: 'sleep' });
     expect(scene.run(6_000).aura.opacity).toBeLessThan(0.05);
-    scene.send({ type: 'user_active' });
+    scene.send({ type: 'wake' });
     expect(scene.run(4_000).aura.opacity).toBeGreaterThan(0.25);
   });
 

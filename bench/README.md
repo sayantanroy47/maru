@@ -46,6 +46,43 @@ where one did with ‡). Sections:
 `sim.ts` is shared with `src/core/perf.test.ts`, which holds generous budgets
 that fail on a real regression.
 
+## Superpowers: `node bench/run.mjs --superpowers` and `node bench/superpowers-browser.mjs`
+
+The special moves (`behavior.superpowers`, 160 of them in `src/core/superpowers/`)
+cost two things to measure, so there are two scripts for them.
+
+```
+node bench/run.mjs --superpowers                 every move, back to back, in node (about 20 s)
+node bench/run.mjs --superpowers --only a,b      just these
+node bench/run.mjs --superpowers --json out.json save every number, one entry per move
+node bench/superpowers-browser.mjs               every move in headless Chrome (about 20 minutes)
+node bench/superpowers-browser.mjs --only a,b --tail 2 --seconds 3   a quick check
+```
+
+`superpowers.ts` plays each move in one avatar as the animator would see it,
+after an idle baseline, and reports: the module load's heap (measured by
+evaluation order, so the packs and sprites are counted once), the animator and
+painter cost per frame (mean, p95, p99, max), DOM writes, garbage per frame, the
+ten costliest moves by mean and by p95, the heap before and after the whole
+sequence, and whether any collection the animator keeps grows from the first
+third of the moves to the last. Every run prints a fingerprint of the source it
+measured (`bench/source-fingerprint.mjs`), because the packs are edited while
+they are being tuned.
+
+`superpowers-browser.mjs` builds `bench/superpowers.html` and runs three things,
+each in a browser of its own (heap readings drift upwards when pages follow one
+another in one browser): the avatar idle with superpowers off; idle with them
+on but nothing played; and every move once, back to back, then an idle tail.
+Chrome's own metrics are read at every move boundary, so each move has its own
+main-thread time per frame (script, style, layout), the DOM nodes it puts on the
+page and its writes. The avatar's own JavaScript per frame (mean, p95) is timed
+in the page. Headless Chrome follows the display, so on a 144 Hz screen the moves
+run at about 144 frames a second.
+
+### Is it a leak? `node bench/run.mjs --superpowers-leak --passes 16`
+
+Plays every move back to back, `--passes` times over, keeping nothing per frame, and collects the heap after each pass, with a count of the drawing's elements and attributes. Growth in the first pass is the moves' code being compiled and their drawings built the first time; growth that never stops would be a leak. On 2026-11-23 the first pass added 14.7 MB, passes 2 to 7 added 1.2 to 3.8 MB each, and from pass 8 it stayed between 55 and 57 MB. The drawing stayed at about 410 elements throughout. A heap-snapshot diff of passes 2 and 4 put almost all of the growth in V8's compiled code (re-optimised functions and their deopt data) and about 3 KB in objects: the JIT settling, not something the avatar keeps. Set `MARU_SNAP=<path prefix>` to write a heap snapshot after each pass.
+
 ## In a real browser: `node bench/browser.mjs`
 
 ```

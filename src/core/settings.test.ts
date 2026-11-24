@@ -233,7 +233,7 @@ describe('applying settings', () => {
   });
 
   it('gives the engine its sleep delay, in a form the engine accepts', () => {
-    expect(settingsToEngineOptions(fresh())).toEqual({ sleepAfterMs: 90_000 });
+    expect(settingsToEngineOptions(fresh())).toEqual({ sleepAfterMs: 1_800_000 });
     let t = 0;
     const engine = new AvatarEngine({ now: () => t, wallClock: () => new Date(2026, 0, 15, 14, 0), life: { greeted: '2026-01-15' } });
     engine.setOptions(settingsToEngineOptions({ ...fresh(), sleepAfterMin: 0.5 }));

@@ -240,10 +240,17 @@ export interface AvatarBehavior {
    * sips a coffee, eats a cookie, plays a handheld, blows a gum bubble, reads
    * a comic, listens to a song, throws a paper plane, stretches, juggles,
    * nods off for a second, sneezes, blows bubbles, takes a selfie, and more.
-   * Only while idle and
-   * awake, or while waiting on work that has gone quiet.
+   * While idle (waking from a nap for one when it is due, see
+   * `pastimeWakeMs`), or while waiting on work that has gone quiet.
    */
   pastimes: boolean;
+  /**
+   * How long after the last sign of anyone (an agent event, typing, the
+   * pointer) it still wakes from a nap when a pastime is due: it stirs, does
+   * its thing, and dozes off again. Past this it sleeps on until someone is
+   * back. 0: never wakes for one, so a quiet spell is all sleep. Default 1 hour.
+   */
+  pastimeWakeMs: number;
   /** The shortest wait between two pastimes. Default 15 minutes. */
   pastimeEveryMs: number;
   /** Up to this much more, at random, on top of that. Default 5 minutes. */
@@ -276,6 +283,15 @@ export interface AvatarBehavior {
    * default; nothing ever plays by itself.
    */
   superpowers: boolean;
+  /**
+   * How big, in pixels, the avatar the superpowers were framed for. A wide
+   * shot pulls the camera back so a far target or a giant fits; on an avatar
+   * smaller than this it pulls back only as far as keeps the picture the size
+   * it was framed at, and never shrinks the avatar below its own size, so a
+   * small avatar stays readable in a wide shot. Lower keeps a small avatar's
+   * superpowers more compact; 0 leaves every shot exactly as framed.
+   */
+  superpowerStage: number;
 }
 
 export interface AvatarConfig {
@@ -330,12 +346,14 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     roam: 1,
     pastimes: true,
     pastimeEveryMs: 900_000,
+    pastimeWakeMs: 3_600_000,
     pastimeJitterMs: 300_000,
     pastimeKinds: Object.fromEntries(PASTIMES.map((name) => [name, true])) as Record<PastimeName, boolean>,
     pastimeFeelings: true,
     life: true,
     dayNight: true,
     superpowers: false,
+    superpowerStage: 110,
     powerUp: true,
     boredAfterMs: 120_000,
     needsFirstWaveMs: 20_000,

@@ -147,8 +147,48 @@ describe('AvatarEngine', () => {
     advance(2_000);
     expect(state()).toBe('sleeping');
     engine.send({ type: 'user_active' });
+    expect(state()).toBe('sleeping');
+    engine.send({ type: 'wake' });
     expect(state()).toBe('idle');
     expect(reaction()).toBe('wake');
+  });
+
+  it('sleeps after half an hour by default, and presence keeps it up but does not wake it', () => {
+    const { engine, state, advance } = setup();
+    advance(29 * 60_000);
+    expect(state()).toBe('idle');
+    // Someone moving the pointer elsewhere keeps it awake.
+    engine.send({ type: 'user_active' });
+    advance(29 * 60_000);
+    expect(state()).toBe('idle');
+    advance(2 * 60_000);
+    expect(state()).toBe('sleeping');
+    // Once asleep, the same does not disturb it; an agent event does.
+    engine.send({ type: 'user_active' });
+    advance(1_000);
+    expect(state()).toBe('sleeping');
+    engine.send({ type: 'message_sent' });
+    expect(state()).not.toBe('sleeping');
+  });
+
+  it('wakes itself with stir, without counting as anyone about, and stays up after a pastime', () => {
+    const { engine, state, advance } = setup({ sleepAfterMs: 10_000 });
+    advance(11_000);
+    expect(state()).toBe('sleeping');
+    const before = engine.read().lastActivityAt;
+    engine.stir();
+    expect(state()).toBe('idle');
+    expect(engine.read().lastActivityAt).toBe(before);
+    advance(8_000);
+    engine.send({ type: 'pastime_end', name: 'coffee' });
+    advance(8_000);
+    expect(state()).toBe('idle');
+    advance(3_000);
+    expect(state()).toBe('sleeping');
+    // Never against a sleep request.
+    engine.send({ type: 'sleep' });
+    engine.stir();
+    expect(state()).toBe('sleeping');
   });
 
   it('wakes when the agent needs the user', () => {

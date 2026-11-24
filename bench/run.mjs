@@ -26,6 +26,13 @@ const args = process.argv.slice(2);
 const swapAt = args.indexOf('--swap');
 const swapDir = swapAt >= 0 ? resolve(args[swapAt + 1] ?? '.') : null;
 if (swapAt >= 0) args.splice(swapAt, 2);
+// `--superpowers`: the special moves' own benchmark (bench/superpowers.ts) instead of the engine, animator and painter one.
+const superAt = args.indexOf('--superpowers');
+// `--superpowers-leak`: plays every move several times over and checks the heap after each pass.
+const leakAt = args.indexOf('--superpowers-leak');
+const entry = leakAt >= 0 ? 'superpowers-leak.ts' : superAt >= 0 ? 'superpowers.ts' : 'bench.ts';
+if (superAt >= 0) args.splice(superAt, 1);
+if (leakAt >= 0) args.splice(args.indexOf('--superpowers-leak'), 1);
 const swapped = swapDir ? new Set(readdirSync(swapDir)) : new Set();
 const swap = {
   name: 'swap',
@@ -38,7 +45,7 @@ const swap = {
 if (swapDir) console.log(`(built with ${[...swapped].join(', ')} from ${swapDir})`);
 
 await build({
-  input: join(root, 'bench', 'bench.ts'),
+  input: join(root, 'bench', entry),
   plugins: [swap],
   platform: 'node',
   external: [/^react(-dom)?(\/.*)?$/, /^node:/],

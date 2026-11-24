@@ -33,11 +33,11 @@ import { WORK_PROPS } from '../examples/props';
  *                                         of its length, and past 1 is the feeling after it
  *   #look?feeling=cry&at=150,500,900,1400 moments of a feeling, in ms after it starts
  *   #look?event=turn_done&at=200,600,1200 moments after any event with no fields
- *   #look?superpower=spikeBurst&at=0.1,0.3,0.5,0.7,0.9
+ *   #look?superpower=goldenTransformation&at=0.1,0.3,0.5,0.7,0.9
  *                                         moments of a superpower; `at` is the fraction of its length
  *
  * Extras: size=140, palette=mint, theme=light, mood=grumpy, wearing=cap, eyes=glow,
- * hour=23 (the time its clock says), hold=1 (hold a feeling for four seconds).
+ * hour=23 (the time its clock says), hold=1 (hold a feeling for four seconds), stage=80 (the size superpowers are framed for; 0 frames them exactly as written).
  */
 export function Look({ query }: { query: string }) {
   const params = new URLSearchParams(query);
@@ -52,13 +52,15 @@ export function Look({ query }: { query: string }) {
       wearable: (params.get('wearing') as WearableName | null) ?? 'none',
       eyeStyle: params.get('eyes') === 'glow' ? 'glow' : 'anime',
     },
+    // stage=<px>: the size superpowers are framed for (behavior.superpowerStage).
+    behavior: { superpowers: true, ...(params.has('stage') ? { superpowerStage: Number(params.get('stage')) || 0 } : {}) },
   };
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
   const problems: string[] = [];
-  const cells: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps> }[] = [];
+  const cells: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; tall?: boolean }[] = [];
 
   const sprites = list('sprites');
   for (const kind of sprites) if (!(kind in SPRITES)) problems.push(`no sprite called "${kind}"`);
@@ -104,7 +106,8 @@ export function Look({ query }: { query: string }) {
     else {
       const moments = list('at').map(Number);
       for (const q of moments.length > 0 ? moments : [0.08, 0.22, 0.36, 0.5, 0.66, 0.82, 0.95]) {
-        cells.push({ label: `${superpower} @ ${q}`, setup: (engine) => engine.send({ type: 'superpower', name: superpower }), at: q * def.ms, look });
+        // Tall, with the avatar low: a superpower's picture grows upward from the ground it stands on.
+        cells.push({ label: `${superpower} @ ${q}`, setup: (engine) => engine.send({ type: 'superpower', name: superpower }), at: q * def.ms, look, tall: true });
       }
     }
   }
@@ -179,7 +182,7 @@ const WARM_MS = 3_000;
 const STEP_MS = 48;
 
 /** One avatar on a clock of its own, run forward to a moment and stopped there. */
-function Moment({ label, setup, at, look, size, hour }: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; size: number; hour: number }) {
+function Moment({ label, setup, at, look, size, hour, tall }: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; size: number; hour: number; tall?: boolean }) {
   const clock = useRef(0);
   const [engine] = useState(
     () => new AvatarEngine({ now: () => clock.current, wallClock: () => new Date(2026, 0, 15, hour, 0), life: { greeted: '2026-01-15' }, sleepAfterMs: 36_000_000 }),
@@ -209,8 +212,8 @@ function Moment({ label, setup, at, look, size, hour }: { label: string; setup: 
   }, []);
   return (
     <figure className="look-cell" data-reached={reached || undefined}>
-      <div className="look-stage" style={{ width: size * 2, height: size * 2.1 }}>
-        <Maru engine={engine} size={size} trackCursor={false} interactive={false} customProps={WORK_PROPS} behavior={{ superpowers: true }} {...look} />
+      <div className="look-stage" style={tall ? { width: size * 2, height: size * 3.6, paddingTop: size * 2.2 } : { width: size * 2, height: size * 2.1 }}>
+        <Maru engine={engine} size={size} trackCursor={false} interactive={false} customProps={WORK_PROPS} {...look} />
       </div>
       <figcaption>{label}</figcaption>
     </figure>

@@ -139,7 +139,7 @@ describe('an engine that is hard to break', () => {
     s.wait(10);
     assertSane(s.engine);
     s.send({ type: 'turn_done' });
-    s.wait(120_000);
+    s.wait(31 * 60_000);
     // The default sleep time still applies.
     expect(s.state()).toBe('sleeping');
     s.engine.setOptions({ sleepAfterMs: -1 });
@@ -440,7 +440,7 @@ describe('an engine that keeps going whatever it is fed', () => {
     engine.tick();
     // Four seconds have passed for it: the celebration is over.
     expect(engine.getSnapshot().reaction).toBeNull();
-    t += 200_000;
+    t += 31 * 60_000;
     engine.tick();
     expect(engine.getSnapshot().state).toBe('sleeping');
     assertSane(engine);

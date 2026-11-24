@@ -20,6 +20,12 @@ export function totalWrites(): number {
 
 function counted(kind: 'styles' | 'dataset'): Record<string, string> {
   return new Proxy({} as Record<string, string>, {
+    // The CSSStyleDeclaration methods the painter calls for custom properties (eyes, superpowers).
+    get(target, key) {
+      if (key === 'setProperty') return (name: string, value: string) => void ((writes[kind]++), (target[name] = value));
+      if (key === 'removeProperty') return (name: string) => void ((writes[kind]++), delete target[name]);
+      return target[key as string];
+    },
     set(target, key, value) {
       writes[kind]++;
       target[key as string] = value as string;

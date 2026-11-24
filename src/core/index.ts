@@ -26,13 +26,16 @@ export type {
 export { MAX_ARCS, MAX_BACKDROP, MAX_HELD, MAX_WORN } from './animator';
 export type { FlairFrame, ParticleSpec, SpriteFrame, WorldInput } from './flair';
 export { FACE_WEARABLES, MAX_SPRITE_SHAPES, SPRITES, TOOL_PROPS, TOP_WEARABLES, WEARABLES } from './shapes';
-export type { Paint, Shape, SpriteKind, WearableName } from './shapes';
+export { FX_NAMES } from './shapes';
+export type { FxName, Paint, Shape, SpriteKind, WearableName } from './shapes';
+export { arcAt, jitter, springAt, tossAt } from './physics';
+export type { Flight, Toss } from './physics';
 export { PASTIME_LEANINGS, PASTIME_MS, PASTIME_VERSIONS, pastimeFeelings } from './pastimes';
 export { bell } from './pastime-kit';
-export { SUPERPOWERS, SUPERPOWER_NAMES } from './superpowers';
+export { SUPERPOWERS, SUPERPOWER_NAMES, stageZoom, superpowerTitle } from './superpowers';
 export type { SuperKit, SuperpowerDef } from './superpower-kit';
 export type { PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
-export { NEUTRAL_LIFE, dayPart, lifeMood, sanitizeLife } from './life';
+export { NEUTRAL_LIFE, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
 export { defineTools } from './tools';
 export {
   DEFAULT_SETTINGS,

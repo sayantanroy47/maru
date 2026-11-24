@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -42,10 +43,13 @@ import {
   type PersonalityName,
 } from '../core/config';
 import { AvatarEngine, createAvatarEngine, describeSnapshot, type EngineOptions } from '../core/engine';
+import { stageZoom } from '../core/superpowers';
 import type { SpriteFrame, WorldInput } from '../core/flair';
 import { MAX_PROP_SHAPES, fitProp, type PropDef, type PropRegistry, type PropShape } from '../core/props';
-import { SPRITES, type Paint, type Shape, type SpriteKind } from '../core/shapes';
+import { FX_NAMES, SPRITES, type Paint, type Shape, type SpriteKind } from '../core/shapes';
+import { ageStoredLife } from '../core/life';
 import { World, type Ledge } from '../core/world';
+import { ActionMenu, type MaruAction } from './ActionMenu';
 
 /** Preset sizes in CSS pixels. */
 export const AVATAR_SIZES = { small: 32, medium: 44, large: 60 } as const;
@@ -124,8 +128,25 @@ export interface MaruProps {
   getCaretPoint?: () => { x: number; y: number } | null;
   /** Double-click, or Enter when focused. */
   onSideChat?: () => void;
-  /** Right-click, or the context-menu key when focused. */
+  /**
+   * Your own menu. With the action menu on it is its last item, "More…";
+   * with it off, a right-click or the context-menu key opens yours directly.
+   */
   onOpenMenu?: (position: { x: number; y: number }) => void;
+  /**
+   * The small text bubble that opens just above its head on a right-click (or
+   * the context-menu key). On by default. It lists a side chat (when
+   * `onSideChat` is given), a superpower (when those are on), your `actions`,
+   * and "More…" (when `onOpenMenu` is given). Off, a right-click goes straight
+   * to `onOpenMenu`, or asks for a superpower.
+   */
+  actionMenu?: boolean;
+  /**
+   * Choices of your own for the menu. A list is added after the built-in ones
+   * and before "More…"; a function is given the built-in ones and returns the
+   * whole menu, to reorder, drop or replace them.
+   */
+  actions?: readonly MaruAction[] | ((builtIn: readonly MaruAction[]) => readonly MaruAction[]);
   /** Name used in the accessible label. */
   label?: string;
   /**
@@ -186,6 +207,8 @@ export function Maru({
   getCaretPoint,
   onSideChat,
   onOpenMenu,
+  actionMenu = true,
+  actions,
   label = 'Maru',
   styleNonce,
   className,
@@ -207,7 +230,12 @@ export function Maru({
   // Props are usually object literals, so key the memo on their contents.
   const configKey = JSON.stringify([calm ? 'calm' : personality, look, behavior]);
   const config = useMemo(
-    () => resolveConfig(calm ? 'calm' : personality, { look, behavior, customProps }),
+    () => {
+      const resolved = resolveConfig(calm ? 'calm' : personality, { look, behavior, customProps });
+      // Calm is status only: no superpower plays, whatever `behavior` asks for.
+      if (calm) resolved.behavior.superpowers = false;
+      return resolved;
+    },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [configKey, customProps],
   );
@@ -235,12 +263,16 @@ export function Maru({
   const nextLedgeId = useRef(1);
 
   // Latest values the frame loop and listeners read without re-subscribing.
-  const live = useRef({ calm, trackCursor, getCaretPoint, perch, attentionTarget, size });
-  live.current = { calm, trackCursor, getCaretPoint, perch, attentionTarget, size };
+  const stage = config.behavior.superpowerStage;
+  const live = useRef({ calm, trackCursor, getCaretPoint, perch, attentionTarget, size, stage });
+  live.current = { calm, trackCursor, getCaretPoint, perch, attentionTarget, size, stage };
 
   const paint = useCallback((frame: Frame) => {
     const rootEl = root.current;
-    if (rootEl) paintFrame(rootEl, nodes.current, cache.current, frame);
+    if (!rootEl) return;
+    cache.current.size = live.current.size;
+    cache.current.stage = live.current.stage;
+    paintFrame(rootEl, nodes.current, cache.current, frame);
   }, []);
 
   useEffect(() => {
@@ -299,6 +331,7 @@ export function Maru({
     let targetRect: DOMRect | null = null;
     let layerX = Number.NaN;
     let layerY = Number.NaN;
+    let layerBox = Number.NaN;
     const pointer = pointerRef.current;
     // Refilled every frame rather than made anew; the animator reads them at once and keeps nothing.
     const centreAt = { x: 0, y: 0 };
@@ -318,9 +351,11 @@ export function Maru({
       const at = world.step(animator.still ? 0 : dt);
 
       // Following the host's UI as it moves is motion too: keep to the full rate.
-      if (at.x !== layerX || at.y !== layerY) {
+      // A new size moves the layer too: it is placed by its top-left corner.
+      if (at.x !== layerX || at.y !== layerY || box !== layerBox) {
         layerX = at.x;
         layerY = at.y;
+        layerBox = box;
         wake = true;
         layer.style.transform = `translate(${n(at.x - box / 2)}px, ${n(at.y - box + box * FOOT_GAP)}px)`;
       }
@@ -647,8 +682,49 @@ export function Maru({
     if (floating) world.release(0, 0);
   };
 
+  const [menu, setMenu] = useState<{
+    anchor: { left: number; top: number; width: number; height: number };
+    at: { x: number; y: number };
+    focusFirst: boolean;
+  } | null>(null);
+
+  /** What the menu would hold right now, built-in choices first. */
+  const menuActions = (at: { x: number; y: number }): MaruAction[] => {
+    const builtIn: MaruAction[] = [];
+    if (onSideChat) builtIn.push({ id: 'chat', label: 'Open side chat', onSelect: onSideChat });
+    if (playful && config.behavior.superpowers) {
+      builtIn.push({ id: 'superpower', label: 'Play a superpower', onSelect: () => engine.send({ type: 'superpower' }) });
+    }
+    let list: readonly MaruAction[] = typeof actions === 'function' ? actions(builtIn) : [...builtIn, ...(actions ?? [])];
+    if (typeof actions !== 'function' && onOpenMenu) {
+      list = [...list, { id: 'more', label: 'More…', onSelect: () => onOpenMenu(at) }];
+    }
+    return list.slice(0, 12);
+  };
+
+  const openMenu = (at: { x: number; y: number }, focusFirst: boolean): boolean => {
+    if (!actionMenu || !root.current) return false;
+    const list = menuActions(at);
+    if (list.length === 0) return false;
+    // One choice is no choice: just do it, as a right-click always has.
+    if (list.length === 1) {
+      if (!list[0]!.disabled) list[0]!.onSelect();
+      return true;
+    }
+    const rect = root.current.getBoundingClientRect();
+    setMenu({ anchor: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, at, focusFirst });
+    return true;
+  };
+
+  const closeMenu = useCallback((returnFocus: boolean) => {
+    setMenu(null);
+    if (returnFocus) root.current?.focus();
+  }, []);
+
   const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
-    if (onOpenMenu) {
+    if (openMenu({ x: event.clientX, y: event.clientY }, false)) {
+      event.preventDefault();
+    } else if (onOpenMenu) {
       event.preventDefault();
       onOpenMenu({ x: event.clientX, y: event.clientY });
     } else if (playful && config.behavior.superpowers) {
@@ -666,10 +742,15 @@ export function Maru({
       event.preventDefault();
       if (playful) engine.send({ type: 'poke' });
     } else if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
+      const rect = event.currentTarget.getBoundingClientRect();
+      const at = { x: rect.left + rect.width / 2, y: rect.top };
+      if (openMenu(at, true)) {
+        event.preventDefault();
+        return;
+      }
       if (!onOpenMenu) return;
       event.preventDefault();
-      const rect = event.currentTarget.getBoundingClientRect();
-      onOpenMenu({ x: rect.left + rect.width / 2, y: rect.top });
+      onOpenMenu(at);
     }
   };
 
@@ -708,7 +789,9 @@ export function Maru({
             <stop offset="1" stopColor="#000" stopOpacity="0.34" />
           </radialGradient>
         </defs>
-  
+
+        {/* Everything drawn, in one group, so a superpower can move the camera. */}
+        <g ref={node('scene')}>
         <g className="maru-backdrop">
           {Array.from({ length: MAX_BACKDROP }, (_, i) => (
             <g key={i} ref={node(`backdrop-${i}`)} opacity={0} />
@@ -809,6 +892,7 @@ export function Maru({
             <g key={i} ref={node(`emote-${i}`)} opacity={0} />
           ))}
         </g>
+        </g>
       </svg>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -834,6 +918,8 @@ export function Maru({
       onPointerCancel={onPointerCancel}
       onPointerEnter={() => {
         animator.inputs.hover = playful;
+        // The pointer coming over it wakes it; moving elsewhere only keeps it awake.
+        if (interactive) engine.send({ type: 'wake' });
         wakeRef.current?.();
       }}
       onPointerLeave={() => {
@@ -848,8 +934,25 @@ export function Maru({
     </div>
   );
 
+  const menuLayer = menu ? (
+    <ActionMenu
+      items={menuActions(menu.at)}
+      anchor={menu.anchor}
+      focusFirst={menu.focusFirst}
+      still={still}
+      colorStyle={colorStyle as CSSProperties}
+      styleNonce={styleNonce}
+      onClose={closeMenu}
+    />
+  ) : null;
+
   // Standing on the host's UI means living outside it, in a layer of its own.
-  return floating && typeof document !== 'undefined' ? createPortal(avatar, document.body) : avatar;
+  return (
+    <>
+      {floating && typeof document !== 'undefined' ? createPortal(avatar, document.body) : avatar}
+      {menuLayer}
+    </>
+  );
 }
 
 export interface MaruSpriteProps {
@@ -861,6 +964,8 @@ export interface MaruSpriteProps {
   size?: number;
   /** Draw the body underneath: for wearables, which are drawn to sit on it. */
   onBody?: boolean;
+  /** Zoom in on the drawing so it fills the box: for icons, whatever the drawing's own size. */
+  fill?: boolean;
   palette?: PaletteName;
   colors?: Partial<AvatarColors>;
   /** See `MaruProps.styleNonce`. */
@@ -877,6 +982,7 @@ export function MaruSprite({
   prop,
   size = 48,
   onBody = false,
+  fill = false,
   palette,
   colors,
   styleNonce,
@@ -889,6 +995,23 @@ export function MaruSprite({
     if (value) vars[COLOR_VARIABLES[key]] = value;
   }
   const view = onBody ? '-36 -52 72 82' : '-30 -30 60 60';
+  const svgRef = useRef<SVGSVGElement>(null);
+  const drawnRef = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    if (!fill || !svgRef.current || !drawnRef.current) return;
+    try {
+      const b = drawnRef.current.getBBox();
+      if (b.width <= 0 || b.height <= 0) return;
+      // Square, centred, with room for the outline.
+      const side = Math.max(b.width, b.height) * 1.12 + 2;
+      svgRef.current.setAttribute(
+        'viewBox',
+        `${b.x + b.width / 2 - side / 2} ${b.y + b.height / 2 - side / 2} ${side} ${side}`,
+      );
+    } catch {
+      // Not laid out (a test DOM): keep the usual box.
+    }
+  }, [fill, kind, prop]);
   const fit = prop ? fitProp(prop) : null;
   const shapes: readonly (Shape | PropShape)[] = prop ? prop.shapes.slice(0, MAX_PROP_SHAPES) : kind ? SPRITES[kind] : [];
   return (
@@ -896,10 +1019,10 @@ export function MaruSprite({
       className={className ? `maru-root ${className}` : 'maru-root'}
       style={{ width: size, height: size, cursor: 'default', ...(vars as CSSProperties) }}
     >
-      <svg className="maru-svg" viewBox={view} width={size} height={size} aria-hidden="true" focusable="false">
+      <svg ref={svgRef} className="maru-svg" viewBox={view} width={size} height={size} aria-hidden="true" focusable="false">
         <style nonce={styleNonce}>{CSS}</style>
         {onBody && <circle className="maru-body" r={BODY_RADIUS} />}
-        <g transform={fit ? `scale(${fit.k}) translate(${-fit.ox} ${-fit.oy})` : undefined}>
+        <g ref={drawnRef} transform={fit ? `scale(${fit.k}) translate(${-fit.ox} ${-fit.oy})` : undefined}>
           {shapes.map((shape, index) => (
             <path
               key={index}
@@ -933,7 +1056,7 @@ export function useAvatarEngine(options?: EngineOptions & { persistKey?: string 
   });
   useEffect(() => {
     if (!key || typeof window === 'undefined') return;
-    const save = () => writeStored(key, engine.getLife());
+    const save = () => writeStored(key, { ...engine.getLife(), savedAt: Date.now() });
     const timer = window.setInterval(save, 15_000);
     window.addEventListener('pagehide', save);
     return () => {
@@ -950,7 +1073,25 @@ function readStored(key: string | undefined): Record<string, unknown> | undefine
   if (!key || typeof window === 'undefined') return undefined;
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(key) ?? 'null');
-    return stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : undefined;
+    if (!stored || typeof stored !== 'object') return undefined;
+    const life = { ...(stored as Record<string, unknown>) };
+    // Age it by the time it was put away, so yesterday's tiredness has slept off.
+    const { savedAt, spirits, stress, fatigue } = life;
+    delete life.savedAt;
+    if (
+      typeof savedAt === 'number' &&
+      typeof spirits === 'number' &&
+      typeof stress === 'number' &&
+      typeof fatigue === 'number' &&
+      [savedAt, spirits, stress, fatigue].every(Number.isFinite)
+    ) {
+      const aged = { spirits, stress, fatigue, turns: 0, greeted: null };
+      ageStoredLife(aged, Date.now() - savedAt);
+      life.spirits = aged.spirits;
+      life.stress = aged.stress;
+      life.fatigue = aged.fatigue;
+    }
+    return life;
   } catch {
     return undefined;
   }
@@ -980,7 +1121,18 @@ export interface PaintCache {
   superpower: string | null;
   tintAmount: number;
   tintPaint: string;
+  eyePaint: string | null;
   bodyOpacity: number;
+  /** The camera's transform, as last written, and the numbers it was built from. */
+  camera: string;
+  cameraAt: [zoom: number, rot: number, x: number, y: number];
+  /**
+   * Not a record but an input: the avatar's size in pixels and the size its
+   * superpowers were framed for, set before painting so a wide shot can be
+   * fitted to a small avatar (see `stageZoom`). 0 leaves the camera as framed.
+   */
+  size: number;
+  stage: number;
   path: string;
   aura: boolean;
   /** `translate(x y)` for the body's position, rebuilt when it moves. */
@@ -1044,12 +1196,17 @@ const DOT_NODES = {
 
 export function createPaintCache(): PaintCache {
   return {
+    size: 0,
+    stage: 0,
+    cameraAt: [Number.NaN, 0, 0, 0],
     tone: '',
     pastime: null,
     superpower: null,
     tintAmount: Number.NaN,
     tintPaint: '',
+    eyePaint: null,
     bodyOpacity: Number.NaN,
+    camera: '',
     path: '',
     aura: false,
     shift: '',
@@ -1157,9 +1314,47 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
     }
     set(el.tintPath, 'opacity', n(tintAmount));
   }
+  // A superpower may give it eyes of another colour for a while.
+  if (frame.eyePaint !== seen.eyePaint) {
+    seen.eyePaint = frame.eyePaint;
+    const eyes = el.eyes as SVGElement | null | undefined;
+    if (eyes) {
+      if (frame.eyePaint) eyes.style.setProperty('--mr-eye', PAINT[frame.eyePaint] ?? PAINT.paper);
+      else eyes.style.removeProperty('--mr-eye');
+    }
+  }
   if (frame.bodyOpacity !== seen.bodyOpacity) {
     seen.bodyOpacity = frame.bodyOpacity;
     set(el.body, 'opacity', n(frame.bodyOpacity));
+  }
+  // A superpower may pull the camera back, push it in, lean it or shake it.
+  const cam = frame.camera;
+  if (!cam) {
+    if (seen.camera !== '') {
+      seen.camera = '';
+      seen.cameraAt[0] = Number.NaN;
+      set(el.scene, 'transform', '');
+    }
+  } else {
+    const zoom = stageZoom(cam.zoom, seen.size, seen.stage);
+    const at = seen.cameraAt;
+    // Unchanged numbers: nothing to build or write.
+    if (zoom !== at[0] || cam.rot !== at[1] || cam.x !== at[2] || cam.y !== at[3]) {
+      at[0] = zoom;
+      at[1] = cam.rot;
+      at[2] = cam.x;
+      at[3] = cam.y;
+      // Pinned at the ground: the line it stands on stays on the host's ledge
+      // whatever the zoom, so a wide shot never floats and a close-up never
+      // sinks into the composer; the picture grows and shrinks upward from it.
+      const camera =
+        `translate(0 ${BODY_RADIUS}) scale(${zoom.toFixed(4)}) rotate(${n(cam.rot)}) ` +
+        `translate(${n(-cam.x)} ${n(-BODY_RADIUS - cam.y)})`;
+      if (camera !== seen.camera) {
+        seen.camera = camera;
+        set(el.scene, 'transform', camera);
+      }
+    }
   }
   if (frame.superpower !== seen.superpower) {
     seen.superpower = frame.superpower;
@@ -1229,7 +1424,7 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
     set(el.ringsBack, 'transform', seen.shift);
     set(el.ringsFront, 'transform', seen.shift);
     set(el.arcs, 'transform', seen.shift);
-    set(el.held, 'transform', seen.shift);
+    // Not the held layer: hands and props already carry the body's position.
   }
   if (changed(v, G_SHADOW, frame.bodyX, frame.shadowScale, frame.shadowOpacity)) {
     set(el.shadow, 'transform', `translate(${n(frame.bodyX)} 0) scale(${n(frame.shadowScale)} 1)`);
@@ -1415,7 +1610,7 @@ function paintDots(
 }
 
 /** Each named paint is a CSS variable set on the root. */
-const PAINT: Record<Paint, string> = {
+const PAINT = {
   ink: 'var(--mr-ink)',
   outline: 'var(--mr-outline)',
   paper: 'var(--mr-paper)',
@@ -1452,7 +1647,72 @@ const PAINT: Record<Paint, string> = {
   fxBlack: 'var(--mr-fx-black)',
   fxGrey: 'var(--mr-fx-grey)',
   fxBrown: 'var(--mr-fx-brown)',
-};
+} as Record<Paint, string>;
+// The paints that are light (`glowBlue`, `softGold`, `beamRed`) fall back to
+// their flat colour wherever a gradient cannot be used.
+const LIGHTS = ['glow', 'soft', 'beam'] as const;
+for (const name of FX_NAMES) for (const light of LIGHTS) PAINT[`${light}${name}`] = `var(--mr-fx-${name.toLowerCase()})`;
+const LIGHT_PAINT = new RegExp(`^(${LIGHTS.join('|')})(${FX_NAMES.join('|')})$`);
+
+/** Each drawing's own gradients: made the first time a sprite asks for one. */
+const gradients = new WeakMap<SVGSVGElement, { defs: SVGDefsElement; prefix: string; made: Set<string> }>();
+let nextGradients = 1;
+
+type Stop = readonly [at: number, colour: string, opacity: number];
+function lightStops(light: string, name: string): readonly Stop[] {
+  const colour = `var(--mr-fx-${name.toLowerCase()})`;
+  // Dark energy has a black heart and a purple rim; everything else burns white.
+  const dark = name === 'Black';
+  const heart = dark ? colour : '#fff';
+  const rim = dark ? 'var(--mr-fx-purple)' : colour;
+  if (light === 'glow') return [[0, heart, 1], [0.22, heart, 0.96], [0.5, rim, 0.85], [0.78, rim, 0.35], [1, rim, 0]];
+  // A dark haze on a light page reads as a grey smudge: there it becomes a
+  // fainter dusk tint instead (see --mr-veil-*).
+  const veil = name === 'Black' || name === 'Grey' || name === 'Brown';
+  if (light === 'soft') {
+    const tone = veil ? `var(--mr-veil-${name.toLowerCase()})` : colour;
+    return [[0, tone, 0.85], [0.5, tone, 0.6], [1, tone, 0]];
+  }
+  return [[0, rim, 0], [0.18, rim, 0.8], [0.4, heart, 1], [0.6, heart, 1], [0.82, rim, 0.8], [1, rim, 0]];
+}
+
+/** The fill or stroke for a sprite's shape: a gradient for the paints that are light, else the colour. */
+function lightOf(slot: SVGElement, value: string | undefined): string {
+  if (!value) return 'none';
+  const match = LIGHT_PAINT.exec(value);
+  const svg = match ? slot.ownerSVGElement : null;
+  if (!match || !svg) return paintOf(value);
+  let own = gradients.get(svg);
+  if (!own) {
+    const defs = document.createElementNS(SVG_NS, 'defs') as SVGDefsElement;
+    svg.appendChild(defs);
+    own = { defs, prefix: `maru-light-${nextGradients++}`, made: new Set() };
+    gradients.set(svg, own);
+  }
+  const id = `${own.prefix}-${value}`;
+  if (!own.made.has(value)) {
+    own.made.add(value);
+    const light = match[1] ?? 'glow';
+    const gradient = document.createElementNS(SVG_NS, light === 'beam' ? 'linearGradient' : 'radialGradient');
+    gradient.setAttribute('id', id);
+    if (light === 'beam') {
+      // Across the bar, not along it: draw beams lying flat and turn the sprite.
+      gradient.setAttribute('x1', '0');
+      gradient.setAttribute('y1', '0');
+      gradient.setAttribute('x2', '0');
+      gradient.setAttribute('y2', '1');
+    }
+    for (const [at, colour, opacity] of lightStops(light, match[2] ?? 'White')) {
+      const stop = document.createElementNS(SVG_NS, 'stop');
+      stop.setAttribute('offset', String(at));
+      stop.style.stopColor = colour;
+      stop.style.stopOpacity = String(opacity);
+      gradient.appendChild(stop);
+    }
+    own.defs.appendChild(gradient);
+  }
+  return `url(#${id})`;
+}
 
 /** A named paint as its CSS variable; anything else is taken as a CSS colour. */
 function paintOf(value: string | undefined): string {
@@ -1532,8 +1792,8 @@ function paintSprite(
           continue;
         }
         path.setAttribute('d', typeof shape.d === 'string' ? shape.d : '');
-        path.style.fill = paintOf(shape.fill);
-        path.style.stroke = paintOf(shape.stroke);
+        path.style.fill = lightOf(slot, shape.fill);
+        path.style.stroke = lightOf(slot, shape.stroke);
         path.style.strokeWidth = String(shape.width ?? 0);
         path.style.opacity = String(shape.opacity ?? 1);
       }
@@ -1635,6 +1895,10 @@ const CSS = `
   --mr-fx-black: #14131c;
   --mr-fx-grey: #9aa3b2;
   --mr-fx-brown: #8a5a33;
+  /* Soft hazes of the dark paints: themselves on a dark page, a faint dusk tint on a light one. */
+  --mr-veil-black: light-dark(color-mix(in oklab, #4b3a7a 24%, transparent), #14131c);
+  --mr-veil-grey: light-dark(color-mix(in oklab, #7a86a8 28%, transparent), #9aa3b2);
+  --mr-veil-brown: light-dark(color-mix(in oklab, #b08a5a 45%, transparent), #8a5a33);
   display: inline-block;
   position: relative;
   line-height: 0;

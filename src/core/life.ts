@@ -14,6 +14,18 @@
  * soon it nods off.
  */
 import type { PastimeName } from './events';
+import { smoothstep } from './spring';
+
+/**
+ * How much further apart its little idle doings (fidgets, strolls, a hum)
+ * come, the longer it has been idle: lively for the first three minutes,
+ * settled to a third of that by twelve, so half an hour awake with nothing
+ * happening is calm company rather than constant bustle. Pastimes are the
+ * highlights and keep their own schedule.
+ */
+export function idleCalm(idleMs: number): number {
+  return 1 + 2 * smoothstep(180_000, 720_000, idleMs);
+}
 
 export interface AvatarLife {
   /** -1 crushed .. 1 delighted. */
@@ -132,7 +144,19 @@ export function feel(life: AvatarLife, cause: LifeCause): void {
 export type Rest = 'busy' | 'idle' | 'asleep';
 
 const MINUTE = 60_000;
+/** The most working time one step of `passTime` may count, so a long gap does not wear it out. */
+const BUSY_STEP_MAX = 5 * MINUTE;
 const decay = (value: number, dt: number, halfLife: number): number => value * 0.5 ** (dt / halfLife);
+
+/**
+ * A saved life, aged by the time it was put away: closed, it was resting, so
+ * tiredness and stress have faded and spirits drifted home. Used when a
+ * stored life is read back after a restart.
+ */
+export function ageStoredLife(life: AvatarLife, awayMs: number): void {
+  // A day away is as rested as it gets; a clock that went backwards ages nothing.
+  passTime(life, Math.min(Math.max(0, awayMs), 24 * 60 * MINUTE), 'asleep', false);
+}
 
 /** Let time pass. `waiting` is whether it is stuck waiting on the user. */
 export function passTime(life: AvatarLife, dt: number, rest: Rest, waiting: boolean): void {
@@ -140,8 +164,10 @@ export function passTime(life: AvatarLife, dt: number, rest: Rest, waiting: bool
   // Spirits drift back to mildly cheerful, whatever it is doing.
   life.spirits = RESTING_SPIRITS + decay(life.spirits - RESTING_SPIRITS, dt, 40 * MINUTE);
   if (rest === 'busy') {
-    // About an hour and a half of solid work wears it out.
-    life.fatigue = clamp(life.fatigue + dt / (95 * MINUTE), 0, 1);
+    // About an hour and a half of solid work wears it out. One step counts
+    // for at most a few minutes: a laptop that slept mid-turn has not been
+    // working all that while.
+    life.fatigue = clamp(life.fatigue + Math.min(dt, BUSY_STEP_MAX) / (95 * MINUTE), 0, 1);
     life.stress = decay(life.stress, dt, 60 * MINUTE);
   } else {
     life.fatigue = decay(life.fatigue, dt, rest === 'asleep' ? 3 * MINUTE : 10 * MINUTE);

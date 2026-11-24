@@ -12,8 +12,14 @@ export type AvatarEvent =
   // ── The user ────────────────────────────────────────────────────────────
   /** A keystroke in the composer. */
   | { type: 'user_typing' }
-  /** Any other sign the user is present (pointer moved in the window, focus). */
+  /**
+   * Any other sign the user is present (pointer moved in the window, focus).
+   * Keeps it awake, and counts as someone being about, but does not wake it
+   * once it is asleep: working nearby does not disturb a nap.
+   */
   | { type: 'user_active' }
+  /** Wake it gently: the pointer came over it. The component sends this itself. */
+  | { type: 'wake' }
   /** The user submitted a message. Starts a turn. */
   | { type: 'message_sent' }
 

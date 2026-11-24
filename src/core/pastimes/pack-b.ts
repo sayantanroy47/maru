@@ -922,7 +922,7 @@ const cube: PastimeDef = {
         break;
     }
 
-    if (twisting > 0.3 && kit.every(lerp(320, 140, fever))) {
+    if (twisting > 0.3 && kit.every(lerp(320, 140, fever), 'dust')) {
       kit.spawn({ kind: 'dust', life: 300, x: 13 * kit.flip(), y: 10, vx: 10 * kit.flip(), vy: -10, scale0: 0.5, scale1: 1 });
     }
     if (twisting > 0 && (kit.once('kacha1', 0.18) || kit.once('kacha2', 0.36))) kit.letter('カチャカチャ', -38, -30, -10);
@@ -1662,7 +1662,7 @@ const icecream: PastimeDef = {
       }
       case 'melted': {
         const rate = lerp(760, 170, smoothstep(0.1, 0.6, q));
-        if (q > 0.12 && q < 0.62 && kit.every(rate)) {
+        if (q > 0.12 && q < 0.62 && kit.every(rate, 'drips')) {
           kit.spawn({ kind: 'drop', life: 520, x: x + 6 * kit.flip() * Math.abs(SPOT.sx), y: y - 2, vy: 18, gravity: 90, scale0: 0.45, scale1: 0.4 });
         }
         if (q >= 0.62 && q < 0.68) {
@@ -1763,7 +1763,7 @@ const grilleY = (): number => SPOT.y - 12.2 * Math.cos((SPOT.rot * Math.PI) / 18
 
 /** Notes drifting up off its song, every `rate` milliseconds. */
 function sing(kit: StageKit, rate: number, rise: number, life: number): void {
-  if (kit.emotes.music && kit.every(rate)) {
+  if (kit.emotes.music && kit.every(rate, 'notes')) {
     kit.spawn({ kind: 'note', life, x: 14 + 10 * kit.random(), y: -16, vx: 6 * kit.flip(), vy: -rise, wobble: 3, wobbleRate: 4, scale0: 1.1, scale1: 1.7, rot0: 12 * kit.flip() });
   }
 }

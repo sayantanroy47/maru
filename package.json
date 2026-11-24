@@ -35,6 +35,7 @@
     "examples",
     "README.md",
     "INTEGRATION.md",
+    "API.md",
     "SETTINGS.md"
   ],
   "scripts": {

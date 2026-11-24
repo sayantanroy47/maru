@@ -317,7 +317,7 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 - If the settings screen must be built in the harness's own toolkit, follow [SETTINGS.md](SETTINGS.md). It specifies every control, the key it changes, its range and default, the layout and the behaviour, and how to check a rebuilt panel against this one. The model needs no React: import `sanitizeSettings`, `settingsToProps` and the control table `FINE_CONTROLS` from `maru-buddy/core` and draw the controls from the table.
 - Position along the composer (`align`) is not a control: save it from `perch.onAlignChange` when the user drags the avatar.
 - Reduced motion needs no setting: `reducedMotion` defaults to `'auto'` and follows the operating system.
-- A right-click menu on the avatar (`onOpenMenu`) is the natural place for Hide, Calm mode and "Settings…".
+- The right-click menu over the avatar's head is the natural place for Hide, Calm mode and "Settings…": pass them as `actions` (README, "The action menu"). It already has the side chat and, while superpowers are on, "Play a superpower". Pass `onOpenMenu` only if you also want a native menu behind a "More…" item.
 
 **Its inner life** is kept separately from the settings, because it is the avatar's state and not the user's choice. Give the engine a key and it looks after itself: `useAvatarEngine({ persistKey: 'avatar-life' })`. Without it the avatar starts fresh at every launch, greets the user again and forgets how the day has gone.
 
@@ -327,7 +327,9 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 
 The flag says the mode is on; the avatar decides how hard to show it. It charges and bursts once when the mode turns on, **blazes only while the agent is working**, settles to a quiet glow with a few embers when the turn ends, flares up again when the next turn starts, and shows nothing while asleep or offline. So leaving max effort on all day does not mean a bonfire over the composer all day.
 
-**Pastimes.** Nothing to wire. Every 15 to 20 minutes, while it is idle and awake or waiting on quiet work, it does something for itself (sips coffee, watches a film, is visited by a cat; 39 in all, each with three to five ways of turning out and a feeling that follows from it). They stop the moment anything real happens. Offer the user a switch for `behavior.pastimes` next to calm mode, and do not send `pastime` events on a timer of your own: the avatar already schedules them.
+**Pastimes.** Nothing to wire. Every 15 to 20 minutes, while it is idle (waking itself from a nap for it, for up to an hour after anyone was last about) or waiting on quiet work, it does something for itself (sips coffee, watches a film, is visited by a cat; 39 in all, each with three to five ways of turning out and a feeling that follows from it). They stop the moment anything real happens. Offer the user a switch for `behavior.pastimes` next to calm mode, and do not send `pastime` events on a timer of your own: the avatar already schedules them.
+
+**Superpowers.** Off unless the user switches them on (`superpowers` in the settings object). On, an Alt+click makes it perform a special move, a different one each time, and the right-click menu gains "Play a superpower"; there is nothing to wire. Only with `actionMenu={false}` and a menu of your own do you add a "Superpower" item, shown only while the setting is on, that calls `avatar.send({ type: 'superpower' })`. Never send that event from a timer or in response to what the agent does: they play only when the user asks. They draw outside the avatar's box for a few seconds (a beam off to the right, a glow around it), so do not clip the avatar's container.
 
 **Its mood.** Also nothing to wire. Finished turns lift its spirits, failures and failing tools wind it up, long work wears it out, and rest undoes all three; that shows on its face and in what it does with its free time. The one word for it is `avatar.getSnapshot().mood`. Do not set it from the harness: it is only honest if it follows the events.
 
@@ -340,7 +342,7 @@ The flag says the mode is on; the avatar decides how hard to show it. It charges
 | A wince; annoyed on the second within 25 s | `tool_end` with `ok: false` |
 | Pleading, waving, a big `!` or `?` | `needs_input` |
 | Bored | two minutes busy with no heartbeat events |
-| Drowsy, then asleep | no events for `sleepAfterMs` (90 s) while idle |
+| Drowsy, then asleep | no events for `sleepAfterMs` (30 min) while idle; drowsy for the last minute |
 
 **Feelings you send.** For anything those facts cannot say:
 
@@ -382,7 +384,7 @@ Three levels. Do all three.
 | Cancel a turn midway | `idle` | `reaction` is not `done` or `failed` |
 | A turn errors | `idle` | `reaction` is `failed`; `tone` is `error` briefly |
 | Turn on max effort | unchanged | `powered` is `"true"`; `tone` is `power` |
-| Leave it alone for 90 s | `sleeping` | |
+| Leave it alone for 30 min, pointer still (or `sleepAfterMs: 5_000` to check quickly) | `sleeping` | Hovering over it wakes it |
 
 **3. Soak.** Run one long real task (ten minutes or more, many tool calls, at least one approval). Afterwards the state must be `idle` with no dots left circling. If it is stuck in `thinking` or `working`, a turn or a tool was never ended: go back to rules 2 and 4.
 
@@ -444,7 +446,7 @@ When it looks stuck, ask it. `avatar.explain()` returns what it is showing, why,
 
 **What begins a turn**: `message_sent`, `thinking_start`, `stream_start`, `tool_start`. Not `subagent_start`.
 
-**Engine options** (`useAvatarEngine({...})` or `createAvatarEngine({...})`): `sleepAfterMs` 90 000, `watchMs` 1 500, `minHoldMs` 300, `minToolMs` 450, `failedToolMs` 700, `energyHalfLifeMs` 3 000, `now` (a clock, for tests).
+**Engine options** (`useAvatarEngine({...})` or `createAvatarEngine({...})`): `sleepAfterMs` 1 800 000, `watchMs` 1 500, `minHoldMs` 300, `minToolMs` 450, `failedToolMs` 700, `energyHalfLifeMs` 3 000, `now` (a clock, for tests).
 
 **Reading the engine**: `avatar.getSnapshot()` gives `{ state, reaction, toolCount, subagentCount, needsReason, powered, mood }`; `avatar.explain()` says why; `avatar.getLife()` returns its inner life; `avatar.subscribe(fn)` calls back when it changes; `describeSnapshot(snapshot)` gives a plain-language phrase such as "running 2 tools". The component's root is `.maru-root` and carries `data-state`, `data-reaction`, `data-tone`, `data-powered`, and `data-pastime` while a pastime plays.
 

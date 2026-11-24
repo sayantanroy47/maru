@@ -35,6 +35,7 @@ function setup(using: AvatarConfig = config(), seed = 11, engineOptions: EngineO
   };
   return {
     animator,
+    engine,
     send: (event: AvatarEvent) => engine.send(event),
     run,
     /** Run and list each pastime as it starts. */
@@ -333,5 +334,66 @@ describe('pastimes mixed with feelings', () => {
         expect(felt, `${name}/${mood}/${feeling}`).toBeGreaterThan(60);
       });
     }
+  });
+});
+
+describe('pastimes while it naps', () => {
+  // A short sleep timer and a long gap, so it naps between pastimes.
+  const napping = (behavior: Partial<AvatarConfig['behavior']> = {}) =>
+    setup(config({ pastimeEveryMs: 300_000, pastimeJitterMs: 0, ...behavior }), 11, { sleepAfterMs: 60_000 });
+
+  it('wakes a minute before one is due, plays it, and naps again later', { timeout: 120_000 }, () => {
+    const s = napping();
+    let asleep = 0;
+    let frames = 0;
+    let wokeAt: number | null = null;
+    const leads: number[] = [];
+    let wasAsleep = false;
+    let previous: string | null = null;
+    let at = 0;
+    s.run(30 * 60_000, (frame) => {
+      at += 16;
+      frames++;
+      const sleeping = s.engine.getSnapshot().state === 'sleeping';
+      if (sleeping) asleep++;
+      if (wasAsleep && !sleeping) wokeAt = at;
+      wasAsleep = sleeping;
+      if (frame.pastime && frame.pastime !== previous && wokeAt !== null) {
+        leads.push(at - wokeAt);
+        wokeAt = null;
+      }
+      previous = frame.pastime;
+    });
+    // Several times in half an hour it woke itself, about a minute ahead.
+    expect(leads.length).toBeGreaterThanOrEqual(3);
+    for (const lead of leads) {
+      expect(lead).toBeGreaterThan(50_000);
+      expect(lead).toBeLessThan(75_000);
+    }
+    // And slept in between.
+    expect(asleep / frames).toBeGreaterThan(0.3);
+  });
+
+  it('sleeps on once nobody has been about for longer than pastimeWakeMs', { timeout: 120_000 }, () => {
+    const s = napping({ pastimeWakeMs: 12 * 60_000 });
+    const early = s.watch(12 * 60_000);
+    const late = s.watch(20 * 60_000);
+    expect(early.length).toBeGreaterThan(0);
+    expect(late).toEqual([]);
+    expect(s.engine.getSnapshot().state).toBe('sleeping');
+  });
+
+  it('never wakes for one with pastimeWakeMs 0', { timeout: 120_000 }, () => {
+    const s = napping({ pastimeWakeMs: 0 });
+    s.run(200_000);
+    expect(s.engine.getSnapshot().state).toBe('sleeping');
+    expect(s.watch(15 * 60_000)).toEqual([]);
+  });
+
+  it('does not wake against a sleep request', { timeout: 120_000 }, () => {
+    const s = napping();
+    s.send({ type: 'sleep' });
+    expect(s.watch(15 * 60_000)).toEqual([]);
+    expect(s.engine.getSnapshot().state).toBe('sleeping');
   });
 });
