@@ -57,7 +57,7 @@ function boltSprite(jag: Jag, forks: string): readonly Shape[] {
   return [
     // A column of light hanging round the bolt, and the ground lit where it lands.
     { d: ellipse(0, -165, 54, 175), fill: 'softOrange', opacity: 0.75 },
-    { d: ellipse(0, 0, 80, 20), fill: 'glowGold' },
+    { d: ellipse(0, -8, 80, 10), fill: 'glowGold' },
     { d: outer, stroke: 'fxOrange', width: 14, opacity: 0.3 },
     { d: forks, stroke: 'fxOrange', width: 5, opacity: 0.75 },
     { d: forks, stroke: 'fxGold', width: 2.6 },
@@ -112,8 +112,9 @@ const WALL_SHADE = 'M-18 0V-22H-12V0Z' + 'M3 0V-30H9V0Z' + 'M28 0V-18H34V0Z';
 const ROOF_SHADE = 'M-23 -38L-9 -21H-23Z' + 'M0 -50L12 -29H0Z' + 'M23 -32L37 -17H23Z';
 
 // A bank of storm cloud, its lower edge billowing (the origin is the middle of that edge).
-const STORM_BACK =
-  'M-240 -120H240V-22Q226 -40 206 -28Q190 -46 166 -32Q146 -50 120 -34Q98 -52 70 -36Q46 -54 20 -38Q-4 -54 -30 -38Q-54 -54 -80 -36Q-104 -52 -130 -34Q-152 -50 -176 -32Q-198 -46 -220 -28Q-232 -36 -240 -24Z';
+// The rolling lower edge drawn crisp in the middle and faint towards its ends, so the bank has no hard ends.
+const STORM_EDGE_MID = 'M-122 2Q-102 16 -82 4Q-62 18 -42 6Q-22 20 -2 6Q20 20 40 6Q62 20 82 6Q104 18 122 4';
+const STORM_EDGE_OUT = 'M-200 -2Q-182 12 -162 0Q-142 14 -122 2M122 4Q144 16 160 2Q180 14 196 0';
 const STORM_FOLDS = 'M-180 -14Q-160 -26 -140 -14M-90 -10Q-70 -24 -50 -10M10 -10Q30 -24 50 -10M100 -14Q120 -26 140 -14M-40 -30Q-20 -42 0 -30M60 -34Q80 -46 100 -34';
 const STORM_EDGE = 'M-230 -6Q-216 8 -200 -2Q-182 12 -162 0Q-142 14 -122 2Q-102 16 -82 4Q-62 18 -42 6Q-22 20 -2 6Q20 20 40 6Q62 20 82 6Q104 18 122 4Q144 16 160 2Q180 14 196 0Q214 8 230 -6';
 
@@ -153,18 +154,29 @@ function cloakSprite(phase: number, reach: number, wave = 1): readonly Shape[] {
   // The underside showing along the lower edge where the cloth turns over.
   const under: [number, number][] = [...lower.slice(3), tip, ...lower.slice(3).reverse().map(([x, y]): [number, number] => [x + 2, y - 6])];
   const folds: string[] = [];
+  const ridges: string[] = [];
   for (const k of [0.25, 0.5, 0.75]) {
     const from = [-20, -12 + 32 * k];
     const a = upper[7]!;
     const b = lower[7]!;
-    folds.push(`M${from[0]} ${r2(from[1]!)}Q${r2(-reach * 0.5)} ${r2(lerpN(-10, 20, k) + 4 * Math.sin(phase + k * 4))} ${r2(lerpN(a[0], b[0], k))} ${r2(lerpN(a[1], b[1], k))}`);
+    const cy = lerpN(-10, 20, k) + 4 * Math.sin(phase + k * 4);
+    folds.push(`M${from[0]} ${r2(from[1]!)}Q${r2(-reach * 0.5)} ${r2(cy)} ${r2(lerpN(a[0], b[0], k))} ${r2(lerpN(a[1], b[1], k))}`);
+    // The lit crest of each fold, just above its shadowed trough.
+    ridges.push(`M${from[0]! - 2} ${r2(from[1]! - 4)}Q${r2(-reach * 0.5)} ${r2(cy - 5)} ${r2(lerpN(a[0], b[0], k) + 1)} ${r2(lerpN(a[1], b[1], k) - 4)}`);
   }
+  // The hem: a turned-back band of darker cloth along the lower edge and round the tip, a stitched line inside it.
+  const hemLine = smooth([...lower.slice(1), tip].map(([x, y]): [number, number] => [x + 0.6, y - 1.6]));
+  const stitch = smooth([...lower.slice(1), tip].map(([x, y]): [number, number] => [x + 1, y - 3.2]));
   return [
     { d: body, fill: 'fxGreen', stroke: 'outline', width: O },
-    { d: body, fill: 'fxBlack', opacity: 0.32 },
+    { d: body, fill: 'fxBlack', opacity: 0.22 },
     { d: smooth(under) + 'Z', fill: 'fxBlack', opacity: 0.35 },
-    { d: folds.join(''), stroke: 'fxBlack', width: 1.5, opacity: 0.45 },
-    { d: smooth(upper.slice(1, 6)), stroke: 'fxGreen', width: 1.4, opacity: 0.9 },
+    { d: folds.join(''), stroke: 'fxBlack', width: 4.2, opacity: 0.28 },
+    { d: folds.join(''), stroke: 'fxBlack', width: 1.4, opacity: 0.5 },
+    { d: ridges.join(''), stroke: 'paper', width: 1.2, opacity: 0.18 },
+    { d: hemLine, stroke: 'fxBlack', width: 5, opacity: 0.45 },
+    { d: stitch, stroke: 'paper', width: 0.9, opacity: 0.45 },
+    { d: smooth(upper.slice(1, 6)), stroke: 'paper', width: 1.4, opacity: 0.3 },
     // The hood, down, bunched behind its neck and tugged out to the side by the wind.
     { d: HOOD, fill: 'fxGreen', stroke: 'outline', width: O },
     { d: HOOD, fill: 'fxBlack', opacity: 0.3 },
@@ -207,11 +219,19 @@ const TUBER_BIT = 'M-6 -8.6Q3 -11 8 -7Q12 -2 10 4Q7 10 -1 9Q-6 8.6 -8 5Q-4 4.6 -
 const TUBER_HALF = 'M-1 -9.6Q4 -10.4 8 -7Q12 -2 10 4Q7 10 -1 9Q-3 6 -1 4Q-4 1 -1 -1Q-4 -4 -1 -6Q-3 -8 -1 -9.6Z';
 const TUBER_EYES = circle(5, -4, 0.9) + circle(6, 4, 0.8) + circle(1, 6, 0.7);
 const TUBER_FLUFF = 'M-3 -6L-1 -2.4L2.4 -3.4L0.4 0L3.4 2L-0.4 1.6L-1 5L-2.4 1.4L-5.4 2.4L-3.4 -0.4L-5.8 -3L-2.2 -2.4Z';
-// A bald head and great shoulders, looming in silhouette.
-const LOOM = 'M-56 70Q-58 36 -30 28Q-34 20 -32 6Q-34 -30 0 -32Q34 -30 32 6Q34 20 30 28Q58 36 56 70Z';
+// A square head on a thick neck and great broad shoulders, looming in silhouette.
+const LOOM = 'M-74 70Q-76 30 -40 20Q-30 17 -25 12Q-31 4 -30 -8Q-32 -20 -26 -22H26Q32 -20 30 -8Q31 4 25 12Q30 17 40 20Q76 30 74 70Z';
+// A peaked service cap pulled low over the brow, a badge on its band.
+const LOOM_CAP = 'M-29 -21Q-34 -40 -8 -44Q16 -46 32 -36Q34 -28 29 -21Z' + 'M-34 -21Q0 -27 33 -21Q37 -15 28 -13Q0 -17 -28 -13Q-38 -14 -34 -21Z';
+const LOOM_CAP_LINES = 'M-28 -25Q0 -30 30 -25M-40 20Q-50 24 -56 34M40 20Q50 24 56 34M-20 40Q-30 50 -26 66M20 40Q30 50 26 66';
 const LOOM_EYES = 'M-19 -4L-6 0L-7 3L-18 0Z' + 'M19 -4L6 0L7 3L18 0Z';
+// The fence along the far edge of the parade ground: posts dense in the middle, thinning out to nothing.
 let FENCE_POSTS = '';
-for (let x = -196; x <= 196; x += 14) FENCE_POSTS += `M${x} 0.6V-7.4`;
+let FENCE_FAR = '';
+for (let x = -182; x <= 182; x += 14) {
+  if (Math.abs(x) <= 112) FENCE_POSTS += `M${x} 0.6V-7.4`;
+  else FENCE_FAR += `M${x} 0.6V-7.4`;
+}
 const SUN_BANDS = 'M-20 6H20M-18 12H18M-14 17H14';
 
 // ── the hollow armour ────────────────────────────────────────────────────────
@@ -317,20 +337,20 @@ const sprites = {
   p06BoltB: boltSprite(BOLT_B, FORKS_B),
   /** A dome of gold light thrown up off the ground (the origin), rays flying off it. */
   p06Dome: [
-    { d: ellipse(0, -30, 190, 130), fill: 'softGold', opacity: 0.85 },
+    { d: ellipse(0, -70, 200, 74), fill: 'softGold', opacity: 0.85 },
     { d: DOME_BIG, fill: 'glowGold' },
     { d: DOME_BIG.replace('Z', ''), stroke: 'fxOrange', width: 3, opacity: 0.9 },
     { d: DOME_CORE, fill: 'fxWhite', opacity: 0.92 },
-    { d: ellipse(0, 0, 210, 12), fill: 'glowWhite' },
+    { d: ellipse(0, -4, 210, 7), fill: 'glowWhite' },
     { d: 'M-122 -8L-176 -18M-100 -54L-144 -92M100 -54L144 -92M122 -8L176 -18M-40 -100L-52 -150M40 -100L52 -150', stroke: 'fxWhite', width: 3.4, opacity: 0.9 },
   ],
   /** Ground scorched where the bolt struck (the origin): a dark patch, cracks still glowing. */
   p06Scorch: [
-    { d: ellipse(0, 0, 84, 10), fill: 'softOrange', opacity: 0.55 },
-    { d: ellipse(0, 0, 70, 7), fill: 'fxBlack', opacity: 0.5 },
-    { d: ellipse(0, 0, 44, 4.6), fill: 'fxBrown', opacity: 0.7 },
-    { d: 'M-18 0L-42 3L-62 1M-30 2L-38 6M18 0L40 -2L64 2M36 -1L46 4M-4 1L-10 6M6 -1L14 5', stroke: 'fxOrange', width: 2 },
-    { d: 'M-18 0L-42 3M18 0L40 -2', stroke: 'fxGold', width: 0.9 },
+    { d: ellipse(0, -4, 84, 6), fill: 'softOrange', opacity: 0.55 },
+    { d: ellipse(0, -1.5, 70, 4), fill: 'softBlack', opacity: 0.7 },
+    { d: ellipse(0, -1, 44, 3), fill: 'fxBrown', opacity: 0.6 },
+    { d: 'M-18 -0.6L-42 -2.4L-62 -1M-30 -1.6L-38 -4.4M18 -0.6L40 -2.6L64 -1M36 -2L46 -4.6M-4 -0.6L-10 -4M6 -0.6L14 -3.6', stroke: 'fxOrange', width: 2 },
+    { d: 'M-18 -0.6L-42 -2.4M18 -0.6L40 -2.6', stroke: 'fxGold', width: 0.9 },
   ],
   /** A tiny crackle of gold lightning. */
   p06Crackle: [
@@ -431,9 +451,10 @@ const sprites = {
     { d: circle(-10, -30, 66), fill: 'softGrey', opacity: 0.9 },
     { d: circle(86, -22, 70), fill: 'softGrey', opacity: 0.9 },
     { d: circle(184, -32, 64), fill: 'softGrey', opacity: 0.9 },
-    { d: STORM_BACK, fill: 'fxBlack', opacity: 0.35 },
-    { d: STORM_EDGE, stroke: 'fxGrey', width: 2.2, opacity: 0.8 },
-    { d: STORM_FOLDS, stroke: 'fxGrey', width: 1.6, opacity: 0.45 },
+    { d: ellipse(0, -44, 150, 40), fill: 'softBlack', opacity: 0.7 },
+    { d: STORM_EDGE_MID, stroke: 'fxGrey', width: 2.2, opacity: 0.8 },
+    { d: STORM_EDGE_OUT, stroke: 'fxGrey', width: 1.8, opacity: 0.3 },
+    { d: STORM_FOLDS, stroke: 'fxGrey', width: 1.6, opacity: 0.4 },
   ],
   /** The storm cloud lit from below by the bolt. */
   p06StormLit: [
@@ -447,6 +468,13 @@ const sprites = {
     { d: circle(13, 2, 12), fill: 'softWhite' },
     { d: 'M-16 8Q-22 -2 -12 -6Q-8 -16 2 -15Q12 -14 13 -6Q22 -4 18 6Q10 12 0 10Q-10 13 -16 8Z', fill: 'fxWhite', opacity: 0.3 },
     { d: 'M-16 8Q-10 13 0 10Q10 12 18 6', stroke: 'fxGrey', width: 1.2, opacity: 0.55 },
+  ],
+  /** A thin wisp of steam: the same billow, see-through, for steam that must not hide what stands in it. */
+  p06SteamThin: [
+    { d: circle(-12, 3, 12), fill: 'softWhite', opacity: 0.4 },
+    { d: circle(0, -5, 15), fill: 'softWhite', opacity: 0.4 },
+    { d: circle(13, 2, 12), fill: 'softWhite', opacity: 0.4 },
+    { d: 'M-16 8Q-10 13 0 10Q10 12 18 6', stroke: 'fxGrey', width: 1, opacity: 0.3 },
   ],
   /** The small one, popped out like a cork: eyes screwed shut, mouth open. */
   p06Popped: [
@@ -518,22 +546,28 @@ const sprites = {
   drillShade: [
     { d: LOOM, fill: 'fxBlack', opacity: 0.9 },
     { d: LOOM, stroke: 'fxGrey', width: 1.8, opacity: 0.85 },
-    { d: 'M-20 -24Q-8 -30 6 -28', stroke: 'fxGrey', width: 2.4, opacity: 0.6 },
+    { d: LOOM_CAP_LINES, stroke: 'fxGrey', width: 1.6, opacity: 0.5 },
+    { d: LOOM_CAP, fill: 'fxBlack', stroke: 'fxGrey', width: 1.8 },
+    { d: 'M-22 -38Q-6 -44 14 -42', stroke: 'fxGrey', width: 2, opacity: 0.6 },
+    { d: circle(0, -32, 3.4), fill: 'fxGold', stroke: 'outline', width: 1 },
     { d: LOOM_EYES, fill: 'fxWhite' },
     { d: 'M-22 -9L-5 -4M22 -9L5 -4', stroke: 'fxGrey', width: 2.2 },
   ],
   /** The evening sky glowing above a far horizon (the origin is the horizon's middle). */
   p06DuskSky: [
-    { d: ellipse(0, -10, 190, 70), fill: 'softOrange', opacity: 0.75 },
-    { d: ellipse(0, -2, 120, 26), fill: 'softGold', opacity: 0.8 },
+    { d: ellipse(0, -30, 190, 50), fill: 'softOrange', opacity: 0.75 },
+    { d: ellipse(0, -6, 120, 20), fill: 'softGold', opacity: 0.8 },
   ],
   /** The parade ground at dusk, from the horizon (the origin) down: a far fence along its edge, long furrows. */
   p06DuskGround: [
-    { d: 'M-200 0H200V80H-200Z', fill: 'fxBrown', opacity: 0.55 },
-    { d: 'M-200 0H200V3H-200Z', fill: 'fxOrange', opacity: 0.7 },
-    { d: FENCE_POSTS, stroke: 'outline', width: 2.2, opacity: 0.8 },
-    { d: 'M-200 -5Q0 -6.4 200 -5M-200 -2.4Q0 -3.4 200 -2.4', stroke: 'outline', width: 1.2, opacity: 0.7 },
-    { d: 'M-160 30L-60 8M-40 40L-10 9M60 40L30 9M170 30L80 8', stroke: 'fxBlack', width: 1.4, opacity: 0.25 },
+    // A soft band of lit earth between the horizon and the ground line (20 below it), fading out at every edge.
+    { d: ellipse(0, 10, 190, 12), fill: 'softBrown', opacity: 0.8 },
+    { d: ellipse(0, 1, 170, 3.4), fill: 'softOrange' },
+    { d: FENCE_FAR, stroke: 'outline', width: 2, opacity: 0.3 },
+    { d: FENCE_POSTS, stroke: 'outline', width: 2.2, opacity: 0.75 },
+    { d: 'M-112 -5Q0 -6.4 112 -5M-112 -2.4Q0 -3.4 112 -2.4', stroke: 'outline', width: 1.2, opacity: 0.65 },
+    { d: 'M-182 -5Q-150 -5.4 -112 -5M112 -5Q150 -5.4 182 -5', stroke: 'outline', width: 1, opacity: 0.25 },
+    { d: 'M-110 16L-50 4M-30 18L-10 4M40 18L20 4M120 16L60 4', stroke: 'fxBlack', width: 1.2, opacity: 0.18 },
   ],
   /** The sun going down: a red-orange disc banded across its lower half. */
   sunsetSun: [
@@ -573,7 +607,9 @@ const sprites = {
   ],
   /** Two glowing points of light in a dark visor. */
   armourEyes: [
-    { d: circle(-5, 0, 3) + circle(5, 0, 3), fill: 'fxRed', opacity: 0.5 },
+    { d: circle(-5, 0, 6), fill: 'glowRed', opacity: 0.8 },
+    { d: circle(5, 0, 6), fill: 'glowRed', opacity: 0.8 },
+    { d: circle(-5, 0, 3) + circle(5, 0, 3), fill: 'fxRed', opacity: 0.6 },
     { d: circle(-5, 0, 1.5) + circle(5, 0, 1.5), fill: 'fxWhite' },
   ],
   /** Embarrassed lines on a helmet's cheeks. */

@@ -28,6 +28,16 @@ import { SUPERPOWERS_24 } from './pack-24';
 import { SUPERPOWERS_25 } from './pack-25';
 import { SUPERPOWERS_26 } from './pack-26';
 import { SUPERPOWERS_27 } from './pack-27';
+import { SUPERPOWERS_28 } from './pack-28';
+import { SUPERPOWERS_29 } from './pack-29';
+import { SUPERPOWERS_30 } from './pack-30';
+import { SUPERPOWERS_31 } from './pack-31';
+import { SUPERPOWERS_32 } from './pack-32';
+import { SUPERPOWERS_33 } from './pack-33';
+import { SUPERPOWERS_34 } from './pack-34';
+import { SUPERPOWERS_35 } from './pack-35';
+import { SUPERPOWERS_36 } from './pack-36';
+import { SUPERPOWERS_37 } from './pack-37';
 
 /** The packs one by one, so a test can catch a name used twice. */
 export const SUPERPOWER_PACKS: readonly Record<string, SuperpowerDef>[] = [
@@ -59,6 +69,16 @@ export const SUPERPOWER_PACKS: readonly Record<string, SuperpowerDef>[] = [
   SUPERPOWERS_25,
   SUPERPOWERS_26,
   SUPERPOWERS_27,
+  SUPERPOWERS_28,
+  SUPERPOWERS_29,
+  SUPERPOWERS_30,
+  SUPERPOWERS_31,
+  SUPERPOWERS_32,
+  SUPERPOWERS_33,
+  SUPERPOWERS_34,
+  SUPERPOWERS_35,
+  SUPERPOWERS_36,
+  SUPERPOWERS_37,
 ];
 
 export const SUPERPOWERS: Record<string, SuperpowerDef> = Object.assign({}, ...SUPERPOWER_PACKS);

@@ -143,11 +143,16 @@ export interface Frame {
   /** 0..1: how much of the body itself is there. 1 except while a superpower fades it. */
   bodyOpacity: number;
   /**
-   * Where the picture is looking from, while a superpower directs it: the
-   * point (`x`, `y`) sits at the centre, everything `zoom` times its size and
-   * turned `rot` degrees. Null for the plain view.
+   * Where the picture is looking from, while a superpower directs it. It is
+   * pinned at the ground: the line the avatar stands on (`BODY_RADIUS` below
+   * its centre) stays where it is, the point `x` along it is centred,
+   * everything is `zoom` times its size about that point and turned `rot`
+   * degrees, so a wide shot or a close-up grows and shrinks upward from the
+   * host's ledge. `y` is a vertical shake only. Draw it as
+   * `translate(0 R) scale(zoom) rotate(rot) translate(-x, -R - y)` with R =
+   * `BODY_RADIUS`. Null for the plain view.
    */
-  camera: { x: number; y: number; zoom: number; rot: number } | null;
+  camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   /** The superpower playing now, if any. */
   superpower: string | null;
   /** Behind the body: focus lines and sunbursts. */

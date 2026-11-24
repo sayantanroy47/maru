@@ -42,6 +42,16 @@ import { SPRITES_SUPER_24 } from './sprites/super-24';
 import { SPRITES_SUPER_25 } from './sprites/super-25';
 import { SPRITES_SUPER_26 } from './sprites/super-26';
 import { SPRITES_SUPER_27 } from './sprites/super-27';
+import { SPRITES_SUPER_28 } from './sprites/super-28';
+import { SPRITES_SUPER_29 } from './sprites/super-29';
+import { SPRITES_SUPER_30 } from './sprites/super-30';
+import { SPRITES_SUPER_31 } from './sprites/super-31';
+import { SPRITES_SUPER_32 } from './sprites/super-32';
+import { SPRITES_SUPER_33 } from './sprites/super-33';
+import { SPRITES_SUPER_34 } from './sprites/super-34';
+import { SPRITES_SUPER_35 } from './sprites/super-35';
+import { SPRITES_SUPER_36 } from './sprites/super-36';
+import { SPRITES_SUPER_37 } from './sprites/super-37';
 import { SPRITES_SUPER_KIT } from './sprites/super-kit';
 
 /** A named colour. Renderers map these to the `--maru-*` colours. */
@@ -1162,6 +1172,16 @@ export const SPRITES = {
   ...SPRITES_SUPER_25,
   ...SPRITES_SUPER_26,
   ...SPRITES_SUPER_27,
+  ...SPRITES_SUPER_28,
+  ...SPRITES_SUPER_29,
+  ...SPRITES_SUPER_30,
+  ...SPRITES_SUPER_31,
+  ...SPRITES_SUPER_32,
+  ...SPRITES_SUPER_33,
+  ...SPRITES_SUPER_34,
+  ...SPRITES_SUPER_35,
+  ...SPRITES_SUPER_36,
+  ...SPRITES_SUPER_37,
 } satisfies Record<string, readonly Shape[]>;
 
 export type SpriteKind = keyof typeof SPRITES;

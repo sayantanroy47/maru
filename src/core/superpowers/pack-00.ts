@@ -57,9 +57,11 @@ const goldenTransformation: SuperpowerDef = {
     const strain = bell(q, 0, 0.04, 0.2, 0.235);
     const roar = bell(q, 0.2, 0.235, 0.33, 0.4);
     const on = smoothstep(0.225, 0.26, q) * (1 - smoothstep(0.88, 0.97, q));
-    // Twice the gold shows through before it holds.
-    const flicker = Math.max(bell(q, 0.11, 0.116, 0.136, 0.142), bell(q, 0.162, 0.168, 0.19, 0.196));
+    // Twice the gold shows through; the second time it catches and holds on into the burst, never blinking out.
+    const flicker = Math.max(bell(q, 0.11, 0.116, 0.136, 0.142), bell(q, 0.162, 0.168, 0.25, 0.27));
     const gold = Math.max(flicker, on);
+    // Powering down: the spikes sink back behind the head and shrink as they fade, so a half-faded crown never hangs there grey.
+    const settle = smoothstep(0.86, 0.96, q);
 
     // The shot: push in while it strains and the ground trembles, jump back as it bursts, settle wide.
     const wideShot = smoothstep(0.222, 0.25, q);
@@ -82,15 +84,17 @@ const goldenTransformation: SuperpowerDef = {
       kit.back('haloGold', 0, -4, 0, 1.25 + 0.08 * Math.sin(e / 120) + 0.5 * roar, 0.85 * on);
     }
     if (gold > 0.01) {
-      kit.back('goldSpikes', 0, -5 - 1.5 * roar, 0, 1 + 0.06 * roar, gold);
+      kit.back('goldSpikes', 0, -5 - 1.5 * roar + 20 * settle, 0, (1 + 0.06 * roar) * (1 - 0.3 * settle), gold * (1 - settle) * (1 - settle));
       // A touch of light on the body itself. Keep a tint faint: a strong one muddies the avatar's own colour.
       kit.tint('fxWhite', 0.12 * gold);
     }
     if (on > 0.01) {
       // The aura flips every few frames, the way a held cel is redrawn to flicker.
       const flip = Math.floor(e / 70) % 2 === 0 ? 1 : -1;
-      kit.back('goldAura', 0, 0, 0, 1.04 + 0.05 * Math.sin(e / 90), 0.9 * on, flip);
-      if (roar < 0.3 && kit.every(380)) {
+      // It draws in towards the body as it dies, rather than hanging there as a dim olive ghost.
+      kit.back('goldAura', 0, 6 * settle, 0, (1.04 + 0.05 * Math.sin(e / 90)) * (1 - 0.35 * settle), 0.9 * on * (1 - 0.6 * settle), flip);
+      // Nothing new once it starts to power down, so no spark or rubble outlives the move.
+      if (roar < 0.3 && q < 0.8 && kit.every(380)) {
         kit.spawn({ kind: 'bolt', life: 190, x: -30 + 60 * kit.random(), y: -26 + 44 * kit.random(), scale0: 0.8, scale1: 1.1, rot0: 360 * kit.random() });
         // The ground keeps giving up rubble to the aura for as long as it burns.
         if (kit.random() < 0.45) {

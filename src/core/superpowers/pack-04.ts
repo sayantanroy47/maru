@@ -19,6 +19,9 @@ const popOut = (t: number): number => {
   return 1 + 2.70158 * u * u * u + 1.70158 * u * u;
 };
 
+/** A zoom pushed in or pulled back from `z0` to `z1` between `a` and `b`, evenly in log space so it never lurches. */
+const push = (q: number, a: number, b: number, z0: number, z1: number): number => z0 * Math.pow(z1 / z0, smoothstep(a, b, q));
+
 // ── the giant at the wall ────────────────────────────────────────────────────
 
 /** The wall, fixed in the world: its top edge, its middle, and the ground at its foot. */
@@ -28,7 +31,7 @@ const GROUND = 26;
 /** Where the giant's head comes up, how big it is, and where its hand grips. */
 const HEAD_X = 96;
 const HEAD_SCALE = 2.5;
-const HAND_X = -44;
+const HAND_X = -34;
 const HAND_SCALE = 2.6;
 /** The beats, in q of an 8.5 s move. */
 const WP_STRIKE = 0.11;
@@ -121,15 +124,23 @@ const giantOverTheWall: SuperpowerDef = {
     const steam = smoothstep(WP_STRIKE + 0.02, 0.3, q) * (1 - smoothstep(0.84, 0.92, q));
     const pour = Math.max(steam * 0.5, giant);
 
-    // The shots: at its foot; wide for the strike and the giant; a close look
-    // at the little thing; wide again; then in close for the joke.
-    if (q < WP_STRIKE) kit.camera(0.62, 24, -50);
-    else if (q < WP_CLOSE) {
-      const drift = smoothstep(0.36, 0.62, q);
-      kit.camera(lerp(0.4, 0.355, drift), 40, lerp(-100, -126, drift), -3 * drift);
-    } else if (q < WP_BACK) kit.camera(1.5, 4, -10, 2);
-    else if (q < WP_GONE) kit.camera(lerp(0.355, 0.38, smoothstep(WP_BACK, WP_GONE, q)), 44, -124, -3);
-    else kit.camera(lerp(0.5, 1.05, smoothstep(WP_GONE, 0.9, q)), lerp(40, 0, smoothstep(WP_GONE, 0.9, q)), lerp(-80, -8, smoothstep(WP_GONE, 0.9, q)));
+    // The shots: wide from the start, tiny at the foot of the vast wall, easing
+    // back a little more as the head rises; a hard cut in on a jolt of fright
+    // for the close look at the little thing; a hard cut back out on the
+    // giant's breath; then a slow push in for the joke as the steam clears.
+    if (q < WP_CLOSE) {
+      const drift = smoothstep(0.3, 0.6, q);
+      kit.camera(push(q, 0, 0.1, 1.4, 1) * push(q, 0.3, 0.6, 0.42, 0.36), lerp(4, 30, drift), 0, -3 * smoothstep(0.36, 0.62, q));
+    } else if (q < WP_BACK) kit.camera(1.4, 4, 0, 2);
+    else if (q < WP_GONE) kit.camera(lerp(0.36, 0.38, smoothstep(WP_BACK, WP_GONE, q)), 40, 0, -3);
+    else {
+      const home = smoothstep(WP_GONE, 0.93, q);
+      kit.camera(push(q, WP_GONE, 0.93, 0.38, 0.95), lerp(40, 0, home), 0, -3 * (1 - home));
+    }
+    if (kit.once('cutClose', WP_CLOSE)) kit.cut();
+    if (kit.once('cutBack', WP_BACK)) kit.cut();
+    // The cuts hide behind impact frames: a start of fright, then the gust of its breath.
+    kit.flash(bell(q, WP_CLOSE, WP_CLOSE + 0.001, WP_CLOSE + 0.004, WP_CLOSE + 0.007) + bell(q, WP_BACK, WP_BACK + 0.001, WP_BACK + 0.004, WP_BACK + 0.007));
     kit.shake(0.9 * bell(q, 0.38, 0.42, 0.58, 0.62));
 
     // A clear summer sky over the wall.
@@ -171,7 +182,7 @@ const giantOverTheWall: SuperpowerDef = {
     if (grip > 0.01 && slam >= 0.5) kit.back('p04Grip', wx + HAND_X, handY, 0, HAND_SCALE, grip);
     if (kit.once('slam', WP_SLAM)) {
       kit.jolt(6);
-      kit.shout('ズンッ', wx + HAND_X - 70, wy + WALL_TOP - 40, -10, 'paper', 2.6, 900);
+      kit.shout('ズンッ', wx + HAND_X - 30, wy + WALL_TOP - 50, -10, 'paper', 2.6, 900);
       for (let i = 0; i < 9; i++) {
         kit.spawn({
           kind: i % 3 === 0 ? 'rock' : 'pebble',
@@ -208,8 +219,8 @@ const giantOverTheWall: SuperpowerDef = {
 
     // Steam spilling over the top of the wall and rolling down its face.
     // (Beside the head, never across its face or over the hand.)
-    if (pour > 0.3 && kit.every(260, 'drips')) {
-      const x = kit.flip() > 0 ? HEAD_X + 100 + 30 * kit.random() : HEAD_X - 112 + 16 * kit.random();
+    if (pour > 0.3 && q < 0.72 && kit.every(260, 'drips')) {
+      const x = kit.flip() > 0 ? HEAD_X + 100 + 30 * kit.random() : HEAD_X - 72 + 10 * kit.random();
       kit.spawn({ kind: 'p04Billow', life: 1_800, x: wx + x, y: wy + WALL_TOP - 4, vx: 10 * kit.flip(), vy: -18, drag: 0.6, scale0: 0.7, scale1: 1.7 });
     }
     // A great gout of steam over the wall top as the head starts to come up through it.
@@ -221,6 +232,10 @@ const giantOverTheWall: SuperpowerDef = {
     // Lettering for the rumble as it rises, and the people below seeing it.
     if (kit.once('rumble', 0.42)) kit.shout('ゴゴゴゴ', wx - 112, wy - 236, -8, 'fxRed', 2.8, 2_600);
     if (kit.once('rumbleNear', WP_CLOSE + 0.01)) kit.shout('ゴゴゴ', -40, -34, -8, 'fxRed', 1.2, 900);
+    if (kit.once('start', WP_CLOSE)) {
+      kit.jolt(3);
+      kit.shout('ビクッ', 30, -44, 10, 'paper', 1, 600);
+    }
     if (kit.once('seen', 0.5)) kit.spawn({ kind: 'bang', life: 900, x: 22, y: -36, scale0: 1.6, scale1: 1.8 });
     // In the close look: the giant's shadow on it, sweat flying.
     if (q > WP_CLOSE && q < WP_BACK) {
@@ -230,7 +245,8 @@ const giantOverTheWall: SuperpowerDef = {
     }
 
     // The breath: a gust of steam out between its teeth.
-    if (kit.once('breath', WP_BACK + 0.012)) {
+    if (kit.once('breath', WP_BACK)) {
+      kit.jolt(4);
       kit.shout('シュウウ…', wx + HEAD_X + 118, wy + WALL_TOP - 150, 8, 'paper', 2.4, 1_600);
       for (let i = 0; i < 6; i++) {
         kit.spawn({ kind: 'p04Billow', life: 1_800, x: wx + HEAD_X - 6, y: wy + headY + 45, vx: -70 - 50 * kit.random(), vy: 20 + 30 * (kit.random() - 0.3), drag: 1.4, scale0: 0.8, scale1: 2.6 + kit.random() });
@@ -242,18 +258,21 @@ const giantOverTheWall: SuperpowerDef = {
       kit.shout('ジュウウッ', wx + HEAD_X - 10, wy + WALL_TOP - 120, 6, 'paper', 2.6, 1_100);
       for (let i = 0; i < 12; i++) {
         const angle = (i / 12) * Math.PI * 2;
-        kit.spawn({ kind: 'p04Billow', life: 1_300, x: wx + HEAD_X + 40 * Math.cos(angle), y: wy + headY + 30 * Math.sin(angle), vx: 120 * Math.cos(angle), vy: 90 * Math.sin(angle) + 40, drag: 1.6, scale0: 2, scale1: 3.6 });
+        // Short-lived, and shrinking as they thin, so they never hang about as grey masses.
+        kit.spawn({ kind: 'p04Billow', life: 750, x: wx + HEAD_X + 40 * Math.cos(angle), y: wy + headY + 30 * Math.sin(angle), vx: 120 * Math.cos(angle), vy: 90 * Math.sin(angle) + 40, drag: 1.6, scale0: 2.5, scale1: 1 });
       }
     }
-    const fog = bell(q, WP_GONE + 0.01, 0.84, 0.865, 0.9);
-    if (fog > 0.01) kit.front('veilWhite', wx + 30, wy - 40, 0, 1.6, 0.55 * fog);
-    if (q > 0.83 && q < 0.875 && kit.every(90)) {
-      kit.spawn({ kind: 'p04Billow', life: 650, x: -50 + 100 * kit.random(), y: -30 + 50 * kit.random(), vx: 30 * kit.flip(), vy: -10, drag: 1, scale0: 0.8, scale1: 1.6 });
+    const fog = bell(q, WP_GONE + 0.01, 0.84, 0.86, 0.89);
+    if (fog > 0.01) kit.front('veilWhite', wx + 30, wy - 60, 0, 1.4, 0.35 * fog);
+    // Wisps rolling past it, round its edges, never across its face.
+    if (q > 0.83 && q < 0.87 && kit.every(110)) {
+      const side = kit.flip();
+      kit.spawn({ kind: 'p04Billow', life: 600, x: side * (34 + 14 * kit.random()), y: -20 + 36 * kit.random(), vx: 30 * side, vy: -10, drag: 1, scale0: 0.9, scale1: 0.4 });
     }
 
     // A wisp of steam still rising off its own head.
-    if (q > 0.9 && q < 0.985 && kit.every(300)) kit.spawn({ kind: 'steamPuff', life: 1_000, x: -3 + 6 * kit.random(), y: -28, vx: 4 * kit.flip(), vy: -16, scale0: 0.3, scale1: 0.85 });
-    if (kit.once('cough', 0.905)) kit.spawn({ kind: 'steamPuff', life: 700, x: 6, y: 12, vx: 20, vy: -6, scale0: 0.3, scale1: 0.75 });
+    if (q > 0.89 && q < 0.925 && kit.every(300)) kit.spawn({ kind: 'steamPuff', life: 600, x: -3 + 6 * kit.random(), y: -28, vx: 4 * kit.flip(), vy: -16, scale0: 0.6, scale1: 0.25 });
+    if (kit.once('cough', 0.905)) kit.spawn({ kind: 'steamPuff', life: 500, x: 6, y: 12, vx: 20, vy: -6, scale0: 0.7, scale1: 0.2 });
 
     const agape = q > 0.15 && q < WP_GONE && q < WP_SLAM + 0.5;
     return { mouth: agape ? [0.3 + 0.2 * headRise(q), 0] : q > 0.945 ? [0.06, 0.8] : null, head: null };
@@ -395,11 +414,16 @@ const grapplingGearSwing: SuperpowerDef = {
 
     // The shots: medium on the crouch; cut wide as the wires fire; in on the
     // spin at the giant's neck; wide for the swing home; medium for the landing.
-    if (q < GS_FIRE) kit.camera(1.1, 10, -8);
-    else if (q < GS_AT) kit.camera(0.42, 100, -52);
-    else if (q < GS_BACK) kit.camera(0.66, NAPE.x - 30, NAPE.y + 10, 4);
-    else if (q < GS_LAND) kit.camera(0.42, 100, -52);
-    else kit.camera(1.05, 6, -8);
+    // (Pulled back and pushed in slowly, on one curve with the pan, so it never lurches.)
+    if (q < GS_AT) {
+      const out = smoothstep(0.09, GS_GO, q);
+      kit.camera(push(q, 0.09, GS_GO, 0.95, 0.44), lerp(10, 100, out));
+    } else if (q < GS_BACK) kit.camera(0.66, NAPE.x - 30, 0, 4);
+    else if (q < 0.58) kit.camera(0.44, 100);
+    else {
+      const home = smoothstep(0.58, 0.7, q);
+      kit.camera(push(q, 0.58, 0.7, 0.44, 0.95), lerp(100, 6, home));
+    }
 
     // The scene: two tall trunks and the wooden giant.
     if (world > 0.01) {
@@ -540,6 +564,8 @@ const SPIKE_X = [40, 62, 84, 106, 128];
 const SPIKE_SCALE = [0.5, 0.62, 0.75, 0.88, 1];
 /** Where the lightning leaves the palms. */
 const RUN_FROM = 12;
+/** Where the palms meet in the clap: low in front, below the eyes. */
+const CLAP_Y = 15;
 
 /** How far the lightning has run from the palms to the pillar, 0..1. */
 const runOf = (q: number): number => Math.min(1, Math.max(0, (q - CS_RUN) / CS_RUN_MS));
@@ -547,7 +573,16 @@ const runOf = (q: number): number => Math.min(1, Math.max(0, (q - CS_RUN) / CS_R
 const reachAt = (x: number): number => CS_RUN + (CS_RUN_MS * (x - RUN_FROM)) / (PILLAR_X - RUN_FROM);
 /** The fist knocked loose off the top of the pillar: a scratch object, rewritten every frame. */
 const FALL = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
-const FALL_TOSS = { x: PILLAR_X, y: 26 - PILLAR_H, vx: 60, vy: -80, gravity: 520, floor: 26, bounce: 0.3, grip: 0.45, spin: 220 };
+/**
+ * The fist tips off backwards towards it and lands flat on its side, knuckles
+ * pointing at it. Lying so, its wrist (the drawing's origin) rides half the
+ * fist's width above the ground, so the floor for the toss is set there: the
+ * whole fist lands on the ground line, never through it.
+ */
+const FIST_HALF = 13;
+const FALL_TOSS = { x: PILLAR_X + 1, y: 28 - PILLAR_H, vx: -40, vy: -80, gravity: 520, floor: 26 - FIST_HALF * FIST_SCALE, bounce: 0.3, grip: 0.45, spin: 0 };
+/** How the fist turns as it tips off: from upright (6 degrees) to lying on its side (-90), done before it lands. */
+const fistTurn = (seconds: number): number => lerp(6, -90, smoothstep(0, 0.5, seconds));
 
 /**
  * The circle-less clap. A breath, eyes shut; hands flung wide, then clapped
@@ -615,23 +650,30 @@ const clapGroundSpikes: SuperpowerDef = {
 
     // The shots: close on the breath and the hands; closer on the clap; cut
     // wide as the palms hit the ground; a little closer for the joke.
-    if (q < CS_CLAP) kit.camera(1.25, 4, -4);
-    else if (q < CS_SLAM) kit.camera(lerp(1.6, 1.8, smoothstep(CS_CLAP, CS_SLAM, q)), 0, 2, -2);
-    else if (q < 0.46) kit.camera(0.5, 84, -34);
-    else {
-      const settle = smoothstep(0.46, 0.56, q);
-      kit.camera(lerp(0.5, 0.53, settle), lerp(84, 88, settle), lerp(-34, -28, settle));
+    // (The cut wide hides in the white impact frame of the slam; the end eases back in.)
+    if (q < CS_SLAM) kit.camera(push(q, 0.08, 0.27, 1.15, 1.45), lerp(4, 0, smoothstep(0.08, CS_CLAP, q)), 0, -2 * smoothstep(CS_CLAP, 0.2, q));
+    else if (q < 0.84) {
+      kit.camera(0.48, 76);
+    } else {
+      const home = smoothstep(0.84, 0.97, q);
+      kit.camera(push(q, 0.84, 0.97, 0.48, 0.85), lerp(76, 20, home));
     }
+    if (kit.once('cutWide', CS_SLAM)) kit.cut();
+    kit.flash(bell(q, CS_SLAM, CS_SLAM + 0.001, CS_SLAM + 0.005, CS_SLAM + 0.008));
+    const slamWhite = bell(q, CS_SLAM, CS_SLAM + 0.001, CS_SLAM + 0.004, CS_SLAM + 0.009);
+    if (slamWhite > 0.01) kit.front('veilWhite', 0, 0, 0, 0.6, 0.85 * slamWhite);
     kit.shake(0.8 * bell(q, 0.2, 0.26, 0.27, CS_SLAM) + 1.2 * bell(q, CS_RUN, CS_RUN + 0.01, CS_RISE, CS_RISE + 0.01));
 
     // The light caught between the palms, behind them so the hands show pressed together over it.
     const held = bell(q, CS_CLAP, CS_CLAP + 0.006, 0.272, 0.28);
     if (held > 0.01) {
       const grow = smoothstep(CS_CLAP, 0.27, q);
-      kit.front('p04ClapGlow', 0, 6, (e / 5) % 360, 0.5 + 0.4 * grow + 0.06 * Math.sin(e / 30), held);
+      // Low between the palms, under the eyes: the light must never cover its face.
+      kit.front('p04ClapGlow', 0, CLAP_Y + 2, (e / 5) % 360, 0.42 + 0.2 * grow + 0.04 * Math.sin(e / 30), held);
       kit.tint('fxCyan', 0.14 * held);
       if (kit.every(60)) {
-        kit.spawn({ kind: 'blueCrackle', life: 160, x: 14 * (kit.random() - 0.5), y: 6 + 14 * (kit.random() - 0.5), rot0: 360 * kit.random(), scale0: 0.8, scale1: 1.2 });
+        const side = kit.flip();
+        kit.spawn({ kind: 'blueCrackle', life: 160, x: side * (6 + 8 * kit.random()), y: CLAP_Y + 2 + 6 * kit.random(), rot0: side * (20 + 40 * kit.random()), scale0: 0.7, scale1: 1 });
       }
     }
     // Hands, drawn exactly where they are so the clap lands on the beat:
@@ -646,7 +688,7 @@ const clapGroundSpikes: SuperpowerDef = {
       const dust = bell(q, 0.47, 0.49, 0.6, 0.62);
       const rest = smoothstep(0.6, 0.64, q);
       let hx = lerp(lerp(28, 36, wider), 4.6, together);
-      let hy = lerp(lerp(2, -4, wider), 6, together) - 5 * lift;
+      let hy = lerp(lerp(8, 4, wider), CLAP_Y, together) - 5 * lift;
       hx = lerp(hx, 10, down);
       hy = lerp(hy, 24, down);
       hx = lerp(hx, 10 + 3 * Math.sin(e / 45), dust);
@@ -664,7 +706,7 @@ const clapGroundSpikes: SuperpowerDef = {
       kit.shout('パンッ', -34, -30, -10, 'paper', 1.3, 700);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2 + 0.3;
-        kit.spawn({ kind: 'spark', life: 360, x: 0, y: 6, vx: 90 * Math.cos(a), vy: 90 * Math.sin(a), drag: 4, scale0: 0.8, scale1: 0.3, spin: 200 });
+        kit.spawn({ kind: 'spark', life: 360, x: 0, y: CLAP_Y, vx: 90 * Math.cos(a), vy: 90 * Math.sin(a), drag: 4, scale0: 0.8, scale1: 0.3, spin: 200 });
       }
     }
     if (kit.once('crackle', 0.2)) kit.shout('バチバチッ', 18, -26, 8, 'fxCyan', 1, 900);
@@ -717,8 +759,9 @@ const clapGroundSpikes: SuperpowerDef = {
         const creak = 2.5 * Math.sin(e / 18) * bell(q, CS_CRACK, CS_CRACK + 0.005, CS_TOPPLE - 0.01, CS_TOPPLE);
         if (rise > 0.01) kit.front('stoneFist', wx + PILLAR_X + 1, wy + 28 - height, 6 + creak, FIST_SCALE * Math.min(1, rise), 1);
       } else {
-        tossAt(((q - CS_TOPPLE) * 7_400) / 1_000, FALL_TOSS, FALL);
-        kit.front('stoneFist', wx + FALL.x, wy + FALL.y, 6 + FALL.rot, FIST_SCALE, sink);
+        const seconds = ((q - CS_TOPPLE) * 7_400) / 1_000;
+        tossAt(seconds, FALL_TOSS, FALL);
+        kit.front('stoneFist', wx + FALL.x, wy + FALL.y, fistTurn(seconds), FIST_SCALE, sink);
         if (FALL.bounces > 0 && kit.once('thud', 0)) {
           kit.jolt(6);
           kit.shout('ゴトンッ', wx + FALL.x - 20, wy - 40, 8, 'paper', 2.2, 900);
@@ -773,7 +816,7 @@ const GLOVE = { x: 36, y: -8 };
 const GLOVE_SCALE = 1.1;
 const SNAP_AT = { x: GLOVE.x + 17.4 * GLOVE_SCALE, y: GLOVE.y + 6.6 * GLOVE_SCALE };
 /** The target, far off: a straw dummy on its post, and the point the flame runs to. */
-const DUMMY_X = 172;
+const DUMMY_X = 128;
 const FLARE = { x: DUMMY_X, y: -6 };
 /** The beats, in q of an 8 s move. */
 const SF_SNAP = 0.255;
@@ -852,16 +895,29 @@ const fingerSnapFireBlast: SuperpowerDef = {
     // The shots: wide to show the target far off; medium on the cool face and glove; a slow push in on the
     // fingers; cut wide for the run of flame and the blast; medium for the
     // smug look and the rain.
-    if (q < 0.09) kit.camera(0.5, 86, -16);
-    else if (q < 0.18) kit.camera(1.2, 16, -8);
-    else if (q < SF_SNAP + 0.006) {
-      const push = smoothstep(0.18, SF_SNAP, q);
-      kit.camera(lerp(1.2, 1.75, push), lerp(16, SNAP_AT.x - 10, push), lerp(-8, SNAP_AT.y - 4, push), 3 * push);
-    } else if (q < 0.44) kit.camera(0.47, 88, -14);
-    else if (q < 0.6) {
-      const back = smoothstep(0.44, 0.5, q);
-      kit.camera(lerp(0.47, 1.1, back), lerp(88, 14, back), lerp(-14, -10, back));
-    } else kit.camera(1.05, 8, -16);
+    // (Every change is a slow push or pull on one curve with the pan, except the
+    // cut wide on the white flash of the snap.)
+    if (q < SF_SNAP) {
+      const near = smoothstep(0.07, 0.2, q);
+      const tight = smoothstep(0.2, SF_SNAP, q);
+      kit.camera(push(q, 0.07, 0.2, 0.52, 1.15) * push(q, 0.2, SF_SNAP, 1, 1.3), lerp(lerp(60, 18, near), SNAP_AT.x - 14, tight), 0, 3 * tight);
+    } else if (q < 0.43) kit.camera(0.52, 60);
+    else if (q < 0.57) {
+      const back = smoothstep(0.43, 0.51, q);
+      kit.camera(push(q, 0.43, 0.51, 0.52, 0.85), lerp(60, 22, back));
+    } else if (q < 0.78) {
+      // The dummy back in the frame as it tries again, so the glove points at something.
+      const out = smoothstep(0.57, 0.65, q);
+      kit.camera(push(q, 0.57, 0.65, 0.85, 0.56), lerp(22, 56, out));
+    } else {
+      const sulk = smoothstep(0.78, 0.88, q);
+      kit.camera(push(q, 0.78, 0.88, 0.56, 0.85), lerp(56, 18, sulk));
+    }
+    if (kit.once('cutWide', SF_SNAP)) kit.cut();
+    // The snap is a white flash at the fingers, filling the close-up, and the cut hides in it.
+    const snapWhite = bell(q, SF_SNAP, SF_SNAP + 0.001, SF_SNAP + 0.004, SF_SNAP + 0.009);
+    if (snapWhite > 0.01) kit.front('veilWhite', SNAP_AT.x, SNAP_AT.y, 0, 0.9, 0.9 * snapWhite);
+    kit.flash(0.7 * snapWhite);
 
     // The target: a straw dummy, sooty once the fire has had it; the ground scorched round it.
     if (world > 0.01) {
@@ -954,17 +1010,19 @@ const fingerSnapFireBlast: SuperpowerDef = {
 
 /** The beats, in q of an 8 s move. */
 const WS_WAKE = 0.17;
+const WS_CLOSE = 0.37;
 const WS_SWING = 0.425;
 const WS_RELEASE = 0.44;
 const WS_HIT = 0.51;
 const WS_SHRINK = 0.75;
 /** The crag it cuts down, far off along the ground. */
-const CRAG_X = 176;
+const CRAG_X = 166;
+const CRAG_SCALE = 0.95;
 /** Where each rent of light starts (where the blade bit the ground) and where it ends, on the crag. */
 const RENT_X0 = [58, 62, 66, 70];
 const RENT_Y0 = [15, 18, 21, 24];
-const RENT_X1 = [150, 154, 157, 160];
-const RENT_Y1 = [-34, -14, 5, 22];
+const RENT_X1 = [140, 144, 147, 150];
+const RENT_Y1 = [-20, -4, 10, 22];
 const RENT_SCALE = 2.6;
 
 /** Where the swing has got to: 0 held over its head, 1 driven down into the ground in front. */
@@ -984,7 +1042,7 @@ function gripAt(q: number, e: number): void {
   // At its side, tip up; hauled up and back over its head; driven down into the ground; resting on its shoulder.
   let x = lerp(24, 10, raise);
   let y = lerp(9, -26, raise);
-  let angle = lerp(-62, -152, raise);
+  let angle = lerp(-62, -118, raise);
   x = lerp(x, 28, swing);
   y = lerp(y, 10, swing);
   angle = lerp(angle, 18, swing);
@@ -993,7 +1051,7 @@ function gripAt(q: number, e: number): void {
   angle = lerp(angle, 10, after);
   x = lerp(x, 17, shoulder);
   y = lerp(y, -6, shoulder);
-  angle = lerp(angle, -152, shoulder);
+  angle = lerp(angle, -140, shoulder);
   // The old blade rattles in its grip before it wakes; the great one trembles with weight overhead.
   angle += 4 * Math.sin(e / 28) * bell(q, 0.05, 0.08, 0.15, WS_WAKE);
   angle += 2 * Math.sin(e / 36) * bell(q, 0.3, 0.33, 0.4, WS_SWING);
@@ -1021,7 +1079,7 @@ const awakenedFangBlade: SuperpowerDef = {
     const throb = bell(q, 0.05, 0.07, WS_WAKE, 0.2);
     const marvel = bell(q, WS_WAKE, 0.19, 0.23, 0.26);
     const heave = bell(q, 0.24, 0.3, WS_SWING, WS_RELEASE);
-    const close = bell(q, 0.37, 0.375, 0.42, WS_SWING);
+    const close = bell(q, WS_CLOSE, WS_CLOSE + 0.005, 0.42, WS_SWING);
     const swing = bell(q, WS_SWING, WS_RELEASE, 0.48, 0.52);
     const drag = bell(q, 0.47, 0.53, 0.6, 0.68);
     const watch = bell(q, 0.47, 0.5, 0.62, 0.7);
@@ -1076,16 +1134,23 @@ const awakenedFangBlade: SuperpowerDef = {
 
     // The shots: medium on the blade; pull back wide to show the crag; a close
     // look at its eyes; wide for the swing and the rents' run; medium for the end.
-    if (q < 0.24) kit.camera(1.05, 14, -8);
-    else if (q < 0.37) {
-      const out = smoothstep(0.24, 0.33, q);
-      kit.camera(lerp(1.05, 0.46, out), lerp(14, 90, out), lerp(-8, -6, out));
-    } else if (q < WS_SWING) kit.camera(1.7, 12, -6, -4);
-    else if (q < 0.62) kit.camera(0.46, 90, -6, lerp(-3, 0, smoothstep(WS_HIT, 0.6, q)));
+    // (The pull back runs on one curve with the pan; the cut in hides in a
+    // flash of resolve, the cut back out in the white frame of the release.)
+    if (q < WS_CLOSE) {
+      const out = smoothstep(0.21, 0.34, q);
+      kit.camera(push(q, 0.21, 0.34, 1.05, 0.44), lerp(12, 88, out));
+    } else if (q < WS_RELEASE) kit.camera(1.2, 2, 0, -4);
+    else if (q < 0.62) kit.camera(0.44, 88, 0, lerp(-3, 0, smoothstep(WS_HIT, 0.6, q)));
     else {
       const back = smoothstep(0.62, 0.76, q);
-      kit.camera(lerp(0.46, 1, back), lerp(90, 12, back), lerp(-6, -8, back));
+      kit.camera(push(q, 0.62, 0.76, 0.44, 0.95), lerp(88, 10, back));
     }
+    if (kit.once('cutClose', WS_CLOSE)) {
+      kit.cut();
+      kit.shout('ギンッ', -40, -44, -8, 'paper', 1, 600);
+    }
+    if (kit.once('cutWide', WS_RELEASE)) kit.cut();
+    kit.flash(0.8 * bell(q, WS_CLOSE, WS_CLOSE + 0.001, WS_CLOSE + 0.004, WS_CLOSE + 0.008));
     kit.shake(0.6 * bell(q, 0.3, 0.34, 0.42, WS_SWING));
 
     // Hands and blade.
@@ -1149,7 +1214,7 @@ const awakenedFangBlade: SuperpowerDef = {
     // The ground it stands on, running out to the crag.
     if (world > 0.01) kit.back('p04Ground', wx + 100, wy + 26, 0, 1, world);
     // The target, far off along the ground: whole, then a jagged glowing stump.
-    if (world > 0.01) kit.front(hit ? 'p04Stump' : 'p04Crag', wx + CRAG_X, wy + 26, 0, 1.25, world);
+    if (world > 0.01) kit.front(hit ? 'p04Stump' : 'p04Crag', wx + CRAG_X, wy + 26, 0, CRAG_SCALE, world);
 
     // The swing's trail.
     const smear = bell(q, WS_SWING, WS_SWING + 0.006, WS_RELEASE + 0.006, WS_RELEASE + 0.016);
@@ -1163,7 +1228,7 @@ const awakenedFangBlade: SuperpowerDef = {
         const run = rentRun(q, i + 1);
         const x0 = 54 + 5 * i;
         const len = (CRAG_X - 34 - x0) * run;
-        const y = 22 + 3 * i;
+        const y = 22 + 1.5 * i;
         kit.front('p04Furrow', wx + x0, wy + y, -1 + i, 1.4, furrows, len / 50);
         if (ember > 0.01) kit.front('p04Ember', wx + x0, wy + y, -1 + i, 1.3, furrows * ember * (0.8 + 0.2 * Math.sin(e / 50 + i)), len / 50);
       }
@@ -1207,31 +1272,53 @@ const awakenedFangBlade: SuperpowerDef = {
       kit.spawn({ kind: 'shockRing', life: 420, x: 60, y: 22, scale0: 0.4, scale1: 1.8 });
     }
 
-    // The crag bursts apart: a white frame on it, the blow, rock flung far.
-    const blast = bell(q, WS_HIT - 0.002, WS_HIT, WS_HIT + 0.01, WS_HIT + 0.05);
-    if (blast > 0.01) kit.front('haloGold', wx + CRAG_X - 6, wy - 10, 0, 1.2 + 0.8 * blast, blast);
+    // The crag bursts apart: a flash of light on it, the blow, slabs of it flung off, chips everywhere.
+    const blast = bell(q, WS_HIT - 0.002, WS_HIT, WS_HIT + 0.006, WS_HIT + 0.03);
+    if (blast > 0.01) kit.front('haloGold', wx + CRAG_X - 4, wy - 4, 0, 0.7 + 0.4 * blast, 0.85 * blast);
     if (kit.once('hit', WS_HIT)) {
       kit.jolt(9);
       kit.shout('ドゴォンッ', wx + CRAG_X - 50, wy - 96, 8, 'fxOrange', 2.6, 1_300);
-      kit.spawn({ kind: 'shockRing', life: 520, x: wx + CRAG_X - 6, y: wy - 16, scale0: 0.8, scale1: 3.4 });
+      // Big angular slabs off the top, tumbling, landing and lying on the ground.
+      for (let i = 0; i < 7; i++) {
+        const t = i / 6;
+        kit.spawn({
+          kind: i % 2 === 0 ? 'p04ShardA' : 'p04ShardB',
+          life: 2_600,
+          x: wx + CRAG_X - 22 + 44 * t,
+          y: wy - 6 - 20 * kit.random(),
+          vx: -90 + 200 * t + 30 * (kit.random() - 0.5),
+          vy: -170 - 150 * kit.random(),
+          gravity: 560,
+          floor: wy + 12,
+          bounce: 0.35,
+          spin: (260 + 260 * kit.random()) * kit.flip(),
+          scale0: 1.1 + 0.5 * kit.random(),
+          scale1: 1.1,
+        });
+      }
+      // Chips and grit.
       for (let i = 0; i < 12; i++) {
         kit.spawn({
-          kind: i % 2 === 0 ? 'rock' : 'pebble',
-          life: 3_400,
+          kind: i % 3 === 0 ? 'rock' : 'pebble',
+          life: 2_400,
           x: wx + CRAG_X - 20 + 40 * kit.random(),
-          y: wy - 20 - 40 * kit.random(),
-          vx: -40 + 220 * kit.random(),
-          vy: -140 - 180 * kit.random(),
+          y: wy - 10 - 30 * kit.random(),
+          vx: -120 + 260 * kit.random(),
+          vy: -120 - 200 * kit.random(),
           gravity: 520,
           floor: wy + 26,
           bounce: 0.42,
           spin: 500 * kit.flip(),
-          scale0: 2 + 1.6 * kit.random(),
-          scale1: 1.8,
+          scale0: 1 + kit.random(),
+          scale1: 0.9,
         });
       }
-      for (let i = 0; i < 5; i++) {
-        kit.spawn({ kind: 'smokePuff', life: 1_600, x: wx + CRAG_X - 30 + 15 * i, y: wy - 4 - 10 * (i % 2), vx: -40 + 20 * i, vy: -30, drag: 1.5, scale0: 1.6, scale1: 3.4 });
+      // Dust rolling out low along the ground on either side, not a cloud over the break.
+      for (let side = -1; side <= 1; side += 2) {
+        kit.spawn({ kind: 'dust', life: 1_000, x: wx + CRAG_X + side * 30, y: wy + 20, vx: side * 70, vy: -8, drag: 1.8, scale0: 1.6, scale1: 3.4 });
+      }
+      for (let i = 0; i < 6; i++) {
+        kit.spawn({ kind: 'spark', life: 500, x: wx + CRAG_X - 4, y: wy - 8, vx: 160 * Math.cos(-0.3 - 0.5 * i), vy: 160 * Math.sin(-0.3 - 0.5 * i), drag: 3, scale0: 1.2, scale1: 0.3, spin: 200 });
       }
     }
     if (kit.once('heavy', 0.54)) kit.sweat();
@@ -1330,13 +1417,16 @@ const commandWordSlam: SuperpowerDef = {
     // cut wider for the slam so the dent and the dust ring read; close on the
     // heap; wider again for the two more slams; close on the twitching; medium
     // as it peels itself up.
-    if (q < SC_FLARE) kit.camera(1.1, 0, -6);
-    else if (q < SC_YANK) kit.camera(lerp(1.35, 1.75, smoothstep(SC_FLARE, SC_STILL, q)), 0, -2);
-    else if (q < 0.31) kit.camera(0.65, 0, -16);
-    else if (q < 0.41) kit.camera(1.4, 0, 14);
-    else if (q < 0.565) kit.camera(0.72, 0, -10);
-    else if (q < SC_UP) kit.camera(1.45, 4, 14, -3);
-    else kit.camera(1.05, 0, -6);
+    // (One slow push in for the dread; the cut wide hides in the held white
+    // impact frame; slow pushes after that.)
+    if (q < SC_HIT) kit.camera(push(q, SC_FLARE - 0.01, SC_STILL, 1.05, 1.45));
+    else if (q < 0.56) kit.camera(0.72);
+    else if (q < 0.7) kit.camera(push(q, 0.56, 0.63, 0.72, 1.15), 4 * smoothstep(0.56, 0.63, q), 0, -3 * smoothstep(0.56, 0.63, q));
+    else {
+      const up = smoothstep(0.7, 0.78, q);
+      kit.camera(push(q, 0.7, 0.78, 1.15, 1), lerp(4, 0, up), 0, -3 * (1 - up));
+    }
+    if (kit.once('cutWide', SC_HIT)) kit.cut();
 
     // Hands: on its hips; flung up in fright; splayed flat; pushing up; dusting off.
     const hitStill = q >= SC_HIT && q < SC_FREE;

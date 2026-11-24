@@ -119,25 +119,25 @@ const chargedPalmBeam: SuperpowerDef = {
     const by = kit.body.y;
     const flick = Math.floor(e / 50) % 2 === 0;
 
-    // The shots: pushing in on the charge; a cut to the eyes; a cut wide for the beam; a medium shot to finish.
-    const wideShot = q >= cb(FIRE_MS) && q < cb(6_650);
-    const after = smoothstep(cb(6_650), cb(7_100), q);
+    // The shots: pushing in slowly on the charge; closer on the eyes for the
+    // held breath; a hard cut wide on the release flash for the beam; a slow
+    // push back in to a medium shot to finish.
+    const after = smoothstep(cb(6_600), cb(7_700), q);
     if (q < cb(STARE_MS)) {
       const push = smoothstep(cb(300), cb(STARE_MS), q);
-      kit.camera(lerp(1.12, 1.5, push), lerp(-6, -16, push), lerp(-4, 2, push));
+      kit.camera(lerp(1.1, 1.32, push), lerp(-6, -14, push));
     } else if (q < cb(FIRE_MS)) {
-      kit.camera(1.95, -8, -2, -4);
-    } else if (wideShot) {
-      kit.camera(0.54, 74, -8);
+      kit.camera(1.48, -10, 0, -4);
     } else {
-      kit.camera(lerp(0.54, 1, after), lerp(74, 10, after), lerp(-8, -4, after));
+      kit.camera(Math.exp(lerp(Math.log(0.45), Math.log(0.95), after)), lerp(70, 8, after));
     }
+    if (kit.once('fireCut', cb(FIRE_MS))) kit.cut();
     kit.shake(0.6 * grow * charge * (1 - stare) + (0.8 + 1.4 * surge) * fire);
 
     // The world, for the wide shot: a ground line, the rock, its light.
     const world = smoothstep(cb(FIRE_MS - 20), cb(FIRE_MS), q) * (1 - smoothstep(cb(7_000), cb(7_600), q));
     if (world > 0.01) {
-      kit.back('veilDark', 74 - bx, -8 - by, 0, 5, 0.35 * fire);
+      kit.back('veilDark', 70 - bx, -30 - by, 0, 2.6, 0.3 * fire);
       kit.back('p01Ground', -bx, GROUND - by, 0, 1, world);
       kit.back('p01Cracks', -bx, GROUND - by, 0, 1, world);
     }
@@ -265,16 +265,16 @@ const chargedPalmBeam: SuperpowerDef = {
       }
     }
     // Smoke off the place the rock stood, and off the palms.
-    if (broken && q < cb(7_300) && kit.every(140)) {
-      kit.spawn({ kind: 'smokePuff', life: 1_300, x: ROCK_X - bx - 12 + 24 * kit.random(), y: GROUND - 6 - by, vx: 6, vy: -28, wobble: 3, wobbleRate: 2, scale0: 1.4, scale1: 2.8 });
+    if (broken && q < cb(6_900) && kit.every(140)) {
+      kit.spawn({ kind: 'smokePuff', life: 1_200, x: ROCK_X - bx - 12 + 24 * kit.random(), y: GROUND - 6 - by, vx: 6, vy: -28, wobble: 3, wobbleRate: 2, scale0: 1.4, scale1: 2.8 });
     }
-    if (q > cb(6_500) && q < cb(7_700) && kit.every(130)) {
-      kit.spawn({ kind: 'puff', life: 900, x: hx + 3 - 4 * kit.random(), y: hy - 6, vx: 4 * kit.flip(), vy: -16, scale0: 0.8, scale1: 1.6 });
+    if (q > cb(6_500) && q < cb(7_350) && kit.every(130)) {
+      kit.spawn({ kind: 'puff', life: 800, x: hx + 3 - 4 * kit.random(), y: hy - 6, vx: 4 * kit.flip(), vy: -16, scale0: 0.8, scale1: 1.6 });
     }
-    if (kit.once('blow', cb(7_550))) kit.spawn({ kind: 'puff', life: 600, x: 6, y: 12, vx: 26, vy: -2, scale0: 0.5, scale1: 1 });
-    if (kit.once('blow2', cb(7_950))) kit.spawn({ kind: 'puff', life: 600, x: 6, y: 12, vx: 26, vy: -2, scale0: 0.5, scale1: 1 });
+    if (kit.once('blow', cb(7_400))) kit.spawn({ kind: 'puff', life: 500, x: 6, y: 12, vx: 26, vy: -2, scale0: 0.5, scale1: 1 });
+    if (kit.once('blow2', cb(7_780))) kit.spawn({ kind: 'puff', life: 420, x: 6, y: 12, vx: 26, vy: -2, scale0: 0.5, scale1: 1 });
 
-    const blowing = Math.max(bell(q, cb(7_450), cb(7_520), cb(7_640), cb(7_700)), bell(q, cb(7_850), cb(7_920), cb(8_040), cb(8_100)));
+    const blowing = Math.max(bell(q, cb(7_300), cb(7_370), cb(7_490), cb(7_550)), bell(q, cb(7_680), cb(7_750), cb(7_870), cb(7_930)));
     return {
       mouth:
         fire > 0.05
@@ -333,7 +333,7 @@ function gsBeats(q: number): void {
   // The shock arrives and shoves it back; it rocks and settles.
   GS.shove = q >= gs(SHOCK_MS) ? springAt(((q - gs(SHOCK_MS)) * GS_MS) / 1_000, 1.5, 4) : 0;
   GS.spent = smoothstep(gs(7_650), gs(8_150), q);
-  GS.sit = smoothstep(gs(8_250), gs(8_340), q);
+  GS.sit = smoothstep(gs(8_100), gs(8_190), q);
   let throb = 0;
   for (const t0 of GS_THROBS) throb = Math.max(throb, bell(q, gs(t0), gs(t0 + 60), gs(t0 + 140), gs(t0 + 420)));
   GS.throb = throb;
@@ -412,10 +412,10 @@ const gatheredEnergySphere: SuperpowerDef = {
     p.y += (2 + 0.7 * Math.sin(e / 130)) * spent * (1 - sit) * k;
     p.pear += 0.14 * spent * k;
     // It sits down with a bump.
-    const bump = q > gs(8_300) ? springAt(((q - gs(8_300)) * GS_MS) / 1_000, 2.6, 6) : 0;
+    const bump = q > gs(8_150) ? springAt(((q - gs(8_150)) * GS_MS) / 1_000, 2.6, 6) : 0;
     p.y += (3.5 + 2 * bump) * sit * k;
     p.stretch -= (0.1 + 0.08 * bump) * sit * k;
-    blend(p, happy, 0.7 * smoothstep(gs(8_500), gs(8_700), q) * k);
+    blend(p, happy, 0.7 * smoothstep(gs(8_400), gs(8_650), q) * k);
   },
   stage(kit) {
     const { q, e } = kit;
@@ -425,25 +425,25 @@ const gatheredEnergySphere: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
 
-    // The shots: close on the cry; a cut to a wide shot looking up; a pan
-    // after the sphere to the horizon; a medium shot for the aftermath.
+    // The shots: close on the cry; a long, slow pull back and up to the sky
+    // (over a second, so it reads as a reveal and not a lurch); a pan after
+    // the sphere to the horizon; a medium shot for the aftermath.
     const pan = smoothstep(gs(THROW_MS), gs(6_500), q);
     const settle = smoothstep(gs(7_750), gs(8_400), q);
-    let camX = 0;
-    let camY = -18;
-    let zoom = 1.2 + 0.06 * raise;
-    if (q >= gs(WIDE_MS)) {
-      zoom = lerp(lerp(0.46 - 0.035 * grow, 0.41, pan), 0.55, settle);
-      camX = lerp(lerp(58, 100, pan), 78, settle);
-      camY = lerp(lerp(-96 - 12 * grow, -64, pan), -26, settle);
-    }
-    kit.camera(zoom, camX, camY);
+    const reveal = smoothstep(gs(WIDE_MS - 150), gs(WIDE_MS + 1_050), q);
+    const camX = lerp(lerp(lerp(0, 58, reveal), 100, pan), 78, settle);
+    const camY = lerp(lerp(lerp(-18, -96, reveal), -64, pan), -26, settle);
+    const wideZoom = lerp(lerp(0.46 - 0.035 * grow, 0.41, pan), 0.55, settle);
+    // Last, a gentle push back in on the tired little figure as the far glow dies.
+    const home = smoothstep(gs(8_350), gs(9_000), q);
+    const zoom = Math.exp(lerp(lerp(Math.log(1.2 + 0.06 * raise), Math.log(wideZoom), reveal), Math.log(0.9), home));
+    kit.camera(zoom, lerp(camX, 0, home));
     kit.shake(q < gs(THROW_MS) ? 0.5 * grow + 1.6 * strain + 1.2 * GS.throb : 0);
 
     // The world: a ground line to the horizon, the crag on it, and the sky darkening.
     const world = smoothstep(gs(WIDE_MS - 100), gs(WIDE_MS), q) * (1 - smoothstep(gs(8_500), gs(8_950), q));
     const dim = smoothstep(gs(WIDE_MS), gs(3_400), q) * (1 - smoothstep(gs(7_800), gs(8_900), q));
-    if (dim > 0.01) kit.back('veilDark', camX - bx, camY - by, 0, 5, 0.6 * dim);
+    if (dim > 0.01) kit.back('veilDark', camX - bx, -90 - by, 0, 3, 0.45 * dim);
     if (world > 0.01) kit.back('p01Ground', -bx, GROUND - by, 0, 1, world);
     const landed = q >= gs(LAND_MS);
     if (!landed && world > 0.01) kit.back('p01Crag', CRAG_X - bx, GROUND - by, 0, 0.9, world);
@@ -482,8 +482,8 @@ const gatheredEnergySphere: SuperpowerDef = {
     }
 
     // The sphere: overhead, then flung; its wake through the sky; its light on the ground and on the body.
-    if (!landed && q > gs(1_250)) {
-      const appear = smoothstep(gs(1_250), gs(1_500), q);
+    if (!landed && q > gs(1_400)) {
+      const appear = smoothstep(gs(1_400), gs(1_750), q);
       if (fly > 0.01) {
         kit.back('p01Trail', ORB.x - bx, ORB.y - by, ORB.angle, ORB.s, 0.8 * smoothstep(0, 0.12, fly), 0.4 + 0.8 * fly);
       }
@@ -507,11 +507,11 @@ const gatheredEnergySphere: SuperpowerDef = {
       const sw = echo === 0 ? swing : clamp(swing - 0.28 * echo, 0, 1);
       if (echo > 0 && (swing <= 0.02 || swing >= 0.98)) continue;
       for (let side = -1; side <= 1; side += 2) {
-        let x = lerp(27 * side, 15 * side, raise);
-        let y = lerp(12, -49, raise);
-        let rot = lerp(side * 40, side * 8, raise);
-        x = lerp(x, side < 0 ? -27 : 1, wind);
-        y = lerp(y, side < 0 ? -46 : -56, wind);
+        let x = lerp(27 * side, 22 * side, raise);
+        let y = lerp(12, -29, raise);
+        let rot = lerp(side * 40, side * 14, raise);
+        x = lerp(x, side < 0 ? -26 : -4, wind);
+        y = lerp(y, side < 0 ? -30 : -36, wind);
         rot = lerp(rot, -32, wind);
         x = lerp(x, side < 0 ? 20 : 31, sw);
         y = lerp(y, side < 0 ? -6 : 3, sw) - 10 * Math.sin(Math.PI * sw);
@@ -525,7 +525,7 @@ const gatheredEnergySphere: SuperpowerDef = {
     }
 
     // The cry to everyone, the heave, the impact, the sigh.
-    if (kit.once('cry', gs(320))) kit.shout('みんな…!', 40, -16, 8, 'fxCyan', 1.25, 1_300);
+    if (kit.once('cry', gs(320))) kit.shout('みんな…!', 50, -50, 8, 'fxCyan', 1.25, 1_300);
     if (kit.once('heave', gs(THROW_MS))) {
       kit.shout('はあっ!', 34, -54, -8, 'fxCyan', 2.2, 1_000);
       kit.jolt(2);
@@ -563,7 +563,7 @@ const gatheredEnergySphere: SuperpowerDef = {
         const side = i % 2 === 0 ? 1 : -1;
         kit.spawn({
           kind: 'pebble',
-          life: 2_400,
+          life: 1_550,
           x: CRAG_X - bx + side * 20 * kit.random(),
           y: GROUND - 14 - by,
           vx: side * (50 + 190 * kit.random()),
@@ -596,19 +596,19 @@ const gatheredEnergySphere: SuperpowerDef = {
     }
 
     // Spent: smoke rising off the far crater, sweat, and a sigh as it sits.
-    if (q > gs(7_700) && q < gs(8_600) && kit.every(160)) {
-      kit.spawn({ kind: 'smokePuff', life: 1_400, x: CRAG_X - 20 + 40 * kit.random() - bx, y: GROUND - 8 - by, vx: 4, vy: -30, wobble: 4, wobbleRate: 2, scale0: 1.6, scale1: 3.2 });
+    if (q > gs(7_700) && q < gs(8_000) && kit.every(160)) {
+      kit.spawn({ kind: 'smokePuff', life: 700, x: CRAG_X - 20 + 40 * kit.random() - bx, y: GROUND - 8 - by, vx: 4, vy: -30, wobble: 4, wobbleRate: 2, scale0: 1.6, scale1: 3.2 });
     }
     if (kit.once('sweat', gs(7_900))) kit.sweat();
-    if (kit.once('sweat2', gs(8_550))) kit.sweat();
-    if (kit.once('sigh', gs(8_360))) {
-      kit.shout('ふぅ…', 30, -30, 6, 'fxGrey', 1.2, 1_000);
-      kit.spawn({ kind: 'puff', life: 700, x: 6, y: 14, vx: 22, vy: -4, scale0: 0.6, scale1: 1.2 });
+    if (kit.once('sweat2', gs(8_350))) kit.sweat();
+    if (kit.once('sigh', gs(8_210))) {
+      kit.shout('ふぅ…', 30, -30, 6, 'fxGrey', 1.2, 500);
+      kit.spawn({ kind: 'puff', life: 480, x: 6, y: 14, vx: 22, vy: -4, scale0: 0.6, scale1: 1.2 });
     }
 
     const cry = bell(q, gs(300), gs(400), gs(900), gs(1_100));
     const yell = bell(q, gs(THROW_MS - 40), gs(THROW_MS), gs(THROW_MS + 500), gs(6_300));
-    const sigh = bell(q, gs(8_330), gs(8_380), gs(8_560), gs(8_660));
+    const sigh = bell(q, gs(8_180), gs(8_230), gs(8_410), gs(8_510));
     return {
       mouth:
         sigh > 0.05
@@ -617,7 +617,7 @@ const gatheredEnergySphere: SuperpowerDef = {
             ? [0.95 * yell, 0.1]
             : cry > 0.05
               ? [0.7 * cry, 0.1]
-              : q > gs(8_660)
+              : q > gs(8_510)
                 ? [0.03, 0.6]
                 : spent > 0.2
                   ? [0.22 + 0.14 * Math.sin(e / 130), 0]
@@ -667,6 +667,9 @@ const danceProud = (q: number): number => smoothstep(0.71, 0.79, q);
 
 /** Scratch for the limb placed last: the dancer on the right, in body units relative to its centre. */
 const LIMB = { x: 0, y: 0, rot: 0 };
+/** How far the partner has appeared (it fades and grows in once the two are apart), for its limbs too. */
+const PARTNER = { alpha: 1, grow: 1 };
+const partnerIn = (q: number): number => smoothstep(0.05, 0.066, q);
 
 /**
  * Where a limb of the right-hand dancer goes, given in its own frame (+x is
@@ -685,7 +688,13 @@ function limb(ox: number, oy: number, rot: number, size: number, lean: number): 
 /** Draw a limb on the right-hand dancer and its exact mirror image on the partner. */
 function mirrored(kit: SuperKit, kind: SpriteKind, scale: number, size: number): void {
   kit.front(kind, LIMB.x, LIMB.y, LIMB.rot, scale * size);
-  kit.front(kind, -2 * kit.body.x - LIMB.x, LIMB.y, -LIMB.rot, scale * size, 1, -1);
+  if (PARTNER.alpha > 0.01) {
+    // The partner's limb, scaled about the partner's own feet while it grows in.
+    const g = PARTNER.grow;
+    const px = -2 * kit.body.x - LIMB.x * g;
+    const py = 26 - (26 - LIMB.y) * g;
+    kit.front(kind, px, py, -LIMB.rot, scale * size * g, PARTNER.alpha, -1);
+  }
 }
 
 /**
@@ -736,7 +745,6 @@ const mirrorStepMerge: SuperpowerDef = {
   },
   stage(kit) {
     const { q, e } = kit;
-    const take = danceTake(q);
     const swing = danceSwing(q);
     const sion = danceSion(q);
     const lean = danceLean(q);
@@ -748,26 +756,38 @@ const mirrorStepMerge: SuperpowerDef = {
     // The shots: wide and side-on for the steps; pushing in on the fingertips
     // for the last beat and the held breath; a cut back for the flash; a slow
     // push-in on the one that is left.
-    if (q < 0.61) {
-      const push = smoothstep(0.5, 0.58, q);
-      kit.camera(lerp(0.9, 1.4, push), 0, lerp(-6, -2, push));
+    // The dancers are small, so the steps are framed close enough to fill the picture.
+    if (q < 0.615) {
+      const closer = smoothstep(0.1, 0.34, q);
+      const push = smoothstep(0.48, 0.58, q);
+      kit.camera(Math.exp(lerp(lerp(Math.log(0.86), Math.log(1.18), closer), Math.log(1.36), push)), 0);
     } else {
-      kit.camera(lerp(1, 1.14, smoothstep(0.72, 0.95, q)), 0, -6);
+      kit.camera(lerp(1.02, 1.14, smoothstep(0.72, 0.95, q)), 0);
     }
-    if (kit.once('flashJolt', 0.615)) kit.jolt(5);
+    // The flash hides a cut back to a medium shot.
+    if (kit.once('flashJolt', 0.615)) {
+      kit.jolt(5);
+      kit.cut();
+    }
     kit.grow(lerp(DANCE_SIZE, FUSED_SIZE, one));
     const size = lerp(1, lerp(DANCE_SIZE, FUSED_SIZE, one), presence);
     const tilt = kit.body.rot;
 
     if (one < 1) {
       const there = 1 - one;
-      // The partner: its exact mirror image, as far left of the middle as it is right.
-      kit.front('fuseTwin', -2 * kit.body.x, 26 * (1 - size), -tilt, size, there * take, -1);
+      // The partner: its exact mirror image, as far left of the middle as it is
+      // right. It pops up in a puff once the two are apart, growing from its feet
+      // as it fades in, so it never sits as a dark copy over the body.
+      const appear = partnerIn(q);
+      PARTNER.alpha = appear * there;
+      PARTNER.grow = lerp(0.55, 1, appear) + 0.08 * Math.sin(Math.PI * appear);
+      const ps = size * PARTNER.grow;
+      if (PARTNER.alpha > 0.01) kit.front('fuseTwin', -2 * kit.body.x, 26 * (1 - ps), -tilt, ps, PARTNER.alpha, -1);
       // It whitens in the flash just as the body itself does.
       if (flare > 0.01) kit.front('fuseWhite', -2 * kit.body.x, 26 * (1 - size), 0, size, flare * there);
-      if (kit.once('partner', 0.03)) {
+      if (kit.once('partner', 0.05)) {
         for (let i = 0; i < 4; i++) {
-          kit.spawn({ kind: 'puff', life: 600, x: -DANCE_FAR - kit.body.x + 14 * (kit.random() - 0.5), y: 18 - 20 * kit.random(), vx: 22 * (kit.random() - 0.5), vy: -12, scale0: 1, scale1: 2 });
+          kit.spawn({ kind: 'puff', life: 600, x: -2 * kit.body.x + 14 * (kit.random() - 0.5), y: 18 - 20 * kit.random(), vx: 22 * (kit.random() - 0.5), vy: -12, scale0: 1, scale1: 2 });
         }
       }
 
@@ -781,7 +801,10 @@ const mirrorStepMerge: SuperpowerDef = {
       const knee = sion * (1 - lean);
       limb(-10 - 3 * hopIn + 4 * lean, 27 - 6 * hopIn, 0, size, tilt);
       mirrored(kit, 'foot', 1.3, size);
-      limb(lerp(lerp(11, 24, knee), 34, lean) + 2 * hopOut, lerp(lerp(27, 4, knee), 19, lean) - 6 * hopOut, -55 * knee + 20 * lean, size, tilt);
+      limb(lerp(lerp(11, 24, knee), 24, lean) + 2 * hopOut, lerp(lerp(27, 4, knee), 19, lean) - 6 * hopOut, -55 * knee + 20 * lean, size, tilt);
+      // Leaning in, the outer leg is stretched out to the side with its foot planted on the ground.
+      LIMB.y = lerp(LIMB.y, GROUND - kit.body.y - 1.4, lean);
+      LIMB.rot = lerp(LIMB.rot, 8, lean);
       mirrored(kit, 'foot', 1.3, size);
 
       // Arms: out to the side, pointing away; swung up over the head in an
@@ -839,14 +862,17 @@ const mirrorStepMerge: SuperpowerDef = {
 
     // One, standing proud: hands on its hips, feet planted, a blaze of light behind.
     if (proud > 0.01) {
-      kit.back('haloGold', 0, -4, 0, 1.3, 0.6 * proud * (1 - smoothstep(0.93, 1, q)));
-      kit.back('sunburst', 0, -6, e / 40, 1.3, 0.22 * proud * (1 - smoothstep(0.93, 1, q)));
+      const blaze = proud * (1 - smoothstep(0.88, 0.95, q));
+      if (blaze > 0.01) {
+        kit.back('haloGold', 0, -4, 0, 1.3, 0.6 * blaze);
+        kit.back('p01Rays', 0, -6, e / 40, 1.2, 0.5 * blaze);
+      }
       kit.front('hand', -27 * size, 26 * (1 - size) + 8 * size, 0, size, proud);
       kit.front('hand', 27 * size, 26 * (1 - size) + 8 * size, 0, size, proud);
       kit.front('foot', -14 * size, 26 + 0.5, 0, size, proud);
       kit.front('foot', 14 * size, 26 + 0.5, 0, size, proud);
-      if (proud > 0.5 && q < 0.94 && kit.every(260)) {
-        kit.spawn({ kind: 'glint', life: 500, x: -34 + 68 * kit.random(), y: -40 + 50 * kit.random(), scale0: 0.6, scale1: 1.3, spin: 90 });
+      if (proud > 0.5 && q < 0.9 && kit.every(260)) {
+        kit.spawn({ kind: 'glint', life: 450, x: -34 + 68 * kit.random(), y: -40 + 50 * kit.random(), scale0: 0.6, scale1: 1.3, spin: 90 });
       }
     }
 
@@ -862,7 +888,7 @@ const mirrorStepMerge: SuperpowerDef = {
 // ═════════════════════════════════════════════════════════════════════════
 
 /** Where it is, and when: home, far left, far right, home again. */
-const BLINK_X = [0, 128, -62, 0] as const;
+const BLINK_X = [0, 104, -56, 0] as const;
 const BLINK_IN = [0, 0.28, 0.46, 0.64] as const;
 const BLINK_OUT = [0.24, 0.42, 0.6, 2] as const;
 const BLINK_ZIP = ['zip0', 'zip1', 'zip2', 'zip3'] as const;
@@ -915,14 +941,18 @@ const twoFingerTeleport: SuperpowerDef = {
     const hand = blinkHand(q);
     const flick = Math.floor(e / 40) % 2 === 0;
 
-    // The shots: close on the fingers and the shut eyes; a cut wide the moment it
-    // goes, to see where it turns up; close again once it is home.
-    if (q < BLINK_OUT[0] + 0.004) kit.camera(lerp(1.05, 1.42, smoothstep(0.03, 0.2, q)), 2, -12);
-    else if (q < (BLINK_IN[3] ?? 1) + 0.03) {
-      kit.camera(0.47, 28, -14);
-      kit.back('p01Ground', -kit.body.x, GROUND - kit.body.y, 0, 1, 1);
-    }
-    else kit.camera(1.12, 0, -6);
+    // The shots: close on the fingers and the shut eyes; a hard cut, on the
+    // flicker as it vanishes, to one locked wide frame that holds every place
+    // it turns up; a hard cut back close on the flash as it reappears at home.
+    const goneAt = BLINK_OUT[0] + BLINK_T * 0.5;
+    const homeAt = BLINK_IN[3] - BLINK_T;
+    if (q < goneAt) kit.camera(lerp(1.05, 1.36, smoothstep(0.03, 0.2, q)), 2);
+    else if (q < homeAt) {
+      kit.camera(0.48, 24);
+      kit.back('p01Ground', 24 - kit.body.x, GROUND - kit.body.y, 0, 0.6, 1);
+    } else kit.camera(1.12, 0);
+    if (kit.once('cutWide', goneAt)) kit.cut();
+    if (kit.once('cutHome', homeAt)) kit.cut();
 
     // The real body is only there at home; a flicker of it first.
     const flutter = q > 0.19 && q < BLINK_OUT[0] && Math.floor(e / 35) % 2 === 0 ? 0 : 1;
@@ -997,7 +1027,7 @@ const DIGITS: readonly SpriteKind[] = [
   'meterDigit9',
 ];
 /** Where the close-up of the readout hangs, and its numerals. */
-const PANEL_X = 44;
+const PANEL_X = 38;
 const PANEL_Y = -38;
 const DIGIT_STEP = 7.4;
 const DIGIT_SIZE = 1.75;
@@ -1005,6 +1035,9 @@ const DIGIT_SIZE = 1.75;
 const METER_MAX = 99_999;
 
 const meterOn = (q: number): number => smoothstep(0.02, 0.07, q);
+/** The cut to the far figure, and the cut back to the lens. */
+const FAR_IN = 0.3;
+const FAR_OUT = 0.4;
 const meterBurst = (q: number): number => smoothstep(0.68, 0.684, q);
 const meterRead = (q: number): number => smoothstep(0.13, 0.64, q);
 const meterSmug = (q: number): number => bell(q, 0.05, 0.1, 0.3, 0.38);
@@ -1077,22 +1110,30 @@ const powerLevelReadout: SuperpowerDef = {
     // The shots: medium as it switches on; close on the lens as the numbers start;
     // a cut wide to the light rising far off across the ground; close again as
     // the readout runs away; a jolt and a medium shot for the burst and the daze.
-    if (q < 0.12) kit.camera(1.05, 4, -6);
-    else if (q < 0.3) kit.camera(lerp(1.3, 1.4, smoothstep(0.12, 0.3, q)), 31, -18);
-    else if (q < 0.4) kit.camera(0.5, -62, -30);
-    else if (q < 0.682) kit.camera(lerp(1.4, 1.55, smoothstep(0.4, 0.68, q)), 31, -18, 4 * meterAlarm(q));
-    else kit.camera(1.1, 6, -6);
+    // The two cuts to and from the far figure are full changes of scene, each on a flare of its light.
+    // The close-ups are framed so the whole body and the readout beside it stay in the picture.
+    if (q < 0.12) kit.camera(1.05, 4);
+    else if (q < FAR_IN) kit.camera(lerp(1.12, 1.18, smoothstep(0.12, FAR_IN, q)), 18);
+    else if (q < FAR_OUT) kit.camera(0.55, -62);
+    else if (q < 0.682) kit.camera(lerp(1.16, 1.24, smoothstep(FAR_OUT, 0.68, q)), 18, 0, 4 * meterAlarm(q));
+    else kit.camera(1.1, 6);
+    if (kit.once('cutFar', FAR_IN)) {
+      kit.cut();
+      kit.spawn({ kind: 'glint', life: 260, x: -140 - kit.body.x, y: GROUND - 40 - kit.body.y, scale0: 4, scale1: 1 });
+    }
+    if (kit.once('cutBack', FAR_OUT)) kit.cut();
     kit.shake(1.2 * overload);
     if (kit.once('burstJolt', 0.682)) kit.jolt(4);
 
     // Far off across the ground, the power it is reading: a small figure in a pillar of light that rises with the number.
-    const far = smoothstep(0.29, 0.3, q) * (1 - smoothstep(0.7, 0.8, q));
-    if (far > 0.01) {
-      const rise = 0.5 + 0.9 * read;
-      kit.back('veilDark', -62 - kit.body.x, -30 - kit.body.y, 0, 4, 0.4 * far * (q < 0.4 ? 1 : 0));
-      if (q < 0.4) kit.back('p01Ground', -kit.body.x, GROUND - kit.body.y, 0, 1, far);
-      kit.back('p01Pillar', -140 - kit.body.x, GROUND - kit.body.y, 0, rise * (1 + 0.03 * Math.sin(e / 40)), far);
-      kit.back('p01Rival', -140 - kit.body.x, GROUND - 10 - kit.body.y, 0, 1, far);
+    // Drawn only in the wide shot, between the two cuts, so it never sits over the close-ups.
+    if (q >= FAR_IN && q < FAR_OUT) {
+      // Short enough to stay inside the wide frame: it rises as the number climbs.
+      const rise = 0.42 + 0.4 * read;
+      kit.back('veilDark', -62 - kit.body.x, -40 - kit.body.y, 0, 2.4, 0.35);
+      kit.back('p01Ground', -62 - kit.body.x, GROUND - kit.body.y, 0, 0.7, 1);
+      kit.back('p01Pillar', -140 - kit.body.x, GROUND - kit.body.y, 0, rise * (1 + 0.03 * Math.sin(e / 40)), 1);
+      kit.back('p01Rival', -140 - kit.body.x, GROUND - 10 - kit.body.y, 0, 1, 1);
     }
 
     // A tap on the side of the housing switches it on.
@@ -1155,12 +1196,15 @@ const powerLevelReadout: SuperpowerDef = {
 
     // After: soot round the eye, a wisp of smoke, a small cough.
     if (dazed > 0.01) {
-      kit.front('meterSoot', cx, cy + 2.5, tilt, 1, dazed);
-      if (q < 0.95 && kit.every(240)) {
-        kit.spawn({ kind: 'puff', life: 1_000, x: cx + 20, y: cy - 16, vx: 3, vy: -14, wobble: 3, wobbleRate: 2, scale0: 0.6, scale1: 1.3 });
+      kit.front('meterSoot', cx, cy + 2.5, tilt, 1, dazed * (1 - smoothstep(0.92, 0.955, q)));
+      if (q < 0.84 && kit.every(240)) {
+        kit.spawn({ kind: 'puff', life: 900, x: cx + 20, y: cy - 16, vx: 3, vy: -14, wobble: 3, wobbleRate: 2, scale0: 0.6, scale1: 1.3 });
       }
     }
     if (kit.once('cough', 0.9)) kit.spawn({ kind: 'puff', life: 500, x: 4, y: 12, vx: 10, vy: -6, scale0: 0.5, scale1: 0.9 });
+    // A hand wipes the soot off.
+    const wipe = bell(q, 0.905, 0.92, 0.945, 0.96);
+    if (wipe > 0.01) kit.front('hand', cx + 12 + 7 * Math.sin(e / 45), cy + 3, 0, 1, wipe);
 
     const smug = meterSmug(q);
     const alarm = meterAlarm(q);

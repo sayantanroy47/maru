@@ -151,8 +151,8 @@ function hillSwords(x0: number, x1: number, count: number, top: number, sizeMin:
   }
   return d;
 }
-const FAR_HILL = 'M-230 27C-190 8 -150 -6 -90 -2C-40 -8 10 -14 60 -4C110 -10 150 -14 190 4C210 14 220 22 230 27Z';
-const NEAR_HILL = 'M-220 27C-180 18 -140 12 -80 18C-40 14 0 16 40 14C100 20 160 12 220 27Z';
+const FAR_HILL = 'M-160 26C-130 12 -100 0 -60 2C-26 -4 8 -8 40 -1C76 -6 104 -6 130 8C144 16 152 22 160 26Z';
+const NEAR_HILL = 'M-150 26C-120 20 -96 15 -54 19C-26 16 0 17 28 15C70 20 110 16 150 26Z';
 
 /** A coat's two long tails flaring out behind it, in body coordinates. Two drawings to flutter between. */
 const MANTLE_A = 'M-20 -6C-28 4 -36 18 -46 30L-36 28L-30 34C-24 22 -18 12 -10 6ZM20 -6C28 4 34 16 40 28L32 26L26 32C22 20 16 12 10 6Z';
@@ -187,6 +187,8 @@ function sunburstRays(count: number, from: number, to: number, seed: number): st
   let d = '';
   for (let i = 0; i < count; i++) {
     const a = (i / count) * Math.PI * 2 + (noise(i, seed) - 0.5) * 0.12;
+    // Only the rays that run above the ground line (which is 26 below the middle).
+    if (Math.sin(a) * to > 22) continue;
     const half = 0.03 + 0.05 * noise(i, seed + 2);
     const start = from + 10 * noise(i, seed + 6);
     d +=
@@ -197,18 +199,26 @@ function sunburstRays(count: number, from: number, to: number, seed: number): st
   return d;
 }
 
-/** The band, in body coordinates: it wraps the lower body like a sash. */
-const BAND = 'M-23.1 12Q0 19 23.1 12L16.6 20Q0 27 -16.6 20Z';
-const BAND_EDGES = 'M-23.1 12Q0 19 23.1 12M16.6 20Q0 27 -16.6 20';
+/**
+ * The band, in body coordinates: it wraps the body round its waist, high at the sides and curving
+ * down across the front as a band round a ball does, passing just under the mouth.
+ */
+const BAND = 'M-25.9 2Q0 26 25.9 2L23.8 11Q0 34 -23.8 11Z';
+const BAND_EDGES = 'M-25.9 2Q0 26 25.9 2M23.8 11Q0 34 -23.8 11';
 /** Its mark: an almond eye with a jagged brow over it. */
-const MARK_EYE = 'M-5.4 19.4Q0 15.2 5.4 19.4Q0 23.4 -5.4 19.4Z';
-const MARK_BROW = 'M-6.4 16.4L-3.2 14.6L0 15.8L3.2 14.6L6.4 16.4L3.2 15.8L0 17L-3.2 15.8Z';
-/** Two short spikes standing up off the band at its shoulders, like epaulettes. */
-const BAND_SPIKES = 'M-22 12L-27 4L-19 10ZM22 12L27 4L19 10Z';
+const MARK_EYE = 'M-4.4 19Q0 15.8 4.4 19Q0 22 -4.4 19Z';
+const MARK_BROW = 'M-5.2 16.6L-2.6 15.2L0 16.2L2.6 15.2L5.2 16.6L2.6 16.2L0 17.2L-2.6 16.2Z';
+/** Two short spikes standing up off the band at its sides, like epaulettes. */
+const BAND_SPIKES = 'M-25 3L-30.6 -5L-22 1ZM25 3L30.6 -5L22 1Z';
 
-/** One blade of a giant pair of shears, long and red: a ring for the fingers behind the origin, the blade running right. */
-const SHEAR = 'M3 -4L52 -1.6Q58 -0.8 64 0Q57 2.4 50 4L3 4.4Z';
-const SHEAR_SPINE = 'M3 -4L52 -1.6Q58 -0.8 64 0';
+/**
+ * A giant pair of shears, held at the origin by its two finger loops, the blades running right, crossed
+ * at a pivot and opened a little. Each blade runs from its loop through the pivot to its point.
+ */
+const SHEAR_UPPER = 'M0 -6.4L12 -2.2L50 4.8Q60 6.8 70 9.6Q58 10.4 46 9.4L11.4 2.4L-0.6 -2.6Z';
+const SHEAR_LOWER = 'M0 6.4L12 2.2L50 -4.8Q60 -6.8 70 -9.6Q58 -10.4 46 -9.4L11.4 -2.4L-0.6 2.6Z';
+const SHEAR_EDGES = 'M14 -1.4L50 -6Q60 -7.6 69 -9.4M14 1.4L50 6Q60 7.6 69 9.4';
+const SHEAR_LOOPS = circle(-5, -7, 6) + hole(-5, -7, 3.4) + circle(-5, 7, 6) + hole(-5, 7, 3.4);
 
 const sprites = {
   // ── the flower field ──
@@ -238,20 +248,20 @@ const sprites = {
   p16ClumpD: clump(21),
   /** The green of the meadow spreading along the ground: a soft carpet 200 wide; stretch it with `sx`. */
   p16Meadow: [
-    { d: ellipse(0, 2, 100, 10), fill: 'softGreen' },
-    { d: ellipse(0, 1, 100, 4), fill: 'softGreen' },
+    { d: ellipse(0, -3, 100, 8), fill: 'softGreen' },
+    { d: ellipse(0, -1, 90, 3), fill: 'softGreen' },
   ],
   /** The light running out along the ground ahead of the blooming: a soft gold seam and sparkles. */
   p16BloomFront: [
-    { d: ellipse(0, 0, 26, 8), fill: 'softGold' },
-    { d: ellipse(0, 0, 13, 3), fill: 'glowWhite' },
+    { d: ellipse(0, -5, 26, 6), fill: 'softGold' },
+    { d: ellipse(0, -2.4, 13, 2.4), fill: 'glowWhite' },
     { d: star(4, 4, 0.9, -90, -6, -7) + star(4, 3, 0.7, -90, 6, -12) + star(4, 2.4, 0.6, -90, 1, -18), fill: 'fxWhite', stroke: 'fxGold', width: 0.5 },
   ],
   /** A ring of soft light on the ground where the staff touched it, seen edge on. */
   p16MagicRing: [
-    { d: ellipse(0, 0, 40, 7), fill: 'softGreen' },
-    { d: ellipse(0, 0, 40, 7) + ellipse(0, 0, 30, 5), stroke: 'fxWhite', width: 0.9, opacity: 0.8 },
-    { d: 'M-35 -3L-33 -4.6M-20 -6.4L-19 -8M0 -7L0 -8.8M20 -6.4L19 -8M35 -3L33 -4.6M-28 4.6L-27 6M28 4.6L27 6', stroke: 'fxWhite', width: 0.9, opacity: 0.8 },
+    { d: ellipse(0, -4, 40, 4), fill: 'softGreen' },
+    { d: ellipse(0, -4, 40, 3.6) + ellipse(0, -4, 30, 2.6), stroke: 'fxWhite', width: 0.9, opacity: 0.8 },
+    { d: 'M-35 -5.8L-33 -6.8M-20 -7.2L-19 -8.4M0 -7.6L0 -9M20 -7.2L19 -8.4M35 -5.8L33 -6.8', stroke: 'fxWhite', width: 0.9, opacity: 0.8 },
   ],
   /** A drifting petal, pink, white and pale blue. */
   p16Petal: [{ d: 'M0 -2.6Q2.4 -0.4 0 2.6Q-2.4 -0.4 0 -2.6Z', fill: 'fxPink', stroke: 'outline', width: 0.5 }],
@@ -267,8 +277,8 @@ const sprites = {
   /** A wall of green light, lying along x: turn it upright with rot 90. 260 long. */
   p16GreenWall: [
     { d: bar(-130, 130, 46), fill: 'softGreen' },
-    { d: bar(-130, 130, 20), fill: 'beamGreen' },
-    { d: bar(-126, 126, 4), fill: 'fxWhite', opacity: 0.9 },
+    { d: bar(-128, 128, 16), fill: 'beamGreen', opacity: 0.85 },
+    { d: bar(-124, 124, 3.6), fill: 'glowWhite', opacity: 0.85 },
   ],
   /** Stone grain and crazing laid over the body, in body coordinates. */
   p16StoneSkin: [
@@ -329,9 +339,8 @@ const sprites = {
   ],
   /** The night: a dark sky over the whole scene, with stars, faded in and out as the days go. */
   p16Night: [
-    { d: ellipse(0, -60, 320, 240), fill: 'softBlack' },
-    { d: ellipse(0, -60, 260, 190), fill: 'softBlack' },
-    { d: ellipse(0, -80, 240, 170), fill: 'softBlue', opacity: 0.4 },
+    { d: ellipse(0, -80, 190, 110), fill: 'softBlack', opacity: 0.75 },
+    { d: ellipse(0, -90, 160, 90), fill: 'softBlue', opacity: 0.25 },
     { d: circle(-80, -90, 1.2) + circle(-40, -120, 0.9) + circle(50, -100, 1.2) + circle(96, -70, 0.9) + circle(-110, -40, 0.9) + circle(12, -140, 0.9) + circle(130, -120, 1) + circle(-140, -110, 1.1) + circle(70, -150, 0.8), fill: 'fxWhite', opacity: 0.9 },
   ],
   /** A chunk of the stone shell, flying off. */
@@ -346,28 +355,29 @@ const sprites = {
     { d: 'M-7 4L-3 2L1 4L4 1.6L8 3L9 0Q0 -2 -9 0Z', fill: 'outline', opacity: 0.25 },
     { d: 'M-7 -3.4Q0 -6.6 7 -3.6', stroke: 'fxWhite', width: 1, opacity: 0.6 },
   ],
-  /** One last piece of shell left on its crown like a cap, in body coordinates. */
+  /** One last piece of shell left on its crown like a cap, centred on its own origin: place it 24 above the body's centre. */
   p16ShellCap: [
-    { d: 'M-12 -22.6Q0 -29.4 12 -22.6L9 -20L6 -22L3 -19.4L0 -21.6L-3 -19L-6 -21.4L-9 -19.6Z', fill: 'fxGrey', stroke: 'outline', width: 1.2 },
-    { d: 'M-7 -24.4Q0 -27.2 6 -24.6', stroke: 'fxWhite', width: 1, opacity: 0.6 },
+    { d: 'M-12 1.4Q0 -5.4 12 1.4L9 4L6 2L3 4.6L0 2.4L-3 5L-6 2.6L-9 4.4Z', fill: 'fxGrey', stroke: 'outline', width: 1.2 },
+    { d: 'M-7 -0.4Q0 -3.2 6 -0.6', stroke: 'fxWhite', width: 1, opacity: 0.6 },
   ],
 
   // ── the sword world ──
   /** A dusk sky over a wasteland of swords: amber, burnt red up high, a hazy sun low on the horizon, far hills bristling with blades. */
   p16DuskSky: [
-    { d: ellipse(0, -60, 300, 230), fill: 'softOrange' },
-    { d: ellipse(0, -60, 240, 180), fill: 'softOrange' },
-    { d: ellipse(0, -170, 260, 130), fill: 'softRed' },
-    { d: ellipse(40, 0, 200, 70), fill: 'softGold' },
-    { d: circle(40, -6, 26), fill: 'glowWhite', opacity: 0.6 },
-    { d: 'M-200 -70Q-140 -78 -80 -72Q-140 -66 -200 -70ZM-20 -96Q40 -104 120 -94Q40 -88 -20 -96ZM60 -40Q110 -46 190 -40Q110 -36 60 -40Z', fill: 'fxBrown', opacity: 0.35 },
+    // Kept close round the stage: every glow fades to nothing at its edge, and none reaches far below the ground line.
+    { d: ellipse(0, -70, 170, 100), fill: 'softOrange' },
+    { d: ellipse(0, -50, 125, 74), fill: 'softOrange' },
+    { d: ellipse(0, -140, 150, 70), fill: 'softRed' },
+    { d: ellipse(30, 8, 130, 20), fill: 'softGold' },
+    { d: circle(30, -6, 18), fill: 'glowWhite', opacity: 0.6 },
+    { d: 'M-130 -70Q-96 -76 -56 -72Q-96 -66 -130 -70ZM-16 -96Q30 -102 90 -94Q30 -88 -16 -96ZM44 -40Q80 -45 130 -40Q80 -36 44 -40Z', fill: 'fxBrown', opacity: 0.35 },
     { d: FAR_HILL, fill: 'fxBrown', opacity: 0.7 },
-    { d: hillSwords(-200, 200, 40, -6, 8, 15, 3), fill: 'fxBrown' },
-    { d: hillSwords(-200, 200, 40, -6, 8, 15, 3), fill: 'outline', opacity: 0.45 },
+    { d: hillSwords(-130, 130, 30, -2, 8, 14, 3), fill: 'fxBrown' },
+    { d: hillSwords(-130, 130, 30, -2, 8, 14, 3), fill: 'outline', opacity: 0.45 },
     { d: NEAR_HILL, fill: 'fxBrown' },
     { d: NEAR_HILL, fill: 'fxRed', opacity: 0.25 },
-    { d: hillSwords(-200, 200, 22, 18, 14, 24, 11), fill: 'outline', opacity: 0.7 },
-    { d: ellipse(0, 26, 210, 3), fill: 'softGold' },
+    { d: hillSwords(-130, 130, 18, 19, 12, 20, 11), fill: 'outline', opacity: 0.7 },
+    { d: ellipse(0, 25, 140, 2.4), fill: 'softGold' },
   ],
   /** A great bronze gear in the sky, its spokes cut through. Turn it slowly with `rot`. */
   p16Gear: [
@@ -390,10 +400,10 @@ const sprites = {
   ],
   /** Fire running along the ground: tongues of light, white-hot at the root; 30 long, standing on the origin. */
   p16FireRun: [
-    { d: ellipse(0, -4, 22, 14), fill: 'softOrange' },
+    { d: ellipse(0, -9, 22, 9), fill: 'softOrange' },
     { d: 'M-15 0C-14 -6 -11 -9 -10 -15C-7 -10 -6 -7 -4 -9C-3 -14 -1 -18 0 -24C2 -17 4 -12 6 -10C7 -13 9 -14 10 -18C12 -11 14 -6 15 0Z', fill: 'glowOrange' },
     { d: 'M-10 0C-9 -4 -7 -6 -6 -9C-4 -6 -2 -5 0 -12C2 -6 4 -5 6 -8C7 -5 8 -3 10 0Z', fill: 'glowGold' },
-    { d: ellipse(0, 0, 12, 2.4), fill: 'glowWhite' },
+    { d: ellipse(0, -1.6, 12, 1.8), fill: 'glowWhite' },
   ],
   /** A plain straight sword: grey blade, dark crossguard and grip, a gold pommel. */
   p16Sword: [
@@ -430,9 +440,9 @@ const sprites = {
   ],
   /** A pillar of golden light rising from the origin along +x, 260 long: lay it along the raised blade. */
   p16LightPillar: [
-    { d: 'M0 -16C60 -28 200 -30 260 -26V26C200 30 60 28 0 16Z', fill: 'softGold' },
-    { d: 'M0 -9C60 -14 200 -15 260 -14V14C200 15 60 14 0 9Z', fill: 'beamGold' },
-    { d: 'M0 -2.4C60 -3.6 200 -4 260 -4V4C200 4 60 3.6 0 2.4Z', fill: 'fxWhite', opacity: 0.9 },
+    { d: 'M0 -4C40 -26 200 -30 260 -26V26C200 30 40 26 0 4Z', fill: 'softGold' },
+    { d: 'M0 -2C40 -13 200 -15 260 -14V14C200 15 40 13 0 2Z', fill: 'beamGold' },
+    { d: 'M0 -0.6C40 -3.4 200 -4 260 -2Q262 0 260 2C200 4 40 3.4 0 0.6Z', fill: 'glowWhite', opacity: 0.9 },
     { d: 'M20 -12L50 -14M90 13L130 15M160 -15L200 -16M220 14L250 15', stroke: 'fxWhite', width: 1.2, opacity: 0.7 },
   ],
   /** A mote of golden light, drifting up into the blade. */
@@ -441,22 +451,22 @@ const sprites = {
     { d: circle(0, 0, 1.8), fill: 'glowWhite' },
   ],
   /** Gold light on the ground round its feet. */
-  p16GroundGold: [{ d: ellipse(0, 0, 90, 10), fill: 'softGold' }],
+  p16GroundGold: [{ d: ellipse(0, -3, 90, 8), fill: 'softGold' }],
   /**
    * The wave of golden light, lying on the ground from the origin out along
    * +x, 100 long and towering higher towards its head; stretch it with `sx`.
    */
   p16GoldWave: [
-    { d: 'M0 4C10 -10 40 -40 100 -62V18C60 18 20 14 0 4Z', fill: 'softGold' },
-    { d: 'M0 2C14 -6 46 -28 100 -44V10C60 12 20 8 0 2Z', fill: 'glowGold' },
+    { d: 'M0 2C10 -10 40 -40 100 -62V5C60 6 20 5 0 2Z', fill: 'softGold' },
+    { d: 'M0 1C14 -6 46 -28 100 -44V3C60 4 20 3 0 1Z', fill: 'glowGold' },
     { d: 'M4 0C20 -4 50 -16 100 -24V2C60 4 24 4 4 0Z', fill: 'beamWhite' },
     { d: 'M20 -6L60 -22M36 2L90 -6M54 -24L96 -40', stroke: 'fxWhite', width: 1.4, opacity: 0.6 },
   ],
   /** The wave's head where it meets what it hits: a blaze of white-gold. */
   p16GoldHead: [
-    { d: ellipse(0, -20, 46, 50), fill: 'softGold' },
-    { d: ellipse(0, -18, 26, 36), fill: 'glowGold' },
-    { d: ellipse(0, -14, 13, 20), fill: 'glowWhite' },
+    { d: ellipse(0, -34, 46, 42), fill: 'softGold' },
+    { d: ellipse(0, -26, 26, 29), fill: 'glowGold' },
+    { d: ellipse(0, -17, 13, 18), fill: 'glowWhite' },
   ],
   /** A far rock spire standing on the ground at the origin: the target. */
   p16Crag: [
@@ -467,8 +477,8 @@ const sprites = {
   ],
   /** What is left of it: a scorched hollow, its rim still glowing. */
   p16Crater: [
-    { d: ellipse(0, 1, 54, 9), fill: 'softOrange' },
-    { d: ellipse(0, 1, 36, 4.6), fill: 'fxBlack', opacity: 0.6 },
+    { d: ellipse(0, -3, 54, 7), fill: 'softOrange' },
+    { d: ellipse(0, -0.6, 36, 2.6), fill: 'fxBlack', opacity: 0.6 },
     // A light-paint stroke: two invisible specks widen its box so the line sits inside its gradient, not on the faded edge.
     { d: 'M-36 1Q0 -6 36 1M-72 -8h0.01v0.01h-0.01ZM72 4h0.01v0.01h-0.01Z', stroke: 'glowGold', width: 2.4 },
   ],
@@ -531,21 +541,22 @@ const sprites = {
   // ── the thread transformation ──
   /** A red field split by black diagonals: the whirl. */
   p16RedField: [
-    { d: ellipse(0, -10, 170, 150), fill: 'softRed' },
-    { d: ellipse(0, -10, 120, 110), fill: 'softRed' },
-    { d: circle(0, 0, 62), fill: 'softWhite', opacity: 0.85 },
-    { d: 'M-190 -40L-50 -170L-30 -150ZM180 -20L40 110L60 90ZM-150 110L50 -170L70 -150Z', fill: 'fxBlack', opacity: 0.75 },
-    { d: 'M-120 -150L-190 -80L-170 -90ZM150 -150L90 -90L110 -96Z', fill: 'fxBlack', opacity: 0.6 },
+    // Kept close round it and above the ground: the glows fade out at every edge, the black slashes stay inside them.
+    { d: ellipse(0, -36, 120, 66), fill: 'softRed' },
+    { d: ellipse(0, -28, 86, 52), fill: 'softRed' },
+    { d: ellipse(0, -8, 52, 34), fill: 'softWhite', opacity: 0.85 },
+    { d: 'M-104 -30L-34 -96L-24 -86ZM98 -40L40 10L52 2ZM-80 12L30 -100L42 -90Z', fill: 'fxBlack', opacity: 0.7 },
+    { d: 'M-70 -88L-104 -52L-94 -56ZM84 -90L52 -58L62 -62Z', fill: 'fxBlack', opacity: 0.55 },
   ],
   /** The frozen frame: near-black, with thin red rays bursting from the middle. */
   p16FreezeField: [
-    { d: ellipse(0, -10, 240, 210), fill: 'softBlack' },
-    { d: ellipse(0, -10, 190, 170), fill: 'softBlack' },
-    { d: ellipse(0, -10, 140, 130), fill: 'softBlack' },
-    { d: sunburstRays(26, 30, 135, 11), fill: 'softRed' },
-    { d: sunburstRays(26, 30, 135, 11), fill: 'softRed', opacity: 0.6 },
-    { d: circle(0, 0, 60), fill: 'softRed' },
-    { d: ellipse(0, 27, 140, 4), fill: 'softRed' },
+    // Kept close round it and above the ground: no ray points down through the ground line.
+    { d: ellipse(0, -40, 140, 76), fill: 'softBlack' },
+    { d: ellipse(0, -34, 104, 60), fill: 'softBlack' },
+    { d: sunburstRays(26, 30, 100, 11), fill: 'softRed' },
+    { d: sunburstRays(26, 30, 100, 11), fill: 'softRed', opacity: 0.6 },
+    { d: ellipse(0, -8, 60, 34), fill: 'softRed' },
+    { d: ellipse(0, 24, 100, 2.6), fill: 'softRed' },
   ],
   /** Red threads whipping round in a blur, lit from within; flick between the two. */
   p16ThreadsA: [
@@ -576,18 +587,21 @@ const sprites = {
     { d: BAND, stroke: 'outline', width: 1.2 },
     { d: MARK_BROW, fill: 'fxRed', stroke: 'outline', width: 0.6 },
     { d: MARK_EYE, fill: 'fxWhite', stroke: 'outline', width: 0.9 },
-    { d: circle(0, 19.4, 1.9), fill: 'fxRed' },
-    { d: circle(0, 19.4, 0.8), fill: 'fxBlack' },
+    { d: circle(0, 19, 1.6), fill: 'fxRed' },
+    { d: circle(0, 19, 0.7), fill: 'fxBlack' },
   ],
-  /** One blade of a giant pair of shears, red, with its finger ring. */
+  /** A giant pair of red shears: two crossed blades on a gold pivot, two black finger loops at the grip. */
   p16Shear: [
-    { d: 'M0 0C14 -10 50 -9 70 0C50 9 14 10 0 0Z', fill: 'softRed' },
-    { d: SHEAR, fill: 'fxRed', stroke: 'outline', width: O },
-    { d: 'M3 0.6L52 0.6L62 0.2L50 4L3 4.4Z', fill: 'fxBlack', opacity: 0.3 },
-    { d: SHEAR_SPINE, stroke: 'fxBlack', width: 2.4 },
-    { d: 'M6 2.6L50 2.2', stroke: 'fxWhite', width: 1, opacity: 0.85 },
-    { d: circle(-6, 0, 6.6) + hole(-6, 0, 3.6), fill: 'fxBlack', stroke: 'fxRed', width: 1.3 },
-    { d: circle(3.6, 0, 1.7), fill: 'fxGold', stroke: 'outline', width: 0.7 },
+    { d: 'M0 0C16 -16 54 -16 74 0C54 16 16 16 0 0Z', fill: 'softRed' },
+    { d: SHEAR_LOWER, fill: 'fxRed', stroke: 'outline', width: O },
+    { d: 'M12 2.2L50 -4.8Q60 -6.8 70 -9.6L46 -6L11.4 -0.4Z', fill: 'fxBlack', opacity: 0.35 },
+    { d: SHEAR_UPPER, fill: 'fxRed', stroke: 'outline', width: O },
+    { d: 'M12 -2.2L50 4.8Q60 6.8 70 9.6L46 6.2L11.4 0.4Z', fill: 'fxBlack', opacity: 0.2 },
+    { d: SHEAR_EDGES, stroke: 'fxWhite', width: 1, opacity: 0.85 },
+    { d: SHEAR_LOOPS, fill: 'fxBlack', stroke: 'fxRed', width: 1.3 },
+    { d: circle(-5, -7, 6) + circle(-5, 7, 6), stroke: 'outline', width: 0.8, opacity: 0.6 },
+    { d: circle(12, 0, 2.4), fill: 'fxGold', stroke: 'outline', width: 0.8 },
+    { d: circle(11.4, -0.6, 0.8), fill: 'fxWhite', opacity: 0.8 },
   ],
   /** A small red tab with a ring, pulled to set it off. */
   p16Tab: [
@@ -596,8 +610,8 @@ const sprites = {
   ],
   /** A gush of red light. */
   p16RedRays: [
-    { d: circle(0, 0, 30), fill: 'softRed' },
-    { d: star(10, 26, 6), fill: 'glowRed' },
+    { d: circle(0, 0, 26), fill: 'softRed' },
+    { d: star(10, 22, 6), fill: 'glowRed' },
     { d: star(10, 14, 4, -72), fill: 'glowWhite' },
   ],
 } satisfies Record<string, readonly Shape[]>;

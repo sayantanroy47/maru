@@ -17,17 +17,6 @@ const FINGER_OUT = 4.6;
 const FINGER_IN = 2.8;
 
 
-/** A field of small stars inside a disc, the same every run. */
-function starDust(count: number, radius: number, seed: number, size = 1): string {
-  let d = '';
-  for (let i = 0; i < count; i++) {
-    const angle = noise(i, seed) * Math.PI * 2;
-    const reach = Math.sqrt(noise(i, seed + 1)) * radius;
-    d += circle(r2(Math.cos(angle) * reach), r2(Math.sin(angle) * reach), r2((0.45 + noise(i, seed + 2) * 0.6) * size));
-  }
-  return d;
-}
-
 /** Thin wedges of light closing in on the middle from every side, between two radii. */
 function converge(count: number, seed: number, inner: number, outer: number): string {
   let d = '';
@@ -44,13 +33,25 @@ function converge(count: number, seed: number, inner: number, outer: number): st
   return d;
 }
 
-/** Long thin wedges of light streaming outward from the middle, the same every run. */
+/** A field of small stars in an upper half-disc: none lower than `maxY`, so nothing falls below the ground. */
+function skyDust(count: number, radius: number, seed: number, size: number, maxY: number): string {
+  let d = '';
+  for (let i = 0; i < count; i++) {
+    const angle = noise(i, seed) * Math.PI * 2;
+    const reach = Math.sqrt(noise(i, seed + 1)) * radius;
+    const y = -Math.abs(Math.sin(angle) * reach * 0.8) + maxY;
+    d += circle(r2(Math.cos(angle) * reach), r2(y), r2((0.45 + noise(i, seed + 2) * 0.6) * size));
+  }
+  return d;
+}
+
+/** Long thin wedges of light streaming outward from the middle and upward (never down below the ground), the same every run. */
 function streams(count: number, seed: number): string {
   let d = '';
   for (let i = 0; i < count; i++) {
-    const angle = (i / count) * Math.PI * 2 + (noise(i, seed) - 0.5) * 0.3;
-    const inner = 60 + noise(i, seed + 1) * 70;
-    const outer = inner + 60 + noise(i, seed + 2) * 140;
+    const angle = Math.PI - 0.35 + (i / count) * (Math.PI + 0.7) + (noise(i, seed) - 0.5) * 0.1;
+    const inner = 50 + noise(i, seed + 1) * 40;
+    const outer = inner + 40 + noise(i, seed + 2) * 70;
     const half = 0.004 + noise(i, seed + 3) * 0.008;
     d +=
       `M${r2(Math.cos(angle) * inner)} ${r2(Math.sin(angle) * inner)}` +
@@ -129,13 +130,13 @@ const P02_PINE_SHADE = 'M0 -60L0 -11H19L7 -27H15L5 -42H10Z';
 const VOID_TWINKLES = twinkles([
   [-150, -96, 6],
   [124, -120, 5],
-  [170, 40, 6],
-  [-110, 80, 4.6],
-  [-180, -10, 4],
-  [70, 120, 4.4],
-  [-50, -150, 5],
+  [160, -20, 6],
+  [-110, -20, 4.6],
+  [-180, -50, 4],
+  [70, -150, 4.4],
+  [-50, -170, 5],
   [40, -80, 3.4],
-  [-80, 30, 3],
+  [-80, -2, 3],
 ]);
 
 /** Black lightning edged in red: a wide soft red, the red edge, the black core. */
@@ -263,35 +264,35 @@ const sprites = {
   ],
   /** Torn air streaming behind the sphere, to -x from its centre. */
   p02Wake: [
-    { d: rect(-170, -36, 0, 36), fill: 'beamPurple', opacity: 0.45 },
-    { d: rect(-120, -26, -10, -16), fill: 'beamPink', opacity: 0.7 },
-    { d: rect(-150, 12, -6, 21), fill: 'beamPink', opacity: 0.7 },
-    { d: rect(-100, -4, 0, 4), fill: 'beamWhite', opacity: 0.8 },
+    // Soft all round and tapered to points behind, so its tail never ends in a hard edge.
+    { d: ellipse(-85, 0, 88, 34), fill: 'softPurple', opacity: 0.7 },
+    { d: 'M-130 -21L-10 -26V-16Z', fill: 'beamPink', opacity: 0.7 },
+    { d: 'M-150 17L-6 12V22Z', fill: 'beamPink', opacity: 0.7 },
+    { d: 'M-110 0L0 -4.5V4.5Z', fill: 'beamWhite', opacity: 0.8 },
   ],
   /** Its light thrown on the ground beneath it. */
-  p02FloorGlow: [{ d: ellipse(0, 0, 70, 12), fill: 'softPurple' }],
+  p02FloorGlow: [{ d: ellipse(0, -3, 70, 9), fill: 'softPurple' }],
   /**
-   * The trench it leaves: a straight channel cut down into the ground, lips
-   * glowing. From its left end, 100 long to +x: stretch it with `sx`. The
-   * ground line is y = 0.
+   * The scar it leaves: a scorched furrow along the top of the ground, with
+   * rubble heaped on its lips, tapering to nothing at both ends. From its left
+   * end, 100 long to +x: stretch it with `sx`. The ground line is y = 0; only
+   * a faint soft shadow goes below it.
    */
   p02Trench: [
-    { d: 'M-8 0Q-2 1 2 10Q5 22 10 22H100V0Z', fill: 'fxBlack', opacity: 0.95 },
-    { d: 'M2 10Q5 22 10 22H100V15H10Q6 15 2 10Z', fill: 'fxPurple', opacity: 0.6 },
-    { d: rect(8, 0, 100, 4), fill: 'fxGrey', opacity: 0.3 },
-    { d: 'M-8 0Q-2 1 2 10Q5 22 10 22H100', stroke: 'fxGrey', width: 1.4 },
+    { d: ellipse(50, 0, 52, 4), fill: 'softBlack', opacity: 0.7 },
+    { d: 'M0 0Q12 -3.6 50 -3.8Q88 -3.6 100 0Q88 1.6 50 1.8Q12 1.6 0 0Z', fill: 'fxBlack', opacity: 0.55 },
+    { d: 'M2 -0.6Q14 -4.2 50 -4.4Q86 -4.2 98 -0.6', stroke: 'fxGrey', width: 1.1, opacity: 0.55 },
+    { d: 'M10 -3L14 -5.6L18 -3.4M30 -4L33 -6.4L37 -4.2M56 -4.2L60 -6.6L63 -4.2M78 -3.6L81 -5.8L85 -3.2', fill: 'fxGrey', opacity: 0.6 },
   ],
-  /** The trench's heat: a violet glow along its lips and floor, faded as it cools. Same length as the trench. */
+  /** The scar's heat: a violet glow along it, faded as it cools. Same length as the scar; soft at both ends. */
   p02TrenchGlow: [
-    { d: rect(0, -22, 100, 26), fill: 'softPurple' },
-    { d: rect(0, -1.8, 100, 1.8), fill: 'beamPink' },
-    { d: rect(8, 13, 100, 23), fill: 'beamPurple' },
+    { d: ellipse(50, -4, 52, 10), fill: 'softPurple' },
+    { d: ellipse(50, -1.4, 50, 2.2), fill: 'glowPink' },
   ],
-  /** The ground for the wide shots: a band of earth, its top edge at y = 0. */
+  /** The ground for the wide shots: a soft shadow of earth along the ground line (y = 0), fading out at every edge. */
   p02Ground: [
-    { d: rect(-420, 0, 620, 34), fill: 'fxBrown', opacity: 0.3 },
-    { d: rect(-420, 0, 620, 4), fill: 'fxBrown', opacity: 0.35 },
-    { d: rect(-420, -0.8, 620, 0.8), fill: 'outline', opacity: 0.6 },
+    { d: ellipse(80, 0, 250, 9), fill: 'softBrown', opacity: 0.45 },
+    { d: ellipse(80, -1, 210, 3.2), fill: 'softBrown', opacity: 0.55 },
   ],
   /** A pine, its foot at the origin. */
   p02Pine: [
@@ -371,31 +372,37 @@ const sprites = {
   ],
   /** The darkness swelling out of it: a black sphere with stars in it, a corona of cold light round its edge. Radius 100. */
   p02VoidShell: [
-    { d: circle(0, 0, 116), fill: 'glowCyan' },
-    { d: circle(0, 0, 100), fill: 'fxBlack' },
-    { d: starDust(40, 92, 3, 1.4), fill: 'fxWhite', opacity: 0.7 },
-    { d: circle(0, 0, 100), stroke: 'fxWhite', width: 2.4 },
-    { d: circle(0, 0, 104), stroke: 'fxCyan', width: 1.2, opacity: 0.8 },
+    // A soft vignette, not a disc: dark in the middle, fading to nothing at its rim, one thin ring of cold light.
+    { d: circle(0, 0, 110), fill: 'softCyan', opacity: 0.4 },
+    { d: circle(0, 0, 100), fill: 'softBlack' },
+    { d: circle(0, 0, 76), fill: 'softBlack' },
+    { d: circle(0, 0, 50), fill: 'softBlack' },
+    { d: skyDust(30, 70, 3, 1.4, 20), fill: 'fxWhite', opacity: 0.6 },
+    // Only over the top: a dome of light, nothing drawn down through the ground.
+    { d: arc(82, 165, 375), stroke: 'fxCyan', width: 1.4, opacity: 0.5 },
   ],
-  /** Inside: endless space, nebulae and stars to the edge of sight. Fills any wide shot. */
+  /**
+   * Inside: space, nebulae and stars, a dome over the stage. Soft at every
+   * edge, centred well above the ground so almost nothing reaches below it
+   * (its origin goes 10 above the ground line; stars stop above it).
+   */
   p02VoidSky: [
-    // Soft at its rim: it draws over the host app, so it must fade out rather than end in a hard edge.
-    { d: circle(0, 0, 420), fill: 'softBlack' },
-    { d: circle(0, 0, 340), fill: 'softBlack' },
-    { d: circle(0, 0, 260), fill: 'fxBlack' },
-    { d: ellipse(-90, -70, 130, 50), fill: 'softPurple', opacity: 0.55 },
-    { d: ellipse(110, 60, 140, 50), fill: 'softBlue', opacity: 0.55 },
-    { d: ellipse(0, 10, 220, 40), fill: 'softCyan', opacity: 0.18 },
-    { d: starDust(150, 300, 11, 1.6), fill: 'fxWhite', opacity: 0.55 },
-    { d: starDust(40, 260, 23, 2.6), fill: 'fxCyan', opacity: 0.6 },
+    { d: ellipse(0, -90, 220, 150), fill: 'softBlack' },
+    { d: ellipse(0, -46, 160, 96), fill: 'softBlack' },
+    { d: ellipse(0, -24, 110, 62), fill: 'softBlack', opacity: 0.8 },
+    { d: ellipse(-70, -80, 90, 34), fill: 'softPurple', opacity: 0.5 },
+    { d: ellipse(80, -50, 100, 34), fill: 'softBlue', opacity: 0.5 },
+    { d: ellipse(0, -20, 150, 26), fill: 'softCyan', opacity: 0.15 },
+    { d: skyDust(130, 170, 11, 1.6, 6), fill: 'fxWhite', opacity: 0.55 },
+    { d: skyDust(36, 150, 23, 2.4, 6), fill: 'fxCyan', opacity: 0.6 },
     { d: VOID_TWINKLES, fill: 'fxWhite' },
   ],
   /** The vast black sun at the heart of it: a black disc in a corona of white and cold blue, light streaming off it. */
   p02VoidSun: [
-    { d: circle(0, 0, 150), fill: 'softBlue', opacity: 0.55 },
+    { d: circle(0, 0, 150), fill: 'softBlue', opacity: 0.4 },
     { d: circle(0, 0, 100), fill: 'glowWhite' },
     { d: circle(0, 0, 90), fill: 'glowCyan', opacity: 0.85 },
-    { d: rays(56, 58, 160), stroke: 'fxWhite', width: 0.8, opacity: 0.4 },
+    { d: rays(56, 58, 110), stroke: 'fxWhite', width: 0.8, opacity: 0.4 },
     { d: circle(0, 0, 52), fill: 'fxBlack' },
     { d: circle(0, 0, 47), stroke: 'fxBlue', width: 2, opacity: 0.5 },
     { d: circle(0, 0, 52.5), stroke: 'fxWhite', width: 3.2 },
@@ -622,8 +629,9 @@ const sprites = {
   ],
   /** A smear of light along a dash, 100 long: stretch it with `sx`. */
   p02Swish: [
-    { d: rect(-50, -14, 50, 14), fill: 'beamWhite', opacity: 0.55 },
-    { d: rect(-50, -4, 50, 4), fill: 'beamCyan', opacity: 0.8 },
+    // Tapered: it thins to nothing at both ends, fullest just behind where it arrived.
+    { d: 'M-50 0Q10 -14 40 -12Q50 -8 50 0Q50 8 40 12Q10 14 -50 0Z', fill: 'beamWhite', opacity: 0.55 },
+    { d: 'M-50 0Q10 -4.5 44 -4Q50 -2 50 0Q50 2 44 4Q10 4.5 -50 0Z', fill: 'beamCyan', opacity: 0.8 },
   ],
   /** A pale afterimage of the lean form, hair, collar and glasses, left where it stood an instant ago. */
   p02Ghost: [
@@ -660,30 +668,33 @@ const sprites = {
   ],
 
   // ── the shop ────────────────────────────────────────────────────────────
-  /** Shop shelves stacked with goods, its foot at the origin. Drawn behind; a shade keeps it back. */
+  /**
+   * Shop shelves stacked with goods, its foot at the origin. Drawn behind. Not a
+   * room: a soft wash of warm shadow that fades out at every edge, with two
+   * shelf boards and their goods floating in it, no frame round them.
+   */
   p02Shelf: [
-    { d: rect(-64, -94, 64, 0), fill: 'wood', stroke: 'outline', width: O },
-    { d: rect(-60, -90, 60, -2), fill: 'fxBlack', opacity: 0.35 },
-    { d: rect(-64, -64, 64, -60) + rect(-64, -34, 64, -30), fill: 'woodLight', stroke: 'outline', width: 1.1 },
-    { d: rect(-56, -75, -48, -64) + rect(-46, -75, -38, -64) + rect(30, -45, 37, -34) + rect(39, -45, 46, -34), fill: 'fxRed', stroke: 'outline', width: 1 },
-    { d: rect(-30, -82, -12, -64) + rect(-54, -50, -36, -34), fill: 'fxBlue', stroke: 'outline', width: 1 },
-    { d: 'M0 -64V-74Q0 -77 2 -78V-82H5V-78Q7 -77 7 -74V-64ZM10 -64V-74Q10 -77 12 -78V-82H15V-78Q17 -77 17 -74V-64Z', fill: 'fxGreen', stroke: 'outline', width: 1 },
-    { d: rect(24, -78, 38, -64) + rect(42, -78, 56, -64) + rect(-24, -14, 2, 0), fill: 'fxOrange', stroke: 'outline', width: 1 },
-    { d: 'M-30 -34V-44Q-30 -47 -24 -47Q-18 -47 -18 -44V-34ZM-14 -34V-44Q-14 -47 -8 -47Q-2 -47 -2 -44V-34Z', fill: 'paper', stroke: 'outline', width: 1, opacity: 0.85 },
-    { d: rect(-31, -49, -17, -46) + rect(-15, -49, -1, -46), fill: 'fxGold', stroke: 'outline', width: 0.8 },
-    { d: rect(6, -46, 24, -34) + rect(8, -16, 30, 0) + rect(-56, -18, -32, 0), fill: 'fxPink', stroke: 'outline', width: 1 },
-    { d: rect(-54, -71, -50, -67) + rect(-44, -71, -40, -67) + rect(-27, -76, -15, -72) + rect(27, -73, 35, -70) + rect(45, -73, 53, -70), fill: 'fxWhite', opacity: 0.8 },
-    { d: rect(-64, -94, 64, 0), fill: 'fxBlack', opacity: 0.34 },
+    { d: ellipse(0, -46, 74, 56), fill: 'softBrown', opacity: 0.8 },
+    { d: ellipse(0, -40, 52, 36), fill: 'softOrange', opacity: 0.12 },
+    { d: 'M-50 -62Q-50 -64 -47 -64H47Q50 -64 50 -62V-61H-50ZM-46 -32Q-46 -34 -43 -34H43Q46 -34 46 -32V-31H-46Z', fill: 'woodLight', stroke: 'outline', width: 1, opacity: 0.85 },
+    { d: rect(-44, -75, -37, -64) + rect(-35, -75, -28, -64) + rect(26, -45, 32, -34) + rect(34, -45, 40, -34), fill: 'fxRed', stroke: 'outline', width: 0.9, opacity: 0.85 },
+    { d: rect(-22, -80, -6, -64) + rect(-42, -48, -28, -34), fill: 'fxBlue', stroke: 'outline', width: 0.9, opacity: 0.85 },
+    { d: 'M2 -64V-73Q2 -76 4 -77V-80H7V-77Q9 -76 9 -73V-64ZM12 -64V-73Q12 -76 14 -77V-80H17V-77Q19 -76 19 -73V-64Z', fill: 'fxGreen', stroke: 'outline', width: 0.9, opacity: 0.85 },
+    { d: rect(24, -76, 35, -64) + rect(38, -76, 46, -64), fill: 'fxOrange', stroke: 'outline', width: 0.9, opacity: 0.85 },
+    { d: 'M-22 -34V-43Q-22 -46 -17 -46Q-12 -46 -12 -43V-34ZM-8 -34V-43Q-8 -46 -3 -46Q2 -46 2 -43V-34Z', fill: 'paper', stroke: 'outline', width: 0.9, opacity: 0.8 },
+    { d: rect(-23, -48, -11, -45.5) + rect(-9, -48, 3, -45.5), fill: 'fxGold', stroke: 'outline', width: 0.7, opacity: 0.85 },
+    { d: rect(8, -45, 22, -34), fill: 'fxPink', stroke: 'outline', width: 0.9, opacity: 0.85 },
+    { d: rect(-43, -71, -39, -67) + rect(-34, -71, -30, -67) + rect(-19, -75, -9, -71) + rect(27, -72, 33, -69), fill: 'fxWhite', opacity: 0.7 },
   ],
-  /** The shop counter, its foot at the origin, its top 11 above. A till at one end. */
+  /** The shop counter, its foot at the origin, its top 12 above. A till at its left end. Narrow enough to sit inside the picture. */
   p02Counter: [
-    { d: rect(-66, -9, 52, 0), fill: 'wood', stroke: 'outline', width: O },
-    { d: 'M-40 -8V0M-14 -8V0M12 -8V0M38 -8V0', stroke: 'outline', width: 0.9, opacity: 0.4 },
-    { d: rect(-70, -12, 56, -8), fill: 'woodLight', stroke: 'outline', width: O },
-    { d: 'M-66 -12L-64 -26H-46L-44 -12Z', fill: 'fxGrey', stroke: 'outline', width: 1.3 },
-    { d: rect(-62, -24, -48, -19), fill: 'fxGreen', stroke: 'outline', width: 0.9 },
-    { d: circle(-60, -15.5, 0.9) + circle(-56, -15.5, 0.9) + circle(-52, -15.5, 0.9) + circle(-48, -15.5, 0.9), fill: 'outline' },
-    { d: rect(-66, -10.6, 52, -9.6), fill: 'fxWhite', opacity: 0.35 },
+    { d: rect(-42, -9, 40, 0), fill: 'wood', stroke: 'outline', width: O },
+    { d: 'M-20 -8V0M0 -8V0M20 -8V0', stroke: 'outline', width: 0.9, opacity: 0.4 },
+    { d: rect(-44, -12, 42, -8), fill: 'woodLight', stroke: 'outline', width: O },
+    { d: 'M-43 -12L-41.5 -24H-30.5L-29 -12Z', fill: 'fxGrey', stroke: 'outline', width: 1.3 },
+    { d: rect(-40, -22.5, -32, -18.5), fill: 'fxGreen', stroke: 'outline', width: 0.9 },
+    { d: circle(-39, -15, 0.8) + circle(-36, -15, 0.8) + circle(-33, -15, 0.8), fill: 'outline' },
+    { d: rect(-42, -10.6, 40, -9.6), fill: 'fxWhite', opacity: 0.35 },
   ],
   /** A goon in a hat and dark glasses, facing left. Drawn round its centre (radius 19). */
   p02Goon: GOON(false),

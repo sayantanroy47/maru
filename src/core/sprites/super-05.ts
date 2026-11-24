@@ -147,27 +147,6 @@ function wishBall(n: number): Shape[] {
   ];
 }
 
-/**
- * Storm cloud hanging overhead: a row of round lumps of different sizes along
- * `y`, filled solid up to `top`. Returns [fill, the lit undersides of the lumps].
- */
-function cloudBank(x0: number, x1: number, y: number, r: number, seed: number, top: number): [string, string] {
-  // Wound the same way as the lumps, so they join rather than cut holes.
-  let fill = `M${x0} ${top}V${y}H${x1}V${top}Z`;
-  let rim = '';
-  let x = x0;
-  for (let i = 0; x < x1 + r; i++) {
-    const rr = r * (0.6 + 0.7 * noise(i, seed));
-    const cy = y + r * 0.5 * (noise(i, seed + 7) - 0.3);
-    fill += circle(r2(x), r2(cy), r2(rr));
-    rim += `M${r2(x - rr * 0.92)} ${r2(cy + rr * 0.38)}A${r2(rr)} ${r2(rr)} 0 0 0 ${r2(x + rr * 0.92)} ${r2(cy + rr * 0.38)}`;
-    x += rr * (1.1 + 0.4 * noise(i, seed + 2));
-  }
-  return [fill, rim];
-}
-const TOP_BANK = cloudBank(-480, 480, -222, 42, 2, -420);
-const TOP_BANK_2 = cloudBank(-480, 480, -262, 60, 5, -420);
-
 /** A forked bolt of lightning, from the origin down. */
 function skyBolt(seed: number): string {
   let d = 'M0 0';
@@ -292,6 +271,19 @@ const sprites = {
     { d: 'M-56 -30H50M-46 -52H36', stroke: 'outline', width: 1.2, opacity: 0.18 },
     { d: 'M-44 -64L-20 -70L18 -68', stroke: 'fxWhite', width: 1.6, opacity: 0.4 },
   ],
+  /** The same hill with its top blown off: a jagged bite out of it, cracks running down from it. */
+  p05MesaBroken: [
+    { d: 'M-70 0L-58 -38L-50 -44L-44 -58L-34 -50L-27 -60L-16 -46L-8 -55L2 -42L12 -53L22 -47L32 -57L40 -44L54 -36L66 0Z', fill: 'fxGrey', opacity: 0.5 },
+    { d: 'M-70 0L-58 -38L-50 -44L-44 -58L-34 -50L-27 -60L-16 -46L-8 -55L2 -42L12 -53L22 -47L32 -57L40 -44L54 -36L66 0', stroke: 'outline', width: 1.3, opacity: 0.45 },
+    { d: 'M-56 -30H50', stroke: 'outline', width: 1.2, opacity: 0.18 },
+    { d: 'M-16 -46L-20 -34L-12 -24L-17 -10M2 -42L7 -30L1 -20L5 -6M22 -47L20 -36L28 -26M-34 -50L-40 -38L-35 -28', stroke: 'outline', width: 1.4, opacity: 0.55 },
+  ],
+  /** Fire still glowing in the hill's broken top and its cracks. Fade it out over the hill. */
+  p05MesaCracks: [
+    { d: ellipse(-2, -50, 46, 18), fill: 'softOrange', opacity: 0.8 },
+    { d: 'M-16 -46L-20 -34L-12 -24L-17 -10M2 -42L7 -30L1 -20L5 -6M22 -47L20 -36L28 -26M-34 -50L-40 -38L-35 -28', stroke: 'fxOrange', width: 2.2 },
+    { d: 'M-16 -46L-20 -34L-12 -24M2 -42L7 -30L1 -20M22 -47L20 -36', stroke: 'fxGold', width: 0.9 },
+  ],
   /** A blast blowing a hill apart: fire, a white heart, rays. */
   p05Boom: [
     { d: circle(0, 0, 50), fill: 'softOrange', opacity: 0.9 },
@@ -385,12 +377,21 @@ const sprites = {
     { d: circle(0, 0, 26), stroke: 'fxCyan', width: 4, opacity: 0.35 },
     { d: 'M-10.4 -9.5V4.5M10.4 -9.5V4.5', stroke: 'fxWhite', width: 5, opacity: 0.7 },
   ],
-  /** A huge fist punching in from the right, knuckles at the origin, its forearm running off to +x. */
+  /**
+   * A huge fist punching in from the right, knuckles at the origin: a forearm
+   * tapering to a red-cuffed wrist, a rounded elbow, the upper arm angled up
+   * and away off to +x. Shaded underneath, lit along the top.
+   */
   p05Fist: [
-    { d: 'M24 -16L270 -21V21L24 16Z', fill: 'fxGrey', stroke: 'outline', width: O },
-    { d: 'M24 6L270 8V21L24 16Z', fill: 'outline', opacity: 0.22 },
-    { d: 'M30 -18L56 -19V19L30 18Z', fill: 'fxRed', stroke: 'outline', width: O },
-    { d: 'M34 -12L52 -12M34 12L52 12', stroke: 'outline', width: 1.3, opacity: 0.5 },
+    { d: 'M158 -22L286 -96L312 -52L186 20Z', fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: 'M176 4L300 -70L312 -52L186 20Z', fill: 'outline', opacity: 0.22 },
+    { d: circle(173, 0, 22), fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: 'M30 -14C80 -16 128 -23 172 -22L174 22C128 22 80 18 30 14Z', fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: 'M30 6C80 8 128 10 173 11L174 22C128 22 80 18 30 14Z', fill: 'outline', opacity: 0.22 },
+    { d: 'M40 -10C88 -12 130 -17 166 -17M188 -14L290 -76', stroke: 'fxWhite', width: 1.6, opacity: 0.4 },
+    { d: 'M72 -3Q112 -8 150 -5M164 -13Q178 0 164 13', stroke: 'outline', width: 1.1, opacity: 0.4 },
+    { d: 'M28 -16L48 -16.6V16.6L28 16Z', fill: 'fxRed', stroke: 'outline', width: O },
+    { d: 'M32 -10L45 -10M32 10L45 10', stroke: 'outline', width: 1.3, opacity: 0.5 },
     { d: 'M2 -20H24Q34 -20 34 -10V12Q34 22 24 22H4Q-4 22 -4 14V-12Q-4 -20 2 -20Z', fill: 'fxGrey', stroke: 'outline', width: O },
     { d: 'M-4 4Q-4 22 4 22H24Q34 22 34 12V8Q20 14 -4 4Z', fill: 'outline', opacity: 0.2 },
     { d: 'M-4 -10H8M-4 0H8M-3.4 10H8', stroke: 'outline', width: 1.5 },
@@ -415,11 +416,19 @@ const sprites = {
     { d: 'M-4 -44Q22 0 -4 44', stroke: 'fxWhite', width: 3 },
     { d: 'M-16 -32Q4 0 -16 32', stroke: 'fxWhite', width: 1.4, opacity: 0.6 },
   ],
-  /** A dome of pressure bursting out from a point: let it grow and fade as a particle. */
+  /** A dome of pressure bursting out from a point, its rim feathered: let it grow and fade as a particle. */
   p05Dome: [
     { d: circle(0, 0, 30), fill: 'softCyan', opacity: 0.45 },
-    { d: circle(0, 0, 30), stroke: 'fxCyan', width: 5, opacity: 0.35 },
-    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 2 },
+    { d: circle(0, 0, 29), stroke: 'fxCyan', width: 7, opacity: 0.12 },
+    { d: circle(0, 0, 29.5), stroke: 'fxCyan', width: 3.6, opacity: 0.22 },
+    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 1.2, opacity: 0.55 },
+  ],
+  /** A ring of pressure with a feathered edge, soft on both sides of a thin bright line: grow it as a particle. */
+  p05SoftRing: [
+    { d: circle(0, 0, 30), stroke: 'fxCyan', width: 9, opacity: 0.08 },
+    { d: circle(0, 0, 30), stroke: 'fxCyan', width: 5, opacity: 0.16 },
+    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 2.4, opacity: 0.25 },
+    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 0.8, opacity: 0.7 },
   ],
   /** The ground split open, seen from the side: cracks running out from the origin, chips of it raised. */
   p05Crack: [
@@ -485,18 +494,24 @@ const sprites = {
     { d: 'M4.63 -2.78A5.4 5.4 0 0 1 -2.78 4.63A6.6 6.6 0 0 0 4.63 -2.78Z', fill: 'outline', opacity: 0.25 },
     { d: 'M-2.6 -2L-0.6 0.4L-1.4 2.6M1.6 -3L2.6 -1', stroke: 'outline', width: 0.8, opacity: 0.5 },
   ],
-  /** The sky gone black round the summoning: storm cloud hanging overhead, its edges lit violet, more low on the horizon. Centre it on the scene. */
+  /**
+   * The sky gone dark round the summoning: a soft dusk over the scene and a
+   * band of storm cloud high overhead, every part of it fading to nothing at
+   * its edges so it never reads as a slab. Its origin is the middle of the sky.
+   */
   p05Night: [
-    { d: ellipse(0, -70, 480, 250), fill: 'softBlack' },
-    { d: ellipse(0, -90, 340, 175), fill: 'softBlack', opacity: 0.9 },
-    { d: ellipse(-80, -80, 300, 170), fill: 'softPurple', opacity: 0.2 },
-    { d: ellipse(120, -10, 240, 150), fill: 'softBlue', opacity: 0.16 },
-    { d: ellipse(0, -250, 470, 70), fill: 'softPurple', opacity: 0.35 },
-    { d: TOP_BANK_2[0], fill: 'fxBlack', opacity: 0.85 },
-    { d: TOP_BANK_2[1], stroke: 'fxPurple', width: 4, opacity: 0.3 },
-    { d: TOP_BANK[0], fill: 'fxBlack', opacity: 0.92 },
-    { d: TOP_BANK[1], stroke: 'fxPurple', width: 5, opacity: 0.4 },
-    { d: TOP_BANK[1], stroke: 'fxGrey', width: 1.4, opacity: 0.55 },
+    { d: ellipse(0, 0, 250, 235), fill: 'softBlack', opacity: 0.55 },
+    { d: ellipse(-50, 10, 180, 150), fill: 'softPurple', opacity: 0.16 },
+    { d: ellipse(110, 70, 150, 100), fill: 'softBlue', opacity: 0.1 },
+    { d: ellipse(0, -205, 260, 70), fill: 'softPurple', opacity: 0.3 },
+    { d: ellipse(-190, -200, 80, 46), fill: 'softBlack', opacity: 0.75 },
+    { d: ellipse(-100, -220, 96, 56), fill: 'softBlack', opacity: 0.8 },
+    { d: ellipse(0, -210, 110, 58), fill: 'softBlack', opacity: 0.85 },
+    { d: ellipse(110, -224, 100, 56), fill: 'softBlack', opacity: 0.8 },
+    { d: ellipse(200, -200, 76, 44), fill: 'softBlack', opacity: 0.7 },
+    { d: ellipse(-120, -176, 70, 14), fill: 'softPurple', opacity: 0.45 },
+    { d: ellipse(10, -168, 86, 15), fill: 'softPurple', opacity: 0.5 },
+    { d: ellipse(130, -180, 70, 14), fill: 'softPurple', opacity: 0.45 },
   ],
   /** Cloud lit from inside by a flash of lightning. */
   p05CloudFlash: [

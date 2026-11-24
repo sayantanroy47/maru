@@ -239,25 +239,27 @@ const rimRattlingDunk: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const groundY = GROUND - by;
-    const world = smoothstep(0, 350, e) * (1 - smoothstep(DUNK_MS - 450, DUNK_MS - 100, e));
+    const world = smoothstep(0, 350, e) * (1 - smoothstep(DUNK_MS - 700, DUNK_MS - 260, e));
     const freeze = bell(t, FREEZE_AT - 40, FREEZE_AT, SLAM_AT - 10, SLAM_AT);
     const stopped = e >= DUNK_HIT && e < DUNK_HIT + STOP_MS;
 
-    // ── The camera: wide on the court, up with the leap, close on the freeze, cut to the rim for the slam.
+    // ── The camera: wide on the court, out further with the leap so the whole jump fits, a slow push on the freeze.
+    const opening = smoothstep(0, 800, e);
     if (t < JUMP_AT) {
       const follow = smoothstep(300, 1_900, t) * (1 - smoothstep(RUN_AT, JUMP_AT, t));
-      kit.camera(lerp(0.5, 0.54, smoothstep(RUN_AT, JUMP_AT, t)), lerp(lerp(-30, -64, follow), -40, smoothstep(RUN_AT + 400, JUMP_AT, t)), -36);
+      kit.camera(lerp(1, lerp(0.56, 0.6, smoothstep(RUN_AT, JUMP_AT, t)), opening), lerp(lerp(-30, -64, follow), -30, smoothstep(RUN_AT + 400, JUMP_AT, t)));
     } else if (t < FREEZE_AT) {
       const u = smoothstep(JUMP_AT, FREEZE_AT, t);
-      kit.camera(lerp(0.54, 0.62, u), lerp(-40, -4, u), lerp(-36, -82, u), -3 * u);
+      kit.camera(lerp(0.6, 0.66, u), lerp(-30, 0, u), 0, -3 * u);
     } else if (t < SLAM_AT) {
-      kit.camera(lerp(1.1, 1.28, smoothstep(FREEZE_AT, SLAM_AT, t)), -2, -132, -4);
+      // Held on the whole leap: high enough that the cocked ball clears the top.
+      kit.camera(lerp(0.66, 0.72, smoothstep(FREEZE_AT, SLAM_AT, t)), 4, 0, -4);
     } else if (t < LETGO_AT) {
       const kick = t < DUNK_HIT ? 0 : Math.exp(-(t - DUNK_HIT) / 260);
-      kit.camera(lerp(0.7, 0.76, smoothstep(DUNK_HIT, LETGO_AT, t)), 14, -56, 6 * kick);
+      kit.camera(lerp(0.74, 0.78, smoothstep(DUNK_HIT, LETGO_AT, t)), 14, 0, 6 * kick);
     } else {
       const home = smoothstep(HOME_FROM, HOME_TO + 150, t);
-      kit.camera(lerp(0.8, 1, home), lerp(16, 0, home), lerp(-34, 0, home));
+      kit.camera(lerp(0.8, 1, home), lerp(16, 0, home));
     }
 
     // ── The court, the board and the rim, staying put in the world.
@@ -690,33 +692,37 @@ const burningVolleyShot: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const groundY = GROUND - by;
-    const world = smoothstep(0, 350, e) * (1 - smoothstep(SHOT_MS - 450, SHOT_MS - 100, e));
+    const world = smoothstep(0, 350, e) * (1 - smoothstep(SHOT_MS - 700, SHOT_MS - 260, e));
     const kickStop = e >= KICK_AT && e < FLY_AT;
     const goalStop = e >= GOAL_AT && e < GOAL_AT + GOAL_STOP;
     const ball = shotBall(e);
 
-    // ── The camera.
+    // ── The camera: wide, close on the wind-up, cut wide on the kick's flash, cut to the goal on its flash, cut back to it.
     if (e < 700) {
       // Wide: the pitch, and the goal far away.
-      kit.camera(0.48, 92, -34);
+      const opening = smoothstep(0, 700, e);
+      kit.camera(lerp(1, 0.5, opening), 92 * opening);
     } else if (e < WIND_AT) {
-      const u = smoothstep(700, WIND_AT, e);
-      kit.camera(lerp(0.48, 0.95, u), lerp(92, -6, u), lerp(-34, -4, u));
-    } else if (e < FLY_AT) {
+      const u = smoothstep(700, WIND_AT + 100, e);
+      kit.camera(lerp(0.5, 0.95, u), lerp(92, -6, u));
+    } else if (e < KICK_AT) {
       // Close on the wind-up, pushing in, leaning.
       const u = smoothstep(WIND_AT, WHIP_AT, e);
-      kit.camera(lerp(1.05, 1.32, u), -12, -14);
+      kit.camera(lerp(0.98, 1.3, u), -12);
     } else if (e < GOAL_AT) {
       // Wide again: the whole climb and dive in one picture.
       const u = smoothstep(FLY_AT, GOAL_AT, e);
-      kit.camera(lerp(0.5, 0.46, u), lerp(50, 118, u), lerp(-70, -84, u));
+      kit.camera(lerp(0.48, 0.46, u), lerp(36, 112, u));
+      if (kit.once('cutKick', KICK_AT / SHOT_MS)) kit.cut();
     } else if (e < BACK_AT) {
       // At the goal for the impact.
-      kit.camera(lerp(0.86, 0.8, smoothstep(GOAL_AT, BACK_AT, e)), GOAL_X + 14, -24, -4 * Math.exp(-(e - GOAL_AT) / 300));
+      kit.camera(lerp(0.8, 0.76, smoothstep(GOAL_AT, BACK_AT, e)), GOAL_X + 10, 0, -4 * Math.exp(-(e - GOAL_AT) / 300));
+      if (kit.once('cutGoal', GOAL_AT / SHOT_MS)) kit.cut();
     } else {
       // Back to it, still on one leg.
       const home = smoothstep(UP_AT, SHOT_MS - 200, e);
-      kit.camera(lerp(0.92, 1, home), lerp(-8, 0, home), lerp(-6, 0, home));
+      kit.camera(lerp(0.92, 1, home), lerp(-8, 0, home));
+      if (kit.once('cutBack', BACK_AT / SHOT_MS)) kit.cut();
     }
 
     // ── The pitch and the goal.
@@ -727,7 +733,7 @@ const burningVolleyShot: SuperpowerDef = {
       kit.back('p22Pitch', -bx + 90, groundY, 0, 1, world);
       const bulge = goalStop ? 1.35 : 1 + 0.35 * netShake * Math.cos(sinceGoal / 60);
       kit.back('p22GoalNet', gx - bx, groundY, 0, 1, world, bulge);
-      if (sinceGoal > 0) kit.back('p22NetHole', gx + 14 - bx, FLY[7] + 6 - by, 0, 0.9 + 0.25 * netShake, world * (1 - smoothstep(SHOT_MS - 900, SHOT_MS - 300, e)));
+      if (sinceGoal > 0) kit.back('p22NetHole', gx + 14 - bx, FLY[7] + 6 - by, 0, 0.9 + 0.25 * netShake, world * (1 - smoothstep(SHOT_MS - 1_400, SHOT_MS - 800, e)));
       kit.back('p22Goal', gx - bx, groundY, 0, 1, world);
     }
 
@@ -829,7 +835,7 @@ const burningVolleyShot: SuperpowerDef = {
       const eye = kit.body.eyes[1];
       kit.spawn({ kind: 'glint', life: 500, x: eye.x + 4, y: eye.y - 8, scale0: 0.8, scale1: 1.8, spin: 90 });
     }
-    kit.flash(e >= KICK_AT - 10 && e < KICK_AT + 40 ? 1 : 0);
+    kit.flash(e >= KICK_AT && e < KICK_AT + 35 ? 0.85 : 0);
     if (kit.once('kick', KICK_AT / SHOT_MS)) {
       kit.jolt(5);
       kit.shout('ドンッ!!', BALL0_X - bx - 6, BALL0_Y - by - 40, -10, 'fxOrange', 1.6, 900);
@@ -852,7 +858,7 @@ const burningVolleyShot: SuperpowerDef = {
       kit.shout('ズバァァン!!', GOAL_X - bx - 4, FLY[7] - by - 62, -8, 'fxRed', 1.7, 1_200);
       kit.spawn({ kind: 'shockRing', life: 520, x: GOAL_X + 12 - bx, y: FLY[7] + 6 - by, scale0: 0.3, scale1: 1.8 });
       for (let i = 0; i < 8; i++) {
-        kit.spawn({ kind: 'p22NetBit', life: 2_200, x: GOAL_X + 14 - bx, y: FLY[7] + 2 - by + 2 * i, vx: 40 + 120 * kit.random(), vy: -120 + 80 * kit.random(), gravity: 380, floor: groundY - 2, bounce: 0.2, scale0: 1.2, scale1: 1, spin: 360 * kit.flip() });
+        kit.spawn({ kind: 'p22NetBit', life: 1_800, x: GOAL_X + 14 - bx, y: FLY[7] + 2 - by + 2 * i, vx: 40 + 120 * kit.random(), vy: -120 + 80 * kit.random(), gravity: 380, floor: groundY - 2, bounce: 0.2, scale0: 1.2, scale1: 1, spin: 360 * kit.flip() });
       }
       for (let i = 0; i < 3; i++) kit.spawn({ kind: 'smokePuff', life: 1_400, x: GOAL_X + 12 - bx, y: FLY[7] + 6 - by, vx: 20 + 10 * i, vy: -20 - 6 * i, drag: 1.5, scale0: 0.6, scale1: 1.4 });
     }
@@ -898,7 +904,6 @@ const RUN_FROM = 1_600;
 const PLANT_AT = 2_300;
 const LAUNCH_AT = 2_420;
 const SUMMIT_AT = 2_800;
-const FACE_AT = 3_250;
 const HIT_AT = 3_700;
 /** The ball takes this long to reach the floor: a line, not a flight. */
 const LINE_MS = 60;
@@ -1046,31 +1051,31 @@ const wingedQuickSpike: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const groundY = GROUND - by;
-    const world = smoothstep(0, 350, e) * (1 - smoothstep(SPIKE_MS - 450, SPIKE_MS - 100, e));
+    const world = smoothstep(0, 350, e) * (1 - smoothstep(SPIKE_MS - 700, SPIKE_MS - 260, e));
     const stopped = e >= BOOM_AT && e < BOOM_AT + BOOM_STOP;
     const summit = bell(t, SUMMIT_AT - 80, SUMMIT_AT, HIT_AT, HIT_AT + 60);
 
-    // ── The camera.
+    // ── The camera: wide on the run, out further with the jump so the summit and the wings fit,
+    // cut on the swing's flash to the far floor, then back in to it for the landing and the feather.
     if (t < LAUNCH_AT) {
       const run = smoothstep(RUN_FROM, LAUNCH_AT, t);
-      kit.camera(0.52, lerp(2, 20, run), -40);
+      kit.camera(lerp(1, 0.5, smoothstep(0, 800, e)), lerp(-12 * smoothstep(400, 1_200, t), 24, run));
     } else if (t < SUMMIT_AT) {
       const u = smoothstep(LAUNCH_AT, SUMMIT_AT, t);
-      kit.camera(lerp(0.55, 0.62, u), lerp(6, 62, u), lerp(-40, -104, u), 3 * u);
-    } else if (t < FACE_AT) {
-      // The view from the top: low and wide, the wall far below, the wings spread over it.
-      kit.camera(lerp(0.64, 0.7, smoothstep(SUMMIT_AT, FACE_AT, t)), 64, -110, 4);
+      kit.camera(lerp(0.5, 0.53, u), lerp(24, 52, u), 0, 3 * u);
     } else if (t < HIT_AT) {
-      // Close on its eyes.
-      kit.camera(lerp(1.45, 1.6, smoothstep(FACE_AT, HIT_AT, t)), SUMMIT_X + 8, SUMMIT_Y - 6);
+      // The view from the top: the wall far below, the wings spread over it; a slow push as its eyes shut.
+      kit.camera(lerp(0.53, 0.58, smoothstep(SUMMIT_AT, HIT_AT, t)), 52, 0, 4);
     } else if (t < FALL_FROM + 300) {
       // Wide: the line, all the way down to the far floor.
-      kit.camera(0.46, 146, -66, -3 * Math.exp(-(t - BOOM_AT) / 300));
+      kit.camera(0.46, 136, 0, -3 * Math.exp(-(t - BOOM_AT) / 300));
+      if (kit.once('cutHit', HIT_AT / SPIKE_MS)) kit.cut();
     } else if (t < HOME_AT) {
-      kit.camera(lerp(0.66, 0.8, smoothstep(FALL_FROM + 300, LANDED_AT2 + 300, t)), lerp(80, 50, smoothstep(FALL_FROM + 300, LANDED_AT2, t)), lerp(-50, -30, smoothstep(FALL_FROM + 300, LANDED_AT2, t)));
+      const u = smoothstep(FALL_FROM + 300, LANDED_AT2 + 300, t);
+      kit.camera(lerp(0.6, 0.8, u), lerp(80, 40, u));
     } else {
       const home = smoothstep(HOME_AT, SPIKE_MS - 200, t);
-      kit.camera(lerp(0.8, 1, home), lerp(50, 0, home), lerp(-30, 0, home));
+      kit.camera(lerp(0.8, 1, home), lerp(40, 0, home));
     }
 
     // ── The court: the floor, the wall of blockers, the net.
@@ -1092,7 +1097,7 @@ const wingedQuickSpike: SuperpowerDef = {
     }
     if (wings > 0.01) {
       const beat = 0.03 * Math.sin(e / 160);
-      kit.back('p22Wings', 0, -2, 0, 0.5 + 0.55 * wings + beat, wings, 0.5 + 0.5 * wings);
+      kit.back('p22Wings', 0, -2, 0, 0.5 + 0.38 * wings + beat, wings, 0.5 + 0.32 * wings);
     }
 
     // ── The ball: set, met, gone to a line, booming on the floor, bouncing away.
@@ -1147,8 +1152,9 @@ const wingedQuickSpike: SuperpowerDef = {
     // The swing: over the top, through the ball, on down.
     const toBall = smoothstep(HIT_AT - 70, HIT_AT, t);
     const after = smoothstep(HIT_AT, HIT_AT + 110, t);
-    rx = lerp(rx, HIT_X - bx - 3, toBall);
-    ry = lerp(ry, HIT_Y - by - 2, toBall);
+    // Let go of the ball's spot once the swing is through, or the hand stays up there after the fall.
+    rx = lerp(rx, HIT_X - bx - 3, toBall * (1 - after));
+    ry = lerp(ry, HIT_Y - by - 2, toBall * (1 - after));
     rx = lerp(rx, 24, after * up);
     ry = lerp(ry, 6, after * up);
     lx = lerp(lx, -18, after * up);
@@ -1189,7 +1195,7 @@ const wingedQuickSpike: SuperpowerDef = {
       kit.front('p22Feather', fx, fy, rot, 1.4, smoothstep(FEATHER_FROM, FEATHER_FROM + 150, t));
     }
     if (kit.once('shakeoff', (SHAKE_AT + 80 + BOOM_STOP) / SPIKE_MS)) {
-      kit.spawn({ kind: 'p22Feather', life: 1_400, x: 4, y: -28, vx: 40, vy: -60, gravity: 90, scale0: 1.4, scale1: 1.1, rot0: 70, spin: 260 });
+      kit.spawn({ kind: 'p22Feather', life: 1_000, x: 4, y: -28, vx: 46, vy: -50, gravity: 220, floor: groundY - 2, bounce: 0.1, scale0: 1.4, scale1: 1.1, rot0: 70, spin: 260 });
     }
 
     // ── Beats.
@@ -1245,7 +1251,7 @@ const wingedQuickSpike: SuperpowerDef = {
 const ZONE_MS = 8_000;
 /** Three defenders spread across the court between it and the hoop. */
 const DEF_X = [42, 88, 134] as const;
-const DEF_SIZE = 0.62;
+const DEF_SIZE = 0.56;
 const ZONE_HOOP_X = 214;
 const ZONE_RIM_Y = GROUND - 92;
 const STILL_AT = 1_500;
@@ -1398,7 +1404,7 @@ const glowingEyeDribble: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const groundY = GROUND - by;
-    const world = smoothstep(0, 350, e) * (1 - smoothstep(ZONE_MS - 450, ZONE_MS - 100, e));
+    const world = smoothstep(0, 350, e) * (1 - smoothstep(ZONE_MS - 700, ZONE_MS - 260, e));
     const path = drivePath(e);
     const eye = kit.body.eyes[1];
     const on = bell(e, IGNITE_AT - 20, IGNITE_AT, SPENT_AT - 100, SPENT_AT + 200);
@@ -1406,21 +1412,25 @@ const glowingEyeDribble: SuperpowerDef = {
     const flicker = e > SPENT_AT - 250 && Math.floor(e / 45) % 2 === 0 ? 0.2 : 1;
     const glow = on * flicker;
 
-    // ── The camera: wide, then right in on the eye, then running with it.
+    // ── The camera: wide; a hard cut right in on the eye as it stops dead; held there; a hard cut out on the
+    // flash as it goes, running with it.
     if (e < STILL_AT) {
-      kit.camera(0.48, 108, -36);
+      const opening = smoothstep(0, 800, e);
+      kit.camera(lerp(1, 0.44, opening), 100 * opening);
     } else if (e < GO_AT) {
-      const u = smoothstep(STILL_AT, STILL_AT + 250, e);
-      kit.camera(lerp(0.5, 2, u), lerp(100, eye.x + bx + 4, u), lerp(-34, eye.y + by - 2, u));
+      // Held on the eye, creeping in a touch.
+      kit.camera(lerp(1.75, 1.85, smoothstep(STILL_AT, GO_AT, e)), 12);
+      if (kit.once('cutEye', STILL_AT / ZONE_MS)) kit.cut();
     } else if (e < RELEASE_AT) {
-      kit.camera(0.62, bx + 34, -32);
+      kit.camera(0.62, bx + 34);
+      if (kit.once('cutGo', GO_AT / ZONE_MS)) kit.cut();
     } else if (e < SPENT_AT + 300) {
       const u = smoothstep(RELEASE_AT, RELEASE_AT + 300, e);
-      kit.camera(lerp(0.62, 0.56, u), lerp(PATH_X[10] + 34, 176, u), lerp(-32, -50, u));
+      kit.camera(lerp(0.62, 0.56, u), lerp(PATH_X[10] + 34, 176, u));
     } else {
       const u = smoothstep(SPENT_AT + 300, SPENT_AT + 600, e);
       const home = smoothstep(TRUDGE_FROM, ZONE_MS - 200, e);
-      kit.camera(lerp(lerp(0.56, 0.6, u), 1, home), lerp(lerp(176, 110, u), 0, home), lerp(lerp(-50, -24, u), 0, home));
+      kit.camera(lerp(lerp(0.56, 0.6, u), 1, home), lerp(lerp(176, 110, u), 0, home));
     }
 
     // ── The court: the floor, the hoop, the defenders.
@@ -1443,7 +1453,7 @@ const glowingEyeDribble: SuperpowerDef = {
       const sway = 1.6 * Math.sin(e / 360 + i * 2) * (1 - topple) * (1 - turn);
       const rot = -14 * spin * (1 - topple) + 90 * topple;
       const lean = -4 * Math.sin(spin * Math.PI) * (1 - topple);
-      kit.back(turn > 0.5 ? 'p22DefenderTurn' : 'p22Defender', DEF_X[i]! + sway + lean - bx, groundY - 6 * topple, rot, DEF_SIZE, world);
+      kit.back(turn > 0.5 ? 'p22DefenderTurn' : 'p22Defender', DEF_X[i]! + sway + lean - bx, groundY - 15 * topple, rot, DEF_SIZE, world);
     }
     groundShadow(kit, world);
 
@@ -1540,6 +1550,8 @@ const glowingEyeDribble: SuperpowerDef = {
     // ── Beats.
     if (kit.once('stop', STILL_AT / ZONE_MS)) kit.shout('キュッ', -40, -30, -8, 'paper', 1, 600);
     kit.flash(e >= IGNITE_AT && e < IGNITE_AT + 40 ? 0.5 : 0);
+    // The go: an impact frame, which also hides the cut out from the eye.
+    kit.flash(e >= GO_AT && e < GO_AT + 40 ? 0.7 : 0);
     if (kit.once('ignite', IGNITE_AT / ZONE_MS)) {
       kit.shout('キィィン', eye.x + 6, eye.y - 22, 8, 'fxRed', 0.8, 900);
       for (let i = 0; i < 10; i++) {
@@ -1698,7 +1710,7 @@ const figureEightHookCombo: SuperpowerDef = {
     const finish = bell(t, FINAL_AT - 70, FINAL_AT, FINAL_AT + 300, FINAL_AT + 600);
     const bonk = bell(t, BONK_AT - 20, BONK_AT, BONK_AT + 160, BONK_AT + 400);
     const dizzy = bell(t, BONK_AT + 150, BONK_AT + 350, DIZZY_TO - 150, DIZZY_TO);
-    const ready = bell(t, READY_AT - 80, READY_AT + 40, WEAVE_MS - 300, WEAVE_MS - 100);
+    const ready = bell(t, READY_AT - 80, READY_AT + 40, WEAVE_MS - 500, WEAVE_MS - 260);
     // Low stance, bouncing on its toes, then the weave.
     p.x += (STANCE_X2 * guard + off.x) * k;
     p.y += (STANCE_Y * guard + off.y - 1.6 * Math.abs(Math.sin(t / 150)) * guard * (1 - amount) * (1 - dizzy)) * k;
@@ -1736,7 +1748,7 @@ const figureEightHookCombo: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const groundY = GROUND - by;
-    const world = smoothstep(0, 350, e) * (1 - smoothstep(WEAVE_MS - 450, WEAVE_MS - 100, e));
+    const world = smoothstep(0, 350, e) * (1 - smoothstep(WEAVE_MS - 700, WEAVE_MS - 260, e));
     const stopped = e >= FINAL_AT && e < FINAL_AT + FINAL_STOP;
     const amount = weaveAmount(t);
     const phase = weavePhase(t);
@@ -1744,19 +1756,22 @@ const figureEightHookCombo: SuperpowerDef = {
     const fast = smoothstep(2_900, 3_800, t) * amount;
     const dizzy = bell(t, BONK_AT + 150, BONK_AT + 350, DIZZY_TO - 150, DIZZY_TO);
 
-    // ── The camera: medium on the stance, close on the eyes, back for the weave and in as it speeds up, wide for the swing.
+    // ── The camera: medium on the stance, close on the eyes, a slow pull back for the weave (the whole loop in frame),
+    // out a little more for the bag's swing, and slowly back in for the bonk and the stars.
     if (t < PEEK_AT) {
-      kit.camera(0.82, 22, -14);
+      kit.camera(0.82, 14);
     } else if (t < WEAVE_FROM) {
-      kit.camera(lerp(1.55, 1.7, smoothstep(PEEK_AT, WEAVE_FROM, t)), 4, -6);
+      kit.camera(lerp(1.28, 1.36, smoothstep(PEEK_AT, WEAVE_FROM, t)), 4);
     } else if (t < FINAL_AT) {
-      kit.camera(lerp(0.72, 0.86, smoothstep(WEAVE_FROM, FINAL_AT, t)), 20, -16, 3 * fast * Math.sin(t / 200));
+      const pull = smoothstep(WEAVE_FROM, WEAVE_FROM + 650, t);
+      kit.camera(lerp(1.36, lerp(0.72, 0.76, smoothstep(WEAVE_FROM, FINAL_AT, t)), pull), lerp(4, 6, pull), 0, 3 * fast * Math.sin(t / 200));
     } else if (t < BONK_AT + 300) {
-      const u = smoothstep(FINAL_AT, FINAL_AT + 200, t);
-      kit.camera(lerp(0.86, 0.52, u), lerp(20, 36, u), lerp(-16, -74, u), 5 * Math.exp(-(t - FINAL_AT) / 400));
+      const u = smoothstep(FINAL_AT, FINAL_AT + 450, t);
+      kit.camera(lerp(0.76, 0.58, u), lerp(6, 40, u), 0, 5 * Math.exp(-(t - FINAL_AT) / 400));
     } else {
+      const back = smoothstep(BONK_AT + 300, BONK_AT + 1_000, t);
       const home = smoothstep(READY_AT, WEAVE_MS - 150, t);
-      kit.camera(lerp(0.86, 1, home), lerp(14, 0, home), lerp(-12, 0, home));
+      kit.camera(lerp(lerp(0.58, 0.86, back), 1, home), lerp(lerp(40, 12, back), 0, home));
     }
     kit.shake(1.4 * fast);
 
@@ -1792,7 +1807,7 @@ const figureEightHookCombo: SuperpowerDef = {
     const contactX = BAG_X + BAG_LEN * Math.sin(bagRad) - 15 - bx;
     const contactY = BAG_Y + BAG_LEN * Math.cos(bagRad) - by;
     const guard = smoothstep(300, 800, t);
-    const ready = bell(t, READY_AT - 80, READY_AT + 40, WEAVE_MS - 300, WEAVE_MS - 100);
+    const ready = bell(t, READY_AT - 80, READY_AT + 40, WEAVE_MS - 500, WEAVE_MS - 260);
     for (let side = -1; side <= 1; side += 2) {
       let ext = 0;
       for (let i = 0; i < HOOK_MS.length; i++) {
@@ -1909,7 +1924,6 @@ const CRATER_AT = 5_070;
 const CRATER_STOP = 80;
 const BLOWN_AT = CRATER_AT + CRATER_STOP;
 const SMASH_LAND = 5_380;
-const BACK_TO_IT = 5_640;
 const CAP_PUSH = 6_300;
 const S_HOME_FROM = 6_850;
 const S_HOME_TO = 7_350;
@@ -2113,26 +2127,32 @@ const kickingTennisServe: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const groundY = GROUND - by;
-    const world = smoothstep(0, 350, e) * (1 - smoothstep(SERVE_MS - 450, SERVE_MS - 100, e));
+    const world = smoothstep(0, 350, e) * (1 - smoothstep(SERVE_MS - 700, SERVE_MS - 260, e));
     const stopped = e >= CRATER_AT && e < BLOWN_AT;
 
-    // ── The camera: medium on the baseline, close and low on the toss, wide for the court, back to it, wide, the crater, back to it.
+    // ── The camera: medium on the baseline, close on the toss, cut wide on the serve's flash for the whole court,
+    // in for the twirl, out again (server and crater both in frame) for the lob and smash, in to it for the cap.
     if (e < 1_750) {
-      kit.camera(0.82, -6, -14);
+      kit.camera(0.82, -6);
     } else if (e < S_SERVE_AT) {
       const u = smoothstep(1_750, S_SERVE_AT, e);
-      kit.camera(lerp(1.02, 1.2, u), SRV_X + 6, lerp(-30, -46, u), -3 * u);
-    } else if (e < TWIRL_FROM - 60) {
-      kit.camera(0.45, 78, -34, 3 * Math.exp(-(e - S_SERVE_AT) / 400));
-    } else if (e < LOB_AT) {
-      kit.camera(0.86, SRV_X + 14, -12);
-    } else if (e < CRATER_AT) {
-      kit.camera(0.45, 74, -48);
-    } else if (e < BACK_TO_IT) {
-      kit.camera(lerp(0.66, 0.62, smoothstep(CRATER_AT, BACK_TO_IT, e)), CRATER_X + 10, -24, -4 * Math.exp(-(e - BLOWN_AT) / 300));
+      kit.camera(lerp(1.02, 1.2, u), SRV_X + 6, 0, -3 * u);
+    } else if (e < S_GONE_AT) {
+      kit.camera(0.45, 80, 0, 3 * Math.exp(-(e - S_SERVE_AT) / 400));
+      if (kit.once('cutServe', S_SERVE_AT / SERVE_MS)) kit.cut();
+    } else if (e < LOB_AT - 50) {
+      // Slowly in on it for the twirl.
+      const u = smoothstep(S_GONE_AT, TWIRL_TO, e);
+      kit.camera(lerp(0.45, 0.58, u), lerp(80, 16, u));
+    } else if (e < 5_450) {
+      // Out again for the lob, the jump and the smash: the server and the far court in one picture.
+      const u = smoothstep(LOB_AT - 50, JUMP_FROM + 60, e);
+      kit.camera(lerp(0.58, 0.46, u), lerp(16, 54, u), 0, -4 * (e > BLOWN_AT ? Math.exp(-(e - BLOWN_AT) / 300) : 0));
     } else {
+      // Slowly back in to it, then home.
+      const back = smoothstep(5_450, 6_150, e);
       const home = smoothstep(S_HOME_FROM, SERVE_MS - 150, e);
-      kit.camera(lerp(0.86, 1, home), lerp(SRV_X + 12, 0, home), lerp(-16, 0, home));
+      kit.camera(lerp(lerp(0.46, 0.86, back), 1, home), lerp(lerp(54, SRV_X + 12, back), 0, home));
     }
 
     // ── The court: the floor, the net, the crater once it is made.
@@ -2157,7 +2177,7 @@ const kickingTennisServe: SuperpowerDef = {
         ry = f.y - 15 * lie;
         rrot = 95 * lie;
       }
-      kit.back('p22Defender', rx - bx, ry - by, rrot, RECV_SIZE, world, 1 - 0.12 * duck);
+      kit.back('p22Receiver', rx - bx, ry - by, rrot, RECV_SIZE, world, 1 - 0.12 * duck);
       // Its racket: ready, then up under the lob; flung up with it by the blast.
       const swingUp = smoothstep(LOB_AT - 90, LOB_AT + 40, e) * (1 - smoothstep(LOB_AT + 300, LOB_AT + 600, e));
       const rr = rrot / DEG;
@@ -2166,7 +2186,7 @@ const kickingTennisServe: SuperpowerDef = {
 
     // ── The racket in its right hand, and the arc of each swing.
     const racket = racketAt(e);
-    const racketOn = smoothstep(0, 300, e) * (1 - smoothstep(SERVE_MS - 600, SERVE_MS - 200, e));
+    const racketOn = smoothstep(0, 300, e) * (1 - smoothstep(SERVE_MS - 650, SERVE_MS - 260, e));
     kit.front('p22Racket', racket.x - 1.2 * Math.sin(racket.rot / DEG), racket.y + 1.2 * Math.cos(racket.rot / DEG), racket.rot, 1, racketOn);
     const arc = bell(e, S_SERVE_AT - 40, S_SERVE_AT, S_SERVE_AT + 50, S_SERVE_AT + 170) + bell(e, SMASH_AT - 40, SMASH_AT, SMASH_AT + 50, SMASH_AT + 170);
     if (arc > 0.01) kit.front('p22Swing', racket.x - 4, racket.y - 6, -100, 0.95, arc * 0.85, -1);
@@ -2242,7 +2262,7 @@ const kickingTennisServe: SuperpowerDef = {
     }
 
     // ── The cap: on its head; flicked off by the smash, up, and back down over its eyes; pushed up again.
-    const capOn = smoothstep(0, 300, e) * (1 - smoothstep(SERVE_MS - 600, SERVE_MS - 200, e));
+    const capOn = smoothstep(0, 300, e) * (1 - smoothstep(SERVE_MS - 650, SERVE_MS - 260, e));
     let cx = head.x;
     let cy = head.y - 11.5 - 2 * tip;
     let crot = -4 * tip;
@@ -2423,6 +2443,19 @@ function skateLeg(kit: SuperKit, front: boolean, x: number, y: number, deg: numb
   draw('p22SkateBoot', x + len * Math.cos(a), y + len * Math.sin(a), left ? deg - 180 : deg, 1.05, opacity, (left ? -1 : 1) * boot);
 }
 
+/** The same leg with a soft bend at the knee: the thigh along `deg`, the shin turned on by `bend` degrees. */
+function skateLegBent(kit: SuperKit, front: boolean, x: number, y: number, deg: number, bend: number, len: number, opacity: number, boot = 1): void {
+  if (opacity < 0.01) return;
+  const draw = front ? kit.front : kit.back;
+  const a = deg / DEG;
+  const thigh = 0.5 * len;
+  const kx = x + thigh * Math.cos(a);
+  const ky = y + thigh * Math.sin(a);
+  draw('p22SkateShin', x, y, deg, 1, opacity, Math.max(0.05, thigh / 10));
+  skateLeg(kit, front, kx, ky, deg + bend, len - thigh, opacity, boot);
+  draw('p22SkateKnee', kx, ky, 0, 1, opacity);
+}
+
 const ROSE_AT = { x: 0, y: 0, rot: 0 };
 const ROSE_ARC = { x: 0, y: 0 };
 /** The rose, thrown from the crowd off to the left: up in a long arc onto its head, a hop, into its hand. Relative to the body. */
@@ -2507,7 +2540,7 @@ const glitterIceSpin: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const groundY = GROUND - by;
-    const world = smoothstep(0, 350, e) * (1 - smoothstep(SPIN_MS - 450, SPIN_MS - 100, e));
+    const world = smoothstep(0, 350, e) * (1 - smoothstep(SPIN_MS - 700, SPIN_MS - 260, e));
     const turns = turnsAt(e);
     const rate = turnRate(e);
     const phase = turns * TAU;
@@ -2522,20 +2555,24 @@ const glitterIceSpin: SuperpowerDef = {
     const bow = bell(e, BOW_FROM, BOW_FROM + 220, BOW_FROM + 420, BOW_FROM + 620);
     const held = smoothstep(ROSE_HELD - 60, ROSE_HELD + 60, e);
 
-    // ── The camera: wide on the glide in, medium on the camel, pushing in as the spin speeds up, wide for the jump, close on the pose.
+    // ── The camera: wide on the glide in, medium on the camel, pushing in as the spin speeds up, a slow pull out
+    // for the jump, slowly in on the pose, and slowly out again for the bow and the rose.
     if (e < GLIDE_TO) {
-      kit.camera(0.58, lerp(-70, -24, smoothstep(0, GLIDE_TO, e)), -24);
+      kit.camera(lerp(1, 0.6, smoothstep(0, 800, e)), lerp(-70, -24, smoothstep(0, GLIDE_TO, e)));
     } else if (e < UPRIGHT_TO) {
-      kit.camera(0.88, SPIN_X, -10);
-    } else if (e < EXIT_FROM) {
-      kit.camera(lerp(0.95, 1.28, smoothstep(UPRIGHT_TO, EXIT_FROM, e)), SPIN_X, -14, 2 * smoothstep(PULL_TO, EXIT_FROM, e));
-    } else if (e < POSE_FROM) {
-      kit.camera(0.6, lerp(12, 34, smoothstep(TAKEOFF, POSE_FROM, e)), -40);
-    } else if (e < BOW_FROM + 150) {
-      kit.camera(lerp(1, 1.12, smoothstep(POSE_FROM, BOW_FROM, e)), POSE_X + 4, -12);
+      kit.camera(0.88, SPIN_X);
+    } else if (e < EXIT_FROM - 250) {
+      kit.camera(lerp(0.9, 1.18, smoothstep(UPRIGHT_TO, PULL_TO, e)), SPIN_X, 0, 2 * smoothstep(PULL_TO, EXIT_FROM, e));
+    } else if (e < POSE_FROM - 100) {
+      const out = smoothstep(EXIT_FROM - 250, TAKEOFF + 300, e);
+      kit.camera(lerp(1.18, 0.64, out), lerp(SPIN_X, lerp(12, 34, smoothstep(TAKEOFF, POSE_FROM, e)), out), 0, 2 * (1 - out));
+    } else if (e < BOW_FROM) {
+      const into = smoothstep(POSE_FROM - 100, POSE_FROM + 600, e);
+      kit.camera(lerp(0.64, lerp(1, 1.1, smoothstep(POSE_FROM, BOW_FROM, e)), into), lerp(34, POSE_X + 4, into));
     } else {
+      const out = smoothstep(BOW_FROM, BOW_FROM + 750, e);
       const home = smoothstep(SPIN_HOME_FROM, SPIN_MS - 150, e);
-      kit.camera(lerp(0.82, 1, home), lerp(POSE_X - 34, 0, home), lerp(-34, 0, home));
+      kit.camera(lerp(lerp(1.1, 0.82, out), 1, home), lerp(lerp(POSE_X + 4, POSE_X - 34, out), 0, home));
     }
 
     // ── The arena: dark but for the spotlight; the ice and the lines cut in it.
@@ -2546,12 +2583,12 @@ const glitterIceSpin: SuperpowerDef = {
         kit.back('p22SpotBeam', 0, groundY, 0, 1, world * lightsDown * (0.8 + 0.2 * Math.sin(e / 400)));
       }
       kit.back('p22Ice', -bx, groundY, 0, 1, world);
-      kit.back('p22SpotPool', 0, groundY + 2, 0, 1, world * Math.max(0.35, lightsDown));
+      kit.back('p22SpotPool', 0, groundY - 1, 0, 1, world * Math.max(0.35, lightsDown));
       // The line it glides in on, the rings it spins into the ice, the line it glides out on.
       const inTo = Math.min(bx, SPIN_X);
-      kit.back('p22IceTrail', GLIDE_X0 - 40 - bx, groundY + 3, 0, 1, world * 0.9, (inTo - GLIDE_X0 + 40) / 100);
-      if (e > GLIDE_TO) kit.back('p22SpinMark', SPIN_X - bx, groundY + 3, 0, 0.6 + 0.6 * smoothstep(GLIDE_TO, EXIT_FROM, e), world);
-      if (e > LANDING) kit.back('p22IceTrail', JUMP_LAND_X - bx, groundY + 4, -1.5, 1, world * 0.9, (Math.min(bx, POSE_X) - JUMP_LAND_X) / 100 + 0.01);
+      kit.back('p22IceTrail', GLIDE_X0 - 40 - bx, groundY - 1.5, 0, 1, world * 0.9, (inTo - GLIDE_X0 + 40) / 100);
+      if (e > GLIDE_TO) kit.back('p22SpinMark', SPIN_X - bx, groundY - 2, 0, 0.6 + 0.6 * smoothstep(GLIDE_TO, EXIT_FROM, e), world);
+      if (e > LANDING) kit.back('p22IceTrail', JUMP_LAND_X - bx, groundY - 1, -1.5, 1, world * 0.9, (Math.min(bx, POSE_X) - JUMP_LAND_X) / 100 + 0.01);
     }
 
     // ── The skate it stands on, under whichever body is showing.
@@ -2573,7 +2610,7 @@ const glitterIceSpin: SuperpowerDef = {
         const deg = side > 0 ? 182 : -2;
         const hipX = -14 * side;
         const len = 8 + 40 * Math.abs(side);
-        skateLeg(kit, !behind, hipX, 6 + 4 * Math.abs(side), deg, len * camel, camel * spinning, Math.max(0.35, Math.abs(side)));
+        skateLegBent(kit, !behind, hipX, 6 + 4 * Math.abs(side), deg, (side > 0 ? 16 : -16) * Math.abs(side), len * camel, camel * spinning, Math.max(0.35, Math.abs(side)));
         kit.back(kind, 0, 0, lean, 1 + 0.05 * tall, spinning, 1 - 0.1 * tall);
       } else {
         kit.back(kind, 0, 0, 0, 1 + 0.05 * tall, spinning, 1 - 0.1 * tall);
@@ -2689,13 +2726,13 @@ const glitterIceSpin: SuperpowerDef = {
     if (kit.once('sparkle', (PULL_TO + 150) / SPIN_MS)) kit.shout('キラキラ', 26, -74, 8, 'fxPink', 1.3, 800);
     if (kit.once('takeoff', TAKEOFF / SPIN_MS)) {
       kit.shout('フワッ', -50, -36, -8, 'paper', 1.4, 700);
-      for (let i = 0; i < 6; i++) kit.spawn({ kind: 'p22IceChip', life: 1_400, x: -4 + 2 * i, y: groundY - 2, vx: -60 + 20 * i, vy: -70 - 30 * kit.random(), gravity: 420, floor: groundY + 1, bounce: 0.3, scale0: 1.4, scale1: 1, spin: 300 });
+      for (let i = 0; i < 6; i++) kit.spawn({ kind: 'p22IceChip', life: 1_400, x: -4 + 2 * i, y: groundY - 2, vx: -60 + 20 * i, vy: -70 - 30 * kit.random(), gravity: 420, floor: groundY - 1, bounce: 0.3, scale0: 1.4, scale1: 1, spin: 300 });
     }
     if (kit.once('land', LANDING / SPIN_MS)) {
       kit.jolt(2);
       kit.shout('シャッ!', 28, -24, 8, 'fxCyan', 1.6, 800);
       for (let i = 0; i < 9; i++) {
-        kit.spawn({ kind: 'p22IceChip', life: 1_600, x: 4 + 2 * i, y: groundY - 2, vx: 40 + 22 * i, vy: -60 - 12 * i, gravity: 420, floor: groundY + 1, bounce: 0.3, scale0: 1.4, scale1: 1, spin: 300 });
+        kit.spawn({ kind: 'p22IceChip', life: 1_600, x: 4 + 2 * i, y: groundY - 2, vx: 40 + 22 * i, vy: -60 - 12 * i, gravity: 420, floor: groundY - 1, bounce: 0.3, scale0: 1.4, scale1: 1, spin: 300 });
       }
     }
     if (kit.once('bonk', ROSE_BONK / SPIN_MS)) {

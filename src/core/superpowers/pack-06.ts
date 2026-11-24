@@ -99,7 +99,7 @@ const lightningBoltShift: SuperpowerDef = {
     const bite = bell(q, BITE - S(20), BITE, STRIKE - S(10), STRIKE);
     const struck = bell(q, STRIKE - S(10), STRIKE, BLAST, RISE_FROM);
     const glare = bell(q, RISE_FROM, RISE_TO, SLUMP, SLUMP + S(200)) * (1 - b.roar);
-    const after = bell(q, LAND + S(250), LAND + S(450), S(8_300), S(8_550));
+    const after = bell(q, LAND + S(250), LAND + S(450), S(8_050), S(8_300));
     // Resolute: a level glare straight down the lens, leaning in, then trembling with the fist at its mouth.
     blend(p, fierce, resolve * k);
     p.gazeX = lerp(p.gazeX, 0, resolve * k);
@@ -142,48 +142,44 @@ const lightningBoltShift: SuperpowerDef = {
     const mid = 26 - 26 * g;
     const ground = 26 - body.y;
 
-    const nurse = bell(q, LAND + S(300), LAND + S(550), S(8_250), S(8_500));
+    const nurse = bell(q, LAND + S(300), LAND + S(550), S(8_000), S(8_250));
 
     kit.grow(g);
     kit.fade(b.fade);
 
-    // ── The camera: close on the bite, cut wide for the strike, pull back and up
-    // as the giant rises, follow the small one down, medium for the end.
-    let zoom = 1.12;
-    let camY = -4;
-    let camX = 0;
+    // ── The camera: a slow push in on the bite; a hard cut wide behind the white frame of the strike; further
+    // back as the giant rises and roars; a slow push back in as the small one drops, settling medium for the end.
+    let zoom = 1.08;
     let tilt = 0;
     if (q < STRIKE) {
       const push = smoothstep(RAISE, BITE, q);
-      zoom = lerp(1.12, 1.62, push);
-      camY = lerp(0, 8, push);
-      camX = lerp(0, -1, push);
+      zoom = lerp(1.08, 1.45, push);
       tilt = -5 * push;
     } else if (q < APEX) {
       const back = smoothstep(BLAST, RISE_TO + S(250), q);
       // Further back still as it roars and flings its fists out wide.
       const roarBack = smoothstep(ROAR_FROM - S(100), ROAR_FROM + S(250), q);
-      zoom = lerp(0.5, 0.38, back) - 0.06 * roarBack;
-      camY = lerp(-66, -88, back) + 6 * roarBack;
-    } else if (q < LAND + S(200)) {
-      const down = smoothstep(APEX, LAND + S(120), q);
-      zoom = lerp(0.38, 1.12, down);
-      camY = lerp(-88, -4, down);
+      zoom = lerp(0.5, 0.4, back) - 0.05 * roarBack;
+    } else {
+      // Log-space push from the wide shot to medium, begun as it falls so it never lurches.
+      const down = smoothstep(APEX - S(100), LAND + S(650), q);
+      zoom = Math.exp(lerp(Math.log(0.35), Math.log(1.02), down));
     }
-    kit.camera(zoom, camX, camY, tilt);
+    kit.camera(zoom, 0, 0, tilt);
+    if (kit.once('strikeCut', STRIKE)) kit.cut();
     kit.shake(0.9 * bell(q, BITE, BITE + S(30), STRIKE - S(20), STRIKE) + 1.3 * bell(q, RISE_FROM, RISE_FROM + S(200), RISE_TO, REVEAL) + 2.4 * b.roar);
 
     // ── The sky: darkening round the resolve, black and stormy for the strike.
-    const dusk = smoothstep(S(200), BITE, q) * (1 - smoothstep(LAND, S(8_400), q));
-    kit.back('veilDark', -body.x, (q < STRIKE ? 0 : -80) - body.y, 0, q < STRIKE ? 1.25 : 2.8, 0.8 * dusk);
+    const dusk = smoothstep(S(200), BITE, q) * (1 - smoothstep(LAND, S(8_200), q));
+    kit.back('veilDark', -body.x, (q < STRIKE ? -10 : -90) - body.y, 0, q < STRIKE ? 0.6 : 1.7, (q < STRIKE ? 0.6 : 0.75 * (1 - smoothstep(APEX, LAND + S(200), q))) * dusk);
     const storm = bell(q, STRIKE - S(10), STRIKE, APEX, LAND);
     if (storm > 0.01) {
       // Far off, so it keeps to the top of the picture wherever the camera goes.
-      const skyTop = camY - 63 / zoom;
+      const skyTop = -100 / zoom;
       kit.back('p06Storm', -body.x, skyTop + 26 - body.y, 0, 1, storm);
     }
     const bolt = bell(q, STRIKE - S(10), STRIKE, STRIKE + S(300), STRIKE + S(430));
-    if (bolt > 0.01) kit.back('p06StormLit', -body.x, camY - 63 / zoom + 30 - body.y, 0, 1, bolt);
+    if (bolt > 0.01) kit.back('p06StormLit', -body.x, -100 / zoom + 30 - body.y, 0, 1, bolt);
     // The little town it stands in, for scale: only in the wide shots.
     const town = smoothstep(STRIKE - S(5), STRIKE, q) * (1 - smoothstep(APEX + S(150), LAND, q));
     if (town > 0.01) {
@@ -191,7 +187,7 @@ const lightningBoltShift: SuperpowerDef = {
       kit.back('p06Town', 114 - body.x, ground, 0, 0.92, town, -1);
     }
     // The ground scorched where the bolt struck, cracks still glowing.
-    const scorch = smoothstep(BLAST, BLAST + S(200), q) * (1 - smoothstep(S(8_100), S(8_450), q));
+    const scorch = smoothstep(BLAST, BLAST + S(200), q) * (1 - smoothstep(S(7_900), S(8_250), q));
     if (scorch > 0.01) kit.back('p06Scorch', -body.x, ground, 0, 1, scorch);
 
     // ── The fist: raised to the mouth, held there trembling, bitten.
@@ -245,13 +241,13 @@ const lightningBoltShift: SuperpowerDef = {
       kit.shout('ドォォン', 54, -118, 8, 'fxWhite', 2.4, 1_300);
       for (let i = 0; i < 12; i++) {
         const a = Math.PI + (i / 11) * Math.PI;
-        kit.spawn({ kind: 'p06Steam', life: 2_600, x: 22 * Math.cos(a), y: 16 + 12 * Math.sin(a), vx: 300 * Math.cos(a), vy: 130 * Math.sin(a) - 20, drag: 2.2, scale0: 1.3, scale1: 3.4 });
+        kit.spawn({ kind: 'p06SteamThin', life: 2_200, x: 22 * Math.cos(a), y: 16 + 12 * Math.sin(a), vx: 300 * Math.cos(a), vy: 130 * Math.sin(a) - 20, drag: 2.2, scale0: 1.3, scale1: 3.4 });
       }
       for (let i = 0; i < 14; i++) {
         const side = i % 2 === 0 ? -1 : 1;
         kit.spawn({
           kind: 'pebble',
-          life: 6_500,
+          life: 5_900,
           x: side * (6 + 12 * kit.random()),
           y: 18,
           vx: side * (70 + 230 * kit.random()),
@@ -277,8 +273,8 @@ const lightningBoltShift: SuperpowerDef = {
     if (mass > 0.01) {
       kit.back('p06Steam', -body.x, mid - 4 * g, 0, 2.5 * g, mass * (1 - 0.6 * blown));
       // Banks of steam round its feet, blown off to the sides when it is revealed.
-      kit.front('p06Steam', -0.8 * 26 * g - 140 * blown, 16, 0, 1.15 * g, mass);
-      kit.front('p06Steam', 0.8 * 26 * g + 140 * blown, 18, 0, 1.05 * g, mass, -1);
+      kit.front('p06Steam', -0.9 * 26 * g - 140 * blown, 18, 0, 0.85 * g, mass * (1 - 0.7 * blown));
+      kit.front('p06Steam', 0.9 * 26 * g + 140 * blown, 19, 0, 0.8 * g, mass * (1 - 0.7 * blown), -1);
     }
     const hair = smoothstep(RISE_FROM + S(150), RISE_TO, q) * b.giant;
     const lit = smoothstep(EYES_ON, EYES_ON + S(100), q) * (1 - b.slump) * b.giant;
@@ -323,23 +319,23 @@ const lightningBoltShift: SuperpowerDef = {
       const r = 26 * g;
       if (mass > 0.3 && shiftTicks % 3 === 0) {
         const side = kit.flip();
-        kit.spawn({ kind: 'p06Steam', life: 1_400, x: side * r * (0.75 + 0.4 * kit.random()), y: mid + r * (0.1 + 0.8 * kit.random()), vx: side * 30, vy: -40, drag: 0.6, scale0: 1.2, scale1: 3 });
+        kit.spawn({ kind: 'p06SteamThin', life: 1_100, x: side * r * (0.75 + 0.4 * kit.random()), y: mid + r * (0.1 + 0.8 * kit.random()), vx: side * 30, vy: -40, drag: 0.6, scale0: 1.2, scale1: 2.4 });
       }
       if (b.giant > 0.5 && mass < 0.3 && shiftTicks % 4 === 0) {
         const side = kit.flip();
-        kit.spawn({ kind: 'p06Steam', life: 1_300, x: side * r * (0.75 + 0.2 * kit.random()), y: mid - r * (0.1 + 0.5 * kit.random()), vx: side * 30, vy: -50, scale0: 1, scale1: 2.6 });
+        kit.spawn({ kind: 'p06SteamThin', life: 1_300, x: side * r * (0.75 + 0.2 * kit.random()), y: mid - r * (0.1 + 0.5 * kit.random()), vx: side * 30, vy: -50, scale0: 1, scale1: 2.6 });
       }
       if (b.roar > 0.3 && shiftTicks % 2 === 1) {
         const side = kit.flip();
         kit.spawn({ kind: 'p06Steam', life: 900, x: side * 15 * g, y: mid + 13 * g, vx: side * 200, vy: -70, drag: 2.2, scale0: 0.9, scale1: 2.4 });
       }
       if (b.boil > 0.02 && b.boil < 0.95) {
-        kit.spawn({ kind: 'p06Steam', life: 1_100, x: (kit.random() * 2 - 1) * r, y: mid + r * (kit.random() * 2 - 1), vx: 30 * kit.flip(), vy: -60, scale0: 2.2, scale1: 4.6 });
+        kit.spawn({ kind: 'p06SteamThin', life: 800, x: (kit.random() * 2 - 1) * r, y: mid + r * (kit.random() * 2 - 1), vx: 30 * kit.flip(), vy: -60, scale0: 1.6, scale1: 3 });
       }
       if (nurse > 0.6 && shiftTicks % 4 === 0) {
         kit.spawn({ kind: 'puff', life: 500, x: 2, y: 4, vx: -30, vy: -14, scale0: 0.5, scale1: 0.9 });
       }
-      if (q > LAND && q < S(8_300) && shiftTicks % 7 === 0) {
+      if (q > LAND && q < S(7_300) && shiftTicks % 7 === 0) {
         kit.spawn({ kind: 'steamPuff', life: 1_000, x: 10 * kit.flip(), y: -24, vy: -18, scale0: 0.35, scale1: 0.95 });
       }
     }
@@ -384,8 +380,8 @@ const lightningBoltShift: SuperpowerDef = {
       }
       kit.hand(24, 15);
     }
-    if (kit.once('blow', S(7_450))) kit.shout('ふーっ', 30, -34, 8, 'paper', 1, 900);
-    if (kit.once('blow2', S(7_900))) kit.shout('ふーっ', 34, -26, 6, 'paper', 0.9, 700);
+    if (kit.once('blow', S(7_350))) kit.shout('ふーっ', 30, -34, 8, 'paper', 1, 900);
+    if (kit.once('blow2', S(7_750))) kit.shout('ふーっ', 34, -26, 6, 'paper', 0.9, 500);
     if (kit.once('tear', S(7_650))) kit.tear();
 
     const mouth: [number, number] | null =
@@ -416,12 +412,12 @@ const WIPE = L(6_950);
  * the wave of answers (nearest the leader first). The back row comes last so it is drawn first.
  */
 const RANK: readonly (readonly [number, number, number, number])[] = [
-  [43, 19, 0.66, 0],
-  [75, 19, 0.66, 2],
-  [107, 19, 0.66, 4],
-  [59, 6, 0.56, 1],
-  [91, 6, 0.56, 3],
-  [123, 6, 0.56, 5],
+  [40, 19, 0.62, 0],
+  [66, 19, 0.62, 2],
+  [92, 19, 0.62, 4],
+  [53, 7, 0.52, 1],
+  [78, 7, 0.52, 3],
+  [103, 7, 0.52, 5],
 ];
 const CLOAKS = ['p06CloakA', 'p06CloakB', 'p06CloakC', 'p06CloakD'] as const;
 
@@ -489,19 +485,20 @@ const fistToHeartSalute: SuperpowerDef = {
 
     // ── The camera: medium with room for the cloak, close on the thump, wide on the rank, close for the tear.
     if (q < STAMP) kit.camera(lerp(0.92, 1.02, smoothstep(L(300), COCK, q)), -18, -4);
-    else if (q < CUT_WIDE) kit.camera(lerp(1.08, 1.14, smoothstep(STAMP, CUT_WIDE, q)), -4, 3);
-    else if (wide) kit.camera(lerp(0.74, 0.7, smoothstep(CUT_WIDE, CUT_CLOSE, q)), 58, -8);
-    else if (q < WIPE) kit.camera(lerp(1.06, 1.14, smoothstep(CUT_CLOSE, TEAR, q)), -5, 3);
+    else if (q < CUT_WIDE) kit.camera(lerp(1.03, 1.08, smoothstep(STAMP, CUT_WIDE, q)), -4, 3);
+    else if (wide) kit.camera(lerp(0.66, 0.63, smoothstep(CUT_WIDE, CUT_CLOSE, q)), 40, -8);
+    else if (q < WIPE) kit.camera(lerp(1.04, 1.1, smoothstep(CUT_CLOSE, TEAR, q)), -5, 3);
     else kit.camera(1, -8, -2);
 
     // ── The cloak, rippling in the wind; it snaps out at the thump and hangs slack once the wind drops.
-    if (wind > 0.01 || q > LOWER) {
+    const worn = smoothstep(0, L(250), q) * (1 - smoothstep(L(7_300), L(7_550), q));
+    if (worn > 0.01) {
       const rate = 95 - 30 * held;
       const frame = Math.floor(e / rate) % 4;
       const reach = Math.min(1, wind * 1.3) * (1 + 0.12 * snap);
-      if (wind > 0.25) kit.back(CLOAKS[frame]!, 0, 0, -3 * snap, 1, 1, Math.max(0.35, reach));
-      else kit.back('p06CloakSlack', 0, 0, 0, 1, 1, 1 - 0.3 * wind);
-      kit.front('p06CloakEdge', 0, 0, 0, 1, 1);
+      if (wind > 0.25) kit.back(CLOAKS[frame]!, 0, 0, -3 * snap, 1, worn, Math.max(0.35, reach));
+      else kit.back('p06CloakSlack', 0, 0, 0, 1, worn, 1 - 0.3 * wind);
+      kit.front('p06CloakEdge', 0, 0, 0, 1, worn);
     }
     if (wind > 0.3 && kit.every(150)) {
       kit.spawn({ kind: 'p06Gust', life: 600, x: 70 + 30 * kit.random(), y: -70 + 34 * kit.random(), vx: -260, scale0: 0.8, scale1: 1.1 });
@@ -557,7 +554,7 @@ const fistToHeartSalute: SuperpowerDef = {
     }
     if (kit.once('all', ALL)) {
       kit.jolt(2);
-      kit.shout('はっ!!', 90, -100, -6, 'fxWhite', 2.6, 1_200);
+      kit.shout('はっ!!', 70, -100, -6, 'fxWhite', 2.6, 800);
     }
 
     // ── Two feathers blown past on the wind, one white, one blue.
@@ -577,7 +574,7 @@ const fistToHeartSalute: SuperpowerDef = {
     }
     if (kit.once('gulp', L(5_250))) kit.shout('ぐっ…', -46, -38, -8, 'paper', 1, 1_000);
     if (kit.once('tear', TEAR)) kit.spawn({ kind: 'drop', life: 1_400, x: -11, y: 6, vy: 6, gravity: 5, scale0: 1.2, scale1: 1.3 });
-    if (kit.once('sniff', WIPE + L(150))) kit.shout('ぐすっ', 30, -30, 8, 'paper', 0.9, 800);
+    if (kit.once('sniff', WIPE + L(100))) kit.shout('ぐすっ', 30, -30, 8, 'paper', 0.9, 550);
     if (kit.once('look', WIPE + L(400)) && kit.emotes.sweat) kit.sweat();
 
     const tremble = 0.1 + 0.07 * Math.abs(Math.sin(e / 34));
@@ -662,12 +659,11 @@ const sharedPotatoPunishment: SuperpowerDef = {
     const running = bell(q, LAPS_FROM - P(100), LAPS_FROM, LAPS_TO, LAPS_TO + P(50));
 
     // ── The camera, cut like the scene: the row at attention; low and wide, leaning, as the shadow falls; in the
-    // silence a cut to his glare and back to it chewing; a two-shot for the "half"; close on the crumb; his fury;
+    // silence a slow push in on the two of them, its eyes sliding up to his glare; a two-shot for the "half"; close on the crumb; his fury;
     // wide on the laps at sundown.
     if (q < LOOM_AT) kit.camera(lerp(0.92, 0.98, smoothstep(0, LOOM_AT, q)), 0, -2);
     else if (q < STARE) kit.camera(lerp(0.8, 0.74, smoothstep(LOOM_AT, STARE, q)), 22, -26, 4);
-    else if (q < STARE + P(450)) kit.camera(lerp(1.45, 1.55, smoothstep(STARE, STARE + P(450), q)), 46, -46);
-    else if (q < CLICK) kit.camera(lerp(1.45, 1.6, smoothstep(STARE + P(450), CLICK, q)), -6, 6);
+    else if (q < CLICK) kit.camera(lerp(1.12, 1.3, smoothstep(STARE, CLICK, q)), 20, -20);
     else if (q < OFFER + P(50)) kit.camera(0.86, 22, -18, 2);
     else if (q < P(5_700)) kit.camera(lerp(1.25, 1.35, smoothstep(OFFER + P(50), P(5_700), q)), 14, 2);
     else if (q < LAPS_FROM - P(100)) kit.camera(0.78, 24, -26, 5);
@@ -731,7 +727,7 @@ const sharedPotatoPunishment: SuperpowerDef = {
       const set = smoothstep(LAPS_FROM, P(7_700), q);
       // The sun sinks behind the far edge of the empty parade ground, a fence along it, the sky glowing.
       kit.back('p06DuskSky', -body.x, 6 - body.y, 0, 1, sun);
-      kit.back('sunsetSun', -body.x, lerp(-44, 6, set) - body.y, 0, lerp(1.05, 0.85, set), sun);
+      kit.back('sunsetSun', -body.x, lerp(-44, -6, set) - body.y, 0, lerp(1.05, 0.85, set), sun);
       kit.back('p06DuskGround', -body.x, 6 - body.y, 0, 1, sun);
       kit.tint('fxOrange', 0.14 * sun);
     }
@@ -747,7 +743,7 @@ const sharedPotatoPunishment: SuperpowerDef = {
     }
     if (kit.once('pant', P(6_500))) kit.shout('ハッ ハッ', -52, -44, -6, 'paper', 1, 1_400);
     if (kit.once('flat', FLAT)) {
-      kit.shout('バタッ', 26, -26, 8, 'paper', 1.2, 800);
+      kit.shout('バタッ', 26, -26, 8, 'paper', 1.2, 650);
       kit.spawn({ kind: 'dust', life: 600, x: -24, y: 24, vx: -30, vy: -6, scale0: 1.2, scale1: 2.4 });
       kit.spawn({ kind: 'dust', life: 600, x: 24, y: 24, vx: 30, vy: -6, scale0: 1.2, scale1: 2.4 });
     }
@@ -812,7 +808,7 @@ const emptyArmourKitten: SuperpowerDef = {
     else if (q < SUIT_OFF) {
       const meowPush = bell(q, MEOW + A(80), MEOW + A(260), A(2_650), A(2_800));
       const peekClose = q > CREAK + A(120) && q < CAUGHT + A(60) ? 1 : 0;
-      const zoom = peekClose ? lerp(1.5, 1.62, smoothstep(CREAK + A(120), CAUGHT, q)) : 0.84 + 0.22 * meowPush + 0.05 * away;
+      const zoom = peekClose ? lerp(1.4, 1.48, smoothstep(CREAK + A(120), CAUGHT, q)) : 0.84 + 0.22 * meowPush + 0.05 * away;
       const cy = peekClose ? -24 : lerp(-30, -26, meowPush);
       kit.camera(zoom, 0, cy, peekClose ? 0 : -3 * away);
     } else kit.camera(lerp(1.05, 1.25, smoothstep(SUIT_OFF, SUIT_OFF + A(500), q)), 0, 6);
@@ -921,7 +917,7 @@ const SWING_R = 60;
 /** Two turns and most of a third, ending low on the right so it leaves going up and away to the right. */
 const SWING_END = TAU * 2 + (7 * Math.PI) / 4;
 /** The throw (its start is filled in at the moment of release, in the picture's own frame). */
-const FLUNG = { x: 0, y: 0, vx: 150, vy: -290, gravity: 760, floor: TOWNIE_Y, bounce: 0.3, grip: 0.45, spin: 520 };
+const FLUNG = { x: 0, y: 0, vx: 100, vy: -290, gravity: 760, floor: TOWNIE_Y, bounce: 0.3, grip: 0.45, spin: 520 };
 const flight = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
 
 /** How far through the outburst it is (0 before, 1 at its height, 0 again after). */
@@ -1004,12 +1000,20 @@ const shortFuseEruption: SuperpowerDef = {
     // ── The camera: a two-shot as the tall one strolls up; a slow push in on the seething; cut wide for the
     // outburst and the swing; pan after the tall one as it flies and lands; back to it, sulking, at the ruler.
     if (q < F(1_100)) kit.camera(0.86, 32, -12);
-    else if (q < BLOW) kit.camera(lerp(0.95, 1.18, smoothstep(F(1_100), BLOW, q)), lerp(16, 0, smoothstep(F(1_100), F(2_000), q)), -18);
+    else if (q < BLOW) kit.camera(lerp(0.95, 1.16, smoothstep(F(1_100), BLOW, q)), lerp(16, 0, smoothstep(F(1_100), F(2_000), q)), -18);
     else if (q < FLING) kit.camera(lerp(0.6, 0.54, smoothstep(BLOW, FLING, q)), 4, -42);
     else if (q < SPENT - F(100)) {
+      // Pan after the tall one, keeping the furious face in at the left: both of them in one wide frame.
       const pan = smoothstep(FLING, FLING + F(420), q);
-      kit.camera(0.54, lerp(4, 104, pan), lerp(-42, -26, pan));
-    } else kit.camera(lerp(1.05, 1.12, smoothstep(SPENT, F(8_200), q)), -12, -14);
+      kit.camera(0.54, lerp(4, 50, pan), -26);
+    } else {
+      // A slow push back in on it, in log space so it never lurches, and the same curve back across.
+      const back = smoothstep(SPENT - F(100), SPENT + F(700), q);
+      const zoom = Math.exp(lerp(Math.log(0.54), Math.log(1.05), back)) + 0.07 * smoothstep(SPENT + F(700), F(8_200), q);
+      kit.camera(zoom, lerp(50, -12, back), -14);
+    }
+    // The outburst cuts straight to the wide shot behind its white impact frame.
+    if (kit.once('blowCut', BLOW)) kit.cut();
 
     // ── The tall passer-by: strolls in, looks down at it, snickers behind its hand; flinches at the outburst.
     if (q < GRAB) {
@@ -1068,7 +1072,8 @@ const shortFuseEruption: SuperpowerDef = {
       kit.front('anger', -16 * g, mid - 16 * g, 0, 1.2 * throb * g, vein);
       if (rage > 0.3) kit.front('anger', 18 * g, mid - 20 * g, 20, 1.1 * throb * g, rage);
     }
-    kit.tint('fxRed', 0.3 * Math.max(rage, 0.6 * bell(q, VEIN, BLOW, BLOW, BLOW + F(60))));
+    // Reddening as the pressure builds, then full red once it erupts (the jump hidden in the impact frame).
+    kit.tint('fxRed', 0.42 * Math.max(rage, q < BLOW + F(90) ? 0.6 * smoothstep(VEIN, BLOW, q) : 0));
     if (q < BLOW) kit.shake(1.2 * smoothstep(VEIN, BLOW, q));
     if (q > VEIN + F(200) && q < BLOW && kit.every(240)) {
       kit.spawn({ kind: 'steamCurl', life: 600, x: 8 * kit.flip(), y: -26, vy: -30, scale0: 0.5, scale1: 0.9 });
@@ -1076,7 +1081,7 @@ const shortFuseEruption: SuperpowerDef = {
     if (kit.once('rumble', F(2_500))) kit.shout('ゴゴゴ', 30, -46, 8, 'fxRed', 1.05, 700);
 
     // The outburst: an impact frame, a shockwave, the furious face.
-    kit.flash(bell(q, BLOW - F(5), BLOW, BLOW + F(40), BLOW + F(80)));
+    kit.flash(bell(q, BLOW - F(5), BLOW, BLOW + F(30), BLOW + F(55)));
     if (kit.once('blow', BLOW)) {
       kit.jolt(5);
       kit.spawn({ kind: 'shockRing', life: 480, y: -6, scale0: 0.6, scale1: 2.8 });
@@ -1149,7 +1154,7 @@ const shortFuseEruption: SuperpowerDef = {
     }
     if (kit.once('mark', MEASURE + F(350))) kit.spawn({ kind: 'spark', life: 500, x: -30, y: -29, scale0: 1, scale1: 0.5 });
     if (kit.once('strain', TIPTOE + F(150))) kit.shout('ぐぐぐ…', 26, -56, 8, 'paper', 1, 900);
-    if (kit.once('sag', F(7_600))) kit.shout('しゅん…', 28, -40, 8, 'paper', 0.9, 800);
+    if (kit.once('sag', F(7_500))) kit.shout('しゅん…', 28, -40, 8, 'paper', 0.9, 650);
     if (q > F(7_600) && q < F(8_050) && kit.emotes.manga) kit.front('gloom', 0, -34, 0, 0.9, bell(q, F(7_600), F(7_700), F(7_900), F(8_050)));
 
     const mouth: [number, number] | null =

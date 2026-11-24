@@ -15,7 +15,7 @@
  * armour, hair and horns for the squad, and the burst of light behind them.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star, sunburst, tilted } from '../shape-kit';
+import { O, circle, ellipse, noise, r2, star, tilted } from '../shape-kit';
 
 /** A lumpy round billow of smoke: `lumps` bulges round a circle, the same every run. */
 function billow(cx: number, cy: number, r: number, lumps: number, seed: number): string {
@@ -63,15 +63,38 @@ const ROD = 'M0 -1.7H10V1.7H0Z';
 const SPROUT_HEAD = ellipse(0, -1, 8.2, 6.8);
 const SPROUT_LEAF = 'M0 -7.6C-1.2 -12.4 -5.6 -14.2 -8.6 -13.2C-6.6 -10.2 -3.4 -8.6 0 -7.6Z M0 -7.6C2 -12 6.2 -13.2 8.8 -11.6C6.6 -9.4 3.4 -8.2 0 -7.6Z';
 
+// ── the squad's burst of light ──
+/** Rays fanned over the top half and a little below the sides, from `inner` to `outer`; `shift` offsets them by part of a gap. */
+function fan(rays: number, inner: number, outer: number, shift = 0): string {
+  const from = -192 * (Math.PI / 180);
+  const to = 12 * (Math.PI / 180);
+  const step = (to - from) / (rays - 1);
+  const half = step * 0.28;
+  let d = '';
+  for (let i = 0; i < rays - (shift > 0 ? 1 : 0); i++) {
+    const a = from + (i + shift) * step;
+    d +=
+      `M${r2(Math.cos(a - half * 0.3) * inner)} ${r2(Math.sin(a - half * 0.3) * inner)}` +
+      `L${r2(Math.cos(a - half) * outer)} ${r2(Math.sin(a - half) * outer)}` +
+      `L${r2(Math.cos(a + half) * outer)} ${r2(Math.sin(a + half) * outer)}` +
+      `L${r2(Math.cos(a + half * 0.3) * inner)} ${r2(Math.sin(a + half * 0.3) * inner)}Z`;
+  }
+  return d;
+}
+/** Two invisible specks that square the box of a soft fill round the origin, so it fades out evenly from the middle. */
+const SPAN150 = 'M-150 -150h0.01v0.01h-0.01ZM150 150h0.01v0.01h-0.01Z';
+
 // ── the rice cooker ──
 const POT = 'M-14 0Q-18 0 -18 -4V-12Q-18 -15.4 -15 -15.6H15Q18 -15.4 18 -12V-4Q18 0 14 0Z';
 const LID = 'M-17.8 0Q-17 -8.6 0 -9.4Q17 -8.6 17.8 0Z';
 
 // ── the sealing whirlwind ──
 /** The funnel's outline: a cone from its tip at the origin up to a wide mouth at y = -120. */
-const FUNNEL = 'M-5 0C-12 -40 -38 -82 -50 -120L50 -120C38 -82 12 -40 5 0Z';
+const FUNNEL = 'M-4 0C-7 -36 -14 -78 -50 -120C-30 -128 30 -128 50 -120C14 -78 7 -36 4 0Z';
+/** Its two sides, curving in to a narrow stem and flaring out wide at the top. */
+const FUNNEL_SIDES = 'M-4 0C-7 -36 -14 -78 -50 -120M4 0C7 -36 14 -78 50 -120';
 /** The radius of the funnel at height `t` (0 at the tip, 1 at the top). */
-const funnelR = (t: number): number => 5 + 45 * Math.pow(t, 1.25);
+const funnelR = (t: number): number => 4 + 46 * t * t;
 /** The bands of wind round the funnel: the near halves (`front`) or the far halves, shifted up by `phase` of a band. */
 function funnelBands(phase: number, front: boolean, every = 1): string {
   let d = '';
@@ -123,11 +146,15 @@ const sprites = {
     { d: 'M-18 -4.6Q-15.6 -8.6 -11.6 -7M-3.2 -9.6Q0.6 -12.6 4.6 -9.6M12.6 -7.2Q16.6 -8.8 18.4 -5', stroke: 'fxWhite', width: 2, opacity: 0.9 },
     { d: circle(-1, -11.2, 1.1) + circle(15.6, -8.8, 0.8), fill: 'fxWhite' },
   ],
-  /** The comet's tail it streams when it flies: a bar of golden light running back from the origin, stretched with `sx`. */
+  /**
+   * The comet's tail it streams when it flies: about as long as the cloud is wide, running back from the origin
+   * and thinning to nothing at its tip (a soft haze, a shorter bar of light inside it, a faint core). Stretched with `sx`.
+   */
   p09CloudTrail: [
-    { d: 'M0 -11C-20 -10 -50 -4 -80 0C-50 4 -20 10 0 11Z', fill: 'softGold', opacity: 0.8 },
-    { d: 'M0 -6C-18 -5 -42 -1.6 -66 0C-42 1.6 -18 5 0 6Z', fill: 'beamGold' },
-    { d: 'M-6 -3.4L-40 -1M-10 3L-46 1.2', stroke: 'fxWhite', width: 1, opacity: 0.6 },
+    { d: 'M0 -12C-16 -11 -38 -6 -60 0C-38 6 -16 11 0 12Z', fill: 'softGold', opacity: 0.75 },
+    { d: 'M0 -7C-12 -6 -26 -3 -40 0C-26 3 -12 6 0 7Z', fill: 'softGold', opacity: 0.7 },
+    { d: 'M0 -4.6C-9 -4 -18 -1.6 -30 0C-18 1.6 -9 4 0 4.6Z', fill: 'beamGold', opacity: 0.85 },
+    { d: 'M-4 -2.6Q-14 -2 -24 -0.8M-6 2.4Q-15 1.8 -22 0.8', stroke: 'fxWhite', width: 0.9, opacity: 0.45 },
   ],
   /** A length of the red staff, ten units long from the origin to the right: stretch it with `sx`. */
   p09StaffRod: [
@@ -246,22 +273,34 @@ const sprites = {
     { d: ellipse(0, -2, 30, 5) + 'M-60 -12h0.01v0.01h-0.01ZM60 8h0.01v0.01h-0.01Z', stroke: 'softGrey', width: 6 },
     { d: ellipse(0, -2, 30, 5), stroke: 'fxWhite', width: 1.6, opacity: 0.7 },
   ],
-  /** The crater's bowl and rim, its centre on the ground: drawn behind the body. */
-  p09CraterBowl: [
-    { d: ellipse(0, 1, 76, 13), fill: 'softBlack', opacity: 0.8 },
-    { d: 'M-44 0L-58 -3L-67 -1M-40 4L-52 8L-61 7M44 0L57 -4L67 -2M40 5L50 9L59 8M-22 -7L-27 -11M18 -7L23 -12', stroke: 'outline', width: 1.3, opacity: 0.75 },
-    { d: ellipse(0, 1, 42, 8.5), fill: 'fxBrown', stroke: 'outline', width: O },
-    { d: 'M-40 1Q-38 -6 0 -7Q38 -6 40 1Q20 -2 0 -2Q-20 -2 -40 1Z', fill: 'fxBlack', opacity: 0.45 },
-    { d: ellipse(0, 4, 28, 3.6), fill: 'fxOrange', opacity: 0.18 },
-    { d: 'M-46 0Q-44 -6 -36 -6Q-30 -10 -22 -8Q-14 -11 -6 -9Q2 -12 10 -9Q18 -11 26 -8Q33 -10 38 -6Q45 -6 46 0Q30 -5 0 -6Q-30 -5 -46 0Z', fill: 'fxBrown', stroke: 'outline', width: 1.4 },
-    { d: 'M-42 -4Q-36 -7 -30 -8M-14 -10Q-8 -10.6 -4 -9.6M12 -10Q18 -10.6 22 -9M32 -8Q38 -7 42 -4', stroke: 'fxOrange', width: 1.4, opacity: 0.55 },
+  /** The same ring of thrown-up dust, lit red by the aura round it. */
+  p09RedDustRing: [
+    { d: ellipse(0, -2, 30, 5) + 'M-60 -12h0.01v0.01h-0.01ZM60 8h0.01v0.01h-0.01Z', stroke: 'softRed', width: 6, opacity: 0.8 },
+    { d: ellipse(0, -2, 30, 5), stroke: 'fxRed', width: 1.4, opacity: 0.6 },
   ],
-  /** The near lip of the crater, drawn in front so whatever lies in it sinks in. */
+  /**
+   * The crater, seen from low down, its middle on the ground and all of it above the ground line: a shadow
+   * spread round it, cracks running out, the far rim heaped up, and the dark hollow of the bowl inside it,
+   * its far wall lit. Drawn behind the body; `p09CraterLip` is its near rim, drawn in front.
+   */
+  p09CraterBowl: [
+    { d: ellipse(0, -9, 82, 9), fill: 'softBlack', opacity: 0.6 },
+    { d: 'M-56 -1L-66 -4L-76 -2M-52 -5L-61 -11L-68 -10M56 -1L67 -4L77 -2M52 -5L60 -12L67 -11', stroke: 'outline', width: 1.3, opacity: 0.7 },
+    { d: 'M-58 0C-52 -11 -40 -19 -20 -20.5Q0 -22 20 -20.5C40 -19 52 -11 58 0Z', fill: 'fxBrown', stroke: 'outline', width: O },
+    { d: ellipse(0, -9.5, 42, 7.6), fill: 'fxBrown', stroke: 'outline', width: 1.4 },
+    { d: ellipse(0, -8.6, 38, 6.4), fill: 'fxBlack', opacity: 0.55 },
+    { d: 'M-38 -10.4Q-30 -16.4 0 -16.8Q30 -16.4 38 -10.4Q20 -13.6 0 -13.6Q-20 -13.6 -38 -10.4Z', fill: 'fxOrange', opacity: 0.4 },
+    { d: ellipse(0, -7, 24, 3.2), fill: 'glowOrange', opacity: 0.4 },
+    { d: 'M-50 -8Q-38 -18 -18 -19.6M16 -19.6Q38 -18 50 -8', stroke: 'fxOrange', width: 1.6, opacity: 0.6 },
+    { d: circle(-47, -12, 1.6) + circle(44, -13, 1.4) + circle(-24, -19.6, 1.2), fill: 'fxGrey', stroke: 'outline', width: 0.7 },
+  ],
+  /** The near rim of the crater, heaped up in front of whatever lies in it, so it sinks in. All above the ground. */
   p09CraterLip: [
-    { d: 'M-48 1Q-30 9 0 10Q30 9 48 1Q50 5 45 8Q40 12 32 11Q26 14 18 12Q10 15 0 13Q-10 15 -18 12Q-26 14 -32 11Q-40 12 -45 8Q-50 5 -48 1Z', fill: 'fxBrown', stroke: 'outline', width: O },
-    { d: 'M-44 4Q-22 11 0 11.6Q22 11 44 4', stroke: 'fxOrange', width: 1.6, opacity: 0.55 },
-    { d: 'M2 12L6 10L10 12.6M-28 11.4L-25 9.6L-22 11.6M24 10.6L27 9L30 10.6', stroke: 'outline', width: 1, opacity: 0.5 },
-    { d: circle(-38, 11, 1.8) + circle(36, 10.4, 1.5) + circle(-12, 15, 1.4), fill: 'fxGrey', stroke: 'outline', width: 0.8 },
+    { d: 'M-62 0C-54 -7 -38 -9.6 -20 -10Q0 -10.4 20 -10C38 -9.6 54 -7 62 0Z', fill: 'fxBrown', stroke: 'outline', width: O },
+    { d: 'M-54 -4.6Q-30 -9.4 0 -9.4Q30 -9.4 54 -4.6', stroke: 'fxOrange', width: 1.6, opacity: 0.55 },
+    { d: 'M-40 -2Q-20 -4.6 0 -4.6Q20 -4.6 40 -2', stroke: 'outline', width: 1, opacity: 0.3 },
+    { d: 'M2 -4L6 -6L10 -3.6M-28 -4.4L-25 -6.4L-22 -4.2M24 -5L27 -7L30 -5', stroke: 'outline', width: 1, opacity: 0.5 },
+    { d: circle(-40, -5, 1.8) + circle(38, -5.4, 1.5) + circle(-12, -2.4, 1.4), fill: 'fxGrey', stroke: 'outline', width: 0.8 },
   ],
   /** Soot smudged on it after the blast, and a curl or two of smoke off its singed top. */
   p09Soot: [
@@ -326,11 +365,14 @@ const sprites = {
     { d: 'M-15 -16Q-21 -30 -15 -42Q-11 -32 -5 -22ZM15 -16Q21 -30 15 -42Q11 -32 5 -22Z', fill: 'fxPurple', stroke: 'outline', width: O },
     { d: 'M-15 -40Q-17 -32 -14 -24M15 -40Q13 -32 15 -24', stroke: 'fxPink', width: 1.2, opacity: 0.7 },
   ],
-  /** The burst of light behind the held tableau: golden rays from a white heart. */
+  /**
+   * The burst of light behind the held tableau: a fan of golden rays from a white heart, only upward and out
+   * to the sides so none reaches below the ground, each ray fading to nothing toward its tip.
+   */
   p09Burst: [
-    { d: sunburst(16, 16, 150), fill: 'softGold', opacity: 0.75 },
-    { d: sunburst(16, 16, 130), fill: 'fxGold', opacity: 0.1 },
-    { d: circle(0, 0, 56), fill: 'glowWhite', opacity: 0.7 },
+    { d: fan(13, 18, 150) + SPAN150, fill: 'softGold', opacity: 0.85 },
+    { d: fan(13, 18, 96, 0.5) + SPAN150, fill: 'softGold', opacity: 0.55 },
+    { d: circle(0, -2, 56), fill: 'glowWhite', opacity: 0.7 },
   ],
   /** A great churning bank of smoke, about sixty across. */
   p09SmokeA: [
@@ -423,7 +465,7 @@ const sprites = {
   ],
   /** The near side of the whirlwind: its bands sweeping round, white streaks, its sides. Two drawings to flick between. */
   p09FunnelA: [
-    { d: 'M-5 0C-12 -40 -38 -82 -50 -120M5 0C12 -40 38 -82 50 -120', stroke: 'fxGreen', width: 1.6, opacity: 0.8 },
+    { d: FUNNEL_SIDES, stroke: 'fxGreen', width: 1.8, opacity: 0.85 },
     { d: funnelBands(0, true), stroke: 'fxGreen', width: 3.6, opacity: 0.85 },
     { d: funnelBands(0, true, 2), stroke: 'fxWhite', width: 1.1, opacity: 0.75 },
     { d: funnelStreaks(0), stroke: 'fxWhite', width: 1, opacity: 0.6 },
@@ -431,13 +473,15 @@ const sprites = {
     { d: 'M-46 -117Q-20 -108 14 -112', stroke: 'fxWhite', width: 1.1, opacity: 0.8 },
   ],
   p09FunnelB: [
-    { d: 'M-5 0C-12 -40 -38 -82 -50 -120M5 0C12 -40 38 -82 50 -120', stroke: 'fxGreen', width: 1.6, opacity: 0.8 },
+    { d: FUNNEL_SIDES, stroke: 'fxGreen', width: 1.8, opacity: 0.85 },
     { d: funnelBands(0.5, true), stroke: 'fxGreen', width: 3.6, opacity: 0.85 },
     { d: funnelBands(0.5, true, 2), stroke: 'fxWhite', width: 1.1, opacity: 0.75 },
     { d: funnelStreaks(0.5), stroke: 'fxWhite', width: 1, opacity: 0.6 },
     { d: ellipse(0, -120, 50, 9), stroke: 'fxGreen', width: 2.6 },
     { d: 'M-14 -112Q20 -108 46 -117', stroke: 'fxWhite', width: 1.1, opacity: 0.8 },
   ],
+  /** The sky tinted green round the whirlwind while it roars: a soft wash, raised so it stays above the ground. */
+  p09GreenVeil: [{ d: ellipse(0, -30, 150, 90), fill: 'softGreen', opacity: 0.6 }],
   /** A pool of green light on the ground under the whirlwind. */
   p09GreenPool: [{ d: ellipse(0, 0, 60, 9), fill: 'softGreen' }],
   /** The green whirlwind round the cloud as it is caught: three arms round an open middle. Spin it. */
@@ -494,6 +538,8 @@ const sprites = {
     { d: ellipse(0, -2, 40, 40), fill: 'softRed' },
     { d: 'M-30 10Q-34 -4 -28 -16M30 10Q34 -4 28 -16M-14 -30Q-10 -38 -6 -40M14 -30Q10 -38 6 -40', stroke: 'fxRed', width: 1.6, opacity: 0.6 },
   ],
+  /** The sky reddening round it at its greatest power: a soft crimson wash, raised so it stays above the ground. */
+  p09RedVeil: [{ d: ellipse(0, -30, 150, 76), fill: 'softRed', opacity: 0.55 }],
   /** Red light spilled on the ground round its feet. */
   p09RedPool: [{ d: ellipse(0, 0, 64, 9), fill: 'softRed' }],
   /** A throbbing vein on its brow: four curved strokes. */

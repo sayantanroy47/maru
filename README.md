@@ -41,7 +41,7 @@ npm install ../maru-buddy/maru-buddy-0.1.0.tgz
 
 `package.json` is marked `private` so it cannot be published to the public registry by accident. To publish to an internal registry, remove that flag and add `publishConfig.registry`.
 
-It needs React and React DOM 18 or later. It ships ES modules with type declarations, about 250 kB gzipped (most of it drawings), and has no other dependencies. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
+It needs React and React DOM 18 or later. It ships ES modules with type declarations, about 780 kB gzipped once minified, most of it the superpowers' drawings and staging (they load with the rest even while the setting is off), and has no other dependencies. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
 
 ## Use it
 
@@ -501,14 +501,62 @@ There is nothing to earn and nothing to unlock. Asking plays one at random, and 
 | `ironHeadbutt` | Iron Headbutt | Bows politely to a boulder, then rears back and snaps its head into the rock, not a scratch on it; the stone splits in two, and it bows, very sorry, to the halves |
 | `gourdBlowBurst` | Gourd Blow Burst | Blows into gourds one after another, each bigger and the last as big as it is, scarlet and steaming, until one bursts with a bang; then it wobbles and tips over, light-headed |
 | `healingBeanRevival` | Healing Bean Revival | Lies bandaged on a mattress, eyes spinning, until a green bean sails into its mouth; it crunches, eyes snap open, every bandage flies off, and it springs up glowing, patting its full belly |
+| `spreadArmsFlash` | Spread-Arms Flash | The spread-arms flash. Side-on, feet wide, it flings both arms straight out to its sides, palms open and fingers spread |
+| `purpleWaveCannon` | Purple Wave Cannon | Twists back with both palms out at its side, charges a crackling violet orb, sneers, and fires a thick violet beam that clashes with an incoming blue one; the blue one wins and bowls it over |
+| `openPalmStarBlast` | Open-Palm Star Blast | The open-palm star blast. Wide: a boulder stands far off across the ground. It snaps one arm straight out at shoulder height, the palm open and flat at the target like a sign saying stop, the other hand clenched at its side |
+| `fingertipSunSphere` | Fingertip Sun Sphere | The fingertip sun sphere. It hovers, calm, a cruel smirk on its face and a tail swishing behind it, and raises one index finger straight up |
+| `guidingSpiritWave` | Guiding Spirit Wave | The guiding spirit wave. It stands battered, steam coming off it, with only one good hand: the other hangs limp. Its aura burns gold and small blue-white lightning crackles in it |
+| `destructionPalm` | Destruction Palm | The bored god's erasure. It yawns, half-lidded. Far off stands a great boulder |
+| `crackleAscension` | Crackle Ascension | The second golden ascension. A little friend sits crying over its broken pinwheel while two small imps jeer at it |
+| `longHairAscension` | Long-Hair Ascension | The third golden ascension. Already golden, it plants its feet wide, fists clenched at its sides, and screams. And screams |
+| `candyRayTreat` | Candy Ray Treat | The sweet-making ray. Puffed out and gleeful, a floppy pink antenna on its head, it bounces on the spot until it spies a training dummy. A grin; the antenna's tip glows pink and a zig-zag pink ray zaps across with a "bzzt" |
+| `lastBlastStand` | Last Blast Stand | The last stand. It glances back over its shoulder at two little ones with a calm smile, draws them into a hug, then a gentle tap on the back of the neck and they drop off; they float away to safety, out of it |
+| `flamingThunderDragon` | Flaming Thunder Dragon | The flaming thunder dragon. Wide awake and grave, it sinks into a low crouch, a hand on the hilt of the sheathed sword at its hip, eyes shut |
+| `stillWaterCalm` | Still-Water Calm | The dead calm. It stands perfectly still, sword hanging low and loose in one hand, eyes half shut, and round its feet the ground turns into water so still it is a mirror, a pale calm stretching off to the horizon |
+| `driftingMistBlade` | Drifting Mist Blade | The drifting mist. Blank pale-mint eyes, long hair to the ground, a mint blade hanging loose in one hand: it is not quite paying attention |
+| `galeSlashWhirl` | Gale Slash Whirl | The gale. Veins standing out, eyes bloodshot, teeth bared in a snarl, it holds its green blade high and back |
+| `crimsonBloodBlaze` | Crimson Blood Blaze | The little sister's blood turned to pink fire. Close on it, dressed as she is (a ribbon, a pink collar under a dark coat, a bamboo muzzle), its eyes shut while vine marks creep up its cheek; they snap open pink, the pupils slit |
+| `coinFlipDecision` | Coin Flip Decision | The quiet girl's coin. It stands smiling and silent, a butterfly in its hair, a gold coin in its hand; a little friend in a checked coat trots up and asks it something |
+| `snowflakeCompassStrike` | Snowflake Compass Strike | A demon fighter's compass. Close: it drops into a low, wide stance, one fist forward and one drawn back at the hip, and dark-blue stripes come up on it |
+| `slicingShrineDomain` | Slicing Shrine Domain | The shrine that opens with no walls. Calm, half-lidded and smirking, it brings its hands together into a seal shaped like a little shrine. Close on its eyes: they go red, and small slit eyes open under them |
+| `adaptingWheelTurn` | Adapting Wheel Turn | The wheel that turns once for every blow. A heavy gold wheel with eight handles floats over its head, and a pale, muscular giant with folded wings stands faint behind it |
+| `jackpotReelFever` | Jackpot Reel Fever | The gambler's jackpot. A gaudy parlour lights up round it: pink and green machines, chasing bulbs, three reels spinning over its head |
+| `ringBoundGiantSpirit` | Ring-Bound Giant Spirit | The giant spirit called up through a ring. Calm and gentle, it raises one hand: a small silver ring glints on it. A soft "come" |
+| `blindfoldLiftReveal` | Blindfold Lift Reveal | The blindfold lifted. A black band across its eyes, spiky white hair standing up over it, a cocky grin |
+| `crimsonNeedleBeam` | Crimson Needle Beam | The needle of crimson light. A dark band across the bridge of its nose, two spiky tufts of black hair. Stern, it presses its palms together, fingers straight out at a row of boulders far across the ground |
+| `armBladeTransmute` | Arm Blade Transmute | The steel arm made a blade. A red coat stirring behind it and one steel arm, it claps: blue lightning crackles between the palms |
+| `proudParentPhotos` | Proud Parent Photos | The proud parent. Glasses, stubble, a uniform collar; idling, it catches sight of a tiny passer-by, its glasses flash, and it rushes over waving |
+| `destructionArmMark` | Destruction Arm Mark | The marked arm. The world darkens; scarred across the brow, dark glasses, eyes glinting red, it walks slowly forward, each step heavy |
+| `stretchingSpearFingers` | Stretching Spear Fingers | Fingers that shoot out as blades. Long black hair behind it, a fringe over one eye, violet eyes half-lidded, a smirk. It lifts one gloved hand, fingers spread, and the fingertips glint |
+| `teacherHipThrow` | Teacher Hip Throw | The housewife's throws. Dreadlocks tied back, an apron on, one hand on its hip; a huge bear comes charging |
+| `rooftopMarksmanship` | Rooftop Marksmanship | The marksman on the roof. Short fair hair clipped up at the back, it kneels at the edge of a roof, a long rifle shouldered, the town's roofs far off |
+| `reboundTwisterSpiral` | Rebound Twister Spiral | The blast turned back. A huge broad fang of a sword held ready; far off, a towering beast of dark storm cloud opens its maw and a roaring blast of purple-black power comes down at it |
+| `diamondSpearBarrage` | Diamond Spear Barrage | The crystal blade's barrage. It raises the great fang of a sword high, and the blade turns to crystal from the hilt to the tip, faceted pale blue and white, glittering. Wide: a wall of boulders far off along the ground |
+| `palmPrintSlap` | Palm-Print Slap | The palm-print slap. A monk in a black robe and purple stole, prayer beads on one hand and a ringed staff in the other, eyes closed, serene, holy |
+| `fleaSquashFlutter` | Flea Squash Flutter | The old flea. Close on its cheek: a tiny old flea (bald dome and topknot, a big nose, four little arms, a little robe) hops along and up onto its cheek, and drinks, blissful, swelling round and red. Its eye twitches. SLAP |
+| `newMoonNight` | New Moon Night | The night of the new moon. Night falls, deep blue, the stars come out, and the thin crescent of the moon fades to nothing |
+| `giantWhiteHoundForm` | Giant White Hound Form | The great white hound. Elegant and aloof: a crescent on its brow, two stripes on each cheek, a long white fur boa over its shoulder, cold golden eyes. A green-yellow poison mist curls round it; its eyes turn red, the pupils teal |
+| `explodingHarpoonVolley` | Exploding Harpoon Volley | The spear volley. It swings in on its wires out of the upper left, cloak streaming, and lands in a crouch before a towering plated giant that has its back to it. Close: both forearm launchers come up and lock on the nape |
+| `spinningBladeVortex` | Spinning Blade Vortex | The spinning blade vortex. Bored and cold-eyed, two long blades held backhanded, it stands before a huge hairy long-armed giant that reaches down at it |
+| `crystalCocoon` | Crystal Cocoon | The crystal cocoon. Cornered, two little soldiers closing in on it with blades from either side, it raises its fists: sad, but defiant to the last |
+| `shoulderChargeBreach` | Shoulder Charge Breach | The shoulder charge. Pale gold-white plates crackle into being over its brow, its cheeks and its chest, dark seams between them, steam hissing from the joins, and a great plate over its right shoulder |
+| `redScarfWrap` | Red Scarf Wrap | The red scarf. A cold blue dusk, a few flakes drifting: it is small, a child, shivering, hugging itself, its breath clouding |
+| `commanderChargeAdvance` | Commander Charge Advance | The commander's charge. Low and close on it, astride a galloping horse, one hand only, the blade thrust high, a green cloak streaming: it yells "advance!" |
+| `endlessGiantsMarch` | Endless Giants March | The endless march. Close on it, standing in drifting steam before a colossal skinless giant's feet, the ground shuddering in a slow rhythm; its eyes blank and set |
+| `mindReadDodge` | Mind-Read Dodge | The mind reader. Hands in its pockets, blond hair, green shop apron, utterly bored. The big boss across from it raises his fists; it hears his thoughts click in like a radio, eyes flickering |
+| `householdRuleGlare` | Household Rule Glare | The household rule. Glasses glaring, it squares up to a dummy, and for once it means it: a jagged red aura of real intent flares up round it and its fist burns red. It lunges, and an inch from the target it freezes. A chill |
+| `ferrisWheelCrash` | Ferris Wheel Crash | A night-time fun-park brawl with a bomber: bouncing ball bombs, one popped in a bare fist, a rocket gauntlet met punch for punch, both blown into a Ferris-wheel gondola, and a dizzy tumble out at the bottom |
+| `tipsySwayingFist` | Tipsy Swaying Fist | The tipsy fighter. A haunted house: dark, purple mist on the floor, cold blue wisps drifting. It creeps along, trembling, red braid hanging behind. A ghost shoots up in its face and it leaps a foot in the air |
+| `lastBackpackLeap` | Last Backpack Leap | The last school backpack. A department store: on a stand in a spotlight, the very last of the limited backpacks, and round it a scrum of shoppers, a cloud of dust with arms and handbags flailing out of it. Its glasses flash |
 
-That is 160. `SUPERPOWER_NAMES` lists them. Each is a `SuperpowerDef` (see [src/core/superpower-kit.ts](src/core/superpower-kit.ts)) in a pack under [src/core/superpowers/](src/core/superpowers), with its drawings under [src/core/sprites/](src/core/sprites); [pack-00.ts](src/core/superpowers/pack-00.ts) is a worked example to copy. A move's length is its `ms`. To make one longer without redoing its beats, raise `ms`, give the old length as `scriptMs`, and list the fast beats (an impact, a dash) in `quick`: the slow parts stretch and the fast ones keep their speed.
+That is 207. `SUPERPOWER_NAMES` lists them. Each is a `SuperpowerDef` (see [src/core/superpower-kit.ts](src/core/superpower-kit.ts)) in a pack under [src/core/superpowers/](src/core/superpowers), with its drawings under [src/core/sprites/](src/core/sprites); [pack-00.ts](src/core/superpowers/pack-00.ts) is a worked example to copy. A move's length is its `ms`. To make one longer without redoing its beats, raise `ms`, give the old length as `scriptMs`, and list the fast beats (an impact, a dash) in `quick`: the slow parts stretch and the fast ones keep their speed.
 
 **Directing one.** A move is staged like a shot from a cartoon, and the kit has what that needs:
 
 | | |
 |---|---|
-| `kit.camera(zoom, x, y, tilt)` | Pull back for a wide shot (`0.5` shows twice as far, so a target can stand far off and a sphere can hang high overhead), push in for a close-up, lean the picture. It eases in and out with the move |
+| `kit.camera(zoom, x, y, tilt)` | Pull back for a wide shot (`0.5` shows twice as far, so a target can stand far off and a sphere can hang high overhead), push in for a close-up, lean the picture. The ground stays on the composer: the picture grows and shrinks upward from it, so `y` is ignored. The camera glides to each new framing in about a third of a second instead of cutting |
+| `kit.cut()` | A hard cut to the framing just asked for, for a change of scene hidden behind a white-out or an impact flash |
 | `kit.shake(amount)`, `kit.jolt(amount)` | A rumble while power builds; a blow that shakes the picture and dies away |
 | `glow…`, `soft…`, `beam…` paints | The twelve `fx…` colours as light: `glowBlue` is white-hot at its heart and fades out through blue, `softBlack` is a soft-edged shadow, `beamGold` is a bar of light with a white core. For orbs, auras, beams, a darkened sky |
 | `floor`, `bounce`, `drag` on a particle | Rubble that falls, bounces and lies where it lands; a burst that flies out and hangs |
@@ -523,7 +571,7 @@ The playground has a page for them, `#super`: a stage with room round it, a butt
 
 **When.** Only when asked, never by itself. Anything real ends one at once: a turn finishing or failing, the agent needing the user, going offline. It wakes up for one, and puts a pastime away for one. None plays in calm mode or with reduced motion.
 
-**Asking.** Alt+click always asks, and the right-click menu has "Play a superpower" while they are on (with nothing else in the menu, a right-click plays one straight away). `avatar.send({ type: 'superpower' })` plays one at random and `{ type: 'superpower', name: 'chargedPalmBeam' }` plays that one. The root element carries `data-superpower` while one plays. They draw well outside the avatar's own box (a beam, a giant behind it, a target far off), so they need room all round it; the camera keeps a wide scene to about the same footprint by pulling back.
+**Asking.** Alt+click always asks, and the right-click menu has "Play a superpower" while they are on (with nothing else in the menu, a right-click plays one straight away). `avatar.send({ type: 'superpower' })` plays one at random and `{ type: 'superpower', name: 'chargedPalmBeam' }` plays that one. The root element carries `data-superpower` while one plays. They draw well outside the avatar's own box (a beam, a giant behind it, a target far off), so they need room to the sides and above it; the camera keeps a wide scene to about the same footprint by pulling back. Whatever the camera does, the ground the move is drawn on stays on the composer's top edge: nothing sinks into the composer or floats above it. The camera glides between framings rather than cutting, except for the odd hard cut hidden behind a flash. On a light page the moves' dark hazes turn into a faint dusk tint, so they never lay a grey smudge over the app.
 
 ## The settings panel
 

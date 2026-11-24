@@ -13,7 +13,7 @@
  * strikes, a cape and a red-eyed command, a smug little grin, and a bored
  * floating psychic.
  */
-import { O, circle, ellipse, star, sunburst } from '../shape-kit';
+import { O, circle, ellipse, star } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 /** The covers of the open black notebook, lying on a desk and seen at a slant. */
@@ -50,6 +50,26 @@ const INSIGHT = 'M0 0L18 -3L30 2L46 -4L60 1.4L74 -3L88 1L100 -1';
 /** Glasses frames, oval, for the green-tinted pair. */
 const OVAL_RIMS =
   ellipse(-10.4, 0, 8.4, 7.6) + ellipse(10.4, 0, 8.4, 7.6) + 'M-2 -1Q0 -2.6 2 -1M-18.8 -1.2L-25 -3.4M18.8 -1.2L25 -3.4';
+
+/**
+ * A fan of rays in the upper half only, so nothing reaches down past the
+ * ground; two invisible points keep the box (and so a soft paint's falloff)
+ * centred on the origin.
+ */
+function upperBurst(wedges: number, inner: number, outer: number): string {
+  let d = `M0 ${outer}h0.01M0 ${-outer}h0.01`;
+  const half = Math.PI / wedges / 4;
+  for (let i = 0; i < wedges; i++) {
+    const angle = Math.PI + ((i + 0.5) / wedges) * Math.PI;
+    const r = (n: number): number => Math.round(n * 100) / 100;
+    d +=
+      `M${r(Math.cos(angle - half * 0.35) * inner)} ${r(Math.sin(angle - half * 0.35) * inner)}` +
+      `L${r(Math.cos(angle - half) * outer)} ${r(Math.sin(angle - half) * outer)}` +
+      `L${r(Math.cos(angle + half) * outer)} ${r(Math.sin(angle + half) * outer)}` +
+      `L${r(Math.cos(angle + half * 0.35) * inner)} ${r(Math.sin(angle + half * 0.35) * inner)}Z`;
+  }
+  return d;
+}
 
 const sprites = {
   // ── the black notebook ────────────────────────────────────────────────
@@ -100,10 +120,10 @@ const sprites = {
   ],
   /** Hard red light behind it, lit from below, red rays thrown out through the dark; every edge fades to nothing. */
   p23RedStage: [
-    { d: circle(0, 0, 130), fill: 'softBlack', opacity: 0.92 },
-    { d: circle(0, 40, 96), fill: 'softRed', opacity: 0.95 },
-    { d: sunburst(18, 16, 128), fill: 'softRed', opacity: 0.6 },
-    { d: circle(0, 34, 50), fill: 'softOrange', opacity: 0.5 },
+    { d: ellipse(0, -6, 100, 84), fill: 'softBlack', opacity: 0.9 },
+    { d: ellipse(0, 14, 82, 50), fill: 'softRed', opacity: 0.95 },
+    { d: upperBurst(9, 16, 92), fill: 'softRed', opacity: 0.6 },
+    { d: ellipse(0, 18, 46, 24), fill: 'softOrange', opacity: 0.5 },
   ],
   /** Shadow fallen over the top of its head, the light coming from below. Centre it on the body. */
   p23BrowShade: [
@@ -176,10 +196,8 @@ const sprites = {
     { d: 'M-38 -27Q0 -36 38 -27L38 -35.4Q0 -44.4 -38 -35.4Z', fill: 'wood', stroke: 'outline', width: O },
     { d: 'M-32 -33.6Q0 -41 32 -33.6', stroke: 'woodLight', width: 1.1, opacity: 0.8 },
   ],
-  /** The chair's seat edge and stubby legs, in front of it. */
+  /** The chair's seat edge, resting on the ground, in front of it. */
   p23ChairSeat: [
-    { d: 'M-34 26V33M34 26V33', stroke: 'outline', width: 5.4 },
-    { d: 'M-34 26V33M34 26V33', stroke: 'wood', width: 2.8 },
     { d: 'M-39 20.6H39V26.4H-39Z', fill: 'woodLight', stroke: 'outline', width: O },
   ],
   /** Two knees in dark denim drawn up to its chin, bare toes curled over the seat's edge. Centre it on the body. */

@@ -10,7 +10,7 @@
  * front, in body units (the body is a circle of radius 26). At most
  * MAX_SPRITE_SHAPES (16) shapes each.
  */
-import { O, circle, ellipse, focus, r2, star } from '../shape-kit';
+import { O, circle, ellipse, noise, r2, star } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 // ── helpers ─────────────────────────────────────────────────────────────────
@@ -18,6 +18,43 @@ import type { Shape } from '../shapes';
 /** A closed path through the points, as straight lines. */
 const poly = (points: readonly (readonly [number, number])[]): string =>
   points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${r2(x)} ${r2(y)}`).join('') + 'Z';
+
+/** Few thin speed lines round the edge of the frame, leaving the middle clear. */
+const thinRays = (seed: number, count: number): string => {
+  let d = '';
+  for (let i = 0; i < count; i++) {
+    const angle = ((i + 0.5 * (seed % 2)) / count) * Math.PI * 2 + (noise(i, seed) - 0.5) * 0.2;
+    const inner = 54 + noise(i, seed + 1) * 10;
+    const half = 0.004 + noise(i, seed + 2) * 0.006;
+    d +=
+      `M${r2(Math.cos(angle - half) * 70)} ${r2(Math.sin(angle - half) * 70)}` +
+      `L${r2(Math.cos(angle) * inner)} ${r2(Math.sin(angle) * inner)}` +
+      `L${r2(Math.cos(angle + half) * 70)} ${r2(Math.sin(angle + half) * 70)}Z`;
+  }
+  return d;
+};
+
+/**
+ * A defender in a jersey, feet at the origin, arms spread high to guard: legs and
+ * shoes, a shaded jersey with a number band, a round head, hands up. No face but
+ * the eyes, which the two drawings add.
+ */
+const DEFENDER_BODY: readonly Shape[] = [
+  { d: ellipse(0, 0, 15, 2.6), fill: 'softBlack', opacity: 0.5 },
+  { d: 'M-6 -14V-3M6 -14V-3', stroke: 'outline', width: 6.4 },
+  { d: 'M-6 -14V-3M6 -14V-3', stroke: 'fxGrey', width: 4.2 },
+  { d: ellipse(-7.5, -1.6, 5, 2.6) + ellipse(7.5, -1.6, 5, 2.6), fill: 'fxWhite', stroke: 'outline', width: 1.2 },
+  { d: 'M-13 -30L-27 -50M13 -30L27 -50', stroke: 'outline', width: 6.6 },
+  { d: 'M-13 -30L-27 -50M13 -30L27 -50', stroke: 'fxPurple', width: 4.4 },
+  { d: circle(-28, -52, 4.2) + circle(28, -52, 4.2), fill: 'fxGrey', stroke: 'outline', width: 1.3 },
+  { d: 'M-14 -34Q-16 -20 -12 -12H12Q16 -20 14 -34Q8 -38 0 -38Q-8 -38 -14 -34Z', fill: 'fxPurple', stroke: 'outline', width: O },
+  { d: 'M6 -37Q14 -34 13 -22Q12 -15 10 -12H12Q16 -20 14 -34Q10 -36.6 6 -37Z', fill: 'fxBlack', opacity: 0.28 },
+  { d: 'M-13 -18H13', stroke: 'fxWhite', width: 2.2, opacity: 0.85 },
+  { d: 'M-2.6 -31.5H2.4L-0.6 -23', stroke: 'fxWhite', width: 1.8 },
+  { d: circle(0, -46, 9.5), fill: 'fxGrey', stroke: 'outline', width: O },
+  { d: 'M4 -54Q10 -50 9 -43Q8 -39 4 -37Q8 -42 7.6 -47Q7 -51 4 -54Z', fill: 'fxBlack', opacity: 0.22 },
+  { d: 'M-5 -52Q-2 -54.5 2 -54', stroke: 'fxWhite', width: 1.1, opacity: 0.7 },
+];
 
 /** A regular pentagon, for the patches on a football. */
 const pentagon = (cx: number, cy: number, r: number, turn: number): string => {
@@ -347,9 +384,9 @@ const sprites = {
   p22Shadow: [{ d: ellipse(0, 0, 20, 3), fill: 'softBlack', opacity: 0.6 }],
   /** A long court floor, its top edge at the origin; it fades out at both ends. */
   p22Court: [
-    { d: 'M-240 0H240V10H-240Z', fill: 'softBrown', opacity: 0.5 },
+    { d: 'M-240 -8H240V2H-240Z', fill: 'softBrown', opacity: 0.42 },
     { d: 'M-240 -0.5H240V0.5H-240Z', fill: 'softWhite', opacity: 0.45 },
-    { d: 'M-240 3.4H240V4H-240Z', fill: 'softOrange', opacity: 0.3 },
+    { d: 'M-240 -4H240V-3.4H-240Z', fill: 'softOrange', opacity: 0.3 },
   ],
   /** The impact: a hard white burst in a hot glow. */
   p22Burst: [
@@ -365,8 +402,8 @@ const sprites = {
   ],
   /** Speed lines rushing past, for a freeze held in the air: wide and long. */
   p22Rush: [
-    { d: focus(3), fill: 'fxWhite', opacity: 0.16 },
-    { d: focus(9), fill: 'ink', opacity: 0.42 },
+    { d: thinRays(3, 16), fill: 'fxWhite', opacity: 0.22 },
+    { d: thinRays(9, 12), fill: 'ink', opacity: 0.34 },
   ],
 
   // ── the dipping shot ──────────────────────────────────────────────────────
@@ -449,7 +486,7 @@ const sprites = {
 
   /** A long pitch, its top edge at the origin; it fades out at both ends. */
   p22Pitch: [
-    { d: 'M-300 0H300V10H-300Z', fill: 'softGreen', opacity: 0.6 },
+    { d: 'M-300 -8H300V2H-300Z', fill: 'softGreen', opacity: 0.45 },
     { d: 'M-300 -0.5H300V0.5H-300Z', fill: 'softWhite', opacity: 0.6 },
     { d: 'M-150 0L-148 -3L-146 0M-60 0L-58 -3.4L-56 0M30 0L32 -3L34 0M120 0L122 -3.6L124 0M210 0L212 -3L214 0', stroke: 'fxGreen', width: 1, opacity: 0.8 },
   ],
@@ -517,8 +554,8 @@ const sprites = {
   ],
   /** Where the spike struck the floor: a scorch and cracks, its centre on the floor. */
   p22FloorMark: [
-    { d: ellipse(0, 0, 18, 3.4), fill: 'softBlack', opacity: 0.8 },
-    { d: 'M-4 0L-12 -1.6L-18 0.4M3 0.6L11 -1L19 1M-2 1L-6 3.4M2 1L5 3.6', stroke: 'ink', width: 1.1, opacity: 0.6 },
+    { d: ellipse(0, -0.5, 18, 2.6), fill: 'softBlack', opacity: 0.6 },
+    { d: 'M-4 0L-12 -1.6L-18 0M3 0L11 -1.4L19 -0.4M-2 0L-6 1.4M2 0L5 1.4', stroke: 'ink', width: 1.1, opacity: 0.6 },
   ],
 
   // ── the zone ──────────────────────────────────────────────────────────────
@@ -546,6 +583,11 @@ const sprites = {
   ],
   /** A defender: a round grey figure in a guarding crouch, arms spread, eyes on you. Feet on the origin. */
   p22Defender: [
+    ...DEFENDER_BODY,
+    { d: 'M-6 -46.5L-2.4 -45.4M2.4 -45.4L6 -46.5', stroke: 'fxWhite', width: 1.8 },
+  ],
+  /** The tennis receiver: a plain round player, arms out ready, feet at the origin. */
+  p22Receiver: [
     { d: 'M-20 -22L-33 -30M20 -22L33 -30', stroke: 'outline', width: 6 },
     { d: 'M-20 -22L-33 -30M20 -22L33 -30', stroke: 'fxGrey', width: 3.8 },
     { d: circle(-34, -31, 4.2) + circle(34, -31, 4.2), fill: 'fxGrey', stroke: 'outline', width: 1.3 },
@@ -557,14 +599,8 @@ const sprites = {
   ],
   /** The same, eyes swung round after something that has already gone past. */
   p22DefenderTurn: [
-    { d: 'M-20 -22L-33 -30M20 -22L33 -30', stroke: 'outline', width: 6 },
-    { d: 'M-20 -22L-33 -30M20 -22L33 -30', stroke: 'fxGrey', width: 3.8 },
-    { d: circle(-34, -31, 4.2) + circle(34, -31, 4.2), fill: 'fxGrey', stroke: 'outline', width: 1.3 },
-    { d: ellipse(0, -22, 22, 22), fill: 'fxGrey', stroke: 'outline', width: O },
-    { d: 'M8 -41Q21 -34 21 -20Q20 -6 6 -1Q16 -12 14 -24Q13 -34 8 -41Z', fill: 'fxBlack', opacity: 0.2 },
-    { d: 'M-21 -30Q0 -36 21 -30', stroke: 'fxWhite', width: 2.6 },
-    { d: circle(10, -23, 2.6) + circle(17, -23, 2.2), fill: 'fxWhite' },
-    { d: ellipse(-6, 0, 6, 2.2) + ellipse(6, 0, 6, 2.2), fill: 'fxBlack', opacity: 0.6 },
+    ...DEFENDER_BODY,
+    { d: circle(6, -45.5, 1.9) + circle(10.5, -45.5, 1.6), fill: 'fxWhite' },
   ],
 
   // ── the weave ─────────────────────────────────────────────────────────────
@@ -651,9 +687,9 @@ const sprites = {
   ],
   /** A long hard court, its top edge at the origin: the server's baseline at -42, service lines at 22 and 138, the far baseline at 202. */
   p22TCourt: [
-    { d: 'M-300 0H340V10H-300Z', fill: 'softGreen', opacity: 0.55 },
+    { d: 'M-300 -8H340V2H-300Z', fill: 'softGreen', opacity: 0.42 },
     { d: 'M-300 -0.5H340V0.5H-300Z', fill: 'softWhite', opacity: 0.55 },
-    { d: 'M-44 0H-40L-43 7H-47ZM20 0H24L21 7H17ZM136 0H140L137 7H133ZM200 0H204L201 7H197Z', fill: 'fxWhite', opacity: 0.85 },
+    { d: 'M-44 -0.5H-40L-42 -5H-45ZM20 -0.5H24L22 -5H19ZM136 -0.5H140L138 -5H135ZM200 -0.5H204L202 -5H199Z', fill: 'fxWhite', opacity: 0.7 },
   ],
   /** A smashed ball gone to a streak of light, its head at +58. */
   p22TStreak: [
@@ -669,10 +705,10 @@ const sprites = {
   ],
   /** A smoking crater punched into the court: its middle on the floor. */
   p22Crater: [
-    { d: ellipse(0, 0, 34, 8), fill: 'softOrange', opacity: 0.65 },
-    { d: 'M-27 1L-37 -1L-44 2M-21 3L-29 8M27 1L36 -2L45 0M21 3L30 8M-6 4L-8 9M6 4L9 9', stroke: 'outline', width: 2.2, opacity: 0.6 },
-    { d: 'M-27 1L-37 -1L-44 2M-21 3L-29 8M27 1L36 -2L45 0M21 3L30 8M-6 4L-8 9M6 4L9 9', stroke: 'fxGrey', width: 1 },
-    { d: 'M-27 0.6Q-25 -4.6 -19 -5.4L-12 -3.4L-6 -8L1 -4.4L8 -7L14 -3.6L21 -5Q26 -3 27 0.6Q0 10 -27 0.6Z', fill: 'fxBrown', stroke: 'outline', width: 1.3 },
+    { d: ellipse(0, -2, 34, 5), fill: 'softOrange', opacity: 0.6 },
+    { d: 'M-27 0L-37 -1.5L-46 0M-21 0.6L-30 1.6M27 0L36 -1.5L46 -0.5M21 0.6L30 1.6M-6 1L-8 1.8M6 1L9 1.8', stroke: 'outline', width: 2.2, opacity: 0.6 },
+    { d: 'M-27 0L-37 -1.5L-46 0M-21 0.6L-30 1.6M27 0L36 -1.5L46 -0.5M21 0.6L30 1.6M-6 1L-8 1.8M6 1L9 1.8', stroke: 'fxGrey', width: 1 },
+    { d: 'M-27 0.6Q-25 -4.6 -19 -5.4L-12 -3.4L-6 -8L1 -4.4L8 -7L14 -3.6L21 -5Q26 -3 27 0.6Q0 4 -27 0.6Z', fill: 'fxBrown', stroke: 'outline', width: 1.3 },
     { d: 'M-12 -3.4L-6 -8L1 -4.4M8 -7L14 -3.6', stroke: 'fxWhite', width: 0.9, opacity: 0.5 },
     { d: ellipse(0, 1.6, 19, 4.6), fill: 'fxBlack', opacity: 0.85 },
     { d: ellipse(0, 1.6, 19, 4.6), stroke: 'fxOrange', width: 1.4, opacity: 0.85 },
@@ -687,14 +723,14 @@ const sprites = {
   // ── the spin ──────────────────────────────────────────────────────────────
   /** A long sheet of ice, its top edge at the origin, catching the light. */
   p22Ice: [
-    { d: 'M-340 -1H340V14H-340Z', fill: 'softCyan', opacity: 0.6 },
+    { d: 'M-340 -10H340V2H-340Z', fill: 'softCyan', opacity: 0.45 },
     { d: 'M-340 -1.3H340V0.3H-340Z', fill: 'softWhite', opacity: 0.95 },
-    { d: 'M-210 4H-120V5H-210ZM-70 7H20V7.8H-70ZM50 3.6H150V4.4H50ZM190 8H270V8.8H190Z', fill: 'fxWhite', opacity: 0.4 },
+    { d: 'M-210 -4H-120V-3.4H-210ZM-70 -6.4H20V-5.8H-70ZM50 -3.2H150V-2.6H50ZM190 -7H270V-6.4H190Z', fill: 'fxWhite', opacity: 0.35 },
   ],
   /** The pool of a spotlight on the ice. */
   p22SpotPool: [
-    { d: ellipse(0, 0, 54, 8), fill: 'softWhite', opacity: 0.75 },
-    { d: ellipse(0, 0, 30, 4.4), fill: 'glowCyan', opacity: 0.55 },
+    { d: ellipse(0, -2, 54, 6), fill: 'softWhite', opacity: 0.6 },
+    { d: ellipse(0, -1, 30, 3.4), fill: 'glowCyan', opacity: 0.5 },
   ],
   /** The spotlight's beam, from high above down to the ice at the origin. */
   p22SpotBeam: [{ d: 'M-18 -280H18L58 0H-58Z', fill: 'softWhite', opacity: 0.22 }],
@@ -714,6 +750,12 @@ const sprites = {
     { d: 'M0 -4.5H10V4.5H0Z', fill: 'outline' },
     { d: 'M0 -3.3H10V3.3H0Z', fill: 'shade' },
     { d: 'M0 -3.3H10V-1.6H0Z', fill: 'body', opacity: 0.6 },
+  ],
+  /** The knee joining two leg segments, so a bent leg has no notch. */
+  p22SkateKnee: [
+    { d: circle(0, 0, 4.5), fill: 'outline' },
+    { d: circle(0, 0, 3.3), fill: 'shade' },
+    { d: 'M-3 -1.6A3.3 3.3 0 0 1 3 -1.6Z', fill: 'body', opacity: 0.6 },
   ],
   /** A skate on the end of a leg, the ankle at the origin, toes to +x, blade down. */
   p22SkateBoot: [

@@ -226,7 +226,7 @@ const shard = (name: FxName): readonly Shape[] => [
   { d: 'M0 -2.6L0.9 0L0 2.6L-0.9 0Z', fill: 'fxWhite' },
 ];
 
-/** Cracks running out across flat ground from one spot, squashed flat. */
+/** Cracks running out across flat ground from one spot, squashed flat; all of them run back into the ground, none in front of the ledge. */
 function groundCracks(seed: number, n: number): string {
   let d = '';
   for (let i = 0; i < n; i++) {
@@ -235,7 +235,7 @@ function groundCracks(seed: number, n: number): string {
     for (let s = 0; s <= 3; s++) {
       const r = 5 + ((reach - 5) * s) / 3;
       const wob = s === 0 ? 0 : (noise(i * 4 + s, seed + 2) - 0.5) * 0.5;
-      d += `${s === 0 ? 'M' : 'L'}${r2(Math.cos(a + wob) * r)} ${r2(Math.sin(a + wob) * r * 0.22)}`;
+      d += `${s === 0 ? 'M' : 'L'}${r2(Math.cos(a + wob) * r)} ${r2(-Math.abs(Math.sin(a + wob)) * r * 0.22)}`;
     }
   }
   return d;
@@ -289,9 +289,13 @@ function shadowKnight(body: string, lines: string, mid: number, shine: string): 
     { d: ellipse(2, mid, 24, 34), fill: 'softPurple', opacity: 0.7 },
     { d: body, stroke: 'fxPurple', width: 4.4, opacity: 0.45 },
     { d: body, stroke: 'fxBlue', width: 2.2 },
-    { d: body, fill: 'fxBlack' },
-    { d: lines, stroke: 'fxBlue', width: 0.9, opacity: 0.85 },
-    { d: shine, stroke: 'fxCyan', width: 0.8, opacity: 0.7 },
+    { d: body, fill: 'fxPurple' },
+    { d: body, fill: 'fxBlack', opacity: 0.72 },
+    // A cold light inside the armour, so it reads as shadow and not a black hole on a pale page.
+    { d: body, fill: 'softBlue', opacity: 0.5 },
+    { d: lines, stroke: 'fxCyan', width: 0.9, opacity: 0.85 },
+    { d: body, stroke: 'fxCyan', width: 0.9, opacity: 0.9 },
+    { d: shine, stroke: 'fxWhite', width: 0.8, opacity: 0.8 },
   ];
 }
 
@@ -424,7 +428,7 @@ const sprites = {
   ],
   /** The ground split round where it stands, light in the cracks: a flat star of cracks about 60 across. */
   p15Crack: [
-    { d: ellipse(0, 0, 44, 8), fill: 'softCyan', opacity: 0.6 },
+    { d: ellipse(0, -4, 44, 6), fill: 'softCyan', opacity: 0.6 },
     { d: CRACKS, stroke: 'fxCyan', width: 2, opacity: 0.55 },
     { d: CRACKS, stroke: 'fxWhite', width: 0.7 },
   ],
@@ -609,8 +613,8 @@ const sprites = {
   /** Ground scorched by fire, still glowing: a flat smear about 100 long from the origin along +x. */
   p15Scorch: [
     { d: ellipse(50, 0, 54, 6), fill: 'softOrange', opacity: 0.8 },
-    { d: 'M0 -1.4C30 -2.6 70 -2.6 100 -1C70 2.4 30 2.4 0 1.4Z', fill: 'outline', opacity: 0.45 },
-    { d: 'M10 0L30 -0.8M44 0.4L66 -0.6M76 0.2L92 -0.4', stroke: 'fxOrange', width: 0.9 },
+    { d: 'M4 0C30 -2.6 70 -2.6 96 0C70 2.4 30 2.4 4 0Z', fill: 'outline', opacity: 0.4 },
+    { d: 'M14 0L30 -0.8M44 0.4L62 -0.6M72 0.2L86 -0.4', stroke: 'fxOrange', width: 0.9, opacity: 0.7 },
   ],
   /** A great burst of steam: a white heart in a soft white cloud. */
   p15SteamBlast: [
@@ -731,7 +735,9 @@ const sprites = {
   /** A wisp of shadow rising, its rim lit blue. */
   p15Wisp: [
     { d: ellipse(0, -5, 6, 10), fill: 'softPurple', opacity: 0.7 },
-    { d: WISP, fill: 'fxBlack', stroke: 'fxBlue', width: 0.9 },
+    { d: WISP, fill: 'fxPurple', stroke: 'fxBlue', width: 0.9 },
+    { d: WISP, fill: 'fxBlack', opacity: 0.65 },
+    { d: WISP, stroke: 'fxCyan', width: 0.6, opacity: 0.8 },
   ],
   /** A billow of black smoke with a violet edge, welling up out of the shadow. */
   p15Smoke: [
@@ -748,7 +754,9 @@ const sprites = {
   // ── the system window ───────────────────────────────────────────────────
   /** A floating window of blue glass, 50 wide, 40 tall, centred on the origin: a cyan glow round its edge, corner marks, a header band, faint scan lines. */
   p15Panel: [
-    { d: PANEL, fill: 'fxBlue', opacity: 0.3 },
+    // A dark keyline outside everything, so the glass holds its shape on a pale page.
+    { d: PANEL, stroke: 'outline', width: 3.4, opacity: 0.85 },
+    { d: PANEL, fill: 'fxBlue', opacity: 0.62 },
     { d: PANEL, fill: 'softCyan', opacity: 0.35 },
     { d: 'M-25 -16H25V-9.6H-25Z', fill: 'fxCyan', opacity: 0.22 },
     { d: 'M-24 -6H24M-24 -2H24M-24 2H24M-24 6H24M-24 10H24M-24 14H24', stroke: 'fxCyan', width: 0.4, opacity: 0.25 },

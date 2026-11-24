@@ -28,9 +28,10 @@ const within = (d: string, x0: number, y0: number, x1: number, y1: number): stri
 // ── the rooftop and the cloak ────────────────────────────────────────────────
 
 /**
- * The tower it stands on, origin at the top corner of the roof's edge: the
- * roof runs off to the left, and the face drops sheer away below, a grid of
- * windows, a few still lit.
+ * The tower, seen from across the street, origin at the top corner of the
+ * roof's edge: the roof runs off to the left, and the face drops sheer away
+ * below to the street, a grid of windows, a few still lit, fading out before
+ * it reaches the ground.
  */
 const TOWER_W = 330;
 const TOWER_H = 150;
@@ -66,7 +67,7 @@ function skyline(seed: number, x0: number, count: number, step: number, lo: numb
     const w = step * (0.62 + 0.3 * noise(i, seed + 1));
     const h = lo + (hi - lo) * noise(i, seed + 2);
     const crown = noise(i, seed + 3) > 0.6 ? 0.08 * h : 0;
-    towers += `M${r2(x)} 60V${r2(-h)}h${r2(w * 0.3)}v${r2(-crown)}h${r2(w * 0.4)}v${r2(crown)}h${r2(w * 0.3)}V60Z`;
+    towers += `M${r2(x)} 0V${r2(-h)}h${r2(w * 0.3)}v${r2(-crown)}h${r2(w * 0.4)}v${r2(crown)}h${r2(w * 0.3)}V0Z`;
     tops += `M${r2(x + 0.8)} ${r2(-h + 0.6)}h${r2(w - 1.6)}v1.4h${r2(-w + 1.6)}Z`;
     for (let row = 0; row < 40; row++) {
       const y = -h + 6 + row * 9;
@@ -83,39 +84,17 @@ function skyline(seed: number, x0: number, count: number, step: number, lo: numb
   return { towers, warm, cold, tops };
 }
 /** The tower face, fading out downward and to the left from the roof's corner. */
+const R = (d: string): string => within(d, -TOWER_W, -40, TOWER_W, 10);
 const T = (d: string): string => within(d, -TOWER_W, -TOWER_H, TOWER_W, TOWER_H);
 
-/**
- * A stretch of the same tower face, for the fall: 300 tall, fading out above,
- * below and to the left, its windows set so that moved by two storeys (46) it
- * lines up with itself. Two of them, cross-faded, travel with the camera.
- */
-const BAND_H = 150;
-const BAND_FACE = `M${-TOWER_W} ${-BAND_H}H0V${BAND_H}H${-TOWER_W}Z`;
-let bandDark = '';
-let bandWarm = '';
-let bandCold = '';
-for (let col = 0; col < 19; col++) {
-  for (let j = -7; j <= 5; j++) {
-    const x = -6 - col * 17;
-    const y = 20 + j * 23;
-    const pane = `M${x} ${y}h-10v14h10Z`;
-    const lit = noise(col * 31 + (((j % 2) + 2) % 2), 7);
-    if (lit > 0.88) bandWarm += pane;
-    else if (lit > 0.78) bandCold += pane;
-    else bandDark += pane;
-  }
-}
-const BAND_FLOORS = [-3, -2, -1, 0, 1, 2].map((m) => `M${-TOWER_W} ${16 + 46 * m}h${TOWER_W}v1.2h${-TOWER_W}Z`).join('');
-const B = (d: string): string => within(d, -TOWER_W, -BAND_H, TOWER_W, BAND_H);
-/** The city far below the roof: lower towers, brightly lit. */
+/** The city round the tower's foot: lower towers, brightly lit. */
 const CITY_LOW = skyline(9, -40, 22, 24, 60, 190);
 /** The far city behind it all, tall and faint, reaching up past the roof. */
 const CITY_FAR = skyline(13, -340, 30, 30, 110, 350);
 
 /** Each city fades out at its sides, its top and its base. */
-const CL = (d: string): string => within(d, -70, -260, 530, 80);
-const CF = (d: string): string => within(d, -370, -420, 590, 100);
+const CL = (d: string): string => within(d, -70, -260, 530, 20);
+const CF = (d: string): string => within(d, -370, -420, 590, 30);
 
 /** Refraction bands that slide down the cloaked body: two wavy lines. */
 const RIPPLE = [-3, 3].map((y) => `M-24 ${y}Q-18 ${y - 2.4} -12 ${y}T0 ${y}T12 ${y}T24 ${y}`).join('');
@@ -179,15 +158,15 @@ const BRACKETS = [
 /** Little readouts beside it: rows of bars of different lengths. */
 const READOUT = [0, 1, 2, 3, 4].map((i) => `M44 ${-24 + i * 4}h${r2(4 + 12 * noise(i, 88))}v1.6h${r2(-(4 + 12 * noise(i, 88)))}Z`).join('');
 
-/** A floor of green grid lines running off into the dark, the origin at its near middle. */
+/** A floor of green grid lines running off into the dark behind it, the origin at its near middle, all of it above the ground line. */
 const GRID_FLOOR =
   Array.from({ length: 13 }, (_, i) => {
     const x = -150 + i * 25;
-    return `M${r2(x * 0.35)} -8L${x} 14`;
+    return `M${r2(x * 0.35)} -22L${x} 0`;
   }).join('') +
-  [-8, -6, -3, 1.5, 7, 14]
+  [-22, -20, -17, -12.5, -7, 0]
     .map((y) => {
-      const w = r2(150 * (0.35 + (0.65 * (y + 8)) / 22));
+      const w = r2(150 * (0.35 + (0.65 * (y + 22)) / 22));
       return `M${-w} ${y}H${w}`;
     })
     .join('');
@@ -211,7 +190,7 @@ const WISP = 'M0 0C-3.4 -4 3.4 -7.6 0 -12C-3.2 -16 2.6 -19.4 0.4 -23';
  */
 const STEP_W = 26;
 const STEP_H = 10;
-const STAIR_MASS = `M260 0H-13V-10H-39V-20H-65V-30H-91V-40H-260V70H260Z`;
+const STAIR_MASS = `M-13 0V-10H-39V-20H-65V-30H-91V-40H-260V0Z`;
 /** The staircase and its banister fade out at their far ends and below the floor. */
 const S = (d: string): string => within(d, -270, -100, 270, 80);
 const STAIR_NOSES = [0, 1, 2, 3, 4]
@@ -239,12 +218,12 @@ const WIN_BARS = 'M-1.2 -220h2.4V-4h-2.4Z' + [-40, -80, -120, -160].map((y) => `
 
 // ── rain, an umbrella, trees and a big grey friend ───────────────────────────
 
-/** Slanting rain across a whole wide shot, origin at the top centre. Two drawings to flick between. */
+/** Slanting rain across a whole wide shot, origin at the top centre, reaching down to the ground 196 below it and no further. Two drawings to flick between. */
 function rain(seed: number): string {
   let d = '';
   for (let i = 0; i < 90; i++) {
     const x = -230 + 460 * noise(i, seed);
-    const y = 300 * noise(i, seed + 1);
+    const y = 176 * noise(i, seed + 1);
     const len = 9 + 9 * noise(i, seed + 2);
     d += `M${r2(x)} ${r2(y)}l${r2(-len * 0.18)} ${r2(len)}`;
   }
@@ -395,7 +374,7 @@ for (let i = 0; i <= 24; i++) {
   const x = -300 + i * 25;
   treeline += `Q${x + 6} ${r2(-30 - 26 * noise(i, 91))} ${x + 12.5} ${r2(-14 - 10 * noise(i, 93))}T${x + 25} -8`;
 }
-treeline += 'V40H-300Z';
+treeline += 'V0H-300Z';
 /** The far trees and the garden rows fade out at their ends. */
 const TL = (d: string): string => within(d, -310, -90, 310, 70);
 const GR = (d: string): string => within(d, -135, -40, 135, 30);
@@ -417,9 +396,9 @@ const RATTLE = 'M-12 -10L-16 -12M-12 -6L-16.6 -6M12 -10L16 -12M12 -6L16.6 -6';
 
 /** A great mossy trunk standing on the origin, its roots spreading over the ground. */
 const BIG_TRUNK = 'M-26 0C-20 -40 -24 -120 -18 -240H22C20 -120 18 -40 30 0Z';
-const BIG_ROOTS = 'M-26 0C-40 -6 -58 -4 -76 4L-70 6C-52 2 -40 2 -28 6ZM30 0C46 -8 66 -4 84 4L78 6C60 2 46 2 30 6ZM-6 0C-10 -4 -18 0 -22 6H-4Z';
+const BIG_ROOTS = 'M-26 0C-40 -6 -58 -4 -76 0ZM30 0C46 -8 66 -4 84 0ZM-6 0C-10 -4 -18 -2 -22 0Z';
 const BIG_BARK = 'M-14 -10C-10 -60 -14 -140 -10 -230M4 -20C6 -80 2 -150 6 -230M18 -8C14 -50 14 -110 14 -200';
-const BIG_MOSS = 'M-26 0C-22 -20 -24 -50 -22 -80C-16 -60 -14 -30 -12 0Z' + 'M-76 4C-60 -2 -44 -2 -30 4Z' + 'M30 0C28 -14 26 -30 24 -44C32 -30 34 -14 40 0Z';
+const BIG_MOSS = 'M-26 0C-22 -20 -24 -50 -22 -80C-16 -60 -14 -30 -12 0Z' + 'M-76 0C-60 -4 -44 -4 -30 0Z' + 'M30 0C28 -14 26 -30 24 -44C32 -30 34 -14 40 0Z';
 
 /** A great trunk fades out up into the canopy and at its roots' ends. */
 const BT = (d: string): string => within(d, -100, -270, 100, 150);
@@ -448,7 +427,7 @@ const FERNS = Array.from({ length: 7 }, (_, i) => {
 
 const sprites = {
   // ── the rooftop and the cloak ──
-  /** The tower it stands on, origin at the top corner of the roof's edge. */
+  /** The tower seen from across the street, origin at the top corner of the roof's edge. */
   p20Tower: [
     { d: T(TOWER_FACE), fill: 'softBlack' },
     { d: T(TOWER_FACE), fill: 'softBlack' },
@@ -465,27 +444,34 @@ const sprites = {
     { d: T(`M${-TOWER_W} 0H1.6V7H${-TOWER_W}Z`), stroke: 'softBlack', width: O },
     { d: T(`M${-TOWER_W} 1.2H1V2.6H${-TOWER_W}Z`), fill: 'softWhite', opacity: 0.8 },
   ],
-  /** A stretch of the tower face that travels with the camera as it falls, fading out at its ends. */
-  p20TowerBand: [
-    { d: B(BAND_FACE), fill: 'softBlack' },
-    { d: B(BAND_FACE), fill: 'softBlack' },
-    { d: B(BAND_FACE), fill: 'softBlue', opacity: 0.35 },
-    { d: B(BAND_FLOORS), fill: 'softCyan', opacity: 0.25 },
-    { d: B(bandDark), fill: 'softBlue', opacity: 0.45 },
-    { d: B(bandCold), fill: 'softCyan', opacity: 0.85 },
-    { d: B(bandWarm), fill: 'softGold' },
-    { d: B(`M-3 ${-BAND_H}H0V${BAND_H}H-3Z`), fill: 'softCyan' },
+  /** The roof it stands on: a concrete coping running off to the left from the edge at the origin, all of it above the ground line. */
+  p20RoofLip: [
+    { d: R(`M${-TOWER_W} -7H1.6V0H${-TOWER_W}Z`), fill: 'softGrey' },
+    { d: R(`M${-TOWER_W} -7H1.6V0H${-TOWER_W}Z`), fill: 'softGrey' },
+    // A vent and an aerial further back on the roof.
+    { d: R('M-150 -7V-26H-118V-7ZM-86 -7V-60H-84V-7ZM-96 -40H-74V-38H-96Z'), fill: 'softBlack' },
+    { d: R('M-150 -26H-118V-23H-150Z'), fill: 'softCyan', opacity: 0.5 },
+    { d: circle(-85, -62, 1.6), fill: 'fxRed' },
+    { d: R(`M${-TOWER_W} -7H1.6V0H${-TOWER_W}Z`), stroke: 'softBlack', width: O },
+    { d: R(`M${-TOWER_W} -5.8H1V-4.4H${-TOWER_W}Z`), fill: 'softWhite', opacity: 0.8 },
+    // Light from the city below catching the edge.
+    { d: R('M-3 -7H1.6V0H-3Z'), fill: 'softCyan' },
   ],
-  /** The city far below the roof, standing on the origin: lit towers in a glowing haze. */
+  /** The glow of the city far below, welling up past the roof's edge (the origin). */
+  p20EdgeGlow: [
+    { d: within('M-10 0a140 70 0 0 1 280 0Z', -10, -70, 270, 70), fill: 'softCyan', opacity: 0.4 },
+    { d: within('M20 0a100 34 0 0 1 200 0Z', 20, -34, 220, 34), fill: 'softGold', opacity: 0.35 },
+  ],
+  /** The city round the tower's foot, standing on the origin: lit towers in a glowing haze. */
   p20CityLow: [
-    { d: ellipse(200, -40, 300, 110), fill: 'softCyan', opacity: 0.4 },
+    { d: ellipse(200, -60, 300, 60), fill: 'softCyan', opacity: 0.4 },
     { d: CL(CITY_LOW.towers), fill: 'softBlack' },
     { d: CL(CITY_LOW.towers), fill: 'softBlue', opacity: 0.55 },
     { d: CL(CITY_LOW.towers), stroke: 'softCyan', width: 0.8, opacity: 0.5 },
     { d: CL(CITY_LOW.tops), fill: 'softCyan', opacity: 0.7 },
     { d: CL(CITY_LOW.warm), fill: 'softGold' },
     { d: CL(CITY_LOW.cold), fill: 'softCyan' },
-    { d: ellipse(200, 0, 320, 40), fill: 'softGold', opacity: 0.45 },
+    { d: ellipse(200, -30, 320, 30), fill: 'softGold', opacity: 0.3 },
   ],
   /** The far city behind everything, tall and faint, standing on the origin. */
   p20CityFar: [
@@ -566,7 +552,7 @@ const sprites = {
   ],
   /** A floor of green grid lines running off into the dark. */
   p20GridFloor: [
-    { d: ellipse(0, 4, 150, 16), fill: 'softGreen', opacity: 0.35 },
+    { d: within('M-150 0a150 22 0 0 1 300 0Z', -150, -22, 150, 22), fill: 'softGreen', opacity: 0.35 },
     { d: GRID_FLOOR, stroke: 'fxGreen', width: 0.8, opacity: 0.5 },
   ],
   /** Green light in its eyes as it boots. */
@@ -686,15 +672,21 @@ const sprites = {
   p20UmbrellaShut: [
     { d: 'M0 -50V2Q0 7 -4.6 7Q-8.4 7 -8.4 3.4', stroke: 'outline', width: 3.2 },
     { d: 'M0 -50V2Q0 7 -4.6 7Q-8.4 7 -8.4 3.4', stroke: 'fxBrown', width: 1.6 },
-    { d: FURLED, fill: 'fxBlack', stroke: 'fxGrey', width: 1.4 },
-    { d: FURLED_STRAP, stroke: 'fxGrey', width: 1.4 },
-    { d: 'M-1.4 -46L-2 -16', stroke: 'fxWhite', width: 0.9, opacity: 0.4 },
+    { d: FURLED, fill: 'fxBlack', stroke: 'outline', width: 1.6 },
+    { d: FURLED, fill: 'fxBlue', opacity: 0.3 },
+    // Folds of cloth wrapped round the shaft, and the ribs pressed under them.
+    { d: 'M-3.4 -40Q0 -30 -1 -14M3.4 -40Q1.6 -28 2.4 -12M0 -48Q-1.6 -34 0.6 -10', stroke: 'fxGrey', width: 0.9, opacity: 0.8 },
+    { d: FURLED_STRAP, stroke: 'fxGrey', width: 1.8 },
+    { d: 'M-1.6 -44L-2.6 -18', stroke: 'fxWhite', width: 1, opacity: 0.5 },
+    { d: 'M0 -50V-56', stroke: 'outline', width: 2 },
   ],
   /** Someone's hand reaching in from the right, a yellow sleeve behind it. */
   p20Giver: [
-    { d: 'M3 -6.4H60V6.4H3Z', fill: 'fxGold', stroke: 'outline', width: 1.4 },
-    { d: 'M3 2.4H60V6.4H3Z', fill: 'fxOrange', opacity: 0.45 },
-    { d: 'M7 -6.4V6.4', stroke: 'outline', width: 1.2, opacity: 0.5 },
+    { d: 'M3 -6.4Q30 -8.4 60 -9V9Q30 8.4 3 6.4Z', fill: 'fxGold', stroke: 'outline', width: 1.4 },
+    { d: 'M3 2.4Q30 4 60 4.6V9Q30 8.4 3 6.4Z', fill: 'fxOrange', opacity: 0.5 },
+    { d: 'M20 -7Q24 -1 21 5M36 -8Q41 0 37 7M48 -8.6Q52 -2 50 8', stroke: 'fxOrange', width: 1.2, opacity: 0.8 },
+    { d: 'M3 -6.4H9V6.4H3Z', fill: 'fxOrange', stroke: 'outline', width: 1.2 },
+    { d: 'M12 -5.4Q30 -7 56 -7.6', stroke: 'fxWhite', width: 1.2, opacity: 0.45 },
     { d: circle(0, 0, 5), fill: 'paper', stroke: 'outline', width: 1.4 },
     { d: 'M-3 -2Q-1 -4 1.6 -3.4', stroke: 'outline', width: 0.8, opacity: 0.4 },
   ],
@@ -708,15 +700,19 @@ const sprites = {
   ],
   /** A big soft grey friend, much taller than it: a furry flank and a pale belly. */
   p20Friend: [
+    { d: 'M-22 -146L-28 -184Q-20 -186 -6 -152ZM22 -150L34 -184Q40 -180 38 -142Z', fill: 'fxGrey', stroke: 'outline', width: O },
     { d: FRIEND, fill: 'fxGrey', stroke: 'outline', width: O },
     { d: FRIEND_SHADE, fill: 'fxBlack', opacity: 0.2 },
     { d: FRIEND_BELLY, fill: 'paper', opacity: 0.8 },
     { d: FRIEND_BELLY, fill: 'softBlue', opacity: 0.35 },
     { d: FRIEND_BELLY, stroke: 'outline', width: 1, opacity: 0.3 },
-    // One big round eye, looking down at the little one beside it.
-    { d: circle(40, -124, 8), fill: 'paper', stroke: 'outline', width: 1.4 },
-    { d: circle(43, -122, 4.4), fill: 'outline' },
-    { d: circle(44.6, -123.6, 1.3), fill: 'fxWhite' },
+    // Two big round eyes, turned to look down at the little one beside it.
+    { d: circle(40, -124, 8) + circle(6, -128, 7), fill: 'paper', stroke: 'outline', width: 1.4 },
+    { d: circle(43, -122, 4.4) + circle(9, -126, 3.8), fill: 'outline' },
+    { d: circle(44.6, -123.6, 1.3) + circle(10.4, -127.4, 1.1), fill: 'fxWhite' },
+    // A small nose, a wide quiet mouth and whiskers.
+    { d: ellipse(26, -114, 5, 2.6), fill: 'outline' },
+    { d: 'M8 -104Q26 -97 44 -104M14 -112H-6M14 -108L-5 -104M38 -112H58M38 -108L57 -104', stroke: 'outline', width: 1.2, opacity: 0.75 },
     { d: FRIEND_FUR, stroke: 'outline', width: 1.3 },
     { d: 'M-18 -136Q8 -148 34 -136', stroke: 'fxWhite', width: 2, opacity: 0.4 },
     { d: 'M62 -96Q70 -60 66 -20', stroke: 'fxCyan', width: 1.2, opacity: 0.35 },
@@ -746,8 +742,8 @@ const sprites = {
   ],
   /** The pool of lamplight on the wet ground, and its shine. */
   p20LampPool: [
-    { d: ellipse(0, 0, 80, 12), fill: 'softGold', opacity: 0.55 },
-    { d: ellipse(0, 0, 40, 5), fill: 'softWhite', opacity: 0.35 },
+    { d: within('M-80 0a80 12 0 0 1 160 0Z', -80, -12, 80, 12), fill: 'softGold', opacity: 0.55 },
+    { d: within('M-40 0a40 5 0 0 1 80 0Z', -40, -5, 40, 5), fill: 'softWhite', opacity: 0.35 },
   ],
   /** Water flung up where a drop struck. */
   p20Splash: [
@@ -869,15 +865,15 @@ const sprites = {
   ],
   /** The old forest in the mist: far trunks, green haze, standing on the origin. */
   p20ForestFar: [
-    { d: ellipse(0, -120, 300, 170), fill: 'softGreen', opacity: 0.45 },
+    { d: ellipse(0, -130, 300, 130), fill: 'softGreen', opacity: 0.45 },
     { d: FF(FAR_TRUNKS), fill: 'softGreen', opacity: 0.35 },
     { d: FF(FAR_TRUNKS), fill: 'softBlack', opacity: 0.35 },
-    { d: ellipse(0, -10, 280, 40), fill: 'softWhite', opacity: 0.3 },
+    { d: ellipse(0, -20, 280, 20), fill: 'softWhite', opacity: 0.3 },
   ],
   /** The mossy floor and the ferns at its front, standing on the origin. */
   p20ForestFloor: [
-    { d: FL('M-300 0Q-150 -6 0 -3Q150 -6 300 0V70H-300Z'), fill: 'softGreen', opacity: 0.8 },
-    { d: FL('M-300 0Q-150 -6 0 -3Q150 -6 300 0V70H-300Z'), fill: 'softBlack', opacity: 0.6 },
+    { d: FL('M-300 0Q-150 -6 0 -3Q150 -6 300 0Z'), fill: 'softGreen', opacity: 0.8 },
+    { d: FL('M-300 0Q-150 -6 0 -3Q150 -6 300 0Z'), fill: 'softBlack', opacity: 0.6 },
     { d: FL(FERNS), stroke: 'softBlack', width: 2.6 },
     { d: FL(FERNS), stroke: 'softGreen', width: 1.4 },
   ],

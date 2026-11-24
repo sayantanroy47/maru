@@ -90,7 +90,8 @@ function crescents(bow: number, thick: number, reach: number): string {
     let bottom = '';
     for (let s = 0; s <= steps; s++) {
       const u = (s / steps) * 2 - 1;
-      const t = MID_T + u * reach;
+      // The lower half is cut short so the light ends at the ground, never below it.
+      const t = MID_T + u * reach * (u > 0 ? 0.32 : 1);
       const swell = 1 - u * u;
       const a = bow * swell + thick * swell;
       const b = bow * swell - thick * swell * 0.35;
@@ -122,10 +123,12 @@ export const P26_TOP_D = WHIP_C - (WNX * P26_TOP_C.x + WNY * P26_TOP_C.y);
 const TOP_CENTRED: Pt[] = HALF_TOP.map((p) => ({ x: p.x - P26_TOP_C.x, y: p.y - P26_TOP_C.y, cut: p.cut }));
 
 const slabShapes = (pts: readonly Pt[], glow: 'fxGold' | 'fxGreen' = 'fxGold'): readonly Shape[] => [
+  // Solid stone: a full dark backing first so nothing shows through, then the face.
+  { d: path(pts), fill: 'outline', stroke: 'outline', width: O * 1.6 },
   { d: path(pts), fill: 'fxGrey', stroke: 'outline', width: O },
   // Shadow on the side away from the light, a highlight on the side toward it.
-  { d: path(clip(pts, 1, 0.3, 8, 1)), fill: 'outline', opacity: 0.2 },
-  { d: path(clip(pts, -1, -0.6, 22, 1)), fill: 'fxWhite', opacity: 0.18 },
+  { d: path(clip(pts, 1, 0.3, 8, 1)), fill: 'outline', opacity: 0.3 },
+  { d: path(clip(pts, -1, -0.6, 22, 1)), fill: 'fxWhite', opacity: 0.12 },
   { d: cutEdges(pts), stroke: 'fxWhite', width: 1.8, opacity: 0.85 },
   { d: cutEdges(pts), stroke: glow, width: 0.6, opacity: 0.7 },
 ];
@@ -390,14 +393,14 @@ const sprites = {
   // ── the door in the white void ─────────────────────────────────────────────
   /** The endless white: a great soft-edged field of white, round about the door. Draw it behind everything. */
   p26Void: [
-    // Soft layers only: it draws over the host app, so it must fade out with no hard rim.
-    { d: ellipse(0, -70, 460, 420), fill: 'softWhite' },
-    { d: ellipse(0, -70, 380, 350), fill: 'softWhite' },
-    { d: ellipse(0, -70, 300, 280), fill: 'softWhite' },
-    { d: ellipse(0, -70, 200, 190), fill: 'softWhite' },
-    // A faint floor: a shadow pooled under the door and a horizon that is barely there.
-    { d: ellipse(0, 27, 150, 10), fill: 'softGrey', opacity: 0.5 },
-    { d: 'M-260 27H260V27.8H-260Z', fill: 'fxGrey', opacity: 0.2 },
+    // Soft layers only, kept close round the door and above the ground: it draws over the host app,
+    // so it fades out with no hard rim and nothing spills onto the text box below.
+    { d: ellipse(0, -80, 170, 112), fill: 'softWhite', opacity: 0.85 },
+    { d: ellipse(0, -80, 125, 90), fill: 'softWhite' },
+    { d: ellipse(0, -76, 80, 66), fill: 'softWhite' },
+    // A faint floor: a shadow pooled under the door and a horizon that is barely there, fading at its ends.
+    { d: ellipse(0, 26, 110, 6), fill: 'softGrey', opacity: 0.45 },
+    { d: ellipse(0, 26.4, 150, 0.6), fill: 'softGrey', opacity: 0.5 },
   ],
   /** The stone frame of the great door and the dark behind its leaves, standing on its foot (the origin). */
   p26GateBack: [
@@ -490,16 +493,17 @@ const sprites = {
   ],
   /** Inside the door: the dark, a violet heart, and lines of light rushing in at the middle. Flick with `p26InsideB`. */
   p26InsideA: [
-    { d: ellipse(0, 0, 150, 130), fill: 'softBlack' },
-    { d: ellipse(0, 0, 110, 96), fill: 'fxBlack', opacity: 0.9 },
-    { d: ellipse(0, 0, 70, 60), fill: 'softPurple', opacity: 0.6 },
-    { d: focus(3), fill: 'fxWhite', opacity: 0.55 },
+    // Soft dark only, no hard disc: it fades to nothing well inside the frame.
+    { d: ellipse(0, 0, 88, 62), fill: 'softBlack', opacity: 0.9 },
+    { d: ellipse(0, 0, 62, 46), fill: 'softBlack' },
+    { d: ellipse(0, 0, 46, 36), fill: 'softPurple', opacity: 0.6 },
+    { d: focus(3), fill: 'fxWhite', opacity: 0.5 },
   ],
   p26InsideB: [
-    { d: ellipse(0, 0, 150, 130), fill: 'softBlack' },
-    { d: ellipse(0, 0, 110, 96), fill: 'fxBlack', opacity: 0.9 },
-    { d: ellipse(0, 0, 70, 60), fill: 'softPurple', opacity: 0.6 },
-    { d: focus(8), fill: 'fxWhite', opacity: 0.55 },
+    { d: ellipse(0, 0, 88, 62), fill: 'softBlack', opacity: 0.9 },
+    { d: ellipse(0, 0, 62, 46), fill: 'softBlack' },
+    { d: ellipse(0, 0, 46, 36), fill: 'softPurple', opacity: 0.6 },
+    { d: focus(8), fill: 'fxWhite', opacity: 0.5 },
   ],
 
   // ── the hardened shell ─────────────────────────────────────────────────────
@@ -694,13 +698,13 @@ const sprites = {
   ],
   /** Four crescents of golden claw-light, laid along the cuts through `p26Rock` (same origin): haze, body, white core. */
   p26ClawArcs: [
-    { d: crescents(9, 4.2, 56), fill: 'softGold', opacity: 0.75 },
+    { d: crescents(9, 4.2, 56), fill: 'softGold', opacity: 0.4 },
     { d: crescents(9, 2, 54), fill: 'fxGold', stroke: 'fxOrange', width: 0.9 },
     { d: crescents(9, 0.8, 48), fill: 'fxWhite' },
   ],
   /** The same claw-light thinning as it fades. */
   p26ClawArcsThin: [
-    { d: crescents(9, 3, 52), fill: 'softGold', opacity: 0.6 },
+    { d: crescents(9, 3, 52), fill: 'softGold', opacity: 0.32 },
     { d: crescents(9, 1.2, 50), fill: 'fxGold', stroke: 'fxOrange', width: 0.6 },
     { d: crescents(9, 0.45, 44), fill: 'fxWhite' },
   ],

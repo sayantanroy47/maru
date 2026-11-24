@@ -217,19 +217,16 @@ const sprites = {
   ],
   /** The puppet's shadow on the ground: a rabbit's head with two long ears, lying flat. */
   p25RabbitShadow: [
-    { d: ellipse(1, 0, 18, 4.6), fill: 'softPurple', opacity: 0.6 },
-    {
-      d: 'M-14 0C-14 -3.6 -6.6 -4.6 0 -4.2C4.4 -4 8 -3.2 9.4 -1.8L12 -10L13 -2L17.6 -8.6L15.8 -0.2C13.8 2.6 6.6 3.4 0 3.4C-7.6 3.6 -14 3 -14 0Z',
-      fill: 'fxBlack',
-      stroke: 'fxPurple',
-      width: 0.9,
-    },
+    { d: ellipse(1, 0, 22, 6), fill: 'softPurple', opacity: 0.55 },
+    { d: ellipse(-1, 0, 15, 4), fill: 'softBlack', opacity: 0.9 },
+    { d: tilted(12.6, -3.6, 5.4, 1.8, -70) + tilted(16, -3.2, 5, 1.7, -55), fill: 'softBlack', opacity: 0.75 },
   ],
-  /** Its shadow spread into a pool on the ground: black, with a purple sheen at the rim. Stretch it with `sx`. */
+  /** Its shadow spread into a pool on the ground: a soft dark pool with a purple sheen. Stretch it with `sx`. */
   p25ShadowPool: [
-    { d: ellipse(0, 0, 40, 7.6), fill: 'softPurple', opacity: 0.75 },
-    { d: ellipse(0, 0, 32, 4.6), fill: 'fxBlack', stroke: 'fxPurple', width: 1.1 },
-    { d: 'M-20 -1.4Q-8 -3.2 4 -2.6M10 1.6Q18 1 24 -0.6', stroke: 'fxPurple', width: 0.9, opacity: 0.8 },
+    { d: ellipse(0, 0, 42, 8), fill: 'softPurple', opacity: 0.7 },
+    { d: ellipse(0, 0, 34, 5.4), fill: 'softBlack', opacity: 0.95 },
+    { d: ellipse(0, 0, 22, 3.4), fill: 'softBlack', opacity: 0.8 },
+    { d: ellipse(-6, -1.2, 14, 1.4), fill: 'softPurple', opacity: 0.55 },
   ],
   /** A rabbit sitting up, facing +x; feet on y = 0. */
   p25BunnyR: bunnySit(1),
@@ -437,7 +434,7 @@ const sprites = {
     { d: 'M-12 -3.6L-14 -6.6M12 -3.6L14 -6.6', stroke: 'fxBlack', width: 1.4 },
   ],
   /** Black bands round a hand, the marks reaching its wrists. Lay it over a hand. */
-  p25HandBands: [{ d: 'M-4.6 -1.4Q0 -3.2 4.6 -1.4L4.2 0.2Q0 -1.4 -4.2 0.2ZM-4 2Q0 0.4 4 2L3.2 3.4Q0 2.2 -3.2 3.4Z', fill: 'fxBlack' }],
+  p25HandBands: [{ d: 'M-3.6 3.2Q0 4.8 3.6 3.2M-2.4 -3.6L-0.8 -1.6M1.2 -4L2.4 -2', stroke: 'fxBlack', width: 1.1 }],
   /** A dark red haze rising behind it while the other one is out. */
   p25DarkAura: [
     { d: ellipse(0, -6, 48, 44), fill: 'softRed', opacity: 0.45 },
@@ -573,8 +570,8 @@ const sprites = {
   ],
   /** Time slowed to a crawl: a wide grey hush over the world. */
   p25Hush: [
-    { d: ellipse(0, 0, 190, 120), fill: 'softGrey', opacity: 0.55 },
-    { d: ellipse(0, 0, 130, 80), fill: 'softBlack', opacity: 0.35 },
+    { d: ellipse(0, 0, 170, 66), fill: 'softGrey', opacity: 0.5 },
+    { d: ellipse(0, -6, 110, 44), fill: 'softGrey', opacity: 0.3 },
   ],
   /** A pistol far across the room, muzzle at the origin pointing to -x, in a dark gloved fist on a dark sleeve from +x. */
   p25Gun: [

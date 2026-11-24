@@ -139,9 +139,9 @@ const ED_DONE = 7_000;
 const ED_MOVES = [ED_POINT, ED_POINT + ED_BEAT, ED_POINT + 2 * ED_BEAT, ED_POINT + 3 * ED_BEAT, ED_HIPS, ED_ROLL, ED_JUMP, ED_FINAL, ED_DONE] as const;
 const ED_MINI_POSE: readonly SpriteKind[] = ['p24MiniPoint', 'p24MiniPoint', 'p24MiniPoint', 'p24MiniPoint', 'p24MiniHips', 'p24MiniRoll', 'p24MiniUp', 'p24MiniFinal', 'buddy'];
 /** The back row: four copies in a line behind it, standing on a line further up the stage. */
-const ED_MINI_X = [-92, -48, 48, 92] as const;
-const ED_MINI_POP = [150, 300, 450, 600] as const;
-const ED_MINI = 0.5;
+const ED_MINI_X = [-74, -42, 42, 74] as const;
+const ED_MINI_POP = [450, 150, 300, 600] as const;
+const ED_MINI = 0.46;
 const ED_ROW_GROUND = 3;
 
 /** One arm up and out on side `s`, the other down and out on the other side; hips out the other way. */
@@ -232,26 +232,16 @@ const fiveCopyFinaleDance: SuperpowerDef = {
     const shown = smoothstep(ED(100), ED(400), q) * (1 - smoothstep(ED(7_450), ED(7_700), q));
     const air = move === 6 ? hump(ms - ED_JUMP, 150, 300) : 0;
 
-    // The shot: wide on the whole line of five, drifting in a touch; leaning with the jump;
-    // a cut in close on the finish, the finger and the wink; a medium shot for the puff.
-    let zoom = lerp(0.6, 0.66, smoothstep(ED_POINT, ED_ROLL, ms));
-    let cx = 0;
-    let cy = -16;
+    // The shot: one wide set-up on the whole line of five, drifting in a touch and leaning
+    // with the jump; a slow push in on the finish, the finger and the wink, held as the back
+    // row bows out; it settles to a medium shot for the puff.
+    const push = smoothstep(ED_FINAL - 80, ED_FINAL + 520, ms);
+    const settle = smoothstep(ED_DONE + 200, ED_DONE + 700, ms);
+    const zoom = lerp(lerp(lerp(1, 0.58, smoothstep(0, 750, ms)), 0.61, smoothstep(ED_POINT + 200, ED_JUMP, ms)), lerp(0.98, 0.95, settle), push);
+    const cx = 6 * push * (1 - settle);
     let tilt = 0;
-    if (move === 5) zoom = 0.7;
-    if (move === 6) {
-      zoom = 0.6;
-      tilt = -4 * Math.sin(Math.PI * Math.min(1, (ms - ED_JUMP) / (ED_FINAL - ED_JUMP)));
-    }
-    if (ms >= ED_FINAL + 40 && ms < ED_DONE + 250) {
-      zoom = lerp(1.02, 1.1, smoothstep(ED_FINAL, ED_DONE, ms));
-      cx = 6;
-      cy = -20;
-    } else if (ms >= ED_DONE + 250) {
-      zoom = 0.95;
-      cy = -6;
-    }
-    kit.camera(zoom, cx, cy, tilt);
+    if (move === 6) tilt = -4 * Math.sin(Math.PI * Math.min(1, (ms - ED_JUMP) / (ED_FINAL - ED_JUMP)));
+    kit.camera(zoom, cx, 0, tilt);
 
     // The stage: a soft wash of sky behind, a pool of light on the floor.
     kit.back('p24HazeCyan', -body.x, -40 - body.y, 0, 1.6, 0.26 * shown);
@@ -276,18 +266,19 @@ const fiveCopyFinaleDance: SuperpowerDef = {
       const y = ED_ROW_GROUND - 26 * s - body.y + RIG.y * ED_MINI - 12 * air * s;
       kit.back(move < 0 ? 'buddy' : pose, x, y, RIG.rot, s, 1, miniSx);
       if (kit.once(`mini${i}`, ED(born))) {
-        kit.spawn({ kind: 'puff', life: 500, x: mx - body.x, y: ED_ROW_GROUND - 10 - body.y, vy: -14, scale0: 1.4, scale1: 2.6 });
+        kit.spawn({ kind: 'puff', life: 500, x: mx - body.x, y: ED_ROW_GROUND - 10 - body.y, vy: -14, scale0: 1, scale1: 1.8 });
         kit.spawn({ kind: 'p24Twinkle', life: 420, x: mx - body.x, y: ED_ROW_GROUND - 34 - body.y, scale0: 0.6, scale1: 1.2, spin: 120 });
       }
-      if (kit.once(`miniGone${i}`, ED(ED_DONE + 200 + 80 * i))) {
-        kit.spawn({ kind: 'puff', life: 500, x: mx - body.x, y: ED_ROW_GROUND - 10 - body.y, vy: -14, scale0: 1.4, scale1: 2.6 });
+      if (kit.once(`miniGone${i}`, ED(ED_DONE + 150 + 50 * i))) {
+        // A small twinkle where it was, high and off to the side, clear of its face.
+        kit.spawn({ kind: 'p24Twinkle', life: 260, x: mx - body.x, y: ED_ROW_GROUND - 22 - body.y, scale0: 0.7, scale1: 0.2, spin: 140 });
       }
     }
 
     // Notes drifting up all through it.
-    if (ms > 500 && ms < ED_DONE && kit.every(360)) {
+    if (ms > 500 && ms < ED_DONE - 300 && kit.every(360)) {
       const side = kit.flip();
-      kit.spawn({ kind: kit.random() < 0.5 ? 'p24Note' : 'p24Notes', life: 1_700, x: side * (40 + 60 * kit.random()), y: -50 - 30 * kit.random(), vx: 6 * side, vy: -18, wobble: 4, wobbleRate: 4, scale0: 1.6, scale1: 2.1, rot0: -12 * side });
+      kit.spawn({ kind: kit.random() < 0.5 ? 'p24Note' : 'p24Notes', life: Math.min(1_700, 7_500 - ms), x: side * (40 + 60 * kit.random()), y: -50 - 30 * kit.random(), vx: 6 * side, vy: -18, wobble: 4, wobbleRate: 4, scale0: 1.6, scale1: 2.1, rot0: -12 * side });
     }
     if (kit.once('intro', ED(250))) kit.shout('♪', -60, -70, -12, 'fxPink', 1.6, 900);
     if (kit.once('go', ED(ED_POINT))) kit.shout('♪♪', 56, -74, 10, 'fxGold', 1.6, 900);
@@ -326,19 +317,23 @@ const CS_MOVES = [480, 1_140, 1_800, 2_460, 3_120, 3_780, 4_440, 4_980, 5_310, 6
 const CS_SPIN = 6;
 const CS_FINAL = 8;
 const CS_CARDS: readonly SpriteKind[] = ['p24CardPink', 'p24CardGold', 'p24CardCyan'];
-/** One camera set-up per move, a hard cut on every change: zoom, centre x, centre y, tilt. Before the first move, then each move. */
+/**
+ * The camera for each move: zoom, centre x, centre y (ignored), tilt. Before the first move, then each move.
+ * Three set-ups, the shot only leaning from side to side between steps: medium on the step-touches,
+ * a touch closer on the arm pumps, back for the spin and the V, in on the kick pose.
+ */
 const CS_SHOTS: readonly (readonly [number, number, number, number])[] = [
-  [1, 0, -14, 0],
-  [1.15, 6, -10, 5],
-  [0.88, -4, -10, -4],
-  [1.18, -4, -10, -3],
-  [0.86, 4, -8, 6],
-  [1.05, 0, -16, -5],
-  [0.9, 0, -14, 5],
-  [1, 0, -8, 0],
-  [0.8, 0, -16, 0],
-  [1.22, 10, -16, -6],
-  [1, 0, -4, 0],
+  [1, 0, 0, 0],
+  [1, 4, 0, 5],
+  [1, -4, 0, -5],
+  [1, 4, 0, 5],
+  [1, -4, 0, -5],
+  [1.08, 0, 0, -4],
+  [1.08, 0, 0, 4],
+  [0.9, 0, 0, 0],
+  [0.9, 0, 0, 0],
+  [1.15, 8, 0, -5],
+  [1, 0, 0, 0],
 ];
 
 const csMove: MoveFn = (r, move, f, ms) => {
@@ -447,7 +442,7 @@ const pomPomCheerRoutine: SuperpowerDef = {
     const cut = Math.max(0, move);
     const card = smoothstep(CS(380), CS(480), q) * (1 - smoothstep(CS(6_150), CS(6_450), q));
     const since = ms - (move >= 0 ? (CS_MOVES[move] ?? 0) : 0);
-    if (card > 0.01) kit.back(CS_CARDS[cut % 3] ?? 'p24CardPink', -kit.body.x * 0.5, -2, 0, 1 + 0.08 * (1 - smoothstep(0, 160, since)), card);
+    if (card > 0.01) kit.back(CS_CARDS[cut % 3] ?? 'p24CardPink', -kit.body.x * 0.5, -16 - kit.body.y, 0, 0.6 + 0.05 * (1 - smoothstep(0, 160, since)), card);
     // A hard cut of the camera on every move, as the quick-fire opening does.
     const shot = CS_SHOTS[move + 1] ?? CS_SHOTS[0];
     if (shot) kit.camera(shot[0], shot[1], shot[2], shot[3]);
@@ -653,8 +648,8 @@ const idolRibbonDance: SuperpowerDef = {
     if (kit.once('catch', SF(SF_CATCH))) kit.letter('パシッ', 46, -12, 10);
     if (kit.once('back', SF(SF_BACK_ON))) kit.sweat();
 
-    // The hat: worn, slipping off in the bow, caught, and put back on.
-    const worn = (ms > 150 && ms < SF_SLIP) || (ms > SF_BACK_ON && ms < 7_250);
+    // The ribbon: worn, slipping off in the bow, caught, and put back on, where it stays to the end.
+    const worn = (ms > 150 && ms < SF_SLIP) || ms > SF_BACK_ON;
     if (!worn && ms >= SF_SLIP && ms <= SF_BACK_ON) {
       const hat = sfHat(ms, RIG);
       kit.front('p24RibbonLoose', hat.x, hat.y, hat.rot, 1);
@@ -761,14 +756,19 @@ const panicMeltdown: SuperpowerDef = {
     const abstract = bell(q, PM(PM_ABSTRACT), PM(PM_ABSTRACT + 20), PM(PM_MELT + 80), PM(PM_MELT + 180));
     if (abstract > 0.01) kit.front('p24Abstract', 2 * (noise(step, 19) - 0.5), 0, 3 * (noise(step, 23) - 0.5), 1, abstract);
 
-    // The melt: it fades into a puddle of itself, which wobbles.
-    const puddle = smoothstep(PM(3_100), PM(3_450), q) * (1 - smoothstep(PM(PM_CLAY - 10), PM(PM_CLAY), q));
-    const clay = smoothstep(PM(PM_CLAY - 10), PM(PM_CLAY), q) * (1 - smoothstep(PM(PM_POOF), PM(PM_POOF + 40), q));
-    const hidden = Math.max(smoothstep(PM(3_250), PM(3_500), q) * (1 - smoothstep(PM(PM_POOF + 100), PM(PM_POOF + 220), q)), clay);
+    // The melt: it slumps into a puddle of itself, which wobbles. The body goes quickly, under
+    // the puddle as it spreads, so no faded ghost of it hangs over the puddle. The puddle then
+    // shrinks back into the clay as the clay heaves up out of it, the two overlapping.
+    const puddleIn = smoothstep(PM(3_000), PM(3_200), q);
+    const drain = smoothstep(PM(PM_CLAY - 60), PM(PM_CLAY + 320), q);
+    const puddle = puddleIn * (1 - drain);
+    const clay = smoothstep(PM(PM_CLAY - 60), PM(PM_CLAY + 140), q) * (1 - smoothstep(PM(PM_POOF), PM(PM_POOF + 40), q));
+    const hidden = Math.max(smoothstep(PM(3_120), PM(3_220), q) * (1 - smoothstep(PM(PM_POOF + 100), PM(PM_POOF + 220), q)), clay);
     kit.fade(1 - hidden);
     if (puddle > 0.01) {
       const wob = Math.floor(e / 260) % 2 === 0;
-      kit.front(wob ? 'p24PuddleA' : 'p24PuddleB', -body.x, -body.y, 0, lerp(0.7, 1, puddle), puddle);
+      const ps = lerp(0.7, 1, puddleIn) * lerp(1, 0.5, drain);
+      kit.front(wob ? 'p24PuddleA' : 'p24PuddleB', -body.x, 26 * (1 - ps) - body.y, 0, ps, Math.min(1, 1.6 * puddle));
     }
     if (kit.once('melt', PM(PM_MELT + 200))) kit.shout('ドロォ…', -44, -30, -8, 'fxPink', 1.15, 1_100);
     if (ms > PM_MELT + 200 && ms < 3_400 && kit.every(160)) {
@@ -778,8 +778,9 @@ const panicMeltdown: SuperpowerDef = {
     // The clay figure, heaved up out of the puddle and twitching about at eight frames a second.
     if (clay > 0.01) {
       const frame = Math.floor(e / 125);
-      const rise = smoothstep(PM_CLAY, PM_CLAY + 375, Math.floor(ms / 125) * 125);
-      kit.front(frame % 2 === 0 ? 'p24ClayA' : 'p24ClayB', -body.x + 3 * (noise(frame, 29) - 0.5), -body.y + 26 * (1 - rise) * 0.5, 4 * (noise(frame, 31) - 0.5), lerp(0.5, 1, rise), clay);
+      const rise = smoothstep(PM_CLAY - 125, PM_CLAY + 375, Math.floor(ms / 125) * 125);
+      const cs = lerp(0.3, 1, rise);
+      kit.front(frame % 2 === 0 ? 'p24ClayA' : 'p24ClayB', -body.x + 3 * (noise(frame, 29) - 0.5), 26 * (1 - cs) - body.y, 4 * (noise(frame, 31) - 0.5), cs, clay);
     }
     if (kit.once('clay', PM(PM_CLAY))) kit.letter('ムニッ', 40, -36, 10);
     if (kit.once('clay2', PM(PM_CLAY + 600))) kit.letter('カクカク', -44, -30, -8);
@@ -795,7 +796,9 @@ const panicMeltdown: SuperpowerDef = {
     const boxIn = smoothstep(PM(PM_POOF), PM(PM_POOF + 40), q);
     const boxOut = smoothstep(PM(PM_OUT), PM(PM_OUT + 300), q);
     const box = boxIn * (1 - boxOut);
-    kit.grow(lerp(1, 0.62, box));
+    // Sinking into the puddle as it goes, so the fading body never hangs there full size.
+    const sinkIn = smoothstep(PM(3_000), PM(3_220), q) * (1 - smoothstep(PM(PM_POOF - 30), PM(PM_POOF), q));
+    kit.grow(lerp(1, 0.62, box) * lerp(1, 0.55, sinkIn));
     if (box > 0.01) {
       const s = lerp(1, 0.3, boxOut);
       const y = 26 * (1 - s) + 10 * boxOut - body.y;
@@ -855,13 +858,15 @@ const rosePetalWelcomeBow: SuperpowerDef = {
     const u = smoothstep(RP_FLOURISH, RP_BOW - 150, ms);
     p.rot += lerp(-5, 6, u) * flourish * k;
     p.gazeX = lerp(p.gazeX, lerp(-0.6, 0.6, u), flourish * k);
-    // The bow: deep and slow, eyes closed.
+    // The bow: slow, eyes closed, tipped forward: the face dips low and the top of its head
+    // comes round towards the viewer, leaning a little to the side of the out-flung rose, with
+    // only a shallow give in the body.
     blend(p, happy, bow * k);
-    p.stretch -= 0.16 * bow * k;
-    p.pear += 0.18 * bow * k;
-    p.y += 3.4 * bow * k;
-    p.rot += 5 * bow * k;
-    p.gazeY = lerp(p.gazeY, 0.7, bow * k);
+    p.stretch -= 0.05 * bow * k;
+    p.pear -= 0.06 * bow * k;
+    p.y += 2 * bow * k;
+    p.rot += 9 * bow * k;
+    p.gazeY = lerp(p.gazeY, 1, bow * k);
     // The rose held out: eyes on the viewer, a slow sway.
     p.gazeX = lerp(p.gazeX, 0, offer * k);
     p.gazeY = lerp(p.gazeY, 0, offer * k);
@@ -892,8 +897,8 @@ const rosePetalWelcomeBow: SuperpowerDef = {
     const glow = smoothstep(RP(RP_OPEN), RP(RP_OPEN + 300), q) * (1 - smoothstep(RP(6_900), RP(7_500), q));
     const burst = bell(q, RP(RP_OFFER), RP(RP_OFFER + 150), RP(RP_BULB), RP(6_800));
     if (glow > 0.01) {
-      kit.back('p24HazePink', -body.x, -10 - body.y, 0, 1.15 + 0.15 * burst, glow * (0.5 + 0.3 * burst));
-      kit.back('p24HazeWhite', -body.x, -6 - body.y, 0, 0.55 + 0.1 * Math.sin(e / 300), 0.35 * glow);
+      kit.back('p24HazePink', -body.x, -20 - body.y, 0, 0.62 + 0.08 * burst, glow * (0.5 + 0.3 * burst));
+      kit.back('p24HazeWhite', -body.x, -12 - body.y, 0, 0.4 + 0.05 * Math.sin(e / 300), 0.35 * glow);
       if (kit.every(260)) {
         kit.spawn({ kind: 'p24Bubble', life: 1_800, x: kit.flip() * (42 + 36 * kit.random()), y: 10 - 30 * kit.random(), vy: -16 - 10 * kit.random(), wobble: 4, wobbleRate: 3, scale0: 0.5 + 0.5 * kit.random(), scale1: 1 });
       }
@@ -957,17 +962,18 @@ const rosePetalWelcomeBow: SuperpowerDef = {
     let ry = lerp(16, -6 + 34 * Math.sin(a), flourish);
     let lx = lerp(-24, -6, flourish);
     let ly = lerp(12, 8, flourish);
-    rx = lerp(rx, 5, bow);
-    ry = lerp(ry, 8, bow);
-    lx = lerp(lx, -34, bow);
-    ly = lerp(ly, 4, bow);
+    // The bow: the free hand on its heart, the rose swept out and down to its side.
+    rx = lerp(rx, 34, bow);
+    ry = lerp(ry, 16, bow);
+    lx = lerp(lx, -4, bow);
+    ly = lerp(ly, 8, bow);
     rx = lerp(rx, 26, offer);
     ry = lerp(ry, 2, offer);
     lx = lerp(lx, -24, offer);
     ly = lerp(ly, 13, offer);
     const shown = smoothstep(RP(RP_OPEN), RP(RP_OPEN + 200), q) * (1 - smoothstep(RP(7_300), RP(7_600), q));
     const roseOn = shown * (1 - smoothstep(RP(RP_DARK + 300), RP(RP_DARK + 550), q));
-    if (roseOn > 0.01) kit.put('p24Rose', rx + 1, ry, lerp(lerp(-14, 60 * u - 20, flourish), 22, offer), lerp(0.95, 1.4, offer));
+    if (roseOn > 0.01) kit.put('p24Rose', rx + 1, ry, lerp(lerp(lerp(-14, 60 * u - 20, flourish), 80, bow), 22, offer), lerp(0.95, 1.4, offer));
     kit.front('hand', lx, ly, 0, 1, shown);
     kit.front('hand', rx, ry, 0, 1, shown);
     if (flourish > 0.6 && kit.every(55)) {
@@ -1069,11 +1075,13 @@ const deliciousOmeletteBurst: SuperpowerDef = {
     // The shot: medium on the dish; in close for the bite; closer still on the frozen eyes,
     // leaning harder on the second heartbeat; a cut out wide for the eruption, the wave and
     // the wings; back to a medium shot for the soft landing.
-    if (ms < TB_DIP + 100) kit.camera(1.05, -8, 0);
-    else if (ms < TB_FREEZE) kit.camera(1.35, 4, 2);
-    else if (ms < TB_ERUPT) kit.camera(lerp(1.55, 1.8, smoothstep(TB_FREEZE, TB_ERUPT, ms)), 0, -4, ms > 3_000 ? -6 : 0);
-    else if (ms < TB_DOWN + 300) kit.camera(lerp(0.6, 0.66, smoothstep(TB_WINGS, TB_DOWN, ms)), -10, -24);
-    else kit.camera(1, 0, -4);
+    if (ms < TB_DIP + 100) kit.camera(1, -8, 0);
+    else if (ms < TB_FREEZE) kit.camera(1.22, 4, 0);
+    else if (ms < TB_ERUPT) kit.camera(lerp(1.32, 1.48, smoothstep(TB_FREEZE, TB_ERUPT, ms)), 0, 0, ms > 3_000 ? -6 : 0);
+    else if (ms < TB_DOWN + 300) kit.camera(lerp(0.62, 0.68, smoothstep(TB_WINGS, TB_DOWN, ms)), -10, 0);
+    else kit.camera(1, 0, 0);
+    // The cut out wide lands on the white impact frame of the eruption.
+    if (kit.once('wideCut', TB(TB_ERUPT))) kit.cut();
 
     // The plate in its left hand, until the eruption.
     const plate = smoothstep(TB(0), TB(250), q) * (1 - smoothstep(TB(TB_ERUPT), TB(TB_ERUPT + 30), q));
@@ -1116,23 +1124,26 @@ const deliciousOmeletteBurst: SuperpowerDef = {
     // The eruption.
     kit.flash(bell(q, TB(TB_ERUPT - 10), TB(TB_ERUPT), TB(TB_ERUPT + 35), TB(TB_ERUPT + 70)));
     const rays = smoothstep(TB(TB_ERUPT), TB(TB_ERUPT + 120), q) * (1 - smoothstep(TB(TB_DOWN), TB(TB_LAND), q));
-    if (rays > 0.01) kit.back('p24Rays', 0, -2, e / 25, 1.1 + 0.5 * smoothstep(TB(TB_ERUPT), TB(TB_ERUPT + 300), q), rays);
-    if (rays > 0.01) kit.back('p24HazeGold', 0, -2, 0, 1.2, 0.6 * rays);
+    if (rays > 0.01) kit.back('p24Rays', 0, -8, e / 25, 0.8 + 0.3 * smoothstep(TB(TB_ERUPT), TB(TB_ERUPT + 300), q), rays);
+    if (rays > 0.01) kit.back('p24HazeGold', 0, -8, 0, 0.85, 0.6 * rays);
     if (kit.once('erupt', TB(TB_ERUPT))) {
       kit.jolt(4);
       kit.shout('うまーいっ!!', 0, -88, -6, 'fxGold', 2, 1_500);
-      kit.spawn({ kind: 'shockRing', life: 560, scale0: 0.8, scale1: 4.2 });
+      kit.spawn({ kind: 'shockRing', life: 560, y: -10, scale0: 0.8, scale1: 3 });
       for (let i = 0; i < 12; i++) {
-        const t = (i / 12) * TAU + 0.2;
-        kit.spawn({ kind: i % 2 === 0 ? 'p24BloomPink' : 'p24BloomWhite', life: 1_100, x: 22 * Math.cos(t), y: 22 * Math.sin(t), vx: 80 * Math.cos(t), vy: 80 * Math.sin(t), scale0: 0.4, scale1: 2.2, spin: 90 });
+        // Flowers burst open in a fan over its head, never down into the ground.
+        const t = Math.PI * (1.04 + 0.92 * (i / 11));
+        kit.spawn({ kind: i % 2 === 0 ? 'p24BloomPink' : 'p24BloomWhite', life: 1_000, x: 22 * Math.cos(t), y: -6 + 22 * Math.sin(t), vx: 90 * Math.cos(t), vy: 90 * Math.sin(t), drag: 2, scale0: 0.4, scale1: 1.8, spin: 90 });
       }
     }
 
-    // The wave rolls in from the left, crashes, and sinks away; it is carried up on it.
+    // The wave rolls in from the left, crashes, and melts away where it broke, standing on the
+    // ground the whole time; it is carried up on it.
     const roll = smoothstep(TB(TB_ERUPT + 50), TB(TB_CRASH), q);
     const sink = smoothstep(TB(TB_CRASH), TB(4_600), q);
     if (roll > 0.01 && sink < 0.99) {
-      kit.back('p24Wave', lerp(-230, -34, roll) - body.x, -31 + 70 * sink * sink - body.y, 0, 1.9, 1 - sink);
+      const ws = lerp(1.8, 1.4, sink);
+      kit.back('p24Wave', lerp(-220, -34, roll) + 14 * sink - body.x, 26 - 30 * ws - body.y, 0, ws, 1 - sink * sink);
     }
     if (kit.once('wave', TB(TB_ERUPT + 300))) kit.shout('ザッパーン', -100, -40, -10, 'fxCyan', 1.8, 1_000);
     if (kit.once('crash', TB(TB_CRASH))) {
@@ -1188,7 +1199,7 @@ const SS_KETTLE = 3_350;
 const SS_POUR = 3_700;
 const SS_BACK = 4_150;
 const SS_SNEEZE = 5_700;
-const SS_SIZE = 0.8;
+const SS_SIZE = 0.62;
 
 /** How much of a panda it is right now. */
 const pandaOf = (ms: number): number => (ms >= SS_SWAP && ms < SS_BACK ? 1 : 0);
@@ -1285,7 +1296,7 @@ const coldSplashSwap: SuperpowerDef = {
     if (kit.once('puff1', SS(SS_SWAP - 40)) || kit.once('puff2', SS(SS_BACK - 40))) {
       for (let i = 0; i < 7; i++) {
         const a = (i / 7) * TAU + 0.3;
-        kit.spawn({ kind: 'steamPuff', life: 560, x: 18 * Math.cos(a), y: 4 + 16 * Math.sin(a), vx: 40 * Math.cos(a), vy: 26 * Math.sin(a) - 8, drag: 3, scale0: 0.9, scale1: 1.7 });
+        kit.spawn({ kind: 'steamPuff', life: 520, x: 28 * Math.cos(a), y: 6 + 20 * Math.sin(a), vx: 46 * Math.cos(a), vy: 26 * Math.sin(a) - 8, drag: 3, scale0: 0.6, scale1: 1.05 });
       }
       kit.shout(ms < SS_BACK ? 'ボンッ' : 'ポンッ', 38, -46, 10, 'paper', 1.2, 700);
     }
@@ -1298,6 +1309,8 @@ const coldSplashSwap: SuperpowerDef = {
       const g = SS_SIZE;
       // Where a point on the body lands once it has shrunk from the ground up.
       const at = (y: number): number => 26 + (y - 26) * g;
+      // A firm dark rim round it, so the white panda holds its shape on a light page.
+      kit.front('p24PandaRim', 0, at(0), 0, g);
       kit.front('p24PandaNose', 0, at(6), 0, g);
       for (let i = 0; i < 2; i++) {
         const eye = body.eyes[i as 0 | 1];
@@ -1308,11 +1321,13 @@ const coldSplashSwap: SuperpowerDef = {
 
     // The sign, held up deadpan beside its head.
     const sign = bell(q, SS(SS_SIGN), SS(SS_SIGN + 220), SS(SS_POUR - 150), SS(SS_POUR));
-    const pawY = lerp(18, 6, sign);
-    if (sign > 0.01) kit.put('p24Sign', 23, pawY + 4, 6 * Math.sin(e / 400), 1.15);
+    // Paws and sign sit on the shrunken panda: x scaled in, y measured from the ground up.
+    const g = SS_SIZE;
+    const pawY = 26 + (lerp(18, 2, sign) - 26) * g;
+    if (sign > 0.01) kit.put('p24Sign', 23 * g + 4, pawY + 4, 6 * Math.sin(e / 400), 1.15 * lerp(1, 0.8, panda));
     if (panda > 0) {
-      kit.front('p24PandaPaw', sign > 0.01 ? 21 : 20, sign > 0.01 ? pawY : 16, 0, 1);
-      kit.front('p24PandaPaw', -20, 16, 0, 1);
+      kit.front('p24PandaPaw', (sign > 0.01 ? 21 : 20) * g, sign > 0.01 ? pawY : 26 + (16 - 26) * g, 0, 0.85);
+      kit.front('p24PandaPaw', -20 * g, 26 + (16 - 26) * g, 0, 0.85);
     }
     if (kit.once('sign', SS(SS_SIGN + 100))) kit.letter('スッ', -40, -30, -8);
 
@@ -1324,14 +1339,14 @@ const coldSplashSwap: SuperpowerDef = {
       const pour = bell(q, SS(SS_POUR), SS(SS_POUR + 60), SS(SS_BACK), SS(SS_BACK + 100));
       if (pour > 0.01) {
         kit.front('p24Pour', -2 - body.x, -44 - body.y, 0, 0.95, pour, 1.6);
-        if (kit.every(120)) kit.spawn({ kind: 'steamPuff', life: 700, x: -2 + 10 * (kit.random() - 0.5), y: -30, vy: -24, scale0: 0.4, scale1: 1 });
+        if (kit.every(120)) kit.spawn({ kind: 'steamPuff', life: 600, x: -2 + 10 * (kit.random() - 0.5), y: -34, vy: -24, scale0: 0.3, scale1: 0.7 });
       }
     }
     if (kit.once('pour', SS(SS_POUR + 60))) kit.letter('ジョボボ…', -50, -40, -8);
 
     // Steaming gently as itself again; the sneeze.
     if (ms > SS_BACK + 100 && ms < SS_SNEEZE - 300 && kit.every(220)) {
-      kit.spawn({ kind: 'steamPuff', life: 900, x: -14 + 28 * kit.random(), y: -26, vy: -18, wobble: 3, wobbleRate: 3, scale0: 0.4, scale1: 1.1 });
+      kit.spawn({ kind: 'steamPuff', life: 900, x: -14 + 28 * kit.random(), y: -30, vy: -20, wobble: 3, wobbleRate: 3, scale0: 0.3, scale1: 0.75 });
     }
     if (kit.once('relief', SS(SS_BACK + 300))) kit.letter('ほっ', 38, -34, 8);
     if (kit.once('sneeze', SS(SS_SNEEZE))) {

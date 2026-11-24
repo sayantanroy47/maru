@@ -27,16 +27,21 @@ const GUN_THUMB = 'M-2.8 -4L-2.4 -10.6A1.7 1.7 0 0 1 0.9 -10.4L0.8 -4Z';
 const GUN_FIST = 'M-6 -3Q-6 -5.4 -3.6 -5.4H3Q5.8 -5.4 5.8 -2.6V3.4Q5.8 6.4 2.8 6.4H-3.4Q-6 6.4 -6 3.8Z';
 const GUN_FIST_SHADE = 'M-5.6 3Q0 4.8 5.4 3V3.4Q5.4 6 2.8 6H-3.4Q-5.6 6 -5.6 3.8Z';
 
-/** A boxy fist seen side-on, knuckles to +x. */
-const PUNCH = 'M-7 -5Q-7 -8 -4 -8H4.4Q8.6 -8 8.6 -3.8V3.6Q8.6 7.8 4.4 7.8H-4Q-7 7.8 -7 4.8Z';
-const PUNCH_SHADE = 'M-6.6 4Q0 6 8.2 4Q8 7.4 4.4 7.4H-4Q-6.6 7.4 -6.6 4.8Z';
-const PUNCH_THUMB = 'M-5 1.2Q1.6 0.2 5.2 2.6Q6 5.2 3.4 5.8Q-2 6.2 -5.2 4.4Z';
+/** A round fist seen side-on, knuckles to +x: one soft shape, a little wider at the knuckles. */
+const PUNCH = 'M-6.8 -1.6C-6.8 -6 -3.6 -8.2 0.4 -8.2C3.6 -8.2 6.4 -7.4 7.8 -5C9.2 -2.8 9.3 1.4 8.4 4C7.4 6.8 4.6 8.2 1 8.2C-2.6 8.2 -5.6 7 -6.4 4.4C-6.9 2.8 -6.8 0.6 -6.8 -1.6Z';
+const PUNCH_SHADE = 'M-6.4 3.6Q0 6.4 8.6 3.2Q7.8 7.4 1 7.8C-2.6 7.8 -5.4 6.8 -6.2 4.4Z';
+const PUNCH_THUMB = 'M-4.6 1.6Q1.4 0.4 5.4 2.4Q6.6 4.6 4.2 5.6Q-1 6.4 -4.8 4.6Q-6 3 -4.6 1.6Z';
+/** The knuckles: three soft creases along the front. */
+const PUNCH_KNUCKLES = 'M5.4 -5.6Q7.2 -4.6 7.6 -3M6 -1.4Q7.8 -0.6 8.1 1';
 
 // ── stars of the traced constellation ──
 const TWINKLE = star(4, 8, 1.4, 0);
-/** Light standing up off the body, as tall again as the body. */
-const COSMOS = 'M-36 28C-48 6 -42 -16 -32 -30C-31 -18 -26 -22 -24 -42C-16 -36 -12 -50 -4 -70C2 -52 9 -56 14 -38C20 -46 27 -36 26 -24C36 -32 46 -6 36 28Z';
-const COSMOS_CORE = 'M-26 28C-34 10 -29 -6 -22 -16C-20 -6 -15 -10 -12 -26C-6 -22 -4 -32 0 -46C4 -32 8 -34 10 -22C16 -26 21 -14 20 -6C28 -12 32 8 26 28Z';
+/** Light standing up off the body, as tall again as the body: its inner flame. */
+const COSMOS_CORE = 'M-26 24C-34 10 -29 -6 -22 -16C-20 -6 -15 -10 -12 -26C-6 -22 -4 -32 0 -46C4 -32 8 -34 10 -22C16 -26 21 -14 20 -6C28 -12 32 8 26 24Q0 30 -26 24Z';
+/** The flame's outline only, open at the bottom, so no line runs along the ground. */
+const COSMOS_RIM = 'M-40 10C-46 -6 -40 -18 -32 -30C-31 -18 -26 -22 -24 -42C-16 -36 -12 -50 -4 -70C2 -52 9 -56 14 -38C20 -46 27 -36 26 -24C36 -32 45 -10 40 10';
+/** The haze behind the flame: an ellipse, so its soft paint fades to nothing at every edge. */
+const COSMOS_HAZE = ellipse(0, -16, 50, 52);
 
 // ── cracks running out from the struck points over `p10Rock` ──
 const CRACK_A = 'M-14 -30L-21 -36L-27 -38M-14 -30L-9 -24L-12 -17M6 -40L10 -47L8 -54M6 -40L0 -35';
@@ -118,6 +123,8 @@ const COAT =
   'M-14 -22Q-24 -22 -30 -16Q-29 -13 -29 -10Q-33 8 -40 24Q-56 27 -74 27L-68 24L-80 22L-66 20L-50 18L-62 15L-44 14Q-36 -2 -34 -6L-33 0Q-36 18 -34 28L-24 26L-16 29L-6 27L6 29L16 26L26 29L33 26Q36 12 30 -10Q29 -13 30 -16Q24 -22 14 -22Z';
 const COAT_LINING = 'M-33 0Q-36 18 -34 28L-30 27Q-31 14 -29 -2ZM30 -6Q34 12 33 26L29 27Q30 12 27 -6Z';
 const COAT_FOLDS = 'M-28 2L-30 24M-46 20L-64 22M30 2L31 22M-54 16L-70 20';
+/** Light catching the coat's outer edges: the collar and the long trailing hem. */
+const COAT_SHEEN = 'M-29 -14Q-31 -4 -34 6M-44 15Q-58 19 -72 23M30 -14Q32 -4 32 8';
 const BLACK_BLADE = 'M10 -2.6L60 -3Q65 -3.2 67 -5.6Q65.4 0 59.6 2L10 2.6Z';
 
 // ── a leaf, whole and cut down its middle ──
@@ -244,16 +251,17 @@ const sprites = {
   p10PunchFist: [
     { d: PUNCH, fill: 'body', stroke: 'outline', width: 1.5 },
     { d: PUNCH_SHADE, fill: 'shade' },
-    { d: 'M4 -4H8.2M4 -0.4H8.2M4 3.2H8', stroke: 'outline', width: 0.9, opacity: 0.75 },
+    { d: PUNCH_KNUCKLES, stroke: 'outline', width: 0.9, opacity: 0.6 },
     { d: PUNCH_THUMB, fill: 'body', stroke: 'outline', width: 1.1 },
-    { d: 'M-4.6 -6.4H3', stroke: 'paper', width: 1, opacity: 0.5 },
+    { d: 'M-4 -6.2Q-1 -7.4 2.6 -7', stroke: 'paper', width: 1, opacity: 0.5 },
   ],
   /** The same fist as a blur of light: the afterimage of a punch too fast to see. */
   p10FistBlur: [
-    { d: 'M-30 -6H-4V6H-30Z', fill: 'beamWhite', opacity: 0.8 },
+    { d: 'M2 -8Q-10 -6 -20 0Q-10 6 2 8Z', fill: 'softCyan' },
+    { d: 'M1 -5.4Q-8 -3.6 -16 0Q-8 3.6 1 5.4Z', fill: 'beamWhite', opacity: 0.8 },
     { d: PUNCH, fill: 'body', stroke: 'outline', width: 1.2, opacity: 0.8 },
-    { d: 'M4 -4H8.2M4 -0.4H8.2M4 3.2H8', stroke: 'outline', width: 0.8, opacity: 0.5 },
-    { d: PUNCH, stroke: 'fxWhite', width: 0.8, opacity: 0.6 },
+    { d: PUNCH_KNUCKLES, stroke: 'outline', width: 0.8, opacity: 0.45 },
+    { d: PUNCH, stroke: 'fxWhite', width: 0.9, opacity: 0.65 },
   ],
   /** A star of the traced constellation, lit: a point of white light with a hard four-pointed glint. */
   p10Star: [
@@ -282,9 +290,10 @@ const sprites = {
   p10SkyGlow: [{ d: ellipse(0, 0, 110, 70), fill: 'softBlue' }],
   /** Blue-white light standing up off the body like flame. Flip it every few frames; draw it behind the body. */
   p10Cosmos: [
-    { d: COSMOS, fill: 'softCyan' },
-    { d: COSMOS, stroke: 'fxCyan', width: 1.2, opacity: 0.55 },
-    { d: COSMOS_CORE, fill: 'softWhite', opacity: 0.7 },
+    { d: COSMOS_HAZE, fill: 'softCyan' },
+    { d: COSMOS_CORE, fill: 'softCyan', opacity: 0.8 },
+    { d: COSMOS_RIM, stroke: 'fxCyan', width: 1.2, opacity: 0.45 },
+    { d: COSMOS_CORE, fill: 'softWhite', opacity: 0.6 },
   ],
   /** A shooting star of a punch, its head at the origin, flying to +x: a bar of light 46 long and a white-hot head. */
   p10Meteor: [
@@ -363,9 +372,10 @@ const sprites = {
   ],
   /** Black power standing up off the body like flame, rimmed in red. Draw it behind the body; flip it to flicker. */
   p10DarkAura: [
-    { d: COSMOS, fill: 'softRed' },
-    { d: COSMOS, fill: 'glowBlack', opacity: 0.75 },
-    { d: COSMOS, stroke: 'fxRed', width: 1.2, opacity: 0.55 },
+    { d: COSMOS_HAZE, fill: 'softRed' },
+    { d: ellipse(0, -14, 42, 44), fill: 'softBlack', opacity: 0.85 },
+    { d: COSMOS_CORE, fill: 'softBlack' },
+    { d: COSMOS_RIM, stroke: 'fxRed', width: 1.2, opacity: 0.45 },
     { d: COSMOS_CORE, fill: 'softRed', opacity: 0.6 },
   ],
   /** The thrown crescent: taller than the avatar, black, a red rim and a red haze, its foot on the origin, flying to +x. */
@@ -443,10 +453,10 @@ const sprites = {
     { d: billow(1.4, 30), fill: 'fxGrey', opacity: 0.55 },
     { d: billow(2.2, 20), fill: 'softWhite', opacity: 0.6 },
   ],
-  /** A ring of the dust cloud blown outward. Let it grow and fade as a particle. */
+  /** A flat ring of the dust cloud blown outward round the body. Let it grow and fade as a particle. */
   p10DustRing: [
-    { d: ellipse(0, 0, 40, 30), stroke: 'fxGrey', width: 7, opacity: 0.5 },
-    { d: ellipse(0, 0, 40, 30), stroke: 'paper', width: 2, opacity: 0.6 },
+    { d: ellipse(0, 0, 40, 8), stroke: 'fxGrey', width: 6, opacity: 0.5 },
+    { d: ellipse(0, 0, 40, 8), stroke: 'paper', width: 2, opacity: 0.6 },
   ],
   /**
    * A long ragged black coat with a red lining, worn behind the body: the collar
@@ -455,9 +465,23 @@ const sprites = {
    */
   p10Coat: [
     { d: COAT, fill: 'fxBlack', stroke: 'paper', width: 1.5, opacity: 0.95 },
+    { d: COAT, fill: 'softGrey', opacity: 0.35 },
     { d: COAT_LINING, fill: 'fxRed' },
     { d: COAT_LINING, fill: 'outline', opacity: 0.35 },
     { d: COAT_FOLDS, stroke: 'fxGrey', width: 1.1, opacity: 0.7 },
+    { d: COAT_SHEEN, stroke: 'fxRed', width: 1.4, opacity: 0.6 },
+  ],
+  /**
+   * The afterimage left where it stood when it moves too fast to see: its
+   * outline in the coat's colours, black with a red rim and a pale edge. Shrink
+   * it rather than fade it.
+   */
+  p10Ghost: [
+    { d: circle(0, 0, 30), fill: 'softRed', opacity: 0.7 },
+    { d: circle(0, 0, 26), fill: 'fxBlack', opacity: 0.8 },
+    { d: circle(0, 0, 26), stroke: 'fxRed', width: 2.6 },
+    { d: circle(0, 0, 27.6), stroke: 'paper', width: 1, opacity: 0.8 },
+    { d: 'M-12.4 -10V5M8.4 -10V5', stroke: 'fxRed', width: 3.4, opacity: 0.8 },
   ],
   /** A slim black blade with a small plain guard, lying along +x, the grip on the origin. */
   p10BlackBlade: [
@@ -546,7 +570,11 @@ const sprites = {
   p10HillGone: [
     { d: ellipse(0, 0, 80, 7), fill: 'softBlack' },
     { d: 'M-66 0Q-48 -7 -30 -4Q0 8 30 -4Q48 -7 66 0Z', fill: 'fxBrown', stroke: 'outline', width: 1.3 },
-    { d: 'M-50 -5Q-40 -7 -30 -4M30 -4Q40 -7 50 -5', stroke: 'fxOrange', width: 1.6 },
+    // Each glow its own shape: a gradient fills the box of the whole path.
+    { d: ellipse(-40, -5, 16, 4.5), fill: 'softOrange' },
+    { d: ellipse(40, -5, 16, 4.5), fill: 'softOrange' },
+    { d: ellipse(-40, -5.4, 8, 1.8), fill: 'glowOrange', opacity: 0.8 },
+    { d: ellipse(40, -5.4, 8, 1.8), fill: 'glowOrange', opacity: 0.8 },
     { d: 'M-24 0Q0 6 24 0', stroke: 'fxBlack', width: 2, opacity: 0.6 },
   ],
   /** A hand held up in a V for victory, palm out. */

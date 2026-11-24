@@ -43,7 +43,7 @@ const sq = (ms: number): number => ms / SWAP_MS;
 const RIGHT = 110;
 const LEFT = -60;
 /** The top of the stone's flight, where it swaps itself up into the air. */
-const APEX_Y = -112;
+const APEX_Y = -86;
 /** Marks a place that is not on the ground: in the hand, in the air. */
 const AIR = 999;
 const NONE = -999;
@@ -58,7 +58,7 @@ const DUMMY_AT = [RIGHT, 0, RIGHT, RIGHT, AIR, LEFT, 0, 0, RIGHT, RIGHT, LEFT, L
 const STONE_AT = [NONE, NONE, AIR, AIR, 0, RIGHT, RIGHT, LEFT, LEFT, 0, 0, RIGHT] as const;
 /** The stone leaves its hand here and climbs to the top of its flight on the third clap. */
 const THROW = 2_780;
-const STONE_TOSS = { x: -22, y: -14, vx: -73, vy: -390, gravity: 750, spin: -420 };
+const STONE_TOSS = { x: -22, y: -14, vx: -73, vy: -330, gravity: 750, spin: -420 };
 const STONE_REST = GROUND - 6;
 /** Up in the air it hangs a moment, then drops. */
 const AIR_HANG = 180;
@@ -128,33 +128,36 @@ function swapBeats(q: number): typeof SWAP {
 /** The camera's place in the world, and its zoom. */
 const VIEW = { x: 0, y: 0, zoom: 1 };
 function swapView(ms: number): typeof VIEW {
-  // Wide on it and the dummy; then a cut in close for the wind-up, arms flung
-  // wide and a fierce grin, pushing in; the clap cuts back out wide.
-  VIEW.zoom = 0.6;
-  VIEW.x = 55;
-  VIEW.y = -6;
-  if (ms >= 650 && ms < CLAPS[0]) {
-    VIEW.zoom = lerp(1.22, 1.42, smoothstep(650, CLAPS[0], ms));
-    VIEW.x = 0;
-    VIEW.y = -8;
-  }
+  // Wide on it and the dummy; then a slow push in on the wind-up, arms flung
+  // wide and a fierce grin; the first clap cuts back out wide.
+  VIEW.y = 0;
+  const push = smoothstep(350, 1_350, ms) * (ms < CLAPS[0] ? 1 : 0);
+  VIEW.zoom = lerp(0.6, 1.28, push);
+  VIEW.x = lerp(55, 0, push);
   // Pull back to follow the stone up.
-  const up = smoothstep(2_500, 2_950, ms) * (1 - smoothstep(4_200, 4_400, ms));
+  const up = smoothstep(2_450, 2_950, ms) * (1 - smoothstep(4_150, 4_450, ms));
   VIEW.zoom = lerp(VIEW.zoom, 0.47, up);
-  VIEW.x = lerp(VIEW.x, 25, up);
-  VIEW.y = lerp(VIEW.y, -46, up);
+  VIEW.x = lerp(VIEW.x, 15, up);
   // The flurry: wide enough for all three spots.
-  const flurry = smoothstep(4_200, 4_400, ms);
+  const flurry = smoothstep(4_150, 4_450, ms);
   VIEW.zoom = lerp(VIEW.zoom, 0.52, flurry);
   VIEW.x = lerp(VIEW.x, 25, flurry);
-  VIEW.y = lerp(VIEW.y, -8, flurry);
-  // Cut in on it, lost; push in for the feint; ease back for the relief.
-  if (ms >= 5_600) {
-    VIEW.zoom = lerp(lerp(0.95, 1.28, smoothstep(6_200, 6_480, ms)), 1.05, smoothstep(6_640, 6_900, ms));
+  // The last swap cuts in on it, lost; push in for the feint; ease back for the relief.
+  if (ms >= LAST_SWAP) {
+    VIEW.zoom = lerp(lerp(0.95, 1.25, smoothstep(6_150, 6_480, ms)), 1.05, smoothstep(6_640, 6_950, ms));
     VIEW.x = 0;
-    VIEW.y = -4;
   }
   return VIEW;
+}
+/** The last clap that really swaps: the camera cuts in close on it. */
+const LAST_SWAP: number = CLAPS[FEINT - 1] ?? 5_520;
+/** Its height above the ground this moment: only up in the air is it off the ground. */
+function swapHeight(ms: number): number {
+  const n = swapsBy(ms);
+  if (SELF_AT[n] === AIR) return selfAt(ms, n).y;
+  // Coming down from the air on the fourth clap: an eased drop, not a jump.
+  if (n === 4 && ms < CLAPS[3] + 140) return lerp(DROP_Y, 0, smoothstep(CLAPS[3], CLAPS[3] + 140, ms));
+  return 0;
 }
 
 /**
@@ -203,6 +206,8 @@ const clapPositionSwap: SuperpowerDef = {
     blend(p, round, b.look * 0.5 * k);
     blend(p, happy, b.relief * k);
     p.y += 1.2 * b.relief * k;
+    // Up in the air where the stone was: the body itself is lifted there.
+    p.y += swapHeight(ms) * k;
   },
   stage(kit) {
     const { q, e } = kit;
@@ -214,16 +219,20 @@ const clapPositionSwap: SuperpowerDef = {
     // Where it is in the world: everything else is drawn relative to that.
     const self = selfAt(ms, n);
     const sx = self.x;
-    const sy = self.y;
     const view = swapView(ms);
-    kit.camera(view.zoom, view.x - sx, view.y - sy);
+    // The world is drawn round it, so a swap moves the world: the camera cuts
+    // with it on the clap, and the world stays put on screen while it jumps.
+    kit.camera(view.zoom, view.x - sx);
+    for (let i = 0; i < FEINT; i++) {
+      if (kit.once(`swapCut${i}`, sq(CLAPS[i] ?? 0))) kit.cut();
+    }
     const fadeOut = 1 - smoothstep(7_100, 7_500, ms);
     const since = n === 0 ? 10_000 : ms - (CLAPS[n - 1] ?? 0);
     // Whatever just arrived rocks a little on the spot.
     const wobble = 8 * springAt(since / 1_000, 4, 9) * (since < 600 ? 1 : 0);
 
     // The ground, so it is plain where everything stands.
-    kit.back('p25Ground', 25 - sx - bx, GROUND - sy - by, 0, 1, fadeOut);
+    kit.back('p25Ground', 25 - sx - bx, GROUND - by, 0, 1, fadeOut);
 
     // Its hands: drawn exactly where they are, so every clap lands on its beat.
     const open = palmsApart(ms);
@@ -259,7 +268,7 @@ const clapPositionSwap: SuperpowerDef = {
       dy = FLIGHT.y;
       dRot = FLIGHT.bounces === 0 ? 16 * Math.sin(t * 22) : 14 * springAt(t - 0.33, 3.2, 5);
     }
-    kit.front('sackDummy', dx - sx - bx, dy - sy - by, dRot, 1.15 * fadeOut, 1);
+    kit.front('sackDummy', dx - sx - bx, dy - by, dRot, 1.15 * fadeOut, 1);
 
     // The stone: picked up, thrown, then wherever it is sent.
     const stoneAt = STONE_AT[n] ?? NONE;
@@ -270,14 +279,14 @@ const clapPositionSwap: SuperpowerDef = {
         kit.front('p25Stone', lerp(lerp(-27, -26, dip), -16, fling), lerp(lerp(4, 12, dip), -26, fling), 0, 1.5 * smoothstep(2_380, 2_460, ms), 1);
       } else {
         tossAt((ms - THROW) / 1_000, STONE_TOSS, FLIGHT);
-        kit.front('p25Stone', FLIGHT.x - sx - bx, FLIGHT.y - sy - by, FLIGHT.rot, 1.5, 1);
+        kit.front('p25Stone', FLIGHT.x - sx - bx, FLIGHT.y - by, FLIGHT.rot, 1.5, 1);
       }
     } else if (n === 3) {
       // It took its place at home: it drops to the ground with a thud.
       tossAt((ms - CLAPS[2]) / 1_000, { x: 0, y: 0, vx: 0, vy: 0, gravity: 800, floor: STONE_REST, bounce: 0.3, spin: 200 }, FLIGHT);
-      kit.front('p25Stone', FLIGHT.x - sx - bx, FLIGHT.y - sy - by, FLIGHT.rot, 1.5, 1);
+      kit.front('p25Stone', FLIGHT.x - sx - bx, FLIGHT.y - by, FLIGHT.rot, 1.5, 1);
     } else if (stoneAt !== NONE && stoneAt !== AIR) {
-      kit.front('p25Stone', stoneAt - sx - bx, STONE_REST - sy - by, 10 + 0.5 * wobble, 1.5 * fadeOut, 1);
+      kit.front('p25Stone', stoneAt - sx - bx, STONE_REST - by, 10 + 0.5 * wobble, 1.5 * fadeOut, 1);
     }
 
     // The instant after each swap: a ring of displaced air round both of the swapped, for a blink.
@@ -288,7 +297,7 @@ const clapPositionSwap: SuperpowerDef = {
       selfAt(ms, n);
       const pop = since / 110;
       kit.front('p25SwapPop', 0, 0, 0, 1 + 0.35 * pop, 1 - pop);
-      kit.front('p25SwapPop', px - sx - bx, py - sy - by, 0, 0.8 + 0.35 * pop, 1 - pop);
+      kit.front('p25SwapPop', px - sx - bx, py - by, 0, 0.8 + 0.35 * pop, 1 - pop);
     }
 
     // Each clap: the smack of palms, and the lettering. No light.
@@ -307,22 +316,22 @@ const clapPositionSwap: SuperpowerDef = {
         const prev = SELF_AT[i] ?? 0;
         const next = SELF_AT[i + 1] ?? 0;
         if (next !== AIR) {
-          kit.spawn({ kind: 'dust', life: 320, x: -8, y: GROUND - 2, vx: -30, scale0: 0.9, scale1: 1.8 });
-          kit.spawn({ kind: 'dust', life: 320, x: 8, y: GROUND - 2, vx: 30, scale0: 0.9, scale1: 1.8 });
+          kit.spawn({ kind: 'dust', life: 320, x: -8, y: GROUND - by - 2, vx: -30, scale0: 0.9, scale1: 1.8 });
+          kit.spawn({ kind: 'dust', life: 320, x: 8, y: GROUND - by - 2, vx: 30, scale0: 0.9, scale1: 1.8 });
         }
-        if (prev !== AIR && next !== AIR) kit.spawn({ kind: 'dust', life: 320, x: prev - next, y: GROUND - 2, vx: 20, scale0: 0.9, scale1: 1.8 });
+        if (prev !== AIR && next !== AIR) kit.spawn({ kind: 'dust', life: 320, x: prev - next, y: GROUND - by - 2, vx: 20, scale0: 0.9, scale1: 1.8 });
       }
     }
     // The stone and the dummy hitting the ground.
     if (kit.once('thud', sq(CLAPS[2] + 230))) {
-      kit.shout('ゴトッ', -LEFT + 16, STONE_REST - sy - 26, 8, 'paper', 2, 300);
-      kit.spawn({ kind: 'dust', life: 400, x: -LEFT, y: GROUND - sy - 2, vx: 24, scale0: 1, scale1: 2 });
+      kit.shout('ゴトッ', -LEFT + 16, STONE_REST - by - 26, 8, 'paper', 2, 300);
+      kit.spawn({ kind: 'dust', life: 400, x: -LEFT, y: GROUND - by - 2, vx: 24, scale0: 1, scale1: 2 });
     }
     if (kit.once('flop', sq(CLAPS[3] + 330))) {
       kit.jolt(4);
       kit.shout('ドサッ', LEFT - RIGHT, -24, -10, 'paper', 1.8, 700);
-      kit.spawn({ kind: 'dust', life: 450, x: LEFT - RIGHT - 12, y: GROUND - 2, vx: -40, scale0: 1.2, scale1: 2.6 });
-      kit.spawn({ kind: 'dust', life: 450, x: LEFT - RIGHT + 12, y: GROUND - 2, vx: 40, scale0: 1.2, scale1: 2.6 });
+      kit.spawn({ kind: 'dust', life: 450, x: LEFT - RIGHT - 12, y: GROUND - by - 2, vx: -40, scale0: 1.2, scale1: 2.6 });
+      kit.spawn({ kind: 'dust', life: 450, x: LEFT - RIGHT + 12, y: GROUND - by - 2, vx: 40, scale0: 1.2, scale1: 2.6 });
     }
     // Hanging in mid-air for a beat before it drops.
     if (kit.once('hang', sq(CLAPS[2] + 60))) kit.shout('!?', 34, -40, 8, 'fxWhite', 2, 520);
@@ -369,7 +378,7 @@ function rabbitBeats(q: number): typeof RAB {
   RAB.free = bell(ms, 5_250, 5_350, 5_850, 6_000);
   RAB.sink = bell(ms, 5_900, 6_000, 6_500, 6_700);
   RAB.walk = bell(ms, 6_750, 6_850, 7_250, 7_350);
-  RAB.rider = bell(ms, 6_650, 6_750, 7_300, 7_360);
+  RAB.rider = bell(ms, 6_450, 6_550, 6_930, 6_960);
   return RAB;
 }
 
@@ -377,8 +386,8 @@ function rabbitBeats(q: number): typeof RAB {
 function rabbitView(ms: number): typeof VIEW {
   // Close on the hands making the sign, then back as the shadow spreads.
   const back = smoothstep(1_500, 2_300, ms);
-  VIEW.zoom = lerp(lerp(1.45, 1.62, smoothstep(0, 1_400, ms)), 0.98, back);
-  VIEW.x = lerp(14, 18, back);
+  VIEW.zoom = lerp(lerp(1.25, 1.4, smoothstep(0, 1_400, ms)), 0.98, back);
+  VIEW.x = lerp(10, 18, back);
   VIEW.y = lerp(0, 2, back);
   // The flood: a hard cut to wide.
   if (ms >= FLOOD_AT) {
@@ -530,6 +539,9 @@ const shadowRabbitFlood: SuperpowerDef = {
       // Then they heap up over it in front, until it is buried.
       kit.front(flick ? 'p25MoundB' : 'p25MoundA', 4 - bx, gy + 1, 0, lerp(0.2, 1, b.mound) * heave, Math.min(1, b.mound * 4));
     }
+    // The flood bursts out: an impact frame, and a hard cut to wide behind it.
+    if (kit.once('floodCut', rq(FLOOD_AT))) kit.cut();
+    kit.flash(bell(ms, FLOOD_AT - 10, FLOOD_AT, FLOOD_AT + 40, FLOOD_AT + 80));
     if (kit.once('flood', rq(FLOOD_AT + 20))) {
       kit.jolt(3);
       kit.shout('ドドドドドッ', -10, -86, -6, 'paper', 2.4, 1_500);
@@ -549,9 +561,9 @@ const shadowRabbitFlood: SuperpowerDef = {
 
     // One last rabbit rides home on its head, then hops off into the dark.
     if (b.rider > 0.01) kit.front('p25BunnyR', 1, -24 - 2.6 * Math.abs(Math.sin(e / 105)) * b.walk, kit.body.rot, 1.1 * b.rider, 1);
-    if (kit.once('hopOff', rq(7_330))) {
-      kit.spawn({ kind: 'p25HopR', life: 700, x: 4, y: -32, vx: 90, vy: -120, gravity: 500, scale0: 1.1, scale1: 0.8 });
-      kit.shout('ぴょん', 30, -46, 8, 'fxPink', 0.9, 600);
+    if (kit.once('hopOff', rq(6_950))) {
+      kit.spawn({ kind: 'p25HopR', life: 480, x: 4, y: -32, vx: 90, vy: -120, gravity: 500, scale0: 1.1, scale1: 0.4 });
+      kit.shout('ぴょん', 30, -46, 8, 'fxPink', 0.9, 450);
     }
 
     const mouth: [number, number] | null =
@@ -570,6 +582,11 @@ const nq = (ms: number): number => ms / NAIL_MS;
 const ROCK_X = 125;
 const ROCK_S = 1.3;
 const DOLL_X = -46;
+/** The split-off top half: its centre's height above the base, where it comes to rest, how far it slides and how far it tips. */
+const TOP_MID = 42;
+const TOP_REST = 32;
+const TOP_SLIDE = 70;
+const TOP_TIP = 18;
 /** Where each nail strikes the boulder's face, in the world. */
 const STUCK = [
   { x: ROCK_X - 36 * ROCK_S, y: GROUND - 44 * ROCK_S },
@@ -615,43 +632,36 @@ function nailBeats(q: number): typeof NAIL {
 
 /** The camera, in the world, for the hammer and nails. */
 function nailView(ms: number): typeof VIEW {
-  // Medium on it, then in close on the nails as they charge.
-  const inClose = smoothstep(600, 1_400, ms) * (1 - smoothstep(1_700, 2_100, ms));
-  VIEW.zoom = lerp(1, 1.55, inClose);
-  VIEW.x = lerp(4, -20, inClose);
-  VIEW.y = lerp(-4, -2, inClose);
+  // Medium on it, then a slow push in on the nails as they charge.
+  const inClose = smoothstep(500, 1_400, ms) * (1 - smoothstep(1_700, 2_300, ms));
+  VIEW.zoom = lerp(1, 1.4, inClose);
+  VIEW.x = lerp(4, -16, inClose);
+  VIEW.y = 0;
   // The held beat before the swing: a slow push in.
-  const held = smoothstep(2_200, SWING, ms);
+  const held = smoothstep(2_100, SWING, ms);
   VIEW.zoom = lerp(VIEW.zoom, 1.15, held);
   VIEW.x = lerp(VIEW.x, 14, held);
-  VIEW.y = lerp(VIEW.y, -12, held);
-  // The swing: cut wide so the nails have somewhere to fly.
+  // The swing: a hard cut wide so the nails have somewhere to fly.
   if (ms >= SWING) {
-    VIEW.zoom = lerp(0.46, 0.48, smoothstep(2_900, 3_400, ms));
+    VIEW.zoom = lerp(0.46, 0.5, smoothstep(2_900, 3_400, ms));
     VIEW.x = 60;
-    VIEW.y = -14;
   }
-  // The hand raised: back on it, then in close for the snap.
-  if (ms >= 3_400) {
-    const on = smoothstep(3_400, 3_700, ms);
-    const snap = smoothstep(SNAP - 160, SNAP - 40, ms);
-    VIEW.zoom = lerp(VIEW.zoom, lerp(0.62, 1.45, snap), on);
-    VIEW.x = lerp(VIEW.x, lerp(46, -14, snap), on);
-    VIEW.y = lerp(VIEW.y, lerp(-10, -18, snap), on);
+  // The hand raised: back on it, pushing in slowly towards the snap.
+  if (ms >= 3_300) {
+    const on = smoothstep(3_300, SNAP - 30, ms);
+    VIEW.zoom = lerp(VIEW.zoom, 1.05, on);
+    VIEW.x = lerp(VIEW.x, -4, on);
   }
-  // The burst: cut wide on the boulder; then wide enough for both of them.
+  // The burst: a hard cut wide enough for both of them, and it holds.
   if (ms >= BURST) {
-    const settle = smoothstep(4_800, 5_300, ms);
-    VIEW.zoom = lerp(0.56, 0.48, settle);
-    VIEW.x = lerp(92, 62, settle);
-    VIEW.y = lerp(-16, -14, settle);
+    VIEW.zoom = 0.5;
+    VIEW.x = 60;
   }
-  // A medium shot for the end: it, and the doll.
-  if (ms >= 6_700) {
-    const end = smoothstep(6_700, 7_100, ms);
-    VIEW.zoom = lerp(VIEW.zoom, 0.9, end);
-    VIEW.x = lerp(VIEW.x, -22, end);
-    VIEW.y = lerp(VIEW.y, -4, end);
+  // A medium shot for the end: it, and the doll lying flat.
+  if (ms >= 6_400) {
+    const end = smoothstep(6_400, 7_200, ms);
+    VIEW.zoom = lerp(VIEW.zoom, 0.8, end);
+    VIEW.x = lerp(VIEW.x, -34, end);
   }
   return VIEW;
 }
@@ -722,7 +732,10 @@ const hammerAndNailBarrage: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const view = nailView(ms);
-    kit.camera(view.zoom, view.x, view.y);
+    kit.camera(view.zoom, view.x);
+    // Hard cuts: on the swing, and on the instant of the burst (behind its black frame).
+    if (kit.once('swingCut', nq(SWING))) kit.cut();
+    if (kit.once('burstCut', nq(BURST))) kit.cut();
     const end = 1 - smoothstep(7_500, 7_900, ms);
     kit.back('p25Ground', 60 - bx, GROUND - by, 0, 1, end);
 
@@ -737,12 +750,17 @@ const hammerAndNailBarrage: SuperpowerDef = {
     if (ms < SPLIT) {
       kit.front('p25Boulder', rx, ry, 0, ROCK_S * end, 1);
     } else {
-      // The top half slides off to the right, crashes down and rocks to a stop.
+      // The top half slides off to the right and drops: its right end hits the
+      // ground, its left end props on the base, and it rocks to a stop there.
+      // Flown by its own centre, so it can never sink through the ground.
       const t = (ms - SPLIT) / 1_000;
-      tossAt(t, { x: 0, y: 0, vx: 70, vy: -40, gravity: 700, floor: 30 * ROCK_S, bounce: 0.2, grip: 0.4, spin: 70 }, FLIGHT);
-      const tip = FLIGHT.resting ? 38 : FLIGHT.rot;
+      tossAt(t, { x: 0, y: -TOP_MID, vx: 190, vy: -60, gravity: 700, floor: -TOP_REST, bounce: 0.15, grip: 0.4 }, FLIGHT);
+      const cx = Math.min(FLIGHT.x, TOP_SLIDE);
+      const tip = (TOP_TIP * smoothstep(0, 0.3, t) + 4 * springAt(t - 0.3, 4, 7) * smoothstep(0.28, 0.3, t)) * DEG;
+      const ox = cx - TOP_MID * Math.sin(tip);
+      const oy = FLIGHT.y + TOP_MID * Math.cos(tip);
       kit.front('p25BoulderBase', rx, ry, 0, ROCK_S * end, 1);
-      kit.front('p25BoulderTop', rx + FLIGHT.x * ROCK_S, ry + FLIGHT.y * ROCK_S, Math.min(tip, 38), ROCK_S * end, 1);
+      kit.front('p25BoulderTop', rx + ox * ROCK_S * end, ry + oy * ROCK_S * end, tip / DEG, ROCK_S * end, 1);
     }
     const cracks = smoothstep(BURST, BURST + 140, ms) * (1 - smoothstep(SPLIT, SPLIT + 300, ms));
     if (cracks > 0.01) kit.front('p25RockCracks', rx, ry, 0, ROCK_S, cracks * (0.7 + 0.3 * Math.sin(e / 35)));
@@ -940,9 +958,11 @@ function inkView(ms: number): typeof VIEW {
   VIEW.zoom = lerp(1.08, 1.38, push);
   VIEW.x = lerp(10, 0, push);
   VIEW.y = -4;
-  // The stillness: right in on the eyes, and a thump on the heartbeat.
-  const tight = smoothstep(2_850, 3_000, ms);
-  VIEW.zoom = lerp(VIEW.zoom, 1.8 + 0.12 * bell(ms, BEAT, BEAT + 30, BEAT + 70, BEAT + 220), tight);
+  // The stillness: an eased push right in on the eyes that overshoots a touch
+  // and settles, and a small thump on the heartbeat.
+  const tight = smoothstep(2_700, 3_340, ms);
+  const over = 0.05 * bell(ms, 3_150, 3_300, 3_340, 3_600);
+  VIEW.zoom = lerp(VIEW.zoom, 1.55 + over + 0.05 * bell(ms, BEAT, BEAT + 40, BEAT + 100, BEAT + 260), tight);
   VIEW.y = lerp(VIEW.y, -2, tight);
   // Taken: a cut out to a low, leaning shot of the whole of it, arms flung wide, creeping in.
   if (ms >= TAKEN) {
@@ -1076,7 +1096,7 @@ const inkMarkedTransformation: SuperpowerDef = {
     // The world goes dark round it while the other one is out.
     const dark = smoothstep(3_600, TAKEN, ms) * (1 - smoothstep(FIGHT + 200, BACK, ms));
     if (dark > 0.01) {
-      kit.back('veilDark', 0, -6, 0, 1.5, 0.85 * dark);
+      kit.back('veilDark', 0, -30, 0, 0.75, 0.6 * dark);
       kit.back('p25DarkAura', 0, -4, 0, 1 + 0.04 * Math.sin(e / 90), dark * (Math.floor(e / 80) % 2 === 0 ? 1 : 0.85));
     }
 
@@ -1197,7 +1217,7 @@ const SAW = 5_650;
 const SPOON = 6_250;
 const FOLD = 6_900;
 /** Where the tool's pivot is held: up and to its right. */
-const TOOL = { x: 36, y: -26 };
+const TOOL = { x: 36, y: -36 };
 const TOOL_S = 1.05;
 
 /** How many faces it has peeled off. */
@@ -1207,7 +1227,7 @@ function peeledBy(ms: number): number {
   return n;
 }
 
-const MASKB = { grab: 0, gruff: 0, cool: 0, gent: 0, grin: 0, draw: 0, show: 0, spoon: 0, away: 0 };
+const MASKB = { grab: 0, gruff: 0, cool: 0, gent: 0, grin: 0, draw: 0, show: 0, spoon: 0 };
 
 function maskBeats(q: number): typeof MASKB {
   const ms = q * MASK_MS;
@@ -1224,39 +1244,31 @@ function maskBeats(q: number): typeof MASKB {
   MASKB.draw = smoothstep(4_500, 4_900, ms) * (1 - smoothstep(FOLD + 200, FOLD + 500, ms));
   MASKB.show = bell(ms, FLICK, FLICK + 40, SPOON - 100, SPOON);
   MASKB.spoon = bell(ms, SPOON, SPOON + 60, FOLD - 100, FOLD + 100);
-  MASKB.away = smoothstep(FOLD, FOLD + 400, ms);
   return MASKB;
 }
 
-/** The camera, for the disguises: close on the face for the peels, wide for the tool, in on the spoon. */
-function maskView(ms: number, n: number): typeof VIEW {
-  VIEW.zoom = lerp(1.15, 1.42, smoothstep(700, 1_000, ms));
+/** The camera, for the disguises: close on the face for the peels, wide for the tool, a gentle push on the spoon. */
+function maskView(ms: number): typeof VIEW {
+  VIEW.zoom = lerp(1.12, 1.3, smoothstep(600, 1_100, ms));
   VIEW.x = 0;
-  VIEW.y = lerp(-10, -6, smoothstep(700, 1_000, ms));
+  VIEW.y = 0;
   // A little snap in on each rip.
   for (let i = 0; i < PEELS.length; i++) {
     const at = PEELS[i] ?? 0;
-    VIEW.zoom += 0.12 * bell(ms, at, at + 30, at + 150, at + 400);
+    VIEW.zoom += 0.08 * bell(ms, at, at + 40, at + 150, at + 420);
   }
-  if (n >= 3) VIEW.y = -4;
-  // Out wide for the tool, and wider still as the blade flicks up.
-  if (ms >= 4_450) {
-    const out = smoothstep(4_450, 4_800, ms);
-    VIEW.zoom = lerp(VIEW.zoom, 0.66 + 0.06 * bell(ms, FLICK + 100, FLICK + 130, FLICK + 200, FLICK + 500), out);
-    VIEW.x = lerp(VIEW.x, 26, out);
-    VIEW.y = lerp(VIEW.y, -40, out);
-  }
-  // A cut in on the spoon.
-  if (ms >= SPOON + 120 && ms < FOLD) {
-    VIEW.zoom = 1.5;
-    VIEW.x = TOOL.x + 6;
-    VIEW.y = TOOL.y - 6;
-  }
-  if (ms >= FOLD) {
-    VIEW.zoom = lerp(0.66, 1, smoothstep(FOLD, FOLD + 500, ms));
-    VIEW.x = lerp(26, 8, smoothstep(FOLD, FOLD + 500, ms));
-    VIEW.y = lerp(-40, -8, smoothstep(FOLD, FOLD + 500, ms));
-  }
+  // A slow pull out wide for the tool, centred between it and the tool.
+  const out = smoothstep(4_150, 4_850, ms);
+  VIEW.zoom = lerp(VIEW.zoom, 0.72, out);
+  VIEW.x = lerp(VIEW.x, 18, out);
+  // A gentle push in as the spoon pops out, still with all of it in frame.
+  const spoon = smoothstep(SPOON, SPOON + 500, ms);
+  VIEW.zoom = lerp(VIEW.zoom, 0.86, spoon);
+  VIEW.x = lerp(VIEW.x, 16, spoon);
+  // Folded away: back to a medium shot, centred on it.
+  const home = smoothstep(FOLD - 100, FOLD + 600, ms);
+  VIEW.zoom = lerp(VIEW.zoom, 1, home);
+  VIEW.x = lerp(VIEW.x, 0, home);
   return VIEW;
 }
 
@@ -1307,8 +1319,8 @@ const rapidFaceSwap: SuperpowerDef = {
     const ms = q * MASK_MS;
     const n = peeledBy(ms);
     const by = kit.body.y;
-    const view = maskView(ms, n);
-    kit.camera(view.zoom, view.x, view.y);
+    const view = maskView(ms);
+    kit.camera(view.zoom, view.x);
     const at = eyesMid(kit);
     // The face's hinge: its left edge, so it turns over like a page.
     const hingeX = at.x - 22;
@@ -1337,10 +1349,12 @@ const rapidFaceSwap: SuperpowerDef = {
       if (!kit.once(PEEL_NAMES[i] ?? 'peel', mq(start + PEEL_MS))) continue;
       kit.shout('ベリッ', -30 + 4 * i, -36 - 4 * i, -10, 'paper', 1.1 + 0.1 * i, 600);
       // The face flies off over its shoulder, tumbling, and lands on the ground.
-      kit.spawn({ kind: 'p25MaskFly', life: 4_200, x: at.x - 26, y: faceY - 6, vx: -70 - 20 * i, vy: -160, gravity: 620, floor: GROUND - by - 4, bounce: 0.3, scale0: 0.9, scale1: 0.85, rot0: -10, spin: -420 });
+      // Face side out, so it reads as the disguise thrown away; it fades where it lands.
+      kit.spawn({ kind: FACES[i] ?? 'p25MaskFly', life: 1_500, x: at.x - 30, y: faceY - 6, vx: -120 - 20 * i, vy: -190, gravity: 640, floor: GROUND - by - 12, bounce: 0.3, scale0: 0.8, scale1: 0.6, rot0: -10, spin: -480 });
       // And the hat goes with it.
       const hat = HATS[i];
-      if (hat) kit.spawn({ kind: hat, life: 1_100, x: 2, y: 0, vx: 60 + 10 * i, vy: -170, gravity: 600, scale0: 1, scale1: 0.9, spin: 70 });
+      // Kept upright so its brim lands on the ground (its drawing sits above its origin).
+      if (hat) kit.spawn({ kind: hat, life: 1_300, x: 2, y: 0, vx: 70 + 10 * i, vy: -200, gravity: 640, floor: GROUND - by + 14, bounce: 0.3, scale0: 1, scale1: 0.85 });
       kit.spawn({ kind: 'puff', life: 400, x: at.x - 20, y: faceY, vx: -30, scale0: 0.8, scale1: 1.4 });
     }
     // A glint off the dark glasses; a glint off the monocle.
@@ -1357,7 +1371,7 @@ const rapidFaceSwap: SuperpowerDef = {
     // The giant folding tool: hauled out, flicked open piece by piece, folded away.
     if (b.draw > 0.01) {
       const px = TOOL.x;
-      const py = TOOL.y + 30 * b.away;
+      const py = TOOL.y;
       const open = smoothstep(FLICK, FLICK + 110, ms) * (1 - smoothstep(FOLD, FOLD + 160, ms));
       const sawOut = smoothstep(SAW, SAW + 110, ms) * (1 - smoothstep(FOLD + 60, FOLD + 220, ms));
       const spoonOut = smoothstep(SPOON, SPOON + 90, ms) * (1 - smoothstep(FOLD + 120, FOLD + 260, ms));
@@ -1454,44 +1468,33 @@ function chopBeats(q: number): typeof CHOP {
 
 /** The camera for the chopsticks: medium, a cut wide for the shot, tracking the bullet, close on the catch. */
 function chopView(ms: number): typeof VIEW {
-  VIEW.zoom = 1.15;
-  VIEW.x = 6;
-  VIEW.y = -2;
-  if (ms >= GUN_IN && ms < 2_550) {
-    // Wide: it, eating, and a gun poking out far across the room; then the flash.
-    VIEW.zoom = 0.48;
-    VIEW.x = 84;
-    VIEW.y = -14;
-  } else if (ms >= 2_550 && ms < 3_250) {
-    // Close beside the bullet as it crawls through the air.
-    VIEW.zoom = 1.7;
-    VIEW.x = bulletX(ms) - 6;
-    VIEW.y = CATCH_AT.y;
-  } else if (ms >= 3_250 && ms < CATCH) {
-    // Close on it, chewing, the bullet creeping into the frame.
-    VIEW.zoom = lerp(1.4, 1.5, smoothstep(3_250, CATCH, ms));
-    VIEW.x = 20;
-    VIEW.y = -4;
-  } else if (ms >= CATCH && ms < 4_350) {
-    // The catch: right in on the tips.
-    VIEW.zoom = 1.9;
-    VIEW.x = CATCH_AT.x - 6;
-    VIEW.y = CATCH_AT.y;
-  } else if (ms >= 4_350 && ms < 5_150) {
-    VIEW.zoom = 1.55;
-    VIEW.x = 14;
-    VIEW.y = -8;
-  } else if (ms >= 5_150 && ms < 5_950) {
-    VIEW.zoom = 1;
-    VIEW.x = 20;
-    VIEW.y = 2;
-  } else if (ms >= 5_950) {
-    VIEW.zoom = lerp(1, 1.15, smoothstep(5_950, 6_400, ms));
-    VIEW.x = lerp(20, 6, smoothstep(5_950, 6_400, ms));
-    VIEW.y = -2;
+  VIEW.y = 0;
+  if (ms < GUN_IN) {
+    // Medium on it, eating.
+    VIEW.zoom = 1.1;
+    VIEW.x = 6;
+  } else if (ms < BULLET_IN) {
+    // A hard cut wide: it, eating, and a gun poking out far across the room; then the flash.
+    VIEW.zoom = 0.5;
+    VIEW.x = 80;
+  } else if (ms < CATCH) {
+    // A hard cut in beside the bullet, panning with it as it crawls through the
+    // air, until the frame settles with it and the bullet both in it.
+    VIEW.zoom = 1.05;
+    VIEW.x = Math.max(CATCH_VIEW_X, bulletX(ms) - 8);
+  } else {
+    // The catch, held in frame; a gentle push in while it considers the bullet,
+    // easing back over to the ashtray, then home to the noodles.
+    VIEW.zoom = 1.05 + 0.12 * smoothstep(CATCH + 100, 4_700, ms) * (1 - smoothstep(5_000, 5_400, ms));
+    VIEW.x = lerp(lerp(CATCH_VIEW_X, 16, smoothstep(4_300, 4_700, ms)), 22, smoothstep(5_000, 5_400, ms));
+    VIEW.x = lerp(VIEW.x, 6, smoothstep(5_950, 6_500, ms));
+    VIEW.zoom = lerp(VIEW.zoom, 1.1, smoothstep(5_950, 6_500, ms));
   }
   return VIEW;
 }
+/** The cut in beside the bullet, and where the camera rests for the catch: it and the bullet both in frame. */
+const BULLET_IN = 2_550;
+const CATCH_VIEW_X = 18;
 
 /**
  * Chopsticks. Round glasses glaring blank, it eats its noodles calmly: dip,
@@ -1536,13 +1539,16 @@ const chopstickBulletCatch: SuperpowerDef = {
     const bx = kit.body.x;
     const by = kit.body.y;
     const view = chopView(ms);
-    kit.camera(view.zoom, view.x, view.y);
+    kit.camera(view.zoom, view.x);
+    // Two hard cuts: out to the gun across the room, and in beside the bullet.
+    if (kit.once('gunCut', cq(GUN_IN))) kit.cut();
+    if (kit.once('bulletCut', cq(BULLET_IN))) kit.cut();
     const end = 1 - smoothstep(7_500, 7_900, ms);
     kit.back('p25Ground', 60 - bx, GROUND - by, 0, 1, end);
 
     // Time slows: a grey hush over the world.
     if (b.slow > 0.01) {
-      kit.back('p25Hush', 110 - bx, -10 - by, 0, 1, 0.75 * b.slow);
+      kit.back('p25Hush', 90 - bx, -36 - by, 0, 1, 0.75 * b.slow);
       kit.tint('fxGrey', 0.14 * b.slow);
     }
 

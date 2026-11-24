@@ -87,6 +87,33 @@ function trail(seed: number): string {
   return d;
 }
 
+/**
+ * The arcs off the lit hand fan over a little more than half a turn round
+ * down-and-out (+x and +y), never back up and in, so they stay off its face.
+ */
+const CHIRP_A = bolts(8, 24, Math.PI * 0.3, Math.PI * 1.15, 3);
+const CHIRP_B = bolts(9, 26, Math.PI * 0.32, Math.PI * 1.2, 11);
+
+/**
+ * Focus lines with soft ends: `count` thin spikes pointing in at the middle,
+ * each its own shape so its soft paint fades out at both ends.
+ */
+function softFocus(count: number, seed: number): readonly Shape[] {
+  const out: Shape[] = [];
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2 + (noise(i, seed) - 0.5) * 0.3;
+    const inner = 38 + noise(i, seed + 1) * 12;
+    const outer = 74 + noise(i, seed + 3) * 8;
+    const half = 0.035 + noise(i, seed + 2) * 0.03;
+    const d =
+      `M${r2(Math.cos(angle - half) * outer)} ${r2(Math.sin(angle - half) * outer)}` +
+      `L${r2(Math.cos(angle) * inner)} ${r2(Math.sin(angle) * inner)}` +
+      `L${r2(Math.cos(angle + half) * outer)} ${r2(Math.sin(angle + half) * outer)}Z`;
+    out.push({ d, fill: 'softGrey', opacity: 0.95 });
+  }
+  return out;
+}
+
 // ── the spinning sphere ─────────────────────────────────────────────────────
 const SPHERE_R = 13;
 /**
@@ -314,18 +341,18 @@ const sprites = {
   p11ChirpA: [
     { d: circle(0, 2, 18), fill: 'softCyan' },
     { d: circle(0, 0, 10), fill: 'glowCyan' },
-    { d: bolts(8, 24, Math.PI * 0.4, Math.PI * 1.7, 3), stroke: 'fxBlue', width: 3.6, opacity: 0.5 },
-    { d: bolts(8, 24, Math.PI * 0.4, Math.PI * 1.7, 3), stroke: 'fxCyan', width: 1.9 },
-    { d: bolts(8, 24, Math.PI * 0.4, Math.PI * 1.7, 3), stroke: 'fxWhite', width: 0.8 },
+    { d: CHIRP_A, stroke: 'fxBlue', width: 3.6, opacity: 0.5 },
+    { d: CHIRP_A, stroke: 'fxCyan', width: 1.9 },
+    { d: CHIRP_A, stroke: 'fxWhite', width: 0.8 },
     { d: circle(0, 0, 6), fill: 'glowWhite' },
     { d: circle(0, 0, 3), fill: 'fxWhite' },
   ],
   p11ChirpB: [
     { d: circle(0, 2, 20), fill: 'softCyan' },
     { d: circle(0, 0, 11), fill: 'glowCyan' },
-    { d: bolts(9, 26, Math.PI * 0.45, Math.PI * 1.8, 11), stroke: 'fxBlue', width: 3.6, opacity: 0.5 },
-    { d: bolts(9, 26, Math.PI * 0.45, Math.PI * 1.8, 11), stroke: 'fxCyan', width: 1.9 },
-    { d: bolts(9, 26, Math.PI * 0.45, Math.PI * 1.8, 11), stroke: 'fxWhite', width: 0.8 },
+    { d: CHIRP_B, stroke: 'fxBlue', width: 3.6, opacity: 0.5 },
+    { d: CHIRP_B, stroke: 'fxCyan', width: 1.9 },
+    { d: CHIRP_B, stroke: 'fxWhite', width: 0.8 },
     { d: circle(0, 0, 6.6), fill: 'glowWhite' },
     { d: circle(0, 0, 3.2), fill: 'fxWhite' },
   ],
@@ -428,6 +455,9 @@ const sprites = {
   p11CopyFierceL: copyFierce(-4),
   p11CopyFierce: copyFierce(0),
   /** A flicker of blue power round it as it gathers itself. */
+  /** Focus lines round it as it gathers itself, soft at both ends; two frames to flick between. */
+  p11FocusSoftA: softFocus(14, 2),
+  p11FocusSoftB: softFocus(14, 9),
   p11Chakra: [{ d: ellipse(0, -4, 42, 46), fill: 'softBlue' }],
   /** Both hands making the sign: two fingers up, two laid across them, a plus. */
   p11CrossSeal: [
@@ -494,6 +524,14 @@ const sprites = {
 
   // ── the run ──
   /** Its legs gone to a blur under it. */
+  /**
+   * A short stubby arm along +x from the shoulder (the origin), 14 long, to
+   * stretch with `sx` to reach the hand at its end.
+   */
+  p11Arm: [
+    { d: 'M0 -3.6L14 -2.8L14 2.8L0 3.6Z', fill: 'body', stroke: 'outline', width: 1.4 },
+    { d: 'M1 1.9L13.4 1.5', stroke: 'shade', width: 1.6, opacity: 0.7 },
+  ],
   p11Wheel: [
     { d: WHEEL, fill: 'body', opacity: 0.5 },
     { d: WHEEL, stroke: 'outline', width: 1.1, opacity: 0.5 },

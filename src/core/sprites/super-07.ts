@@ -142,9 +142,9 @@ const PARROT_WING = 'M-5.4 -8.6C-3 -11 2 -10 3 -6C2 -2.4 -2.4 -1.4 -5 -3.4Z';
 // ── the sparkling strongman ──────────────────────────────────────────────────
 
 /** A raised arm, double-biceps: shoulder at the origin, upper arm out to +x, forearm up, fist on top. */
-const ARM_UP = 'M0 -8C3 -20 15 -23 18.4 -13L17 -24C17 -28.4 27.4 -28.4 27.4 -24L30.4 -2C30.4 6 22 8.4 14 6.4L0 7Z';
-const ARM_UP_EDGE = 'M0 -8C3 -20 15 -23 18.4 -13L17 -24C17 -28.4 27.4 -28.4 27.4 -24L30.4 -2C30.4 6 22 8.4 14 6.4L0 7';
-const ARM_UP_LINES = 'M18.4 -13Q12 -10 6 -6M27 -20Q25 -12 27.4 -5M4 4Q12 5.4 19 3';
+const ARM_UP = 'M0 -10C3 -26 21 -32 26 -17L25 -30C24 -39 37 -41 38 -32L41 -4C41 8 29 12 18 9L0 9Z';
+const ARM_UP_EDGE = 'M0 -10C3 -26 21 -32 26 -17L25 -30C24 -39 37 -41 38 -32L41 -4C41 8 29 12 18 9L0 9';
+const ARM_UP_LINES = 'M26 -17Q19 -12 9 -12M37 -24Q34 -14 37 -5M5 5Q14 7.4 24 5M30 1Q34 -2 34 -8';
 /** Arms crossed low in front, fists meeting below the mouth (one side; mirror it). */
 const CRAB = 'M14 -12C30 -16 42 -6 38 8C36 18 26 26 12 26L6 18C14 18 20 14 21 8C22 2 20 -4 12 -6Z';
 const CRAB_EDGE = 'M14 -12C30 -16 42 -6 38 8C36 18 26 26 12 26M6 18C14 18 20 14 21 8C22 2 20 -4 12 -6';
@@ -204,13 +204,18 @@ const sprites = {
 
   /** Two hands laid one on the other into a dog's head, muzzle to +x, both thumbs up for ears. */
   p07Puppet: [
-    { d: 'M-4 -10C-6 -16 -5 -21 -2 -21C1 -21 2 -16 0 -11Z', fill: 'shade', stroke: 'outline', width: O },
-    { d: 'M-13 -2C-14 -9 -9 -12 -3 -11L9 -8.4C13 -7.6 14 -3.4 11 -2.4L-2 0Z', fill: 'body', stroke: 'outline', width: O },
-    { d: 'M-9.6 -10C-11.6 -16 -10 -21 -7 -21C-4 -21 -3.4 -16 -5 -11Z', fill: 'body', stroke: 'outline', width: O },
-    { d: 'M-13 1C-13 7 -8 10 -2 9.4L8 7.4C11 6.8 11 3.8 8 3.4L-2 2Z', fill: 'body', stroke: 'outline', width: O },
-    { d: 'M-2 -8.4L9 -6M-1.4 -4.6L10.6 -3.4M-2 5.8L8 5', stroke: 'shade', width: 1.2 },
-    { d: circle(-2, -6.4, 1.3), fill: 'outline' },
+    { d: 'M-4.4 -10C-5 -17 -4 -23 -1.6 -27.4C1 -23 2 -17 0.4 -10.6Z', fill: 'shade', stroke: 'outline', width: O },
+    { d: 'M-13 -2C-14.4 -10 -9 -13 -3 -12L4.4 -9.4C8.6 -8.4 9 -3.6 6 -2.4L-2 0Z', fill: 'body', stroke: 'outline', width: O },
+    { d: 'M-10.4 -10C-11 -17 -10 -23 -7.6 -27.4C-5 -23 -3.6 -17 -5 -10.6Z', fill: 'body', stroke: 'outline', width: O },
+    { d: 'M-13 1C-13 7 -8 10 -2 9.4L3 8C5.6 7.2 5.6 4 3 3.4L-2 2Z', fill: 'body', stroke: 'outline', width: O },
+    { d: 'M-2 -9L4 -7.4M-1.4 -4.8L6 -4M-2 6L3 5.4M-8.4 -12.4L-8 -22M-2.6 -12.4L-2 -22', stroke: 'shade', width: 1.2 },
+    { d: circle(-3.4, -6.6, 1.3) + circle(7.4, -5.8, 1.4), fill: 'outline' },
     { d: 'M-11 -6Q-10 -9 -6 -9.6', stroke: 'paper', width: 1.1, opacity: 0.6 },
+  ],
+  /** The world darkening round the hounds: a purple dusk, soft at every edge, sitting on the ground. */
+  p07Dusk: [
+    { d: ellipse(0, -80, 170, 86), fill: 'softPurple', opacity: 0.7 },
+    { d: ellipse(0, -60, 120, 60), fill: 'softBlack', opacity: 0.35 },
   ],
   /** The puppet's shadow lying on the ground in front: a dog's head with pricked ears. */
   p07PuppetShadow: [
@@ -649,10 +654,11 @@ const sprites = {
   ],
   /** A stretch of street: pavement from x = -100 to 320, its surface on y = 0. */
   p07Street: [
-    { d: 'M-100 0H320V14H-100Z', fill: 'metalShade', opacity: 0.55 },
-    { d: 'M-100 0H320V2.4H-100Z', fill: 'metal', opacity: 0.8 },
-    { d: 'M-60 2.4V14M-10 2.4V14M40 2.4V14M90 2.4V14M140 2.4V14M190 2.4V14M240 2.4V14M290 2.4V14', stroke: 'outline', width: 1, opacity: 0.3 },
-    { d: 'M-100 0H320', stroke: 'outline', width: 1.4, opacity: 0.6 },
+    { d: ellipse(100, -1.6, 230, 4.2), fill: 'softGrey', opacity: 0.9 },
+    { d: 'M-40 -0.4H240V0.6H-40Z', fill: 'metalShade', opacity: 0.55 },
+    { d: 'M-90 -0.4H-40V0.6H-90ZM240 -0.4H290V0.6H240Z', fill: 'metalShade', opacity: 0.25 },
+    { d: 'M-10 -3V0M40 -3V0M90 -3V0M140 -3V0M190 -3V0', stroke: 'outline', width: 1, opacity: 0.3 },
+    { d: 'M-60 -3V0M240 -3V0', stroke: 'outline', width: 1, opacity: 0.12 },
   ],
   /** A breeze-block wall, cover for whatever is behind it: foot centred on the origin, 22 wide, 42 tall. */
   p07BlockWall: [
@@ -732,11 +738,13 @@ const sprites = {
   /** A huge arm flexed overhead, shoulder at the origin; mirror it for the other side. Drawn behind the body. */
   flexArmUp: [
     { d: ARM_UP, fill: 'body' },
-    { d: circle(22.2, -29.4, 6.6), fill: 'body', stroke: 'outline', width: O },
+    { d: 'M2 4Q16 -4 26 -2Q36 0 39 -8L41 -4C41 8 29 12 18 9L0 9Z', fill: 'shade', opacity: 0.7 },
     { d: ARM_UP_EDGE, stroke: 'outline', width: O },
     { d: ARM_UP_LINES, stroke: 'shade', width: 1.5 },
-    { d: tilted(9, -14.6, 4.6, 2.2, -30), fill: 'paper', opacity: 0.45 },
-    { d: 'M17.6 -31.4H24.6M17 -28H24', stroke: 'shade', width: 1.2 },
+    { d: tilted(12, -20, 6.4, 2.6, -24), fill: 'paper', opacity: 0.5 },
+    { d: circle(31.4, -37.4, 8), fill: 'body', stroke: 'outline', width: O },
+    { d: 'M26 -40.4H35M25.4 -36.4H34.6M26 -32.6H33.6', stroke: 'shade', width: 1.2 },
+    { d: tilted(28.6, -41, 2.4, 1.2, -20), fill: 'paper', opacity: 0.5 },
   ],
   /** One arm curled down in front, fist at the middle: mirror it for the other. In body coordinates. */
   crabArm: [

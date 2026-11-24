@@ -148,6 +148,11 @@ const P04_CRAG = 'M-36 0L-32 -22L-22 -40L-8 -52L6 -60L20 -48L30 -32L35 -14L38 0Z
 const P04_CRAG_SHADE = 'M6 -60L20 -48L30 -32L35 -14L38 0H14L19 -20L15 -40Z';
 const P04_CRAG_FACETS = 'M-22 -40L-8 -26L-12 0M-8 -52L-8 -26M6 -60L15 -40M-8 -26L19 -20M-32 -22L-8 -26M15 -40L19 -20';
 const P04_STUMP = 'M-36 0L-33 -16L-25 -11L-19 -22L-10 -13L-2 -20L6 -10L14 -19L22 -8L29 -15L38 0Z';
+const P04_SHARD_A = 'M-11 -3L-2 -10L2 -9L11 -2L8 8L-3 9L-10 3Z';
+const P04_SHARD_B = 'M-14 -1L-4 -6L4 -5L14 -1L10 5L-2 6L-12 3Z';
+const P04_DENT_CRACKS = 'M-30 -0.6L-36 -2.4L-42 -0.4L-49 -2.8L-55 -0.8L-62 -2M30 -0.6L37 -2.6L43 -0.6L50 -3L56 -1L63 -2.4';
+const P04_DENT_BRANCHES = 'M-42 -0.4L-45 -6L-49 -8M-55 -0.8L-57 -5M37 -2.6L39 -7L43 -9M50 -3L53 -7.4M-24 -1L-26 -5M24 -1L27 -5.6';
+const P04_DENT_CHIPS = 'M-36 0L-34 -3L-31 -2.4L-30 0Z' + 'M33 0L35 -3.4L38 -2L39 0Z' + 'M-52 0L-51 -2L-48.6 -1.6L-48 0Z' + 'M47 0L48.4 -2.4L51 -1.8L51.4 0Z';
 const P04_STUMP_EDGE = 'M-33 -16L-25 -11L-19 -22L-10 -13L-2 -20L6 -10L14 -19L22 -8L29 -15';
 // The trail of the great overhead swing: a crescent from behind its head round to the ground in front.
 const p04Arc = (r0: number, r1: number, a0: number, a1: number): string => {
@@ -698,12 +703,11 @@ const sprites = {
     { d: P04_RENT_TICKS, stroke: 'fxGold', width: 1.1 },
     { d: P04_RENT_TICKS, stroke: 'fxWhite', width: 0.4 },
   ],
-  /** A long strip of open ground, its top edge at the origin, 340 wide: earth and a few stones. */
+  /** The open ground running out to the crag, its line at the origin, 340 wide: a faint soft shadow along it and grit lying on it (nothing solid below the line). */
   p04Ground: [
-    { d: 'M-170 0H170V12H-170Z', fill: 'fxBrown', opacity: 0.45 },
-    { d: 'M-170 6H170V12H-170Z', fill: 'fxBlack', opacity: 0.15 },
-    { d: 'M-176 0H176', stroke: 'outline', width: 1.8 },
-    { d: 'M-150 4H-138M-96 7H-80M-30 3H-22M40 6H58M110 4H122M150 8H162', stroke: 'fxBrown', width: 1.4, opacity: 0.8 },
+    { d: ellipse(0, 0, 176, 4), fill: 'softBlack', opacity: 0.4 },
+    { d: ellipse(0, -1.4, 168, 2.4), fill: 'softBrown', opacity: 0.5 },
+    { d: circle(-150, -1.2, 1.4) + circle(-118, -1, 1) + circle(-88, -1.3, 1.6) + circle(-34, -1, 1.1) + circle(44, -1.3, 1.5) + circle(76, -1, 1) + circle(112, -1.4, 1.6) + circle(150, -1, 1.1), fill: 'fxBrown', stroke: 'outline', width: 0.6, opacity: 0.85 },
   ],
   /** A furrow ripped in the ground, one unit long along +x. */
   p04Furrow: [
@@ -735,6 +739,24 @@ const sprites = {
     { d: 'M14 -19L22 -8L29 -15L38 0H14Z', fill: 'fxBlack', opacity: 0.28 },
     { d: P04_STUMP_EDGE, stroke: 'fxOrange', width: 3, opacity: 0.7 },
     { d: P04_STUMP_EDGE, stroke: 'fxGold', width: 1.2 },
+  ],
+  /** A shattered slab of the crag, flung loose: an angular chunk with a lit face, a shadow face and a crack. Centred on the origin. */
+  p04ShardA: [
+    { d: P04_SHARD_A, fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: P04_SHARD_A, fill: 'fxBrown', opacity: 0.3 },
+    { d: 'M2 -9L11 -2L8 8L1 3Z', fill: 'fxBlack', opacity: 0.3 },
+    { d: 'M-9 -4L-2 -10L2 -9', stroke: 'fxWhite', width: 1.4, opacity: 0.5 },
+    { d: 'M-4 6L0 0L1 3M-6 -1L-1 -2', stroke: 'outline', width: 1, opacity: 0.55 },
+    { d: 'M-10 3L-11 -3', stroke: 'fxOrange', width: 1.4, opacity: 0.8 },
+  ],
+  /** A second, longer shard of the crag. */
+  p04ShardB: [
+    { d: P04_SHARD_B, fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: P04_SHARD_B, fill: 'fxBrown', opacity: 0.3 },
+    { d: 'M4 -5L14 -1L10 5L2 4Z', fill: 'fxBlack', opacity: 0.3 },
+    { d: 'M-13 -1L-4 -6L4 -5', stroke: 'fxWhite', width: 1.4, opacity: 0.5 },
+    { d: 'M-5 4L-2 -1L3 0', stroke: 'outline', width: 1, opacity: 0.55 },
+    { d: 'M14 -1L10 5', stroke: 'fxGold', width: 1.4, opacity: 0.85 },
   ],
   /** The trail of the great overhead swing, from behind its head round to the ground in front. */
   p04Smear: [
@@ -788,17 +810,18 @@ const sprites = {
     { d: beadShine, fill: 'fxWhite', opacity: 0.75 },
     { d: fangs, fill: 'fxWhite', stroke: 'outline', width: 0.9 },
   ],
-  /** A dent the shape of a round body pressed flat into the ground, its centre on the ground line: a lip of earth, a shadowed hollow, cracks. */
+  /** Where a round body was slammed into the ground, its centre on the ground line: jagged cracks running out along the line, chips of earth lying on it, a faint soft shadow. */
   p04BodyDent: [
-    { d: ellipse(0, 1, 40, 7), fill: 'fxBlack', opacity: 0.4 },
-    { d: ellipse(0, 2, 30, 4.4), fill: 'fxBlack', opacity: 0.3 },
-    { d: 'M-44 0Q-40 -5 -32 -4.4Q-18 -7 0 -7Q18 -7 32 -4.4Q40 -5 44 0Q40 -2 32 -1.4Q16 -3.4 0 -3.4Q-16 -3.4 -32 -1.4Q-40 -2 -44 0Z', fill: 'fxBrown', stroke: 'outline', width: 1.2 },
-    { d: 'M-40 -3Q-20 -6.4 0 -6.4Q20 -6.4 40 -3', stroke: 'fxWhite', width: 1, opacity: 0.35 },
-    { d: 'M-42 1L-52 -2L-58 1M-38 4L-46 8L-50 7M42 1L52 -3L59 -1M38 4L47 8.4M-14 7L-18 11M14 7L19 11M0 8V12', stroke: 'outline', width: 1.3, opacity: 0.6 },
+    { d: ellipse(0, 0, 46, 4), fill: 'softBlack', opacity: 0.45 },
+    { d: P04_DENT_CRACKS, stroke: 'fxWhite', width: 2.6, opacity: 0.18 },
+    { d: P04_DENT_CRACKS, stroke: 'outline', width: 1.4, opacity: 0.75 },
+    { d: P04_DENT_BRANCHES, stroke: 'outline', width: 1, opacity: 0.55 },
+    { d: P04_DENT_CHIPS, fill: 'fxBrown', stroke: 'outline', width: 0.9 },
+    { d: P04_DENT_CHIPS, fill: 'fxWhite', opacity: 0.15 },
   ],
   /** The glow of the beads when the word is said, laid over them. */
   beadGlow: [
-    { d: ellipse(0, 26, 36, 20), fill: 'softPurple', opacity: 0.8 },
+    { d: ellipse(0, 20, 32, 13), fill: 'softPurple', opacity: 0.65 },
     { d: NECKLACE_ARC, stroke: 'fxPurple', width: 11, opacity: 0.4 },
     { d: NECKLACE_ARC, stroke: 'fxPink', width: 6, opacity: 0.45 },
     { d: NECKLACE_ARC, stroke: 'fxWhite', width: 1.6, opacity: 0.7 },

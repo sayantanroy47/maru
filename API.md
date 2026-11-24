@@ -1836,7 +1836,8 @@ What a superpower's `stage` receives: everything in [`StageKit`](#stagekit), plu
 | `grow(factor)` | Grows or shrinks the whole body from where it stands. 1 is its own size. Frame-scoped. |
 | `fade(opacity)` | Fades the body itself: 0 is gone, 1 is there. What it holds, and what is drawn round it, stay. Frame-scoped. |
 | `eyes(paint)` | Colours the eyes for this frame, such as silver, red or pink. They keep their shape and follow every squash and blink. Only applies while the move is mostly in. Frame-scoped. |
-| `camera(zoom, x?, y?, tilt?)` | Directs the camera for this frame. A `zoom` below 1 pulls back for a wide shot; above 1 pushes in. `x` and `y` is the point the camera centres on, measured from where the avatar stands at rest. `tilt` leans the picture, in degrees. It eases in and out with the move. Frame-scoped. |
+| `camera(zoom, x?, y?, tilt?)` | Directs the camera for this frame. A `zoom` below 1 pulls back for a wide shot; above 1 pushes in. The ground never moves: the line the avatar stands on stays on the host's ledge, and the picture grows or shrinks upward from it. `x` is the point along the ground the camera centres on, measured from where the avatar stands at rest. `y` is ignored (older moves pass it). `tilt` leans the picture about the ground under the centre, in degrees. The camera glides to each new framing (critically damped, about a third of a second) rather than cutting, and glides home after the move. Frame-scoped. |
+| `cut()` | A hard cut: this frame the camera jumps straight to the framing `camera` asked for instead of gliding there. Only for a change of scene hidden by a white-out, a flash or an impact frame. Call it once, from `once(...)`. Frame-scoped. |
 | `shake(amount)` | Shakes the whole picture this frame by about `amount` units: a rumble while power builds. Frame-scoped. |
 | `jolt(amount)` | A blow that shakes the whole picture and dies away by itself. Call it once, from `once(...)`. 3 is a hit and 8 is an explosion. |
 | `shout(text, x, y, rot, tone?, scale?, life?)` | Big lettering in a colour of your choice. Does nothing when lettering is off. |
@@ -2270,7 +2271,7 @@ interface Frame {
   tint: { paint: Paint; amount: number } | null;
   eyePaint: Paint | null;
   bodyOpacity: number;
-  camera: { x: number; y: number; zoom: number; rot: number } | null;
+  camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   superpower: string | null;
   backdrop: SpriteFrame[];
   eyeShine: { x: number; y: number; r: number }[];
@@ -2314,7 +2315,7 @@ One frame of drawing, as [`Animator.step`](#animator) returns it. Each field is 
 | `tint` | A colour to wash over the body, under the eyes, or `null`. |
 | `eyePaint` | A colour to draw the eyes in instead of their own, or `null`. |
 | `bodyOpacity` | 0 to 1: how much of the body is there. Below 1 only while a superpower fades it. |
-| `camera` | Where the picture looks from while a superpower directs it: the point `(x, y)` sits at the centre, everything is `zoom` times its size and turned `rot` degrees. `null` for the plain view. |
+| `camera` | Where the picture looks from while a superpower directs it, pinned at the ground: the line the avatar stands on (`BODY_RADIUS` below its centre) stays where it is, the point `x` along it is centred, everything is `zoom` times its size about that point and turned `rot` degrees. `y` is a vertical shake only. `cut` is true on the one frame a move cuts hard instead of gliding. Draw it as `translate(0 R) scale(zoom) rotate(rot) translate(-x, -R - y)` with R = `BODY_RADIUS`. `null` for the plain view. |
 | `superpower` | The superpower playing now, or `null`. |
 | `backdrop` | Focus lines and sunbursts, drawn behind the body. Capped at `MAX_BACKDROP`. |
 | `eyeShine` | Glints in the eyes, two per eye. A radius of 0 means hidden. |
@@ -2497,7 +2498,7 @@ interface FlairFrame {
   eyePaint: Paint | null;
   bodyScale: number;
   bodyOpacity: number;
-  camera: { x: number; y: number; zoom: number; rot: number } | null;
+  camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   powered: boolean;
   stroll: number | null;
   goHome: boolean;

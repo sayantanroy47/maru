@@ -51,6 +51,7 @@ const gq = (ms: number): number => ms / GOLD_MS;
 /** Where the shadow stands, in the world, how big it is drawn, and where its cupped hands come to. */
 const GUEST_X = -86;
 const GUEST_SIZE = 1.32;
+const GUEST_STEP = 12;
 const HANDS_OUT = { x: -37, y: 2 };
 const HANDS_REST = { x: -64, y: -4 };
 /** Scratch for where its hands are this frame. */
@@ -104,13 +105,14 @@ const FLIGHT: Flight = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
 
 /** The camera through the offer: a two-shot, in close on the gold, a medium on the refusal, wide as it falls. */
 function goldCamera(kit: SuperKit, e: number): void {
-  const inClose = smoothstep(1_700, 2_400, e);
-  const refuse = smoothstep(3_450, 3_560, e);
-  const fall = smoothstep(4_500, 5_000, e);
-  const zoom = lerp(lerp(lerp(0.74, 1.34, inClose), 1, refuse), 0.78, fall);
-  const x = lerp(lerp(lerp(-38, -22, inClose), -16, refuse), -34, fall);
-  const y = lerp(lerp(lerp(-24, -6, inClose), -10, refuse), -20, fall);
-  kit.camera(zoom, x, y);
+  // Every set-up keeps the whole shadow, its hands and the mascot in frame: the shadow steps in
+  // as it offers, so the two-shot can tighten a little round the gold without losing either.
+  const inClose = smoothstep(1_500, 2_500, e);
+  const refuse = smoothstep(3_300, 3_800, e);
+  const fall = smoothstep(4_500, 5_100, e);
+  const zoom = lerp(lerp(lerp(0.72, 0.84, inClose), 0.8, refuse), 0.72, fall);
+  const x = lerp(lerp(lerp(-40, -38, inClose), -34, refuse), -40, fall);
+  kit.camera(zoom, x);
 }
 
 /**
@@ -160,7 +162,8 @@ const goldOfferingRefusal: SuperpowerDef = {
     const on = guestOn(e);
     const droop = guestDroop(e);
     const lean = guestLean(e);
-    const fx = GUEST_X - body.x;
+    // It glides a step closer as it offers, and drifts back as it gives up.
+    const fx = GUEST_X + GUEST_STEP * guestReach(e) * (1 - 0.6 * droop) - body.x;
     const fy = GROUND - body.y;
     handsAt(e);
     goldCamera(kit, e);
@@ -529,7 +532,7 @@ const TREE_BUMPS: readonly (readonly [string, number, number])[] = [
 const WALK_MS = 8_000;
 const wq = (ms: number): number => ms / WALK_MS;
 /** How high the legs hold it, how far one stepping cycle carries it, and how much of it a foot is down. */
-const LIFT = 56;
+const LIFT = 64;
 const CYCLE = 36;
 const STANCE = 0.68;
 const STEP_UP = 14;
@@ -539,10 +542,10 @@ const WALK_TO = 6_200;
 const WALK_LEN = 180;
 /** The four legs: where each hip is on the body, its step phase, and whether it is a far one (drawn behind). */
 const LEGS: readonly { x: number; y: number; phase: number; far: boolean }[] = [
-  { x: -24, y: 18, phase: 0.75, far: true },
-  { x: 14, y: 18, phase: 0.25, far: true },
-  { x: -14, y: 22, phase: 0, far: false },
-  { x: 24, y: 22, phase: 0.5, far: false },
+  { x: -22, y: 22, phase: 0.75, far: true },
+  { x: 14, y: 22, phase: 0.25, far: true },
+  { x: -14, y: 27, phase: 0, far: false },
+  { x: 22, y: 27, phase: 0.5, far: false },
 ];
 
 const massUp = (e: number): number => smoothstep(100, 900, e) * (1 - smoothstep(7_000, 7_500, e));
@@ -600,12 +603,13 @@ function solveLeg(hx: number, hy: number, fx: number, fy: number, l1: number, l2
 
 /** The camera: medium while the house grows on it, pulled well back for the walk across the hills, in again as it sits. */
 function walkCamera(kit: SuperKit, e: number): void {
-  const back = smoothstep(1_500, 2_500, e);
-  const sit = smoothstep(6_300, 7_000, e);
-  const zoom = lerp(lerp(0.9, 0.5, back), 0.86, sit);
-  const y = lerp(lerp(-16, -62, back), -14, sit);
+  // A slow, even pull-back over the whole of the stand-up (about 1.4 s), driven in log space so the
+  // picture shrinks at a steady rate rather than lurching in the middle.
+  const back = smoothstep(1_200, 2_600, e);
+  const sit = smoothstep(6_200, 7_100, e);
+  const zoom = Math.exp(lerp(lerp(Math.log(0.9), Math.log(0.52), back), Math.log(0.86), sit));
   const sway = 1.5 * Math.sin((2 * Math.PI * walked(e)) / CYCLE) * bell(e, WALK_FROM, WALK_FROM + 400, WALK_TO - 400, WALK_TO);
-  kit.camera(zoom, 4 * back * (1 - sit), y, sway);
+  kit.camera(zoom, 4 * back * (1 - sit), 0, sway);
 }
 
 /**
@@ -693,7 +697,7 @@ const walkingIronFortress: SuperpowerDef = {
         }
         fx += 8;
         // Folded up under it before and after: the feet tuck in toward the hips.
-        const footY = lerp(leg.y + 6, GROUND - body.y - 3 - lift, legs);
+        const footY = lerp(leg.y + 6, GROUND - body.y - 4.8 - lift, legs);
         const footX = lerp(leg.x + 4, fx, legs);
         solveLeg(leg.x, leg.y, footX, footY, 16 * s, 19 * s);
         const thighRot = Math.atan2(KNEE.y - leg.y, KNEE.x - leg.x) * DEG;
@@ -754,8 +758,8 @@ const walkingIronFortress: SuperpowerDef = {
     }
     // The last puff of soot, right in its face.
     if (kit.once('soot', wq(7_270))) {
-      kit.spawn({ kind: 'smokePuff', life: 800, x: 0, y: -6, vx: 0, vy: -10, scale0: 1.2, scale1: 2.2 });
-      kit.letter('けほっ', 24, -30, 10);
+      kit.spawn({ kind: 'smokePuff', life: 560, x: 0, y: -6, vx: 0, vy: -10, scale0: 1.2, scale1: 2.2 });
+      kit.shout('けほっ', 24, -30, 10, 'fxWhite', 1, 600);
     }
     if (kit.once('sootSweat', wq(7_450))) kit.sweat();
 
@@ -768,7 +772,7 @@ const walkingIronFortress: SuperpowerDef = {
 const WAVE_MS = 8_000;
 const vq = (ms: number): number => ms / WAVE_MS;
 /** The sea's surface, in the world, and the far cliff road with the little car on it. */
-const SEA = 20;
+const SEA = 14;
 const CLIFF_AT = { x: 104, y: -76 };
 const FISH_GAP = 250;
 /** The stretch of each fish's back it runs along, in the fish's own x: from above the tail to behind the eye. */
@@ -778,7 +782,9 @@ const BACK_TO = 60;
 const RUN_SPEED = 750 / 4.4;
 const RUN_FROM = 1_300;
 const RUN_TO = 6_250;
-const DIVE = 6_850;
+const DIVE = 6_650;
+/** The fall into the sea when the fish dives from under it: how hard it falls. */
+const FALL_G = 900;
 /** How far the sea has carried it along the fish, worked out once in 10 ms steps. */
 const RUN_STEP = 10;
 const RUN_TABLE: number[] = [];
@@ -806,30 +812,52 @@ const FISH_X0 = 0;
 const backAt = (u: number): number => (u < 14 ? -61 + 51 * ((u - 14) / 106) ** 2 : -61 + 43 * ((u - 14) / 80) ** 2);
 /** How far the fish have risen out of the sea (1) or sunk (0). */
 const fishUp = (e: number): number => smoothstep(300, 1_200, e) * (1 - smoothstep(DIVE, DIVE + 400, e));
+/**
+ * How big a fish is drawn: it swells up out of the water from its belly on the waterline and
+ * shrinks back into it, so nothing of it ever goes below the ground line.
+ */
+const fishScale = (up: number): number => lerp(0.12, 1, up);
 const fishBob = (e: number, i: number): number => 5 * Math.sin(e / 300 + i * 1.9);
 
 /** Scratch: where its feet are this frame, and how far through a leap it is. */
 const RUN = { y: 0, air: 0, fish: 0 };
 function runAt(e: number): void {
+  if (e > DIVE) {
+    // The fish has gone from under it: it drops, and stops at the water.
+    const t = (e - DIVE) / 1000;
+    RUN.y = Math.min(GROUND, FALL_Y0 + 0.5 * FALL_G * t * t);
+    RUN.air = 0;
+    return;
+  }
+  riding(e);
+}
+function riding(e: number): void {
   const d = ran(e);
-  const sink = (1 - fishUp(e)) * 90;
+  const up = fishUp(e);
+  const s = fishScale(up);
   // Which fish it is over, and how far along its back.
   const along = d - FISH_X0;
   const i = Math.floor((along - BACK_FROM) / FISH_GAP);
   const u = along - i * FISH_GAP;
   RUN.fish = i;
   if (u <= BACK_TO) {
-    RUN.y = SEA + backAt(u) + fishBob(e, i) + sink;
+    RUN.y = SEA + s * backAt(u) + up * fishBob(e, i);
     RUN.air = 0;
   } else {
     // In the air, from behind one head to above the next tail.
     const t = (u - BACK_TO) / (FISH_GAP - (BACK_TO - BACK_FROM));
-    const from = SEA + backAt(BACK_TO) + fishBob(e, i);
-    const to = SEA + backAt(BACK_FROM) + fishBob(e, i + 1);
-    RUN.y = lerp(from, to, t) - 46 * Math.sin(Math.PI * t) + sink;
+    const from = SEA + s * backAt(BACK_TO) + up * fishBob(e, i);
+    const to = SEA + s * backAt(BACK_FROM) + up * fishBob(e, i + 1);
+    RUN.y = lerp(from, to, t) - 46 * Math.sin(Math.PI * t);
     RUN.air = Math.sin(Math.PI * t);
   }
 }
+/** Where its feet are when the fish dives, and the moment it hits the water. */
+const FALL_Y0 = (() => {
+  riding(DIVE);
+  return RUN.y;
+})();
+const SPLASH = DIVE + 1000 * Math.sqrt((2 * Math.max(1, GROUND - FALL_Y0)) / FALL_G);
 /** Each leap, as a moment of the move: worked out once. */
 const LEAPS: { q: number; land: number; name: string; landName: string }[] = [];
 (function findLeaps() {
@@ -847,14 +875,14 @@ const LEAP_WORDS = ['ぴょーん', 'ぴょん!', 'ひょいっ', 'ぴょーん'
 
 /** The camera: medium as the storm comes up, wide for the run with the road in view, a quick close-up of its joy, medium for the dunk. */
 function waveCamera(kit: SuperKit, e: number): void {
-  const wideShot = smoothstep(1_100, 1_700, e);
-  const close = bell(e, 3_550, 3_620, 4_250, 4_320);
-  const after = smoothstep(6_100, 6_600, e);
-  const home = smoothstep(7_000, 7_400, e);
-  const zoom = lerp(lerp(lerp(lerp(0.85, 0.5, wideShot), 1.3, close), 0.72, after), 0.9, home);
-  const x = lerp(lerp(lerp(lerp(0, 46, wideShot), kit.body.x, close), 24, after), 0, home);
-  const y = lerp(lerp(lerp(lerp(-14, -58, wideShot), kit.body.y - 6, close), -40, after), -10, home);
-  kit.camera(zoom, x, y, 4 * wideShot * (1 - after) * (1 - close));
+  const wideShot = smoothstep(1_000, 1_900, e);
+  // A slow push in on its joy mid-run, and out again: never so close that a leap leaves the frame.
+  const push = smoothstep(3_300, 3_950, e) * (1 - smoothstep(4_450, 5_100, e));
+  const after = smoothstep(5_900, 6_500, e);
+  const home = smoothstep(SPLASH + 150, SPLASH + 650, e);
+  const zoom = lerp(lerp(lerp(lerp(0.85, 0.5, wideShot), 0.72, push), 0.72, after), 0.9, home);
+  const x = lerp(lerp(lerp(lerp(0, 46, wideShot), 12, push), 20, after), 0, home);
+  kit.camera(zoom, x, 0, 4 * wideShot * (1 - after) * (1 - push));
 }
 
 /**
@@ -874,9 +902,10 @@ const waveRidingRun: SuperpowerDef = {
   pose(p, { e, k }) {
     runAt(e);
     const running = bell(e, RUN_FROM, RUN_FROM + 300, RUN_TO - 300, RUN_TO);
-    const wave = bell(e, 6_250, 6_400, 6_750, 6_900);
-    const dunk = bell(e, 7_050, 7_120, 7_250, 7_400);
-    const shake = bell(e, 7_350, 7_400, 7_650, 7_800);
+    const wave = bell(e, 6_150, 6_280, DIVE - 80, DIVE + 40);
+    const falling = bell(e, DIVE, DIVE + 80, SPLASH - 30, SPLASH);
+    const dunk = bell(e, SPLASH, SPLASH + 60, SPLASH + 200, SPLASH + 360);
+    const shake = bell(e, SPLASH + 260, SPLASH + 320, SPLASH + 580, SPLASH + 720);
     // Carried up on the fish's back (never below its own ledge).
     p.y += Math.min(0, RUN.y - GROUND) * k;
     // Startled by the storm, then delighted.
@@ -889,6 +918,10 @@ const waveRidingRun: SuperpowerDef = {
     p.y -= 3 * Math.abs(Math.sin(e / 70)) * running * (1 - RUN.air) * k;
     p.stretch += 0.1 * RUN.air * running * k;
     p.rot += 4 * Math.sin(e / 120) * wave * k;
+    // The fish goes from under it: eyes wide, stretched tall, dropping.
+    blend(p, wide, falling * k);
+    p.stretch += 0.1 * falling * k;
+    p.gazeY = lerp(p.gazeY, 0.7, falling * k);
     // The dunk, and shaking itself dry.
     blend(p, squeeze, Math.max(dunk, shake) * k);
     p.stretch -= 0.16 * dunk * k;
@@ -898,9 +931,10 @@ const waveRidingRun: SuperpowerDef = {
     const { e, body } = kit;
     runAt(e);
     waveCamera(kit, e);
-    const storm = smoothstep(0, 900, e) * (1 - smoothstep(7_100, 7_800, e));
+    const storm = smoothstep(0, 900, e) * (1 - smoothstep(SPLASH + 100, 7_600, e));
     const running = bell(e, RUN_FROM, RUN_FROM + 300, RUN_TO - 300, RUN_TO);
     const up = fishUp(e);
+    const fs = fishScale(up);
     const d = ran(e);
 
     // The storm: the sky darkens, cloud masses, the far cliff road with the little car on it.
@@ -918,20 +952,22 @@ const waveRidingRun: SuperpowerDef = {
         const x = FISH_X0 + i * FISH_GAP - d;
         if (x < -360 || x > 360) continue;
         drawn++;
-        kit.back('p21FishWave', x - body.x, SEA + fishBob(e, i) + 90 * (1 - up) - body.y, 0, 1, storm);
+        kit.back('p21FishWave', x * fs - body.x, SEA + up * fishBob(e, i) - body.y, 0, fs, storm * smoothstep(0, 0.3, up));
         // Spray torn off its crest.
-        if (up > 0.8 && kit.every(150, `spray${i}`)) {
+        if (up > 0.8 && e < DIVE && kit.every(150, `spray${i}`)) {
           kit.spawn({ kind: 'foamFleck', life: 700, x: x - body.x - 40 + 100 * kit.random(), y: SEA - 50 - body.y, vx: -140 - 60 * kit.random(), vy: -40, gravity: 160, scale0: 1, scale1: 0.5 });
         }
       }
     }
     // The sea over them, heaving.
     if (storm > 0.01) {
-      kit.back('p21StormSea', -((d * 1.4) % 20) - body.x + 40, SEA + 2 + 70 * (1 - storm) + 3 * Math.sin(e / 230) - body.y, 0, 1, storm);
+      kit.back('p21StormSea', -((d * 1.4) % 20) - body.x + 40, SEA + 2 * Math.sin(e / 230) * storm - body.y, 0, 1, storm);
     }
     // Rain, slanting hard.
-    if (storm > 0.4 && kit.every(40)) {
-      kit.spawn({ kind: 'p21Rain', life: 650, x: -160 + 380 * kit.random() - body.x, y: -190 - body.y + 60 * kit.random(), vx: -90, vy: 420, scale0: 1.6, scale1: 1.6 });
+    // Each drop lives just long enough to reach the sea, never below it.
+    if (storm > 0.4 && e < 7_250 && kit.every(40)) {
+      const y0 = -200 + 80 * kit.random();
+      kit.spawn({ kind: 'p21Rain', life: (1000 * (SEA + 4 - y0)) / 420, x: -160 + 380 * kit.random() - body.x, y: y0 - body.y, vx: -90, vy: 420, scale0: 1.6, scale1: 1.6 });
     }
 
     // Arms flung out wide, and feet pounding the fish's back.
@@ -944,10 +980,16 @@ const waveRidingRun: SuperpowerDef = {
       kit.put('foot', 6 - 10 * a * (1 - tuck), 25 - 4 * Math.max(0, a) * (1 - tuck) - 3 * tuck, 10 * a, 1, running);
     }
     // Waving to the car up ahead.
-    const wave = bell(e, 6_250, 6_400, 6_750, 6_900);
+    const wave = bell(e, 6_150, 6_280, DIVE - 80, DIVE + 40);
     if (wave > 0.05) {
       kit.hand(25 + 4 * Math.sin(e / 65), -26 * wave + 8, 0, 0);
       kit.hand(-24, 6);
+    }
+    // Arms thrown up as it drops.
+    const falling = bell(e, DIVE + 40, DIVE + 120, SPLASH - 20, SPLASH + 60);
+    if (falling > 0.05 && wave < 0.05) {
+      kit.hand(-24 - 4 * falling, lerp(4, -24, falling), 0, 0);
+      kit.hand(24 + 4 * falling, lerp(4, -26, falling), 0, 0);
     }
 
     for (let i = 0; i < LEAPS.length; i++) {
@@ -957,7 +999,7 @@ const waveRidingRun: SuperpowerDef = {
       if (kit.once(leap.landName, leap.land)) {
         kit.jolt(1.5);
         for (let j = 0; j < 7; j++) {
-          kit.spawn({ kind: 'waterDrop', life: 700, x: -16 + 32 * kit.random(), y: 24, vx: -90 + 140 * kit.random(), vy: -80 - 50 * kit.random(), gravity: 420, scale0: 1.1, scale1: 0.7 });
+          kit.spawn({ kind: 'waterDrop', life: 700, x: -16 + 32 * kit.random(), y: 24, vx: -90 + 140 * kit.random(), vy: -80 - 50 * kit.random(), gravity: 420, floor: SEA + 4 - body.y, bounce: 0.1, scale0: 1.1, scale1: 0.7 });
         }
       }
     }
@@ -967,16 +1009,23 @@ const waveRidingRun: SuperpowerDef = {
     }
     if (kit.once('laugh', vq(1_800))) kit.shout('きゃははっ', -40, -50, -10, 'fxCyan', 1.4, 1_300);
     if (kit.once('joy', vq(3_650))) kit.letter('わははっ', 26, -42, 8);
-    if (kit.once('yay', vq(6_400))) kit.shout('おーい!', 30, -54, 10, 'fxCyan', 1.2, 1_000);
-    if (kit.once('dunk', vq(7_080))) {
-      kit.letter('ばしゃっ', -40, -20, -8);
-      kit.jolt(2);
-      for (let j = 0; j < 10; j++) {
-        kit.spawn({ kind: 'waterDrop', life: 800, x: -20 + 40 * kit.random(), y: 18, vx: -90 + 180 * kit.random(), vy: -110 - 60 * kit.random(), gravity: 420, scale0: 1.2, scale1: 0.7 });
+    if (kit.once('yay', vq(6_300))) kit.shout('おーい!', 30, -54, 10, 'fxCyan', 1.2, 1_000);
+    if (kit.once('drop', vq(DIVE + 60))) kit.letter('あっ', 34, -16, 10);
+    // The splash: a crown of water thrown up round it, drops flying and falling back into the sea.
+    const crown = span(e, SPLASH, SPLASH + 520);
+    if (crown > 0 && crown < 1) {
+      const gy = GROUND - body.y + 1;
+      kit.front('p21SplashCrown', 0, gy, 0, lerp(0.8, 1.9, 1 - (1 - crown) * (1 - crown)), 1 - smoothstep(0.45, 1, crown));
+    }
+    if (kit.once('dunk', vq(SPLASH))) {
+      kit.shout('ばっしゃーん', -6, -66, -8, 'fxCyan', 1.3, 700);
+      kit.jolt(3);
+      for (let j = 0; j < 12; j++) {
+        kit.spawn({ kind: 'waterDrop', life: 620, x: -24 + 48 * kit.random(), y: GROUND - body.y - 4, vx: -130 + 260 * kit.random(), vy: -150 - 90 * kit.random(), gravity: 520, floor: GROUND - body.y, bounce: 0.1, scale0: 1.4, scale1: 0.8 });
       }
     }
-    if (kit.once('drip', vq(7_250))) kit.sweat();
-    if (kit.once('shakeDry', vq(7_380))) kit.letter('ぶるぶる', 22, -34, 8);
+    if (kit.once('drip', vq(SPLASH + 200))) kit.sweat();
+    if (kit.once('shakeDry', vq(SPLASH + 260))) kit.shout('ぶるぶる', 22, -34, 8, 'fxCyan', 1, 520);
 
     return { mouth: running > 0.3 ? [0.6, 0.85] : wave > 0.3 ? [0.55, 0.7] : null, head: null };
   },
@@ -1290,13 +1339,13 @@ function sloshAt(e: number): number {
 /** The cut-in to the cup at the apex. */
 const cutIn = (e: number): number => bell(e, 3_150, 3_190, 3_700, 3_740);
 function driftCamera(kit: SuperKit, e: number): void {
-  const wideShot = smoothstep(1_350, 1_800, e);
+  const wideShot = smoothstep(1_250, 1_950, e);
   const cut = cutIn(e);
-  const after = smoothstep(4_650, 5_150, e);
-  const zoom = lerp(lerp(lerp(1.05, 0.56, wideShot), 0.6, cut), 0.95, after);
-  const x = lerp(lerp(lerp(-40, -16, wideShot), -24, cut), -28, after);
-  const y = lerp(lerp(lerp(-26, -50, wideShot), -50, cut), -28, after);
-  kit.camera(zoom, x, y);
+  // The parking two-shot keeps both the car and the cup's panel to its left in frame.
+  const after = smoothstep(4_550, 5_250, e);
+  const zoom = lerp(lerp(lerp(1.05, 0.52, wideShot), 0.5, cut), 0.76, after);
+  const x = lerp(lerp(lerp(-40, -12, wideShot), -12, cut), -44, after);
+  kit.camera(zoom, x);
 }
 
 /**
@@ -1344,9 +1393,9 @@ const fullCupMountainDrift: SuperpowerDef = {
       kit.back('veilDark', -20 - body.x, -48 - body.y, 0, 1.15, 0.85 * night);
       kit.back('p21Pines', -64 - body.x, -150 - body.y, 0, 0.75, scene, -1);
       kit.back('p21Pines', 146 - body.x, -40 - body.y, 0, 0.75, scene);
-      kit.back('p21Pines', -70 - body.x, 58 - body.y, 0, 0.7, scene);
+      kit.back('p21Pines', -150 - body.x, -6 - body.y, 0, 0.55, scene);
       kit.back('p21Road', -body.x, -body.y, 0, 1, scene);
-      kit.back('p21RoadFade', HAIRPIN.from - 36 - body.x, HAIRPIN.cy - body.y, 0, 1, night);
+      kit.back('p21RoadFade', HAIRPIN.from - 36 - body.x, HAIRPIN.cy - body.y, 0, 1, 0.5 * night);
       kit.back('p21Rail', -body.x, -body.y, 0, 1, scene);
     }
 
@@ -1364,7 +1413,7 @@ const fullCupMountainDrift: SuperpowerDef = {
       // Tyre smoke and black marks from the rear wheels while it slides.
       if (CAR.slide > 0.3 && e > ENTER && kit.every(40)) {
         turn(-14 * CAR_SIZE, kit.flip() * 9 * CAR_SIZE, CAR.rot);
-        kit.spawn({ kind: 'steamPuff', life: 1_100, x: cx + PT.x, y: cy + PT.y, vx: -20 + 40 * kit.random(), vy: -10 - 16 * kit.random(), drag: 1.5, scale0: 0.8, scale1: 2.6 });
+        kit.spawn({ kind: 'p21TyreSmoke', life: 900, x: cx + PT.x, y: cy + PT.y, vx: -20 + 40 * kit.random(), vy: -10 - 16 * kit.random(), drag: 1.5, scale0: 0.8, scale1: 2.2 });
         kit.spawn({ kind: 'p21Skid', life: 2_200, x: cx + PT.x, y: cy + PT.y, rot0: CAR.rot - 44 * CAR.slide, scale0: 1.4, scale1: 1.4 });
       }
       // The reflectors on the rail, caught in the lights, streaking by.
@@ -1389,7 +1438,7 @@ const fullCupMountainDrift: SuperpowerDef = {
     const inset = popOut(span(e, 500, 800)) * (1 - smoothstep(6_500, 6_900, e));
     if (inset > 0.01) {
       // At the apex it swells into a big cut-in panel over the bend, the car still drifting beside it.
-      const s = inset * lerp(INSET_SIZE, 3.1, popOut(cutIn(e)));
+      const s = inset * lerp(INSET_SIZE, 2.5, popOut(cutIn(e)));
       const ix = INSET.x - body.x;
       const iy = INSET.y - body.y;
       const spilt = e >= JOLT + 40;

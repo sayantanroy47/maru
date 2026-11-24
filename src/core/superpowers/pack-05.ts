@@ -23,6 +23,17 @@ const DEG = 180 / Math.PI;
 const GROUND = 26;
 /** Alternate between two drawings every `ms`, like a held cel redrawn. */
 const flick = (e: number, ms: number): boolean => Math.floor(e / ms) % 2 === 0;
+/** Half the width of the picture at zoom 1, in body units. */
+const HALF_W = 61;
+/**
+ * One framing gliding into the next on a single curve: zoom in log space,
+ * the centre and tilt alongside. `keep` is a point on the ground (world x)
+ * held inside the left edge all the way, so the mascot never slides out.
+ */
+function glide(kit: SuperKit, t: number, z0: number, x0: number, z1: number, x1: number, keep = Infinity, tilt0 = 0, tilt1 = 0): void {
+  const z = Math.exp(lerp(Math.log(z0), Math.log(z1), t));
+  kit.camera(z, Math.min(lerp(x0, x1, t), keep + HALF_W / z), 0, lerp(tilt0, tilt1, t));
+}
 
 // ═════════════════════════════════════════════════════════════════════════
 // The corkscrew beam.
@@ -31,10 +42,11 @@ const flick = (e: number, ms: number): boolean => Math.floor(e / ms) % 2 === 0;
 const DB_MS = 7_800;
 const db = (ms: number): number => ms / DB_MS;
 /** The boulder it drills, and the far hill behind it, in the world. */
-const ROCK_X = 190;
+const ROCK_X = 150;
 const ROCK_FACE = ROCK_X - 31;
-const MESA_X = 268;
-const MESA_FACE = 214;
+const MESA_X = 222;
+const MESA_SIZE = 0.9;
+const MESA_FACE = 200;
 /** The beam's height in the world: level with the boulder's middle, and with its fingertips. */
 const BEAM_Y = -8;
 /** Where the fingertips are once thrust out, from the body's centre. */
@@ -47,8 +59,10 @@ const PIERCE_MS = HIT_MS + 170;
 const BOOM_MS = PIERCE_MS + (MESA_FACE - ROCK_FACE) / 1.1;
 const SPIRAL_TURN = 18;
 /** The hand at the brow: the fist between the eyes, the two fingers up against the forehead. */
-const HAND_X = 1.5;
-const HAND_Y = -3;
+const HAND_X = 3;
+const HAND_Y = -19;
+/** The far hill blows apart while the beam is still in it. */
+const HILL_MS = 5_300;
 
 const dbPlant = (q: number): number => smoothstep(db(80), db(450), q) * (1 - smoothstep(db(7_350), db(7_700), q));
 const dbRaise = (q: number): number => smoothstep(db(450), db(900), q) * (1 - smoothstep(db(FIRE_MS - 20), db(FIRE_MS + 30), q));
@@ -56,17 +70,26 @@ const dbCharge = (q: number): number => bell(q, db(900), db(1_300), db(3_800), d
 const dbGrow = (q: number): number => smoothstep(db(900), db(3_800), q);
 const dbHold = (q: number): number => bell(q, db(3_850), db(3_950), db(4_250), db(FIRE_MS));
 const dbFire = (q: number): number => bell(q, db(FIRE_MS - 10), db(FIRE_MS + 30), db(5_500), db(5_760));
-const dbBlow = (q: number): number => bell(q, db(6_600), db(6_820), db(7_350), db(7_600));
+const dbBlow = (q: number): number => bell(q, db(6_600), db(6_820), db(7_150), db(7_450));
 
-/** The shots: wide to show what it aims at, close on the brow for the long charge, closer on the eyes, wide for the beam, the hole, then it. */
+/**
+ * The shots: wide to show what it aims at, a slow push in to the brow for the
+ * long charge, a cut behind the white frame to the whole field for the beam
+ * and the hill, then a slow push to the smoking hole and back home to it.
+ */
 function dbCamera(kit: SuperKit): void {
   const { q } = kit;
-  if (q < db(650)) kit.camera(0.5, 104, -14);
-  else if (q < db(3_900)) kit.camera(lerp(1.45, 1.8, smoothstep(db(650), db(3_900), q)), 4, -15);
-  else if (q < db(FIRE_MS - 10)) kit.camera(2.1, 2, -8);
-  else if (q < db(5_800)) kit.camera(lerp(0.45, 0.48, smoothstep(db(FIRE_MS), db(5_800), q)), 122, -14);
-  else if (q < db(6_550)) kit.camera(1.15, ROCK_X - 4, -16);
-  else kit.camera(1.25, 6, -8);
+  if (q < db(FIRE_MS)) {
+    glide(kit, smoothstep(db(500), db(1_700), q), 0.55, 70, 1.3, 2, -44);
+    if (q > db(1_700)) kit.camera(lerp(1.3, 1.5, smoothstep(db(1_700), db(4_100), q)), 2);
+  } else if (q < db(5_900)) {
+    kit.camera(0.4, 110);
+  } else if (q < db(6_500)) {
+    glide(kit, smoothstep(db(5_900), db(6_500), q), 0.4, 110, 0.55, 72, -44);
+  } else {
+    glide(kit, smoothstep(db(6_500), db(7_150), q), 0.55, 72, 1.1, 6, -44);
+  }
+  if (kit.once('fireCut', db(FIRE_MS))) kit.cut();
 }
 
 /**
@@ -133,8 +156,11 @@ const spiralDrillBeam: SuperpowerDef = {
     kit.shake(1.2 * grow * charge + 2.4 * fire);
 
     // The far hill and the boulder, standing still in the world.
-    const there = smoothstep(0, db(250), q) * (1 - smoothstep(db(7_500), db(7_800), q));
-    kit.back('p05Mesa', MESA_X - bodyX, GROUND - bodyY, 0, 1.1, there);
+    const there = smoothstep(0, db(250), q) * (1 - smoothstep(db(7_150), db(7_550), q));
+    const blown = e >= HILL_MS;
+    kit.back(blown ? 'p05MesaBroken' : 'p05Mesa', MESA_X - bodyX, GROUND - bodyY, 0, MESA_SIZE, there);
+    const embers = blown ? 1 - smoothstep(HILL_MS + 400, HILL_MS + 1_900, e) : 0;
+    if (embers > 0.01) kit.back('p05MesaCracks', MESA_X - bodyX, GROUND - bodyY, 0, MESA_SIZE, embers * there);
     const holed = e >= PIERCE_MS;
     const grind = e >= HIT_MS && e < PIERCE_MS + 80 ? 1.2 * Math.sin(e / 10) : 0;
     kit.front(holed ? 'p05BoulderHoled' : 'p05Boulder', ROCK_X + grind - bodyX, GROUND - bodyY, 0, 1, there);
@@ -146,7 +172,7 @@ const spiralDrillBeam: SuperpowerDef = {
     const lower = smoothstep(db(5_760), db(6_100), q);
     const beamY = BEAM_Y - bodyY;
     if (blow > 0.01) {
-      kit.front('p05TwoFingers', lerp(22, 12, blow), lerp(12, 8, blow), lerp(30, -14, blow), 1.2);
+      kit.front('p05TwoFingers', lerp(22, 19, blow), lerp(12, 10, blow), lerp(30, -10, blow), 1.2);
     } else if (thrust > 0.01 && lower < 0.99) {
       kit.front('p05TwoFingers', lerp(lerp(HAND_X, TIP_DX - 15, thrust), 22, lower), lerp(lerp(HAND_Y, beamY, thrust), 12, lower), lerp(lerp(-6, 90, thrust), 30, lower), 1.2);
     } else if (raise > 0.01) {
@@ -159,15 +185,16 @@ const spiralDrillBeam: SuperpowerDef = {
     if (gather > 0.01 && thrust < 0.5) {
       const tipX = lerp(22, HAND_X, raise) - 1.5;
       const tipY = lerp(12, HAND_Y, raise) - 15.5;
-      kit.front('p05BrowGlow', 3, -19, 0, 0.6 + 0.6 * gather, gather);
-      kit.front(flick(e, 50) ? 'p05CrackleA' : 'p05CrackleB', tipX, tipY, (e / 7) % 360, (0.5 + 0.6 * gather) * (1 + 0.1 * Math.sin(e / 13)), Math.min(1, gather * 1.4));
+      kit.front('p05BrowGlow', 3, -25, 0, 0.5 + 0.4 * gather, gather);
+      kit.front(flick(e, 50) ? 'p05CrackleA' : 'p05CrackleB', tipX, tipY - 4 * gather, (e / 7) % 360, (0.5 + 0.45 * gather) * (1 + 0.1 * Math.sin(e / 13)), Math.min(1, gather * 1.4));
       kit.tint('fxGold', 0.12 * gather);
       if (tick && charge > 0.3 && kit.random() < 0.3 + 0.5 * grow) {
-        const a = kit.random() * Math.PI * 2;
+        // Only above the fingertips, so the lightning never crosses its eyes.
+        const a = -Math.PI * (0.1 + 0.8 * kit.random());
         kit.spawn({ kind: kit.random() < 0.5 ? 'p05CrackleA' : 'p05CrackleB', life: 150, x: tipX + 12 * Math.cos(a), y: tipY + 12 * Math.sin(a), scale0: 0.45 + 0.35 * grow, scale1: 0.6 + 0.35 * grow, rot0: a * DEG + 90 });
       }
     }
-    if (kit.once('rumble', db(1_250))) kit.shout('ゴゴゴ…', -42, -44, -8, 'fxWhite', 1, 1_100);
+    if (kit.once('rumble', db(1_250))) kit.shout('ゴゴゴ…', -20, -62, -8, 'fxWhite', 0.9, 1_100);
     if (kit.once('sweat0', db(2_100))) kit.sweat();
     if (kit.once('crackle', db(2_500))) kit.shout('バチバチッ', 20, -52, 8, 'fxPurple', 1.2, 1_000);
     if (kit.once('sweat1', db(3_200))) kit.sweat();
@@ -192,7 +219,7 @@ const spiralDrillBeam: SuperpowerDef = {
       for (let x = tipX - SPIRAL_TURN + creep; x < headX - 8; x += SPIRAL_TURN) {
         if (x > tipX - 9) kit.front('p05SpiralFront', x, beamY, 0, thick, 1);
       }
-      if (e < BOOM_MS + 60) kit.front('p05DrillHead', headX, beamY, (e / 2) % 360, thick * (1 + 0.15 * Math.sin(e / 17)), 1);
+      if (e < HILL_MS + 60) kit.front('p05DrillHead', headX, beamY, (e / 2) % 360, thick * (1 + 0.15 * Math.sin(e / 17)), 1);
       kit.front('p05Muzzle', tipX, beamY, (e / 3) % 360, thick * (0.9 + 0.15 * Math.sin(e / 19)), 1);
       kit.tint('fxGold', 0.2 * fire);
     }
@@ -202,7 +229,7 @@ const spiralDrillBeam: SuperpowerDef = {
     if (kit.once('fire', db(FIRE_MS))) {
       kit.jolt(4);
       kit.spawn({ kind: 'shockRing', life: 420, x: TIP_DX, y: beamY, scale0: 0.2, scale1: 1.3 });
-      kit.shout('はあっ!!', -70, -70, -8, 'fxPurple', 2.4, 1_300);
+      kit.shout('はあっ!!', -10, -96, -8, 'fxPurple', 2.4, 1_300);
     }
     // Grinding into the rock: chips and sparks sprayed back.
     if (e >= HIT_MS && e < PIERCE_MS && tick) {
@@ -219,41 +246,52 @@ const spiralDrillBeam: SuperpowerDef = {
         kit.spawn({ kind: 'pebble', life: 2_600, x: ROCK_X + 30 - bodyX, y: beamY, vx: 90 + 200 * kit.random(), vy: -(40 + 160 * kit.random()), gravity: 520, floor: GROUND - bodyY, bounce: 0.4, scale0: 1 + 0.8 * kit.random(), scale1: 0.9, spin: 400 * kit.flip() });
       }
     }
-    // The far hill blown apart.
-    const boomT = (e - BOOM_MS) / 1_000;
-    if (boomT > 0 && boomT < 0.9) {
-      const grow2 = Math.min(1, boomT / 0.18);
-      kit.front('p05Boom', MESA_FACE + 6 - bodyX, beamY, boomT * 90, (0.3 + 1.5 * grow2) * (1 - smoothstep(0.45, 0.9, boomT)), 1);
+    // The point bores into the far hill: sparks and grit sprayed back off it.
+    if (e >= BOOM_MS && e < HILL_MS && tick && kit.random() < 0.6) {
+      kit.spawn({ kind: 'spark', life: 360, x: MESA_FACE - bodyX, y: beamY, vx: -(60 + 140 * kit.random()), vy: -120 + 160 * kit.random(), gravity: 300, scale0: 1.5, scale1: 0.3, spin: 300 });
+      if (kit.random() < 0.3) kit.spawn({ kind: 'smokePuff', life: 900, x: MESA_FACE + 10 * kit.random() - bodyX, y: beamY - 6, vx: -10, vy: -30, scale0: 0.8, scale1: 2 });
     }
-    kit.flash(0.5 * bell(q, db(BOOM_MS - 10), db(BOOM_MS), db(BOOM_MS + 30), db(BOOM_MS + 60)));
-    if (kit.once('boom', db(BOOM_MS))) {
+    if (kit.once('bore', db(BOOM_MS))) kit.jolt(3);
+    // Then the far hill blows apart: a fireball out of its heart, a second out of its top, rock thrown high.
+    const boomT = (e - HILL_MS) / 1_000;
+    if (boomT > 0 && boomT < 1.1) {
+      const swell = Math.min(1, boomT / 0.18);
+      const die = 1 - smoothstep(0.5, 1.1, boomT);
+      kit.front('p05Boom', MESA_X - 6 - bodyX, GROUND - 32 - bodyY, boomT * 90, (0.35 + 1.05 * swell) * die, die);
+      const top = Math.min(1, Math.max(0, boomT - 0.08) / 0.2);
+      if (top > 0) kit.front('p05Boom', MESA_X + 12 - bodyX, GROUND - 70 - bodyY - 30 * boomT, -boomT * 70, (0.25 + 0.75 * top) * die, die);
+    }
+    if (kit.once('boom', db(HILL_MS))) {
       kit.jolt(9);
-      kit.shout('ドゴォォン', MESA_X - 90 - bodyX, -110 - bodyY, 8, 'fxOrange', 2.8, 1_300);
-      for (let n = 0; n < 7; n++) {
-        kit.spawn({ kind: 'pebble', life: 2_600, x: MESA_FACE + 6 - bodyX, y: beamY, vx: -120 + 300 * kit.random(), vy: -(150 + 220 * kit.random()), gravity: 520, floor: GROUND - bodyY, bounce: 0.35, scale0: 1.6 + 1.2 * kit.random(), scale1: 1.4, spin: 300 * kit.flip() });
+      kit.shout('ドゴォォン', MESA_X - 70 - bodyX, -140 - bodyY, 8, 'fxOrange', 3, 1_300);
+      kit.spawn({ kind: 'p05SoftRing', life: 600, x: MESA_X - 6 - bodyX, y: GROUND - 32 - bodyY, scale0: 0.5, scale1: 2.6 });
+      // Rock blown off the top: high and wide, landing round the hill's foot.
+      for (let n = 0; n < 12; n++) {
+        const side = n % 2 === 0 ? 1 : -1;
+        kit.spawn({ kind: 'pebble', life: 2_150, x: MESA_X - 26 + 52 * kit.random() - bodyX, y: GROUND - 58 - bodyY, vx: side * (30 + 80 * kit.random()), vy: -(220 + 220 * kit.random()), gravity: 520, floor: GROUND - bodyY, bounce: 0.35, scale0: 1.8 + 1.4 * kit.random(), scale1: 1.6, spin: 300 * side });
       }
     }
-    if (e > BOOM_MS + 150 && e < 6_000 && tick && kit.random() < 0.12) {
-      kit.spawn({ kind: 'smokePuff', life: 1_400, x: MESA_FACE + 10 + 20 * kit.random() - bodyX, y: beamY - 20, vy: -50, vx: 14, scale0: 1.4, scale1: 3 });
+    if (e > HILL_MS + 120 && e < 6_500 && tick && kit.random() < 0.3) {
+      kit.spawn({ kind: 'smokePuff', life: 1_000, x: MESA_X - 26 + 52 * kit.random() - bodyX, y: GROUND - 60 - bodyY, vy: -70, vx: 10, scale0: 1.6, scale1: 3.6 });
     }
     // The hole smoking out of both ends.
-    if (holed && e > 5_760 && e < 7_200 && tick && kit.random() < 0.35) {
+    if (holed && e > 5_760 && e < 6_500 && tick && kit.random() < 0.35) {
       const side = kit.flip();
-      kit.spawn({ kind: 'smokePuff', life: 1_300, x: ROCK_X + 30 * side - bodyX, y: beamY - 2, vx: 10 * side, vy: -22, scale0: 0.7, scale1: 1.8 });
+      kit.spawn({ kind: 'smokePuff', life: 1_000, x: ROCK_X + 30 * side - bodyX, y: beamY - 2, vx: 10 * side, vy: -22, scale0: 0.7, scale1: 1.8 });
     }
     if (kit.once('hiss', db(5_950))) kit.letter('シュウゥ…', ROCK_X - 20 - bodyX, -70 - bodyY, 6);
 
     // Smoke curling off its own fingertips; it blows it away.
-    if (blow > 0.3 && tick && kit.random() < 0.3 && q < db(7_000)) {
-      kit.spawn({ kind: 'steamPuff', life: 800, x: 10, y: -10, vx: 6, vy: -16, scale0: 0.3, scale1: 0.8 });
+    if (blow > 0.3 && tick && kit.random() < 0.3 && q < db(6_900)) {
+      kit.spawn({ kind: 'steamPuff', life: 800, x: 17, y: -8, vx: 6, vy: -16, scale0: 0.3, scale1: 0.8 });
     }
-    if (kit.once('puff', db(7_000))) {
+    if (kit.once('puff', db(6_900))) {
       kit.letter('ふっ', -6, -36, -6);
-      kit.spawn({ kind: 'steamPuff', life: 700, x: 8, y: -8, vx: 40, vy: -24, scale0: 0.6, scale1: 1.4 });
+      kit.spawn({ kind: 'steamPuff', life: 550, x: 15, y: -6, vx: 40, vy: -24, scale0: 0.6, scale1: 1.4 });
     }
 
     return {
-      mouth: fire > 0.05 ? [0.85 * fire, 0.1] : blow > 0.3 && q > db(6_950) && q < db(7_150) ? [0.2, 0] : charge > 0.2 ? [0.1, 0] : null,
+      mouth: fire > 0.05 ? [0.85 * fire, 0.1] : blow > 0.3 && q > db(6_850) && q < db(7_050) ? [0.2, 0] : charge > 0.2 ? [0.1, 0] : null,
       head: null,
     };
   },
@@ -334,16 +372,25 @@ function discHand(q: number, e: number): typeof HAND {
   return HAND;
 }
 
-/** The shots: wide on the rock far away, medium for the long spin-up, wide and low for the throw, in on the rock, home for the joke. */
+/**
+ * The shots: wide on the rock far away, a slow push to a medium for the long
+ * spin-up, a slow pull back through the held beat and the draw-back so the
+ * throw is already wide, in on the rock, then back across to it for the joke
+ * by way of a shot that holds both.
+ */
 function dsCamera(kit: SuperKit): void {
   const { q } = kit;
-  if (q < ds(700)) kit.camera(0.5, 100, -28);
-  else if (q < ds(RELEASE_MS + 10)) kit.camera(lerp(0.95, 1.1, smoothstep(ds(1_400), ds(3_700), q)), 6, -26);
-  else if (q < ds(THROUGH_MS + 150)) kit.camera(0.5, 104, -22, 2);
-  else if (q < ds(STING_MS - 50)) {
+  // Opening a touch closer and drifting back, so the move eases in without a lurch.
+  if (q < ds(950)) glide(kit, smoothstep(ds(100), ds(950), q), 0.68, 66, 0.48, 102, -44);
+  else if (q < ds(1_800)) glide(kit, smoothstep(ds(950), ds(1_800), q), 0.48, 102, 0.95, 6, -44);
+  else if (q < ds(3_400)) kit.camera(lerp(0.95, 1.08, smoothstep(ds(1_800), ds(3_400), q)), 6);
+  else if (q < ds(RELEASE_MS)) glide(kit, smoothstep(ds(3_400), ds(RELEASE_MS - 20), q), 1.08, 6, 0.64, 46, -44);
+  else if (q < ds(THROUGH_MS + 150)) glide(kit, smoothstep(ds(RELEASE_MS), ds(RELEASE_MS + 350), q), 0.64, 46, 0.5, 104, -44, 0, 2);
+  else if (q < ds(6_100)) {
     const push = smoothstep(ds(THROUGH_MS + 150), ds(SLIDE_MS + 200), q);
-    kit.camera(lerp(0.5, 0.74, push), lerp(104, 176, push), lerp(-22, -34, push));
-  } else kit.camera(1.15, 8, -10);
+    glide(kit, push, 0.5, 104, 0.74, 170, Infinity, 2, 0);
+  } else if (q < ds(6_550)) glide(kit, smoothstep(ds(6_100), ds(6_550), q), 0.74, 170, 0.5, 96);
+  else glide(kit, smoothstep(ds(6_550), ds(7_250), q), 0.5, 96, 1, 8, -44);
 }
 
 /**
@@ -411,7 +458,7 @@ const spinningDiscThrow: SuperpowerDef = {
     dsCamera(kit);
 
     // The rock: whole; then a stump with its top sliding along the cut, tipping, crashing down beside it.
-    const there = smoothstep(0, ds(250), q) * (1 - smoothstep(ds(7_200), ds(7_600), q));
+    const there = smoothstep(0, ds(250), q) * (1 - smoothstep(ds(6_950), ds(7_350), q));
     const sx = SPIRE_X - bodyX;
     const sy = GROUND - bodyY;
     if (e < CUT_MS + 20) {
@@ -506,7 +553,7 @@ const spinningDiscThrow: SuperpowerDef = {
         kit.spawn({ kind: 'smokePuff', life: 1_100, x: lx + side * (10 + 20 * kit.random()), y: sy - 6, vx: side * (60 + 80 * kit.random()), vy: -20 - 20 * kit.random(), drag: 2.5, scale0: 0.8, scale1: 2 });
       }
       for (let n = 0; n < 5; n++) {
-        kit.spawn({ kind: 'pebble', life: 2_400, x: lx + 20 * (kit.random() - 0.5), y: sy - 8, vx: 160 * (kit.random() - 0.5), vy: -(80 + 120 * kit.random()), gravity: 520, floor: sy, bounce: 0.4, scale0: 1 + 0.6 * kit.random(), scale1: 0.9, spin: 400 * kit.flip() });
+        kit.spawn({ kind: 'pebble', life: 1_300, x: lx + 20 * (kit.random() - 0.5), y: sy - 8, vx: 160 * (kit.random() - 0.5), vy: -(80 + 120 * kit.random()), gravity: 520, floor: sy, bounce: 0.4, scale0: 1 + 0.6 * kit.random(), scale1: 0.9, spin: 400 * kit.flip() });
       }
     }
     if (kit.once('sting', ds(STING_MS + 150))) kit.letter('ヒリヒリ', 30, -40, 8);
@@ -656,11 +703,10 @@ const silverEyedDodge: SuperpowerDef = {
     const tick = kit.every(32);
 
     // The shots: close on the eyes for the hush, out to give the attacks room, wide for the burst, home for the flop.
-    const out = smoothstep(sc(WAKE_MS + 100), sc(WAKE_MS + 800), q);
-    const burst = q >= sc(BURST_MS - 15);
-    const home = smoothstep(sc(5_950), sc(6_500), q);
-    if (!burst) kit.camera(lerp(1.7, 0.74, out), lerp(0, 46, out), lerp(-4, -10, out));
-    else kit.camera(lerp(0.5, 1.05, home), lerp(92, 0, home), lerp(-14, -2, home));
+    // The pull out is slow and the burst is a hard cut behind the white frame.
+    if (q < sc(BURST_MS)) glide(kit, smoothstep(sc(WAKE_MS), sc(WAKE_MS + 1_000), q), 1.45, 0, 0.58, 18, -90);
+    else glide(kit, smoothstep(sc(5_900), sc(6_700), q), 0.48, 88, 1, 0, -40);
+    if (kit.once('burstCut', sc(BURST_MS))) kit.cut();
     kit.shake(0.9 * aura * smoothstep(sc(WAKE_MS), sc(WAKE_MS + 500), q) * (1 - smoothstep(sc(2_200), sc(2_500), q)));
 
     // The light: a shimmer hugging it, redrawn every few frames like heat haze, threads of it rising.
@@ -683,7 +729,7 @@ const silverEyedDodge: SuperpowerDef = {
     if (kit.once('hush', sc(350))) kit.shout('シーン…', -40, -40, -6, 'fxWhite', 0.9, 900);
     kit.flash(0.55 * bell(q, sc(WAKE_MS - 20), sc(WAKE_MS), sc(WAKE_MS + 30), sc(WAKE_MS + 70)));
     if (kit.once('wake', sc(WAKE_MS))) {
-      kit.spawn({ kind: 'shockRing', life: 600, scale0: 0.7, scale1: 2.4 });
+      kit.spawn({ kind: 'p05SoftRing', life: 600, scale0: 0.7, scale1: 2.4 });
       for (const side of [-1, 1]) kit.spawn({ kind: 'glint', life: 420, x: side * 10.4, y: -6, scale0: 1.6, scale1: 0.2, spin: 240 });
       kit.shout('キィィン', -46, -46, -8, 'fxCyan', 1.2, 1_300);
     }
@@ -775,7 +821,7 @@ const silverEyedDodge: SuperpowerDef = {
     if (kit.once('burst', sc(BURST_MS))) {
       kit.jolt(11);
       kit.shout('ドンッ!!', 60, -70, 8, 'fxCyan', 2.6, 1_400);
-      kit.spawn({ kind: 'shockRing', life: 700, x: TAP_X + 4, y: TAP_Y, scale0: 0.4, scale1: 4.6 });
+      kit.spawn({ kind: 'p05SoftRing', life: 700, x: TAP_X + 4, y: TAP_Y, scale0: 0.4, scale1: 4.2 });
       for (let n = 0; n < 3; n++) {
         kit.spawn({ kind: 'pressureWave', life: 800 + 160 * n, x: TAP_X + 10 + 8 * n, y: TAP_Y, vx: 330 - 50 * n, scale0: 0.7 + 0.3 * n, scale1: 2.6 + 0.4 * n });
       }
@@ -793,7 +839,7 @@ const silverEyedDodge: SuperpowerDef = {
       kit.spawn({ kind: 'dashLine', life: 260, x: 20 + 120 * kit.random(), y: -60 + 80 * kit.random(), vx: 420, rot0: 0, scale0: 1.6, scale1: 0.6 });
     }
     // The ground it stood on, split.
-    const cracked = smoothstep(sc(BURST_MS), sc(BURST_MS + 60), q) * (1 - smoothstep(sc(7_900), sc(8_300), q));
+    const cracked = smoothstep(sc(BURST_MS), sc(BURST_MS + 60), q) * (1 - smoothstep(sc(7_650), sc(8_050), q));
     if (cracked > 0.01) kit.back('p05Crack', 22 - bodyX, GROUND - bodyY, 0, 1.4, cracked);
 
     // Spent, and hungry.
@@ -824,15 +870,16 @@ const sfCharge = (q: number): number => bell(q, sf(1_450), sf(1_800), sf(3_350),
 const sfHold = (q: number): number => bell(q, sf(3_350), sf(3_450), sf(FLASH_MS - 40), sf(FLASH_MS));
 const sfYell = (q: number): number => bell(q, sf(FLASH_MS - 30), sf(FLASH_MS), sf(4_250), sf(4_500));
 const sfSmug = (q: number): number => bell(q, sf(4_700), sf(5_000), sf(6_500), sf(6_850));
-const sfRival = (q: number): number => smoothstep(sf(0), sf(300), q) * (1 - smoothstep(sf(6_600), sf(6_950), q));
+const sfRival = (q: number): number => smoothstep(sf(0), sf(300), q) * (1 - smoothstep(sf(6_350), sf(6_750), q));
 
-/** The shots: the two of them squared up, close on the hands at its face, white, then wide on the reeling rival. */
+/** The shots: the two of them squared up, a slow push in on the hands at its face, a hard cut on the white to wide on the reeling rival. */
 function sfCamera(kit: SuperKit): void {
   const { q } = kit;
-  if (q < sf(1_100)) kit.camera(0.62, 62, -14);
-  else if (q < sf(FLASH_MS - 10)) kit.camera(lerp(1.5, 1.72, smoothstep(sf(1_100), sf(FLASH_MS), q)), 0, -8);
-  else if (q < sf(FLASH_MS + WHITE_MS + 300)) kit.camera(0.56, 60, -18);
-  else kit.camera(lerp(0.56, 0.64, smoothstep(sf(FLASH_MS + WHITE_MS + 300), sf(6_000), q)), 62, -14);
+  if (q < sf(FLASH_MS)) {
+    glide(kit, smoothstep(sf(700), sf(1_700), q), 0.6, 58, 1.35, 0, -44);
+    if (q > sf(1_700)) kit.camera(lerp(1.35, 1.5, smoothstep(sf(1_700), sf(FLASH_MS), q)), 0);
+  } else kit.camera(lerp(0.56, 0.62, smoothstep(sf(FLASH_MS + WHITE_MS + 300), sf(6_000), q)), 58);
+  if (kit.once('flashCut', sf(FLASH_MS))) kit.cut();
 }
 
 /**
@@ -893,11 +940,11 @@ const blindingLightFlash: SuperpowerDef = {
       const hop = blind ? 2.5 * Math.abs(Math.sin(e / 115)) : 2 * Math.abs(Math.sin(e / 170));
       const y = GROUND - 24 * RIVAL_SIZE - hop - bodyY;
       kit.front(blind ? 'p05RivalBlind' : 'p05Rival', x, y, blind ? 14 * sway * reel + 6 : -6, RIVAL_SIZE * rival, 1);
-      if (blind && tick && kit.random() < 0.12) {
+      if (blind && e < 6_000 && tick && kit.random() < 0.12) {
         const side = kit.flip();
         kit.spawn({ kind: 'drop', life: 600, x: x + 22 * side, y: y - 2, vx: 50 * side, vy: -50, gravity: 300, scale0: 0.9, scale1: 0.6 });
       }
-      if (blind && kit.every(260) && reel > 0.5) {
+      if (blind && e < 6_000 && kit.every(260) && reel > 0.5) {
         kit.spawn({ kind: 'dizzyStar', life: 800, x: x + 14 * kit.flip(), y: y - 30, vy: -14, scale0: 1.3, scale1: 0.6, spin: 200 });
       }
     }
@@ -973,6 +1020,7 @@ const SCATTER_DIR = [-158, -131, -110, -90, -70, -49, -22] as const;
  * The dragon's body is laid along this path in the world: straight up the
  * pillar of light, a great loop over to the right, back across the sky, a
  * loop on the left, and the head coming down toward the little summoner.
+ * It coils tall rather than wide, so the whole of it fits in one wide shot.
  */
 const SEG_STEP = 2;
 interface Path {
@@ -1025,11 +1073,11 @@ function lay(pieces: readonly (readonly number[])[]): Path {
   return { x, y, rot, n, length };
 }
 const COILS = lay([
-  [HEAP_X, 22, HEAP_X, -50, HEAP_X, -110, HEAP_X, -160],
-  [HEAP_X, -160, HEAP_X, -275, 238, -295, 238, -178],
-  [238, -178, 238, -98, 188, -60, 132, -70],
-  [132, -70, 72, -80, 22, -202, -55, -207],
-  [-55, -207, -112, -212, -138, -152, -90, -120],
+  [HEAP_X, 22, HEAP_X, -80, HEAP_X, -180, HEAP_X, -260],
+  [HEAP_X, -260, HEAP_X, -370, 150, -380, 145, -290],
+  [145, -290, 140, -210, 100, -190, 55, -205],
+  [55, -205, 10, -220, -40, -300, -85, -255],
+  [-85, -255, -115, -215, -118, -150, -75, -120],
 ]);
 const at = (s: number): number => clamp(Math.round(s / SEG_STEP), 0, COILS.n - 1);
 
@@ -1081,25 +1129,22 @@ const wdEmerge = (q: number): number => {
 const wdGone = (q: number): number => smoothstep(wd(GONE_MS), wd(GONE_MS + 700), q);
 const wdAwe = (q: number): number => bell(q, wd(1_500), wd(1_900), wd(5_050), wd(5_300));
 const wdWish = (q: number): number => bell(q, wd(WISH_MS), wd(WISH_MS + 200), wd(DROP_MS - 100), wd(DROP_MS + 50));
-const wdHold = (q: number): number => smoothstep(wd(CATCH_MS - 60), wd(CATCH_MS), q) * (1 - smoothstep(wd(8_650), wd(8_850), q));
-const wdMunch = (q: number): number => bell(q, wd(MUNCH_MS), wd(MUNCH_MS + 150), wd(8_650), wd(8_850));
+const wdHold = (q: number): number => smoothstep(wd(CATCH_MS - 60), wd(CATCH_MS), q) * (1 - smoothstep(wd(8_400), wd(8_680), q));
+const wdMunch = (q: number): number => bell(q, wd(MUNCH_MS), wd(MUNCH_MS + 150), wd(8_400), wd(8_680));
 
-/** The shots: close on the summoner, wider as the sky goes, the whole sky for the dragon, close for the wish, wide for the farewell. */
+/**
+ * The shots: close on the summoner, a slow pull back as the sky goes, a hard
+ * cut on the white of the eruption to the whole sky for the dragon, a little
+ * closer for the wish, wide again for the farewell, then a slow push home.
+ */
 function wdCamera(kit: SuperKit): void {
   const { q } = kit;
-  if (q < wd(ERUPT_MS - 15)) {
-    const back = smoothstep(wd(1_150), wd(1_880), q);
-    kit.camera(lerp(1.25, 0.78, back), lerp(30, 34, back), lerp(2, -26, back));
-  } else if (q < wd(WISH_MS)) {
-    const push = smoothstep(wd(FORMED_MS), wd(WISH_MS), q);
-    kit.camera(lerp(0.34, 0.37, push), lerp(56, 40, push), lerp(-110, -104, push));
-  } else if (q < wd(GONE_MS)) {
-    kit.camera(0.62, -22, -58);
-  } else {
-    const wide = smoothstep(wd(GONE_MS), wd(GONE_MS + 400), q);
-    const home = smoothstep(wd(7_750), wd(8_250), q);
-    kit.camera(lerp(lerp(0.62, 0.42, wide), 1, home), lerp(lerp(-22, 42, wide), 2, home), lerp(lerp(-58, -96, wide), -4, home));
-  }
+  if (q < wd(ERUPT_MS)) glide(kit, smoothstep(wd(1_100), wd(1_880), q), 1, 28, 0.78, 34, -30);
+  else if (q < wd(WISH_MS - 300)) kit.camera(0.42, 28);
+  else if (q < wd(GONE_MS)) glide(kit, smoothstep(wd(WISH_MS - 300), wd(WISH_MS + 200), q), 0.42, 28, 0.5, -18);
+  else if (q < wd(7_500)) glide(kit, smoothstep(wd(GONE_MS), wd(GONE_MS + 500), q), 0.5, -18, 0.42, 28);
+  else glide(kit, smoothstep(wd(7_500), wd(8_500), q), 0.42, 28, 0.95, 2, -44);
+  if (kit.once('eruptCut', wd(ERUPT_MS))) kit.cut();
 }
 
 /**
@@ -1177,14 +1222,14 @@ const wishGrantingDragon: SuperpowerDef = {
 
     // The sky gone black, lightning in the cloud.
     if (dark > 0.01) {
-      kit.back('p05Night', 56 - bodyX, -110 - bodyY, 0, 1, dark);
+      kit.back('p05Night', 28 - bodyX, -200 - bodyY, 0, 1, dark);
       if (tick && dark > 0.6 && kit.random() < 0.07) {
-        const bx = (kit.flip() > 0 ? -110 : 150) + 70 * kit.random() - bodyX;
-        kit.spawn({ kind: 'p05CloudFlash', life: 260, x: bx, y: -236 - bodyY, scale0: 1.2, scale1: 1.4 });
-        kit.spawn({ kind: kit.random() < 0.5 ? 'p05SkyBoltA' : 'p05SkyBoltB', life: 170, x: bx, y: -232 - bodyY, scale0: 1.6, scale1: 1.7, rot0: -10 + 20 * kit.random() });
+        const bx = (kit.flip() > 0 ? -90 : 110) + 50 * kit.random() - bodyX;
+        kit.spawn({ kind: 'p05CloudFlash', life: 260, x: bx, y: -390 - bodyY, scale0: 1.2, scale1: 1.4 });
+        kit.spawn({ kind: kit.random() < 0.5 ? 'p05SkyBoltA' : 'p05SkyBoltB', life: 170, x: bx, y: -386 - bodyY, scale0: 1.6, scale1: 1.7, rot0: -10 + 20 * kit.random() });
       }
     }
-    if (kit.once('rumble', wd(1_350))) kit.shout('ゴゴゴゴ…', -50, -60, -8, 'fxPurple', 1.5, 560);
+    if (kit.once('rumble', wd(1_350))) kit.shout('ゴゴゴゴ…', 8, -84, -8, 'fxPurple', 1.4, 560);
     kit.shake(1.6 * smoothstep(wd(1_150), wd(1_800), q) * (1 - smoothstep(wd(ERUPT_MS - 20), wd(ERUPT_MS), q)) + 5 * bell(q, wd(ERUPT_MS), wd(ERUPT_MS + 200), wd(2_900), wd(3_600)));
 
     // The pillar of light: up out of the heap into the clouds in a fifth of a second.
@@ -1288,7 +1333,7 @@ const wishGrantingDragon: SuperpowerDef = {
     kit.flash(bell(q, wd(ERUPT_MS - 20), wd(ERUPT_MS), wd(ERUPT_MS + 40), wd(ERUPT_MS + 80)));
     if (kit.once('erupt', wd(ERUPT_MS))) {
       kit.jolt(16);
-      kit.shout('ゴオオオッ!!', -120, -170, -8, 'fxGold', 4.6, 1_600);
+      kit.shout('ゴオオオッ!!', -20, -210, -8, 'fxGold', 4, 1_600);
       kit.spawn({ kind: 'shockRing', life: 700, x: HEAP_X - bodyX, y: 20 - bodyY, scale0: 0.5, scale1: 4.5 });
       for (let n = 0; n < 8; n++) {
         const side = n % 2 === 0 ? 1 : -1;
@@ -1316,9 +1361,9 @@ const wishGrantingDragon: SuperpowerDef = {
     // The wish: a thought of a cookie.
     if (wish > 0.01) {
       const bob = 1.5 * Math.sin(e / 200);
-      kit.front('cloudTail', 30, -34 + bob, 0, 2.2 * wish, 1);
-      kit.front('cloud', 62, -74 + bob, 0, 4.4 * wish, 1);
-      kit.front('cookie', 62, -76 + bob, 0, 2.2 * wish, 1);
+      kit.front('cloudTail', 32, -24 + bob, 0, 2.2 * wish, 1);
+      kit.front('cloud', 74, -50 + bob, 0, 4.4 * wish, 1);
+      kit.front('cookie', 74, -52 + bob, 0, 2.2 * wish, 1);
     }
     if (kit.once('please', wd(WISH_MS + 150))) kit.shout('おねがい…', -70, -40, -6, 'fxWhite', 1.6, 1_100);
 
@@ -1347,12 +1392,12 @@ const wishGrantingDragon: SuperpowerDef = {
       kit.spawn({ kind: 'dizzyStar', life: 600, x: 10, y: -32, vx: 30, vy: -40, scale0: 1.1, scale1: 0.5, spin: 200 });
     }
     if (hold > 0.01) {
-      kit.front(q > wd(8_250) ? 'cookieBite' : 'cookie', 0, 11, 0, 0.75, hold);
-      if (q > wd(8_100) && q < wd(8_650) && tick && kit.random() < 0.25) {
-        kit.spawn({ kind: 'crumb', life: 900, x: -4 + 8 * kit.random(), y: 12, vx: -30 + 60 * kit.random(), vy: -40, gravity: 300, floor: GROUND - bodyY, bounce: 0.3, scale0: 1, scale1: 0.9, spin: 300 });
+      kit.front(q > wd(8_150) ? 'cookieBite' : 'cookie', 0, 11, 0, 0.75, hold);
+      if (q > wd(8_000) && q < wd(8_300) && tick && kit.random() < 0.25) {
+        kit.spawn({ kind: 'crumb', life: 500, x: -4 + 8 * kit.random(), y: 12, vx: -30 + 60 * kit.random(), vy: -40, gravity: 300, floor: GROUND - bodyY, bounce: 0.3, scale0: 1, scale1: 0.9, spin: 300 });
       }
     }
-    if (kit.once('munch', wd(MUNCH_MS + 100))) kit.letter('もぐもぐ', -40, -38, -6);
+    if (kit.once('munch', wd(MUNCH_MS - 200))) kit.letter('もぐもぐ', -40, -38, -6);
 
     const awed = awe * (1 - wish);
     return {

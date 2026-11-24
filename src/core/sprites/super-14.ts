@@ -197,32 +197,29 @@ const sprites = {
     { d: 'M0 2.6V-9.2', stroke: 'fxRed', width: 0.9 },
     { d: circle(0, 0, 1.3), fill: 'fxRed', stroke: 'outline', width: 0.6 },
   ],
-  /** The negative of the world swelling out of it as a sphere, pale inside, its rim burning. Grow it hugely. */
+  /** The negative of the world swelling out of the ground round it as a dome, pale inside, its rim burning. Its base is the origin. */
   p14NegSphere: [
-    { d: circle(0, 0, 34), fill: 'softPurple', opacity: 0.9 },
-    { d: circle(0, 0, 30), fill: 'softWhite' },
-    { d: circle(0, 0, 26), fill: 'softWhite' },
-    { d: circle(0, 0, 30), fill: 'softCyan', opacity: 0.3 },
-    { d: circle(0, 0, 18), fill: 'softGold', opacity: 0.5 },
-    { d: circle(0, 0, 29.4), stroke: 'fxPurple', width: 1.3 },
-    { d: circle(0, 0, 30.6), stroke: 'fxGold', width: 0.5, opacity: 0.9 },
+    { d: 'M-34 0A34 34 0 0 1 34 0Z', fill: 'softPurple', opacity: 0.9 },
+    { d: 'M-30 0A30 30 0 0 1 30 0Z', fill: 'softWhite' },
+    { d: 'M-26 0A26 26 0 0 1 26 0Z', fill: 'softWhite' },
+    { d: 'M-30 0A30 30 0 0 1 30 0Z', fill: 'softCyan', opacity: 0.3 },
+    { d: 'M-18 0A18 18 0 0 1 18 0Z', fill: 'softGold', opacity: 0.5 },
+    { d: 'M-29.4 0A29.4 29.4 0 0 1 29.4 0', stroke: 'fxPurple', width: 1.3 },
+    { d: 'M-30.6 0A30.6 30.6 0 0 1 30.6 0', stroke: 'fxGold', width: 0.5, opacity: 0.9 },
   ],
 
   /** The whole world in negative, for one blink: pale where it was dark, the ground a dark band. */
   p14NegPanel: [
-    { d: ellipse(0, 0, 260, 200), fill: 'softWhite' },
-    { d: ellipse(0, 0, 190, 150), fill: 'softWhite' },
-    { d: ellipse(0, 0, 220, 170), fill: 'softCyan', opacity: 0.35 },
+    { d: ellipse(0, -10, 150, 100), fill: 'softWhite', opacity: 0.7 },
+    { d: ellipse(0, -10, 110, 75), fill: 'softWhite', opacity: 0.6 },
+    { d: ellipse(0, -10, 130, 90), fill: 'softCyan', opacity: 0.3 },
   ],
 
   /** The stopped world: grey and cold, the ground a shade darker, the echo of the sphere still in the air. */
   p14StopPanel: [
-    { d: ellipse(0, 0, 270, 200), fill: 'softGrey' },
-    { d: ellipse(0, 0, 200, 150), fill: 'softGrey', opacity: 0.85 },
-    { d: ellipse(0, 0, 130, 100), fill: 'softGrey', opacity: 0.6 },
-    { d: ellipse(0, 0, 230, 170), fill: 'softBlue', opacity: 0.25 },
-    { d: ellipse(0, 46, 220, 34), fill: 'softBlack', opacity: 0.35 },
-    { d: circle(-75, 10, 90) + circle(-75, 10, 170) + circle(-75, 10, 260), stroke: 'fxWhite', width: 1.4, opacity: 0.14 },
+    { d: ellipse(0, -14, 150, 100), fill: 'softGrey', opacity: 0.45 },
+    { d: ellipse(0, -14, 105, 72), fill: 'softGrey', opacity: 0.35 },
+    { d: ellipse(0, -14, 125, 85), fill: 'softCyan', opacity: 0.12 },
   ],
 
 
@@ -248,18 +245,16 @@ const sprites = {
   ],
   /** A dramatic backdrop for the first pose: the light gone violet, cut by slanting bands of shadow and pink. */
   p14PoseWash: [
-    { d: ellipse(0, -10, 250, 190), fill: 'softPurple' },
-    { d: ellipse(0, -10, 180, 140), fill: 'softPurple', opacity: 0.8 },
-    { d: ellipse(-40, -50, 120, 90), fill: 'softPink', opacity: 0.35 },
-    { d: ellipse(0, 50, 200, 40), fill: 'softBlack', opacity: 0.55 },
+    { d: ellipse(0, -16, 72, 60), fill: 'softPurple', opacity: 0.55 },
+    { d: ellipse(0, -16, 48, 40), fill: 'softPurple', opacity: 0.4 },
+    { d: ellipse(-14, -30, 34, 26), fill: 'softPink', opacity: 0.25 },
   ],
 
   /** The colours turned for the second pose: a hot gold light, slashed with orange and violet shadow. */
   p14PoseWashGold: [
-    { d: ellipse(0, -10, 250, 190), fill: 'softGold' },
-    { d: ellipse(0, -10, 180, 140), fill: 'softGold', opacity: 0.8 },
-    { d: ellipse(40, -50, 120, 90), fill: 'softOrange', opacity: 0.45 },
-    { d: ellipse(0, 50, 200, 40), fill: 'softPurple', opacity: 0.55 },
+    { d: ellipse(0, -16, 72, 60), fill: 'softGold', opacity: 0.5 },
+    { d: ellipse(0, -16, 48, 40), fill: 'softGold', opacity: 0.4 },
+    { d: ellipse(14, -30, 34, 26), fill: 'softOrange', opacity: 0.3 },
   ],
 
   /** A long hard shadow thrown across the ground from its feet toward +x, by a low light. */
@@ -366,16 +361,15 @@ const sprites = {
   // ── the freeze-frame cliffhanger ─────────────────────────────────────────────────────
   /** The sepia of a frozen frame, behind everything: a warm brown wash, the ground a shade darker. */
   p14SepiaPanel: [
-    { d: ellipse(0, 0, 240, 180), fill: 'softBrown' },
-    { d: ellipse(0, 0, 170, 130), fill: 'softBrown', opacity: 0.8 },
-    { d: ellipse(0, 0, 200, 150), fill: 'softGold', opacity: 0.35 },
-    { d: ellipse(0, 60, 180, 30), fill: 'softBrown', opacity: 0.6 },
+    { d: ellipse(0, 0, 92, 82), fill: 'softBrown', opacity: 0.6 },
+    { d: ellipse(0, 0, 66, 58), fill: 'softBrown', opacity: 0.45 },
+    { d: ellipse(0, 0, 78, 68), fill: 'softGold', opacity: 0.2 },
   ],
 
   /** The same wash laid over everything in front: it turns the whole frozen frame to an old photograph. */
   p14SepiaVeil: [
-    { d: ellipse(0, 0, 220, 170), fill: 'softBrown', opacity: 0.45 },
-    { d: ellipse(0, 0, 160, 120), fill: 'softGold', opacity: 0.18 },
+    { d: ellipse(0, 0, 84, 74), fill: 'softBrown', opacity: 0.3 },
+    { d: ellipse(0, 0, 60, 52), fill: 'softGold', opacity: 0.12 },
   ],
 
   /** A banner shaped as an arrow pointing left (-x): bevelled, drop-shadowed, an empty cartouche along it. */
@@ -443,77 +437,60 @@ const sprites = {
   ],
   /** A heavy grey rain sky behind everything, the ground a darker band. */
   p14Sky: [
-    { d: ellipse(0, 0, 320, 240), fill: 'softGrey' },
-    { d: ellipse(0, -20, 240, 180), fill: 'softGrey', opacity: 0.85 },
-    { d: ellipse(0, -40, 260, 160), fill: 'softBlack', opacity: 0.3 },
-    { d: ellipse(0, 110, 300, 70), fill: 'softBrown', opacity: 0.8 },
+    { d: ellipse(0, 0, 130, 100), fill: 'softGrey', opacity: 0.6 },
+    { d: ellipse(0, -10, 92, 70), fill: 'softGrey', opacity: 0.45 },
+    { d: ellipse(0, -26, 100, 56), fill: 'softBlack', opacity: 0.18 },
   ],
 
   /** The sky torn open: clear blue, bright toward the horizon, the ground sunlit. */
   p14SkyClear: [
-    { d: ellipse(0, 0, 320, 240), fill: 'softBlue' },
-    { d: ellipse(0, -20, 240, 180), fill: 'softCyan', opacity: 0.7 },
-    { d: ellipse(60, 60, 220, 70), fill: 'softGold', opacity: 0.4 },
-    { d: ellipse(0, 110, 300, 70), fill: 'softBrown', opacity: 0.7 },
+    { d: ellipse(0, 0, 130, 100), fill: 'softBlue', opacity: 0.5 },
+    { d: ellipse(0, -10, 92, 70), fill: 'softCyan', opacity: 0.35 },
+    { d: ellipse(20, 40, 90, 30), fill: 'softGold', opacity: 0.25 },
   ],
 
   /** The upper bank of storm cloud, its billowing underside along y = 0, its origin at its far right end. */
   p14CloudUp: [
-    { d: ellipse(-620, -76, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-537, -64, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-454, -76, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-371, -64, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-289, -76, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-206, -64, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-123, -76, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-40, -64, 110, 82), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-600, -46, 80, 50), fill: 'softWhite', opacity: 0.4 },
-    { d: ellipse(-492, -34, 80, 50), fill: 'softWhite', opacity: 0.4 },
-    { d: ellipse(-384, -46, 80, 50), fill: 'softWhite', opacity: 0.4 },
-    { d: ellipse(-276, -34, 80, 50), fill: 'softWhite', opacity: 0.4 },
-    { d: ellipse(-168, -46, 80, 50), fill: 'softWhite', opacity: 0.4 },
-    { d: ellipse(-60, -34, 80, 50), fill: 'softWhite', opacity: 0.4 },
+    { d: ellipse(-300, -40, 70, 44), fill: 'softGrey', opacity: 0.55 },
+    { d: ellipse(-235, -32, 80, 50), fill: 'softGrey', opacity: 0.8 },
+    { d: ellipse(-165, -40, 85, 54), fill: 'softGrey', opacity: 0.9 },
+    { d: ellipse(-95, -32, 80, 50), fill: 'softGrey', opacity: 0.8 },
+    { d: ellipse(-30, -40, 70, 44), fill: 'softGrey', opacity: 0.55 },
+    { d: ellipse(-230, -20, 50, 26), fill: 'softWhite', opacity: 0.3 },
+    { d: ellipse(-120, -20, 50, 26), fill: 'softWhite', opacity: 0.3 },
   ],
 
   /** The lower bank of cloud, its billowing top along y = 0, down to the ground; origin at its far right end. */
   p14CloudDown: [
-    { d: ellipse(-620, 18, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-537, 30, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-454, 18, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-371, 30, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-289, 18, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-206, 30, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-123, 18, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-40, 30, 110, 34), fill: 'softGrey', opacity: 1 },
-    { d: ellipse(-600, 8, 80, 20), fill: 'softWhite', opacity: 0.35 },
-    { d: ellipse(-465, 20, 80, 20), fill: 'softWhite', opacity: 0.35 },
-    { d: ellipse(-330, 8, 80, 20), fill: 'softWhite', opacity: 0.35 },
-    { d: ellipse(-195, 20, 80, 20), fill: 'softWhite', opacity: 0.35 },
-    { d: ellipse(-60, 8, 80, 20), fill: 'softWhite', opacity: 0.35 },
+    { d: ellipse(-300, 4, 70, 15), fill: 'softGrey', opacity: 0.45 },
+    { d: ellipse(-230, 7, 80, 17), fill: 'softGrey', opacity: 0.65 },
+    { d: ellipse(-160, 8, 85, 18), fill: 'softGrey', opacity: 0.7 },
+    { d: ellipse(-90, 7, 80, 17), fill: 'softGrey', opacity: 0.65 },
+    { d: ellipse(-25, 4, 70, 15), fill: 'softGrey', opacity: 0.45 },
+    { d: ellipse(-170, 2, 60, 9), fill: 'softWhite', opacity: 0.25 },
   ],
 
   /** The clear lane torn through the clouds: sunlight, widest at the left, narrowing to the horizon at the origin's right. */
   p14Lane: [
-    { d: ellipse(70, 0, 110, 56), fill: 'softGold', opacity: 0.8 },
-    { d: ellipse(170, 0, 110, 36), fill: 'softGold', opacity: 0.75 },
-    { d: ellipse(270, 0, 100, 20), fill: 'softGold', opacity: 0.7 },
-    { d: ellipse(360, 0, 80, 9), fill: 'softGold', opacity: 0.6 },
-    { d: ellipse(180, 0, 190, 9), fill: 'softWhite', opacity: 0.9 },
+    { d: ellipse(110, 0, 150, 12), fill: 'softGold', opacity: 0.7 },
+    { d: ellipse(100, 0, 130, 5), fill: 'softWhite', opacity: 0.95 },
+    { d: 'M-30 -0.6Q100 -1.6 250 0Q100 1.6 -30 0.6Z', fill: 'fxWhite', opacity: 0.85 },
+    { d: 'M-30 -0.6Q100 -1.6 250 0Q100 1.6 -30 0.6Z', stroke: 'fxGold', width: 0.5, opacity: 0.6 },
   ],
 
   /** A sheet of rain: short slanting streaks across a tile 240 wide and 120 tall. */
   p14Rain: [{ d: RAIN, stroke: 'fxWhite', width: 0.9, opacity: 0.5 }],
   /** The blast tearing along +x from the punch: white light, widest at the fist. */
   p14Blast: [
-    { d: ellipse(100, 0, 110, 34), fill: 'softWhite', opacity: 0.9 },
-    { d: ellipse(100, 0, 100, 8), fill: 'beamWhite' },
+    { d: ellipse(70, 0, 75, 22), fill: 'softWhite', opacity: 0.85 },
+    { d: ellipse(70, 0, 70, 6), fill: 'beamWhite' },
   ],
 
   /** The sun breaking through: a golden glow and rays fanning down-left. */
   p14SunRays: [
-    { d: ellipse(0, 0, 150, 120), fill: 'softGold', opacity: 0.45 },
-    { d: circle(0, 0, 60), fill: 'glowGold', opacity: 0.9 },
-    { d: circle(0, 0, 16), fill: 'softWhite' },
+    { d: ellipse(0, 0, 70, 55), fill: 'softGold', opacity: 0.35 },
+    { d: circle(0, 0, 30), fill: 'glowGold', opacity: 0.8 },
+    { d: circle(0, 0, 10), fill: 'softWhite' },
   ],
 
   /** The second impact frame: the whole picture black. */

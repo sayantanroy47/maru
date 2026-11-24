@@ -438,9 +438,11 @@ const sprites = {
 
   /** A small green bean, kidney-shaped, with a shine and a darker underside. */
   p27Bean: [
-    { d: 'M-4.4 -1.6C-3.6 -4.4 0 -4.2 0.8 -2.6C1.6 -1.4 3 -2.6 4 -1.8C5.6 -0.4 4.6 3.4 0.4 3.6C-3.6 3.8 -5.2 1 -4.4 -1.6Z', fill: 'fxGreen', stroke: 'outline', width: 1 },
-    { d: 'M-4 1.4C-2.6 3 1 3.2 3.4 1.6C4.4 0.8 4.6 -0.2 4.6 -0.6C4.8 2.4 3 3.4 0.4 3.6C-2.2 3.7 -3.6 2.8 -4 1.4Z', fill: 'outline', opacity: 0.25 },
-    { d: tilted(-2, -1.6, 1.6, 0.7, -20), fill: 'fxWhite', opacity: 0.8 },
+    { d: 'M-6 0.4C-6.4 -3.2 -3.2 -4.4 -1.4 -3C-0.4 -2.3 0.6 -2.3 1.6 -3C3.6 -4.4 6.6 -3 6.2 0.4C5.8 3.6 2.4 4.4 0 4.4C-2.6 4.4 -5.7 3.4 -6 0.4Z', fill: 'fxGreen', stroke: 'outline', width: 1.1 },
+    { d: 'M-5.6 1.4C-4.6 3.6 -1.6 3.9 0.2 3.9C2.4 3.9 5 3.3 5.9 1.2C5.6 3.9 2.6 4.4 0 4.4C-2.6 4.4 -5.2 3.6 -5.6 1.4Z', fill: 'outline', opacity: 0.3 },
+    { d: tilted(0.1, -1.5, 1.7, 0.65, 0), fill: 'paper', stroke: 'outline', width: 0.5 },
+    { d: tilted(-3.6, -1.1, 1.7, 0.7, -30), fill: 'fxWhite', opacity: 0.8 },
+    { d: 'M2.6 -1.2Q4.6 -1.4 5 0.6', stroke: 'fxWhite', width: 0.6, opacity: 0.55 },
   ],
   /** The soft green light round the bean in flight. */
   p27BeanGlow: [{ d: circle(0, 0, 9), fill: 'glowGreen', opacity: 0.8 }],
@@ -468,6 +470,18 @@ const sprites = {
     { d: 'M16 -2.6C18.6 4 18.6 12 16 18.6L21.6 16.4C24 12 24 4 21.6 -0.4Z', fill: 'paper', stroke: 'outline', width: 1.2 },
     { d: 'M-22 4.4L-17.6 4M-22.4 9H-17.8M-22 13.6L-17.6 14M17.6 4L22 4.4M17.8 9H22.4M17.6 14L22 13.6', stroke: 'outline', width: 0.8, opacity: 0.45 },
     { d: 'M3.6 -3.4L11.6 0.6L10.6 2.6L2.6 -1.4ZM5.8 2.6L9 -4.6L11 -3.6L7.8 3.6Z', fill: 'paper', stroke: 'outline', width: 0.9 },
+  ],
+  /**
+   * An open hand seen from the front, fingers up and together, the thumb out to
+   * +x: for covering its face. Body-coloured, so it reads as its own hand.
+   */
+  p27Palm: [
+    { d: 'M-6.8 1V-7.4A1.7 1.7 0 0 1 -3.4 -7.4V1ZM-3.4 1V-9.2A1.7 1.7 0 0 1 0 -9.2V1ZM0 1V-9A1.7 1.7 0 0 1 3.4 -9V1ZM3.4 1V-6.8A1.7 1.7 0 0 1 6.8 -6.8V1Z', fill: 'body', stroke: 'outline', width: 1.2 },
+    { d: tilted(7.4, 3.6, 2.4, 4.4, -32), fill: 'body', stroke: 'outline', width: 1.2 },
+    { d: ellipse(0, 2.4, 7.2, 6.4), fill: 'body', stroke: 'outline', width: 1.3 },
+    { d: 'M-6.6 4.2Q-4.6 8.8 0 8.8Q4.6 8.8 6.6 4.2Q6 8 0 8.6Q-6 8 -6.6 4.2Z', fill: 'shade', opacity: 0.7 },
+    { d: 'M-1.7 -1.4V-4.6M1.7 -1.4V-4.4', stroke: 'outline', width: 0.7, opacity: 0.4 },
+    { d: 'M-5.2 -6.4Q-5.2 -7.8 -4.2 -8M-1.8 -8.2Q-1.8 -9.6 -0.8 -9.8', stroke: 'fxWhite', width: 0.7, opacity: 0.6 },
   ],
   /** A loose strip of bandage, flying off. */
   p27Strip: [{ d: 'M-8 -2C-4 -5 0 1 4 -2C6 -3.4 8 -3 9 -2L9 2C7 1 6 1.4 4 2.4C0 5 -4 -1 -8 2Z', fill: 'paper', stroke: 'outline', width: 1 }],

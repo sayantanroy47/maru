@@ -70,19 +70,21 @@ const CUTS = 'M-34 2.9L34 -18.9M-34 -7.1L34 -28.9M-34 -17.1L34 -38.9';
 
 // ── the pulse of will ───────────────────────────────────────────────────────
 
-/** A jagged ring of crackle at radius 30, different for each seed. */
-function crackleRing(seed: number): string {
-  const count = 44;
+/** The arc of the wave: half an ellipse 30 out each side and 22 high, its feet on the origin. */
+const ARC = 'M-30 0C-30 -29.3 30 -29.3 30 0';
+/** The same arc with a fine crackle along it, different for each seed. */
+function crackleArc(seed: number): string {
+  const count = 28;
   let d = '';
   for (let i = 0; i <= count; i++) {
-    const a = (i / count) * Math.PI * 2;
-    const r = 30 + (i % 2 === 0 ? 1 : -1) * (1.2 + 2.6 * noise(i, seed));
-    d += `${i === 0 ? 'M' : 'L'}${r2(Math.cos(a) * r)} ${r2(Math.sin(a) * r)}`;
+    const a = Math.PI + (i / count) * Math.PI;
+    const j = i === 0 || i === count ? 0 : (i % 2 === 0 ? 1 : -1) * (0.4 + 0.9 * noise(i, seed));
+    d += `${i === 0 ? 'M' : 'L'}${r2(Math.cos(a) * (30 + j))} ${r2(Math.sin(a) * (22 + j))}`;
   }
   return d;
 }
-const RING_A = crackleRing(3);
-const RING_B = crackleRing(8);
+const ARC_A = crackleArc(3);
+const ARC_B = crackleArc(8);
 const SPARK_A = 'M-9 -4L-3 2L1 -4L6 3L10 -1';
 const SPARK_B = 'M-10 1L-5 -4L-1 3L4 -3L9 2';
 
@@ -239,6 +241,14 @@ const sprites = {
     { d: SKY_BOLT, stroke: 'fxWhite', width: 2 },
     { d: circle(0, 0, 18), fill: 'glowGold' },
   ],
+  /** A ring of white light going out, feathered: wide faint strokes under a thin bright one. */
+  p13SoftRing: [
+    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 12, opacity: 0.08 },
+    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 7, opacity: 0.14 },
+    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 3.6, opacity: 0.25 },
+    { d: circle(0, 0, 30), stroke: 'fxWhite', width: 1.4, opacity: 0.5 },
+    { d: circle(0, 0, 30), stroke: 'fxGrey', width: 0.6, opacity: 0.35 },
+  ],
   /** White light pouring off it as it changes: a wide white haze with a hot heart. */
   p13HaloWhite: [
     { d: circle(0, 0, 70), fill: 'softWhite' },
@@ -313,24 +323,20 @@ const sprites = {
     { d: CUTS, stroke: 'fxWhite', width: 2.2 },
   ],
 
-  /** The pulse of will: a dark band of pressure with a crackling red-black edge. Flick with `p13WillRingB`. */
-  p13WillRingA: [
-    { d: circle(0, 0, 26), stroke: 'fxBlack', width: 12, opacity: 0.34 },
-    { d: circle(0, 0, 30), stroke: 'fxRed', width: 4, opacity: 0.3 },
-    // The halo is a stroke: two invisible specks widen its box so the stroke sits inside its gradient, not on the faded edge.
-    { d: RING_A + 'M-64 -64h0.01v0.01h-0.01ZM64 64h0.01v0.01h-0.01Z', stroke: 'softRed', width: 4 },
-    { d: RING_A, stroke: 'fxBlack', width: 1.5 },
-    { d: RING_A, stroke: 'fxRed', width: 0.6 },
-    { d: circle(0, 0, 21), stroke: 'fxWhite', width: 0.5, opacity: 0.3 },
+  /** The pulse of will: a thin, soft arc of pressure standing on the ground (origin), 30 out each side. Flick with `p13WillArcB`. */
+  p13WillArcA: [
+    { d: ARC, stroke: 'fxRed', width: 3.4, opacity: 0.08 },
+    { d: ARC, stroke: 'fxRed', width: 1.8, opacity: 0.16 },
+    { d: ARC, stroke: 'fxBlack', width: 1, opacity: 0.35 },
+    { d: ARC_A, stroke: 'fxRed', width: 0.45, opacity: 0.8 },
+    { d: ARC, stroke: 'fxWhite', width: 0.18, opacity: 0.35 },
   ],
-  p13WillRingB: [
-    { d: circle(0, 0, 26), stroke: 'fxBlack', width: 12, opacity: 0.34 },
-    { d: circle(0, 0, 30), stroke: 'fxRed', width: 4, opacity: 0.3 },
-    // The halo is a stroke: two invisible specks widen its box so the stroke sits inside its gradient, not on the faded edge.
-    { d: RING_B + 'M-64 -64h0.01v0.01h-0.01ZM64 64h0.01v0.01h-0.01Z', stroke: 'softRed', width: 4 },
-    { d: RING_B, stroke: 'fxBlack', width: 1.5 },
-    { d: RING_B, stroke: 'fxRed', width: 0.6 },
-    { d: circle(0, 0, 21), stroke: 'fxWhite', width: 0.5, opacity: 0.3 },
+  p13WillArcB: [
+    { d: ARC, stroke: 'fxRed', width: 3.4, opacity: 0.08 },
+    { d: ARC, stroke: 'fxRed', width: 1.8, opacity: 0.16 },
+    { d: ARC, stroke: 'fxBlack', width: 1, opacity: 0.35 },
+    { d: ARC_B, stroke: 'fxRed', width: 0.45, opacity: 0.8 },
+    { d: ARC, stroke: 'fxWhite', width: 0.18, opacity: 0.35 },
   ],
   /** The air gone heavy round it: a dim dome of pressure, red at the rim. */
   p13WillDome: [
@@ -357,13 +363,12 @@ const sprites = {
     { d: circle(-3, 12, 3.4) + circle(2.6, 13.4, 3) + circle(0, 9.4, 2.6) + circle(5.6, 10, 2), fill: 'fxWhite', stroke: 'fxGrey', width: 1.2 },
   ],
 
-  /** The sea behind, far off: a soft wash of blue below the horizon that fades out at its sides and foot, a tapering horizon line, flecks of white. Centre it on the horizon. */
+  /** The sea behind, far off: a soft wash of blue between the horizon and the ground, fading out at every edge, flecks of white. Centre it on the horizon, 24 above the ground. */
   p13Sea: [
-    { d: ellipse(0, 12, 210, 26), fill: 'softBlue', opacity: 0.55 },
-    { d: ellipse(0, 4, 150, 9), fill: 'softCyan', opacity: 0.45 },
-    { d: ellipse(0, 0, 190, 0.9), fill: 'fxCyan', opacity: 0.5 },
-    { d: 'M-150 9H-128M-62 6H-44M30 12H54M104 7H122M-110 17H-86M70 19H94', stroke: 'fxWhite', width: 1.1, opacity: 0.3 },
-    { d: 'M-24 15H-6M8 5H22', stroke: 'fxWhite', width: 1.1, opacity: 0.4 },
+    { d: ellipse(0, 12, 92, 12), fill: 'softBlue', opacity: 0.38 },
+    { d: ellipse(0, 4, 70, 6), fill: 'softCyan', opacity: 0.3 },
+    { d: 'M-66 9H-54M-44 6H-32M24 12H38M50 7H62M-30 17H-18M40 19H50', stroke: 'fxWhite', width: 1.1, opacity: 0.22 },
+    { d: 'M-18 15H-6M6 5H16', stroke: 'fxWhite', width: 1.1, opacity: 0.3 },
   ],
   /** Itself seen from behind: no face, only its round back. */
   p13Back: [

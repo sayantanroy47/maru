@@ -95,7 +95,7 @@ const lens = (x0: number, x1: number, y: number, half: number): string =>
 
 /** Stone-block seams on a wall, laid only inside an oval so the wall fades out at its edges instead of ending. */
 const BRICKS = (() => {
-  const rx = 190;
+  const rx = 135;
   const ry = 150;
   const cy = -70;
   const inside = (x: number, y: number): boolean => (x / rx) ** 2 + ((y - cy) / ry) ** 2 < 0.72;
@@ -106,7 +106,7 @@ const BRICKS = (() => {
     if (span > 10) d += `M${r2(-span)} ${y}H${r2(span)}`;
     const top = y + 26;
     const offset = row % 2 === 0 ? 30 : 0;
-    for (let x = -240 + offset; x <= 240; x += 60) {
+    for (let x = -180 + offset; x <= 180; x += 60) {
       if (inside(x, top - 13)) d += `M${x} ${top}V${y}`;
     }
   }
@@ -135,22 +135,40 @@ type Neon = 'Green' | 'Pink' | 'Cyan';
 function ghost(tone: Neon): readonly Shape[] {
   const flat = `fx${tone}` as const;
   return [
-    { d: circle(0, 0, 36), fill: `soft${tone}`, opacity: 0.75 },
-    { d: circle(0, 0, 25.4), fill: flat, opacity: 0.42 },
-    { d: circle(4, 6, 20), fill: flat, opacity: 0.25 },
-    { d: circle(0, 0, 25.4), stroke: flat, width: 2.8 },
-    { d: circle(0, 0, 25.4), stroke: 'fxWhite', width: 0.8, opacity: 0.8 },
-    { d: EYES, stroke: 'fxWhite', width: 7.6, opacity: 0.95 },
+    { d: circle(0, 0, 34), fill: `soft${tone}`, opacity: 0.6 },
+    { d: circle(0, 0, 25.4), fill: flat, opacity: 0.62 },
+    { d: circle(5, 7, 19), fill: flat, opacity: 0.3 },
+    { d: circle(0, 0, 25.4), stroke: 'outline', width: 2.2, opacity: 0.75 },
+    { d: circle(0, 0, 25.4), stroke: flat, width: 1.4 },
+    // Its own two tall eyes, dark with a glint, so each copy reads as it and not a bubble.
+    { d: EYES, stroke: 'eye', width: 7.6 },
+    { d: circle(-9.4, -6.6, 1.5) + circle(11.4, -6.6, 1.5), fill: 'fxWhite' },
     { d: 'M-17 -14Q-13 -19.6 -8 -20.4', stroke: 'fxWhite', width: 2.2, opacity: 0.7 },
   ];
 }
 
+/** The implant: a ridge of plates down its back, seen where they stand proud of its outline, from the crown round its left side. */
 let SPINE_NODES = '';
+let SPINE_TOPS = '';
 for (let i = 0; i < 9; i++) {
-  const y = -44 + i * 8;
-  const w = 6.4 - Math.abs(i - 2) * 0.35;
-  SPINE_NODES += `M${r2(-w)} ${y - 2.4}H${r2(w)}Q${r2(w + 1.6)} ${y} ${r2(w)} ${y + 2.4}H${r2(-w)}Q${r2(-w - 1.6)} ${y} ${r2(-w)} ${y - 2.4}Z`;
+  const a = ((-78 - i * 14) * Math.PI) / 180;
+  const c = Math.cos(a);
+  const sn = Math.sin(a);
+  const w = 3 - Math.abs(i - 2) * 0.16;
+  const r0 = 23.6;
+  const r1 = 31.4 - Math.abs(i - 2) * 0.35;
+  // A plate: a rounded block standing out along the radius.
+  const pts: [number, number][] = [
+    [r0 * c - w * -sn, r0 * sn - w * c],
+    [r1 * c - w * -sn, r1 * sn - w * c],
+    [r1 * c + w * -sn, r1 * sn + w * c],
+    [r0 * c + w * -sn, r0 * sn + w * c],
+  ];
+  SPINE_NODES += pts.map(([x, y], j) => `${j === 0 ? 'M' : 'L'}${r2(x)} ${r2(y)}`).join('') + 'Z';
+  SPINE_TOPS += circle(r2((r1 - 2.4) * c), r2((r1 - 2.4) * sn), 1.2);
 }
+/** The arc the plates stand on, for a glowing line under them. */
+const SPINE_ARC = `M${r2(27 * Math.cos((-72 * Math.PI) / 180))} ${r2(27 * Math.sin((-72 * Math.PI) / 180))}A27 27 0 0 0 ${r2(27 * Math.cos((-198 * Math.PI) / 180))} ${r2(27 * Math.sin((-198 * Math.PI) / 180))}`;
 
 // ── the fire kick ───────────────────────────────────────────────────────────
 
@@ -362,6 +380,13 @@ const sprites = {
     { d: 'M-26 -54Q0 -48 26 -54', stroke: 'fxOrange', width: 2.2, opacity: 0.8 },
     { d: cloud(0, -64, 38, 18, 11, 0.22, 12), fill: 'softGrey', opacity: 0.4 },
   ],
+  /** The blast's heat wave racing outward: a soft band of orange light with a thin gold edge, no hard white. Same size as `shockRing`. */
+  p17HeatRing: [
+    { d: circle(0, 0, 28), stroke: 'fxOrange', width: 9, opacity: 0.16 },
+    { d: circle(0, 0, 29), stroke: 'fxOrange', width: 4.5, opacity: 0.3 },
+    { d: circle(0, 0, 30), stroke: 'fxGold', width: 1.6, opacity: 0.75 },
+    { d: circle(0, 0, 30.4), stroke: 'fxWhite', width: 0.6, opacity: 0.5 },
+  ],
   /** The sky lit orange by the fire. */
   p17SkyBurn: [{ d: ellipse(0, 0, 130, 90), fill: 'softOrange' }],
   /** The plain running away to the horizon, 14 units up the picture. The origin is on the near ground at its left end. */
@@ -409,12 +434,11 @@ const sprites = {
     { d: 'M-21 0H21V4.4H-21Z', fill: 'fxGrey', stroke: 'outline', width: O },
     { d: 'M-21 0.8H21', stroke: 'fxWhite', width: 1, opacity: 0.6 },
   ],
-  /** The cut to black: a soft dark wash over the whole picture, deepest in the middle, a cold purple tinge, no hard edge. */
+  /** The cut to black: a soft dark wash over the stage, deepest in the middle, a faint cold purple tinge, no hard edge. The origin is on the ground; it sits up over the stage and only its faint rim reaches the ground line. */
   p17Dark: [
-    { d: ellipse(0, -10, 320, 260), fill: 'softBlack' },
-    { d: ellipse(0, -10, 300, 240), fill: 'softBlack' },
-    { d: ellipse(0, -10, 240, 200), fill: 'softBlack' },
-    { d: ellipse(0, -10, 320, 260), fill: 'softPurple', opacity: 0.22 },
+    { d: ellipse(0, -82, 190, 122), fill: 'softBlack' },
+    { d: ellipse(0, -82, 150, 104), fill: 'softBlack', opacity: 0.8 },
+    { d: ellipse(0, -82, 190, 122), fill: 'softPurple', opacity: 0.12 },
   ],
   /** A quiet street: a soft wash of house wall, a pavement and its edge fading out to either side. The origin is on the ground, in the middle. */
   p17Street: [
@@ -457,14 +481,14 @@ const sprites = {
     { d: 'M0 -3.4H100V3.4H0Z', fill: 'beamPink', opacity: 0.9 },
     { d: 'M0 -0.9H100V0.9H0Z', fill: 'fxWhite', opacity: 0.9 },
   ],
-  /** The implant firing: a column of lit plates up its back, the top ones showing over its head, a green glow round it. */
+  /** The implant firing: a ridge of lit plates down its back, standing proud of its outline from the crown round its left side, a green glow along them. */
   p17Spine: [
-    { d: ellipse(0, -10, 22, 52), fill: 'softGreen', opacity: 0.9 },
-    { d: circle(0, 0, 31), fill: 'softGreen', opacity: 0.55 },
-    { d: ellipse(0, -10, 6, 44), fill: 'glowGreen' },
+    { d: circle(0, 0, 36), fill: 'softGreen', opacity: 0.55 },
+    { d: SPINE_ARC, stroke: 'fxGreen', width: 9, opacity: 0.3 },
+    { d: SPINE_ARC, stroke: 'fxGreen', width: 3.6, opacity: 0.7 },
     { d: SPINE_NODES, fill: 'fxBlack', stroke: 'fxGreen', width: 1.8 },
-    { d: SPINE_NODES, stroke: 'fxWhite', width: 0.6, opacity: 0.7 },
-    { d: circle(0, -44, 2) + circle(0, -36, 2) + circle(0, -28, 2), fill: 'fxWhite' },
+    { d: SPINE_NODES, stroke: 'fxWhite', width: 0.6, opacity: 0.6 },
+    { d: SPINE_TOPS, fill: 'fxWhite' },
   ],
   /** Time slowing: a ring of cold light spreading out, with clock ticks on it. */
   p17SlowRing: [
@@ -610,16 +634,16 @@ const sprites = {
   ],
   /** An old stone wall behind it: big worn blocks in a soft wash that fades out at its edges. The origin is at the foot of the wall, in the middle. */
   p17Wall: [
-    { d: ellipse(0, -70, 250, 120), fill: 'softGrey', opacity: 0.32 },
-    { d: ellipse(0, -60, 190, 90), fill: 'softBrown', opacity: 0.14 },
+    { d: ellipse(0, -70, 170, 110), fill: 'softGrey', opacity: 0.32 },
+    { d: ellipse(0, -60, 140, 86), fill: 'softBrown', opacity: 0.14 },
     { d: BRICKS, stroke: 'outline', width: 1, opacity: 0.16 },
   ],
   /** Floorboards running away under it. The origin is on the floor, in the middle. */
   p17Floor: [
-    { d: ellipse(0, 7, 250, 15), fill: 'softBrown', opacity: 0.9 },
-    { d: lens(-230, 230, 0, 0.8), fill: 'outline', opacity: 0.55 },
-    { d: lens(-180, 180, 5, 0.45) + lens(-150, 150, 10, 0.4), fill: 'outline', opacity: 0.25 },
-    { d: 'M-100 0L-103 12M-40 0L-41 12M20 0L21 12M80 0L83 12M-160 1L-163 8M140 1L144 8', stroke: 'outline', width: 0.8, opacity: 0.22 },
+    { d: ellipse(0, -2, 165, 10), fill: 'softBrown', opacity: 0.75 },
+    { d: lens(-165, 165, 0, 0.8), fill: 'outline', opacity: 0.5 },
+    { d: lens(-120, 120, -4, 0.4) + lens(-90, 90, -8, 0.35), fill: 'outline', opacity: 0.2 },
+    { d: 'M-80 0L-82 -8M-30 0L-31 -9M20 0L21 -9M70 0L72 -8', stroke: 'outline', width: 0.8, opacity: 0.18 },
   ],
   /** The shine on a clean floor: a long bright streak along the boards. */
   p17FloorShine: [
@@ -627,7 +651,7 @@ const sprites = {
     { d: lens(-60, -20, 7, 0.4) + lens(30, 90, 7, 0.4), fill: 'fxWhite', opacity: 0.5 },
   ],
   /** Years of dust hanging in the air of a shut-up room. */
-  p17Haze: [{ d: ellipse(0, 0, 200, 110), fill: 'softBrown', opacity: 0.55 }],
+  p17Haze: [{ d: ellipse(0, 0, 160, 100), fill: 'softBrown', opacity: 0.55 }],
   /** A dust bunny on the floor. The origin is under it. */
   p17DustBunny: [
     { d: ellipse(0, 0, 7, 1.4), fill: 'outline', opacity: 0.2 },
@@ -741,6 +765,18 @@ const sprites = {
     { d: cloud(3, -23, 8.6, 7.6, 7, 0.3, 102), fill: 'outline', opacity: 0.2 },
     { d: cloud(-4, -31, 5, 4, 6, 0.3, 103), fill: 'fxWhite', opacity: 0.3 },
     { d: 'M-1.4 -2V-14', stroke: 'woodLight', width: 0.9, opacity: 0.6 },
+  ],
+  /** A tree knocked flat: a splintered stump at the origin, the trunk lying along the ground to the right, its crown resting on the ground at the end. */
+  p17TreeDown: [
+    { d: ellipse(17, 0, 26, 2), fill: 'outline', opacity: 0.25 },
+    { d: 'M-2.6 0L-2.4 -5L-1 -3.4L0.2 -6.4L1.4 -4L2.6 -5.2L2.8 0Z', fill: 'wood', stroke: 'outline', width: 1.1 },
+    { d: 'M3.4 -0.6L21 -1.4L21.4 -5.6L3.8 -4.8Q2.6 -2.8 3.4 -0.6Z', fill: 'wood', stroke: 'outline', width: 1.2 },
+    { d: 'M14 -5.2L18.6 -10.4M17.4 -5.4L22.4 -8', stroke: 'outline', width: 1.3 },
+    { d: 'M5 -2.8H19', stroke: 'woodLight', width: 0.9, opacity: 0.6 },
+    { d: cloud(32, -9.6, 13, 9.4, 9, 0.28, 101), fill: 'fxGreen', stroke: 'outline', width: O },
+    { d: cloud(35, -6.4, 8.6, 4.6, 7, 0.3, 102), fill: 'outline', opacity: 0.2 },
+    { d: cloud(27, -14, 5, 3, 6, 0.3, 103), fill: 'fxWhite', opacity: 0.3 },
+    { d: 'M-0.6 -6.4L-1 -9M1.6 -5L3 -7.6', stroke: 'woodLight', width: 1, opacity: 0.85 },
   ],
   /** The flash where the spray strikes: a wide white-hot burst low along the ground. */
   p17Strike: [

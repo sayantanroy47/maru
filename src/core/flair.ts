@@ -145,7 +145,7 @@ export interface FlairFrame {
   /** The body itself fading: 0 is gone. */
   bodyOpacity: number;
   /** Where the picture looks from while a superpower directs it; null for the plain view. */
-  camera: { x: number; y: number; zoom: number; rot: number } | null;
+  camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   powered: boolean;
   /** One-shot: stroll this many pixels along the ledge. */
   stroll: number | null;

@@ -155,16 +155,20 @@ const giantToadSummon: SuperpowerDef = {
     // formula, a cut to a wide shot for the toad, a push in on its glare,
     // wide again for the drop, and a medium shot for the dizzy end.
     if (e < SEAL_FROM - 60) kit.camera(1.4, 0, 2);
-    else if (e < SEAL_TO + 60) kit.camera(1.65, 0, 8);
+    else if (e < SEAL_TO + 60) kit.camera(1.5, 0, 8);
     else if (e < POOF_MS) {
-      const pull = smoothstep(SLAM_MS, SLAM_MS + 520, e);
+      const pull = smoothstep(SLAM_MS, SLAM_MS + 600, e);
       kit.camera(lerp(1.05, 0.6, pull), lerp(6, SLAM_X, pull), lerp(4, -6, pull));
-    } else if (e < 5_300) kit.camera(0.38, 8, -80);
+    } else if (e < 5_150) kit.camera(0.34, 0, -80);
     else if (e < GONE_MS) {
-      const push = smoothstep(5_300, 5_750, e);
-      kit.camera(lerp(0.38, 0.68, push), lerp(8, 4, push), lerp(-80, -126, push));
-    } else if (e < LAND_MS + 200) kit.camera(0.44, 4, -62);
-    else kit.camera(1.05, 0, -8);
+      const push = smoothstep(5_150, 5_800, e);
+      kit.camera(lerp(0.34, 0.6, push), lerp(0, 4, push), lerp(-80, -126, push));
+    } else {
+      const home = smoothstep(LAND_MS + 150, LAND_MS + 950, e);
+      kit.camera(lerp(0.46, 0.92, home), lerp(4, 0, home), lerp(-62, -8, home));
+    }
+    // The tower of smoke hides a hard cut to the wide shot of the toad.
+    if (kit.once('poofCut', POOF_MS / TS_MS)) kit.cut();
     kit.shake(1.2 * bell(e, SLAM_MS + 200, SLAM_MS + 400, POOF_MS - 20, POOF_MS));
 
     // The bite: a hand to its mouth.
@@ -220,9 +224,10 @@ const giantToadSummon: SuperpowerDef = {
     kit.flash(white);
     if (white > 0.01) kit.front('veilWhite', -bodyX, -60 - bodyY, 0, 2.4, white);
     const tower = smoothstep(POOF_MS, POOF_MS + 160, e);
-    const clear = smoothstep(CLEAR_MS, CLEAR_MS + 520, e);
+    // It clears fast, swelling as it goes, so it never greys out; the billows thrown off hide the rest.
+    const clear = smoothstep(CLEAR_MS, CLEAR_MS + 200, e);
     if (tower > 0.01 && clear < 0.99) {
-      kit.front('p12Smoke', -bodyX, GROUND - bodyY, 0, (0.55 + 0.75 * tower) * (1 + 0.3 * clear), 1 - clear);
+      kit.front('p12Smoke', -bodyX, GROUND - bodyY, 0, (0.55 + 0.75 * tower) * (1 + 0.25 * clear), 1 - clear * clear);
     }
     if (kit.once('poof', POOF_MS / TS_MS)) {
       kit.jolt(9);
@@ -242,13 +247,13 @@ const giantToadSummon: SuperpowerDef = {
           vy: -60 * up,
           drag: 3,
           scale0: 1.4 + 0.8 * kit.random(),
-          scale1: 2.2,
+          scale1: 0.5,
         });
       }
       // The toad's weight lands: dust along the ground at its feet.
       for (let n = 0; n < 8; n++) {
         const side = n % 2 === 0 ? -1 : 1;
-        kit.spawn({ kind: 'p12Billow', life: 1_200, x: -bodyX + side * (140 + 30 * kit.random()), y: GROUND - 8 - bodyY, vx: side * (120 + 80 * kit.random()), vy: -10, drag: 3.5, scale0: 0.5, scale1: 0.9 });
+        kit.spawn({ kind: 'p12Billow', life: 1_200, x: -bodyX + side * (140 + 30 * kit.random()), y: GROUND - 8 - bodyY, vx: side * (120 + 80 * kit.random()), vy: -10, drag: 3.5, scale0: 0.7, scale1: 0.2 });
       }
     }
     if (kit.once('ta-da', (CLEAR_MS + 250) / TS_MS)) kit.shout('ドーン!', 40 - bodyX, -205 - bodyY, 8, 'fxOrange', 2.8, 1_300);
@@ -257,12 +262,14 @@ const giantToadSummon: SuperpowerDef = {
     if (toadThere(e)) {
       const tx = -bodyX;
       const ty = GROUND - bodyY + toadBob(e);
-      kit.back('p12Toad', tx, ty);
-      kit.back('p12ToadPipe', tx, ty);
-      kit.back(e >= GLARE_MS ? 'p12ToadEyesUp' : 'p12ToadEyes', tx, ty);
-      // Puffing on its pipe, quite unbothered.
-      if (tick && e > CLEAR_MS + 300 && kit.random() < 0.35) {
-        kit.spawn({ kind: 'steamPuff', life: 1_600, x: tx + 170, y: ty - 140, vx: 10, vy: -30, scale0: 1, scale1: 2.6 });
+      // Toad, pipe and eyes go together, inside the puff that takes them.
+      const toad = 1 - smoothstep(GONE_MS - 20, GONE_MS + 50, e);
+      kit.back('p12Toad', tx, ty, 0, 1, toad);
+      kit.back('p12ToadPipe', tx, ty, 0, 1, toad);
+      kit.back(e >= GLARE_MS ? 'p12ToadEyesUp' : 'p12ToadEyes', tx, ty, 0, 1, toad);
+      // Puffing on its pipe, quite unbothered, until it notices what is on its head.
+      if (tick && e > CLEAR_MS + 300 && e < GLARE_MS && kit.random() < 0.35) {
+        kit.spawn({ kind: 'steamPuff', life: 1_100, x: tx + 170, y: ty - 140, vx: 10, vy: -30, scale0: 1, scale1: 2.2 });
       }
     }
     // Its proud pose up there: a fist punched at the sky.
@@ -274,7 +281,7 @@ const giantToadSummon: SuperpowerDef = {
     if (kit.once('proud', (CLEAR_MS + 600) / TS_MS)) kit.letter('へへっ!', 26, -42, 8);
     if (kit.once('puff', 4_850 / TS_MS)) {
       kit.letter('プカー', 150 - bodyX, -180 - bodyY, 6);
-      kit.spawn({ kind: 'steamPuff', life: 1_800, x: 170 - bodyX, y: GROUND - 140 - bodyY, vx: 14, vy: -36, scale0: 1.6, scale1: 4 });
+      kit.spawn({ kind: 'steamPuff', life: 1_300, x: 170 - bodyX, y: GROUND - 140 - bodyY, vx: 14, vy: -36, scale0: 1.6, scale1: 3.4 });
     }
     if (kit.once('glare', GLARE_MS / TS_MS)) kit.shout('ジロッ', -110 - bodyX, GROUND - 190 - bodyY, -6, 'fxRed', 1.5, 1_000);
     if (kit.once('uneasy', (GLARE_MS + 300) / TS_MS)) kit.sweat();
@@ -285,14 +292,18 @@ const giantToadSummon: SuperpowerDef = {
     }
 
     // Gone in a puff: the cloud is under it, so it is left hanging in the air.
-    const vanish = bell(e, GONE_MS - 30, GONE_MS + 40, GONE_MS + 160, GONE_MS + 460);
-    if (vanish > 0.01) kit.back('p12Smoke', -bodyX, GROUND - bodyY, 0, 0.7 + 0.25 * smoothstep(GONE_MS - 30, GONE_MS + 400, e), vanish);
+    const vanish = bell(e, GONE_MS - 30, GONE_MS + 40, GONE_MS + 160, GONE_MS + 360);
+    if (vanish > 0.01) {
+      // It thins by shrinking away rather than greying out.
+      const thin = smoothstep(GONE_MS + 160, GONE_MS + 360, e);
+      kit.back('p12Smoke', -bodyX, GROUND - bodyY, 0, (0.7 + 0.25 * smoothstep(GONE_MS - 30, GONE_MS + 160, e)) * (1 - 0.55 * thin), Math.min(1, vanish * 1.6));
+    }
     if (kit.once('gone', GONE_MS / TS_MS)) {
       kit.jolt(2);
       kit.shout('ドロンッ', 40 - bodyX, -190 - bodyY, 8, 'fxPurple', 2.2, 1_100);
       for (let n = 0; n < 8; n++) {
         const side = n % 2 === 0 ? -1 : 1;
-        kit.spawn({ kind: 'p12Billow', life: 900, x: -bodyX + side * 80 * kit.random(), y: GROUND - bodyY - 40 - 80 * kit.random(), vx: side * (120 + 120 * kit.random()), vy: -30, drag: 3, scale0: 1.2, scale1: 1.8 });
+        kit.spawn({ kind: 'p12Billow', life: 900, x: -bodyX + side * 80 * kit.random(), y: GROUND - bodyY - 40 - 80 * kit.random(), vx: side * (120 + 120 * kit.random()), vy: -30, drag: 3, scale0: 1.2, scale1: 0.3 });
       }
     }
     if (kit.once('oh', (GONE_MS + 120) / TS_MS)) kit.letter('あ', 20, -34, 8);
@@ -354,8 +365,14 @@ const ON_Y = PIL_TOP - 26;
 const HOP_FROM = 150;
 const HOP_TO = 700;
 /** Where the weights sit round its ankles, and where it holds them out to drop them, from the body. */
-const ANKLE_X = 12;
-const ANKLE_Y = 21;
+const ANKLE_X = 10;
+const ANKLE_Y = 24.5;
+/** Its stubby legs: where they come out from under the body, and how far they lift it. */
+const LEG_Y = 22;
+const LEG_LIFT = 4;
+/** The weights are smaller strapped round an ankle than held out to show. */
+const CUFF = 0.85;
+const HELD = 1.25;
 const HOLD_X = 31;
 const HOLD_Y = 2;
 /** How far a weight hangs below the hand holding it. */
@@ -365,7 +382,7 @@ const DROP_VX = 34;
 const DROP_L = 3_000;
 const DROP_R = 3_700;
 const DROP_G = 900;
-const DROP_FROM_Y = ON_Y + HOLD_Y + DANGLE;
+const DROP_FROM_Y = ON_Y - LEG_LIFT + HOLD_Y + DANGLE;
 const DROP_FALL = Math.round(1_000 * Math.sqrt((2 * (GROUND - 4 - DROP_FROM_Y)) / DROP_G));
 const LAND_L = DROP_L + DROP_FALL;
 const LAND_R = DROP_R + DROP_FALL;
@@ -408,7 +425,9 @@ const dwGone = (e: number): number => (e >= BLUR_FROM && e < BLUR_TO ? 1 : 0);
 const dwCool = (e: number): number => bell(e, BLUR_TO, BLUR_TO + 60, 7_750, 8_100);
 const dwGust = (e: number): number => bell(e, GUST_MS, GUST_MS + 60, GUST_MS + 280, GUST_MS + 520);
 /** The pillar, the weights and the craters, gone by the end. */
-const dwLeftover = (e: number): number => smoothstep(0, 300, e) * (1 - smoothstep(7_650, 8_100, e));
+const dwLeftover = (e: number): number => smoothstep(0, 300, e) * (1 - smoothstep(7_300, 7_750, e));
+/** Its legs, out from the start, gone with the body when it blurs away. */
+const dwLegs = (e: number): number => (e < BLUR_FROM ? smoothstep(0, 250, e) : 0);
 
 /** Where the body is: on the ledge, hopping up onto the pillar, on top of it; after the blur, home. */
 const DW_AT = { x: 0, y: 0 };
@@ -427,7 +446,7 @@ function dwBodyAt(e: number): typeof DW_AT {
 }
 
 /** Where a weight is: on its ankle or in its hand (from the body), or falling and landed (in the world). */
-const WEIGHT = { x: 0, y: 0, held: false, world: false };
+const WEIGHT = { x: 0, y: 0, s: CUFF, held: false, world: false };
 function weightAt(side: number, e: number): typeof WEIGHT {
   const freeAt = side < 0 ? 1_550 : 2_200;
   const drop = side < 0 ? DROP_L : DROP_R;
@@ -435,17 +454,20 @@ function weightAt(side: number, e: number): typeof WEIGHT {
   if (e < freeAt) {
     WEIGHT.x = ANKLE_X * side;
     WEIGHT.y = ANKLE_Y;
+    WEIGHT.s = CUFF;
     WEIGHT.held = e > freeAt - 450;
   } else if (e < drop) {
     const out = smoothstep(freeAt, freeAt + 500, e);
     WEIGHT.x = lerp(ANKLE_X + 2, HOLD_X, out) * side;
-    WEIGHT.y = lerp(ANKLE_Y - 4, HOLD_Y, out) + DANGLE;
+    WEIGHT.y = lerp(ANKLE_Y - 4, HOLD_Y + DANGLE, out);
+    WEIGHT.s = lerp(CUFF, HELD, smoothstep(freeAt, freeAt + 200, e));
     WEIGHT.held = true;
   } else {
     const t = (e - drop) / 1_000;
     WEIGHT.world = true;
     WEIGHT.x = PIL_X + (HOLD_X + DROP_VX * Math.min(t, DROP_FALL / 1_000)) * side;
     WEIGHT.y = Math.min(GROUND - 1, DROP_FROM_Y + 0.5 * DROP_G * t * t);
+    WEIGHT.s = HELD;
     WEIGHT.held = false;
   }
   return WEIGHT;
@@ -475,7 +497,7 @@ const ankleWeightsDrop: SuperpowerDef = {
     const gust = dwGust(e);
     const at = dwBodyAt(e);
     p.x += at.x * k;
-    p.y += at.y * k;
+    p.y += (at.y - LEG_LIFT * dwLegs(e)) * k;
     // The hop: crouch, stretch up, squash on landing.
     p.stretch += 0.1 * bell(e, HOP_FROM, HOP_FROM + 80, HOP_TO - 200, HOP_TO - 80) * k;
     p.stretch -= 0.14 * bell(e, HOP_TO - 60, HOP_TO, HOP_TO + 80, HOP_TO + 260) * k;
@@ -529,13 +551,15 @@ const ankleWeightsDrop: SuperpowerDef = {
     // The shots: medium as it hops up, close on the straps, back as it holds
     // them out, a cut to a wide shot for the fall and the two impacts, close
     // on its face for the silence, wide for the blur, medium for the end.
-    if (e < HOP_TO + 60) kit.camera(0.8, -36, -34);
-    else if (e < 2_300) kit.camera(1.4, PIL_X, ON_Y + 10);
-    else if (e < DROP_L) kit.camera(lerp(1.15, 0.95, smoothstep(2_300, 2_900, e)), PIL_X, ON_Y + 4);
-    else if (e < HUSH_MS) kit.camera(0.5, -50, -40);
-    else if (e < BLUR_FROM) kit.camera(1.55, PIL_X, ON_Y - 2);
-    else if (e < BLUR_TO + 120) kit.camera(0.48, -34, -44);
-    else kit.camera(0.82, -34, -10);
+    // The ground is pinned, so the close shot on the straps stays modest
+    // enough to keep its head in frame on top of the pillar.
+    if (e < HOP_TO + 60) kit.camera(0.8, -36);
+    else if (e < 2_300) kit.camera(1.12, PIL_X);
+    else if (e < DROP_L) kit.camera(lerp(1.12, 0.78, smoothstep(2_300, 2_950, e)), PIL_X);
+    else if (e < HUSH_MS) kit.camera(0.56, -50);
+    else if (e < BLUR_FROM) kit.camera(lerp(0.56, 0.78, smoothstep(HUSH_MS, BLUR_FROM, e)), lerp(-50, PIL_X, smoothstep(HUSH_MS, BLUR_FROM, e)));
+    else if (e < BLUR_TO + 120) kit.camera(0.5, -34);
+    else kit.camera(0.82, -34);
 
     // The world: the pillar, the craters once each weight lands, the dust over them.
     const landL = e >= LAND_L;
@@ -544,16 +568,22 @@ const ankleWeightsDrop: SuperpowerDef = {
     if (landR) kit.back('p12Crater', CRATER_R - bodyX, GROUND - bodyY, 0, 0.9, leftover);
     kit.back('p12Pillar', PIL_X - bodyX, PIL_TOP - bodyY, 0, 1, leftover);
 
+    // Its stubby legs, popped out under the body for the weights to sit on.
+    const legs = dwLegs(e);
+    if (legs > 0.01) {
+      for (const side of SIDES) kit.back('p12Leg', ANKLE_X * side, LEG_Y, 0, legs, 1, side);
+    }
+
     // The weights: on its ankles, in its hands, falling, sunk in the ground.
     for (const side of SIDES) {
       const w = weightAt(side, e);
       if (w.world) {
         const landed = side < 0 ? landL : landR;
-        if (landed) kit.back('p12Weight', w.x - bodyX, GROUND - 2 - bodyY, side * 10, 1.25, leftover);
-        else kit.front('p12Weight', w.x - bodyX, w.y - bodyY, side * 20 * ((e - (side < 0 ? DROP_L : DROP_R)) / DROP_FALL), 1.25);
+        if (landed) kit.back('p12Weight', w.x - bodyX, GROUND - 2 - bodyY, side * 10, HELD, leftover);
+        else kit.front('p12Weight', w.x - bodyX, w.y - bodyY, side * 20 * ((e - (side < 0 ? DROP_L : DROP_R)) / DROP_FALL), HELD);
       } else {
         const swing = w.held && e > 1_500 ? 8 * Math.sin(e / 170 + side) * hold : 0;
-        kit.front('p12Weight', w.x, w.y, swing, 1.25, smoothstep(0, 250, e));
+        kit.front('p12Weight', w.x, w.y, swing, w.s * legs, legs);
       }
     }
 
@@ -564,7 +594,8 @@ const ankleWeightsDrop: SuperpowerDef = {
       const t = (e - land) / 1_000;
       const rise = 1 - Math.exp(-t * 7);
       const fade = 1 - smoothstep(0.9, 2.2, t);
-      if (fade > 0.01) kit.back('p12DustPlume', (side < 0 ? CRATER_L : CRATER_R) - bodyX + 6 * side * rise, GROUND - bodyY, 0, 0.3 + 0.95 * rise, fade * leftover, 0.62);
+      // It settles by sinking and thinning, not by greying out.
+      if (fade > 0.01) kit.back('p12DustPlume', (side < 0 ? CRATER_L : CRATER_R) - bodyX + 6 * side * rise, GROUND - bodyY, 0, (0.3 + 0.95 * rise) * (0.35 + 0.65 * fade), Math.min(1, 2.5 * fade) * leftover, 0.62);
     }
 
     // The hands: at each strap, then holding the weights out, then lowered.
@@ -638,9 +669,9 @@ const ankleWeightsDrop: SuperpowerDef = {
     }
 
     // The craters smoking.
-    if (tick && e > HUSH_MS && e < 7_500) {
+    if (tick && e > HUSH_MS && e < 6_300) {
       const side = kit.flip();
-      kit.spawn({ kind: 'smokePuff', life: 1_400, x: (side < 0 ? CRATER_L : CRATER_R) - bodyX - 8 + 16 * kit.random(), y: GROUND - 6 - bodyY, vx: 3 * side, vy: -18, scale0: 0.5, scale1: 1.4 });
+      kit.spawn({ kind: 'p12Haze', life: 1_400, x: (side < 0 ? CRATER_L : CRATER_R) - bodyX - 8 + 16 * kit.random(), y: GROUND - 6 - bodyY, vx: 3 * side, vy: -18, scale0: 0.7, scale1: 1.8 });
     }
 
     // Its own wind, late.
@@ -729,8 +760,9 @@ function rpBodyAt(e: number): typeof RP_ARC {
 const FIST = { x: 0, y: 0 };
 function fistAt(e: number): typeof FIST {
   const wind = rpGrow(e);
-  const backX = -24 - 5 * wind;
-  const backY = 13 - 3 * wind;
+  // Cocked out past its side, so the blaze round it stays off its face.
+  const backX = -36 - 6 * wind;
+  const backY = 14 - 3 * wind;
   const thrust = smoothstep(DASH_MS + 30, HIT_MS, e);
   const home = smoothstep(5_500, 5_950, e);
   const sting = rpSting(e);
@@ -813,14 +845,25 @@ const rockPaperScissorsPunch: SuperpowerDef = {
     // The shots: wide to set up the gap, close on the fist as the chant
     // builds, closer, the eyes on the last call; wide and still for the held
     // beat and the dash; the burst; close on the stinging fist; home.
-    if (e < CHANT_1 - 80) kit.camera(0.47, 70, -32);
-    else if (e < CHANT_2 - 40) kit.camera(1.2, -24, 0);
-    else if (e < CHANT_3 - 40) kit.camera(1.5, -38, 6);
-    else if (e < 3_500) kit.camera(2, -20, -4, -4);
-    else if (e < BREAK_MS) kit.camera(0.47, 70, -32);
-    else if (e < STING_MS) kit.camera(0.55, 100, -30);
-    else if (e < HOME_FROM) kit.camera(1.2, RP_STRIKE_X + 6, -2);
-    else kit.camera(0.8, 40, -10);
+    // Each change of framing is a slow push or pull, driven here, so the
+    // camera never lurches.
+    if (e < 3_400) {
+      const push = smoothstep(CHANT_1 - 350, CHANT_1 + 450, e);
+      const call2 = smoothstep(CHANT_2 - 100, CHANT_2 + 300, e);
+      const call3 = smoothstep(CHANT_3 - 100, CHANT_3 + 300, e);
+      kit.camera(lerp(0.6, 1, push) * (1 + 0.1 * call2) * (1 + 0.1 * call3), lerp(60, -38, push), 0, -4 * call3);
+    } else if (e < BREAK_MS) {
+      const pull = smoothstep(3_350, 4_150, e);
+      // The pan trails the pull, so the cocked fist stays in shot as it widens.
+      kit.camera(lerp(1.21, 0.5, pull), lerp(-38, 75, pull * pull * pull), 0, -4 * (1 - pull));
+    } else if (e < STING_MS - 100) kit.camera(lerp(0.5, 0.56, smoothstep(BREAK_MS, BREAK_MS + 400, e)), lerp(75, 96, smoothstep(BREAK_MS, BREAK_MS + 400, e)));
+    else if (e < HOME_FROM) {
+      const push = smoothstep(STING_MS - 100, STING_MS + 550, e);
+      kit.camera(lerp(0.56, 1, push), lerp(96, RP_STRIKE_X + 6, push));
+    } else {
+      const back = smoothstep(HOME_FROM, HOME_TO, e);
+      kit.camera(lerp(1, 0.8, back), lerp(RP_STRIKE_X + 6, 40, back));
+    }
     kit.shake((0.3 + 1.2 * grow) * gather * (1 - rpHold(e)) * (e < DASH_MS ? 1 : 0));
 
     // The boulder, whole, cracked by the fist, then gone to rubble.
@@ -836,8 +879,8 @@ const rockPaperScissorsPunch: SuperpowerDef = {
     // The dust of it, rising and rolling away.
     if (e > BREAK_MS) {
       const t = (e - BREAK_MS) / 1_000;
-      const fade = 1 - smoothstep(0.8, 2.4, t);
-      if (fade > 0.01) kit.back('p12DustPlume', rx + 10 * t, ground, 0, 0.4 + 0.6 * (1 - Math.exp(-t * 6)), fade, 1.5);
+      const fade = 1 - smoothstep(0.7, 1.9, t);
+      if (fade > 0.01) kit.back('p12DustPlume', rx + 10 * t, ground, 0, (0.4 + 0.6 * (1 - Math.exp(-t * 6))) * (0.4 + 0.6 * fade), Math.min(1, 2.5 * fade), 1.5);
     }
 
     // The aiming hand, held out at the rock; pulled back as the punch goes.
@@ -848,7 +891,9 @@ const rockPaperScissorsPunch: SuperpowerDef = {
     // The light gathered into the fist, flaring with each call; motes drawn in from all round.
     const glow = gather * (0.45 + 0.65 * grow + 0.2 * call) * (1 - 0.7 * smoothstep(BREAK_MS + 200, 5_700, e));
     if (glow > 0.02) {
-      kit.front(flick(e, 60) ? 'p12FistGlowA' : 'p12FistGlowB', fist.x, fist.y, 0, glow * (1 + 0.06 * Math.sin(e / 40)), Math.min(1, gather * 1.3));
+      // Kept to the fist while it is cocked beside the body; full size once it is thrown.
+      const size = e < DASH_MS ? Math.min(glow, 0.85) : glow;
+      kit.front(flick(e, 60) ? 'p12FistGlowA' : 'p12FistGlowB', fist.x, fist.y, 0, size * (1 + 0.06 * Math.sin(e / 40)), Math.min(1, gather * 1.3));
       kit.back('haloGold', 0, 2, 0, 0.7 + 0.35 * grow, 0.4 * gather * grow);
     }
     const fistOn = smoothstep(300, 600, e) * (1 - smoothstep(7_900, 8_200, e));
@@ -921,7 +966,7 @@ const rockPaperScissorsPunch: SuperpowerDef = {
     }
     // Dust drifting up off the rubble; the fist smoking.
     if (tick && e > BREAK_MS + 600 && e < 6_900 && kit.random() < 0.25) {
-      kit.spawn({ kind: 'smokePuff', life: 1_300, x: rx - 40 + 80 * kit.random(), y: ground - 10, vy: -12, scale0: 0.6, scale1: 1.6 });
+      kit.spawn({ kind: 'p12Haze', life: 1_300, x: rx - 40 + 80 * kit.random(), y: ground - 10, vy: -12, scale0: 0.9, scale1: 2.2 });
     }
     if (tick && e > BREAK_MS + 200 && e < STING_MS && kit.random() < 0.3) {
       kit.spawn({ kind: 'steamPuff', life: 900, x: fist.x, y: fist.y - 6, vy: -20, scale0: 0.3, scale1: 0.9 });
@@ -1046,14 +1091,23 @@ const lightningSpeedBlink: SuperpowerDef = {
     // The shots: medium as the charge comes up, close on the eyes, wide and
     // still for the beat and the vanishing, the late afterimages and the
     // dummy knocked flying; medium again for the last zap.
-    if (e < 1_300) kit.camera(1.05, 0, -6);
-    else if (e < 2_350) kit.camera(1.75, 0, -6, 3);
-    else if (e < 4_950) kit.camera(0.46, 100, -36);
-    else kit.camera(1.05, 0, -6);
+    // A push in on its eyes, then one long pull back through the held beat
+    // until the dummy is in shot; held wide; an easy push home at the end.
+    if (e < 1_850) {
+      const push = smoothstep(1_200, 1_600, e);
+      kit.camera(lerp(1.05, 1.35, push), 0, 0, 3 * push);
+    } else if (e < 4_950) {
+      const pull = smoothstep(1_850, 2_700, e);
+      // The pan trails the pull, so it never slides out of the left edge.
+      kit.camera(lerp(1.35, 0.5, pull), lerp(0, 84, pull * pull * pull), 0, 3 * (1 - pull));
+    } else {
+      const home = smoothstep(4_950, 5_750, e);
+      kit.camera(lerp(0.5, 1, home), lerp(84, 0, home));
+    }
     kit.shake(0.6 * sbCharge(e) * (1 - sbHold(e)));
 
     // The dummy: standing far off; knocked flying when the hit finally reaches it.
-    const dummy = smoothstep(0, 350, e) * (1 - smoothstep(6_900, 7_300, e));
+    const dummy = smoothstep(0, 350, e) * (1 - smoothstep(6_300, 6_800, e));
     const ground = -bodyY;
     if (e < ZAP_MS) {
       kit.front('sackDummy', SB_DUMMY_X - bodyX, ground, 0, 1.2, dummy);
@@ -1066,8 +1120,8 @@ const lightningSpeedBlink: SuperpowerDef = {
         for (let n = 0; n < 4; n++) kit.spawn({ kind: 'puff', life: 600, x: f.x - bodyX - 20 + 40 * kit.random(), y: GROUND - 3 - bodyY, vx: -40 + 80 * kit.random(), vy: -14, drag: 3, scale0: 1.4, scale1: 2.4 });
       }
       // Smoking where it lies, crackling now and then.
-      if (tick && e < 6_700 && kit.random() < 0.35) {
-        kit.spawn({ kind: 'smokePuff', life: 1_200, x: f.x - bodyX + 8 * kit.random(), y: f.y + ground - 8, vy: -18, scale0: 0.4, scale1: 1.2 });
+      if (tick && e < 6_000 && kit.random() < 0.35) {
+        kit.spawn({ kind: 'smokePuff', life: 1_000, x: f.x - bodyX + 8 * kit.random(), y: f.y + ground - 8, vy: -18, scale0: 0.4, scale1: 1.2 });
       }
       if (tick && e < ZAP_MS + 700) {
         kit.spawn({ kind: 'blueCrackle', life: 110, x: f.x - bodyX - 14 + 28 * kit.random(), y: f.y + ground - 16 + 28 * kit.random(), rot0: 360 * kit.random(), scale0: 1.4, scale1: 1.6 });
@@ -1287,26 +1341,41 @@ const giantSpiritPalm: SuperpowerDef = {
     // pull back as the giant rises until the avatar is a speck at its feet;
     // a cut to its eyes opening; wide for the strike; on the print as the
     // giant fades; medium for the bow and the peek.
-    if (e < PRAY_MS) kit.camera(1, 0, -4);
-    else if (e < RISE_FROM) kit.camera(1.55, 0, 2);
-    else if (e < OPEN_MS - 80) {
+    // One push in on the prayer, one long pull back as the giant rises, held;
+    // hard cuts, each behind a white frame, to its eyes opening and back out
+    // for the hit; then easy moves to the print and home.
+    if (e < RISE_FROM) kit.camera(lerp(1, 1.4, smoothstep(PRAY_MS - 100, PRAY_MS + 500, e)), 0);
+    else if (e < OPEN_MS) {
       const pull = smoothstep(RISE_FROM, RISE_TO, e);
-      kit.camera(lerp(0.75, 0.37, pull), lerp(10, 96, pull), lerp(-14, -122, pull));
-    } else if (e < SWAT_MS - 40) kit.camera(1.9, 0, -6);
-    else if (e < FADE_FROM) kit.camera(0.37, 96, -122);
-    else if (e < 6_800) kit.camera(0.62, 166, -8);
-    else kit.camera(1, 30, -6);
+      kit.camera(lerp(1.4, 0.5, pull), lerp(0, 96, pull));
+    } else if (e < SLAP_MS) kit.camera(1.4, 0);
+    else if (e < FADE_FROM) kit.camera(0.5, 96);
+    else if (e < 6_800) {
+      const over = smoothstep(FADE_FROM, 6_500, e);
+      kit.camera(lerp(0.5, 0.6, over), lerp(96, 170, over));
+    } else {
+      const home = smoothstep(6_800, 7_500, e);
+      kit.camera(lerp(0.6, 1, home), lerp(170, 20, home));
+    }
+    if (kit.once('openCut', OPEN_MS / PG_MS)) kit.cut();
+    if (kit.once('slapCut', SLAP_MS / PG_MS)) kit.cut();
+    // The white frame the cut to its eyes hides behind.
+    const blink = bell(e, OPEN_MS - 25, OPEN_MS, OPEN_MS + 30, OPEN_MS + 90);
+    if (blink > 0.01) kit.front('veilWhite', 60 - bodyX, -120 - bodyY, 0, 3.4, blink);
     kit.shake(0.8 * bell(e, RISE_FROM, RISE_FROM + 300, RISE_TO - 200, RISE_TO + 100));
 
     // The giant: the light it stands in, the ring of arms, the calm figure, rising up behind.
     if (giant > 0.01) {
-      const lift = 140 * (1 - rise) * (1 - rise) - 24 * smoothstep(FADE_FROM, 6_700, e);
-      const size = (0.9 + 0.1 * rise) * (1 + 0.008 * Math.sin(e / 700));
+      // It grows up out of its own light, standing on the ground (never below it), and drifts up as it fades.
+      const lift = -24 * smoothstep(FADE_FROM, 6_700, e);
+      const size = (0.78 + 0.22 * rise) * (1 + 0.008 * Math.sin(e / 700));
       const gx = GIANT_X - bodyX;
       const gy = GROUND - bodyY + lift;
       kit.back('p12GiantGlow', gx, gy, 0, size, giant * (0.85 + 0.15 * Math.sin(e / 320)));
-      kit.back('p12GiantArms', gx, gy, 0, size, giant);
-      kit.back('p12GiantBody', gx, gy, 0, size, giant);
+      kit.back('p12GiantArms', gx, gy, 0, size, giant * giant);
+      kit.back('p12GiantBody', gx, gy, 0, size, giant * giant);
+      // A pale light round the little praying figure, so it holds its own against the gold.
+      kit.back('p12PrayGlow', 0, 0, 0, 1.9, 0.55 * giant);
       if (tick && kit.random() < 0.6) {
         kit.spawn({ kind: 'p12Mote', life: 1_400, x: gx - 160 + 320 * kit.random(), y: gy - 260 * kit.random(), vy: -40 - 30 * kit.random(), scale0: 2.2, scale1: 0.6 });
       }
@@ -1329,9 +1398,8 @@ const giantSpiritPalm: SuperpowerDef = {
       const palm = palmAt(e);
       const px = palm.x - bodyX;
       const py = palm.y - bodyY;
-      const lift = 140 * (1 - rise) * (1 - rise);
       const sx = SHOULDER_X - bodyX;
-      const sy = SHOULDER_Y - bodyY + lift;
+      const sy = SHOULDER_Y - bodyY;
       const lx = px - sx;
       const ly = py - sy;
       const out = Math.max(pgRaise(e), swat);

@@ -23,8 +23,8 @@ const popOut = (t: number): number => {
 // ── the door in the white void ───────────────────────────────────────────────
 
 const GATE_MS = 8_000;
-/** How big the door is drawn: four times the height of the little one in front of it. */
-const GATE_S = 1.9;
+/** How big the door is drawn: over three times the height of the little one in front of it, its top still in frame. */
+const GATE_S = 1.4;
 /** The door's foot, and the eye in the dark, in the scene (from where it stands at rest). */
 const GATE_FOOT = 26;
 const GATE_EYE = { x: 0, y: GATE_FOOT + P26_GATE_EYE_Y * GATE_S };
@@ -143,13 +143,15 @@ const knowledgeGateOpening: SuperpowerDef = {
     // ── the shots ──
     // Medium, alone in the white; pulled back wide on the rumble to show the door; close on the eye;
     // wide for the arms; close and juddering inside; wide for the slam; medium for the daze.
+    // Pushes and pulls are slow; the two scene changes (into the dark, back out) are hard cuts behind a flash.
     const reveal = smoothstep(0.085, 0.17, q);
-    if (q < 0.3) kit.camera(lerp(0.95, 0.44, reveal), 0, lerp(-4, -76, reveal), 0);
-    else if (q < 0.445) kit.camera(1.05 + 0.15 * smoothstep(0.3, 0.44, q), GATE_EYE.x, GATE_EYE.y + 2, 0);
-    else if (q < FLOOD_FROM) kit.camera(0.44 + 0.08 * haul, 0, lerp(-76, -70, haul), 0);
-    else if (inside) kit.camera(1.35 + 0.15 * smoothstep(FLOOD_FROM, SLAM_AT, q), 0, -6, 4 * Math.sin(e / 90));
-    else if (q < 0.86) kit.camera(0.48, 0, -74, 0);
-    else kit.camera(lerp(0.48, 0.78, smoothstep(0.86, 0.92, q)), 0, lerp(-74, -16, smoothstep(0.86, 0.92, q)), 0);
+    const toEye = smoothstep(0.27, 0.34, q);
+    const toArms = smoothstep(0.43, 0.48, q);
+    if (inside) kit.camera(1.08 + 0.08 * smoothstep(FLOOD_FROM, SLAM_AT, q), 0, 0, 4 * Math.sin(e / 90));
+    else if (q >= SLAM_AT) kit.camera(lerp(0.6, 0.85, smoothstep(0.86, 0.93, q)), 0, 0, 0);
+    else kit.camera(lerp(lerp(lerp(0.95, 0.55, reveal), 0.85, toEye), 0.6, toArms) + 0.04 * haul, 0, 0, 0);
+    if (kit.once('cutIn', FLOOD_FROM)) kit.cut();
+    if (kit.once('cutOut', SLAM_AT)) kit.cut();
     // The ground trembles while the door wakes, and while it swings.
     kit.shake(1.2 * bell(q, 0.1, 0.13, 0.17, 0.2) + 0.6 * bell(q, 0.19, 0.21, 0.28, 0.3) + 0.5 * bell(q, 0.445, 0.45, 0.47, 0.48));
 
@@ -164,7 +166,7 @@ const knowledgeGateOpening: SuperpowerDef = {
 
     // ── the white, the door, the eye ──
     if (!inside) {
-      if (voidOn > 0.01) kit.back('p26Void', wx, GATE_FOOT - 26 + wy, 0, 1, voidOn);
+      if (voidOn > 0.01) kit.back('p26Void', wx, GATE_FOOT - 26 + wy, 0, lerp(0.6, 1, reveal), voidOn);
       if (doorOn > 0.01) {
         kit.back('p26GateBack', wx, GATE_FOOT + wy, 0, GATE_S, doorOn);
         const eyeOn = bell(q, 0.31, 0.33, 0.79, SLAM_AT);
@@ -172,12 +174,12 @@ const knowledgeGateOpening: SuperpowerDef = {
           const opened = q > 0.335;
           const ex = GATE_EYE.x + wx;
           const ey = GATE_EYE.y + wy;
-          kit.back(opened ? 'p26GateEye' : 'p26GateEyeShut', ex, ey, 0, 1.15, eyeOn);
+          kit.back(opened ? 'p26GateEye' : 'p26GateEyeShut', ex, ey, 0, 1.25, eyeOn);
           if (opened) {
             // It looks left, then right, then down at the little one in front of it, and follows it up.
             const look = smoothstep(0.35, 0.365, q) - 2 * smoothstep(0.375, 0.39, q) + smoothstep(0.4, 0.41, q);
             const down = smoothstep(0.405, 0.42, q) * (1 - haul);
-            kit.back('p26GateIris', ex - 9 * look, ey + 6 * down - 1, 0, 1.15, eyeOn);
+            kit.back('p26GateIris', ex - 10 * look, ey + 6.5 * down - 1, 0, 1.25, eyeOn);
           }
         }
         // The two leaves, swinging toward us: the further open, the narrower each looks.
@@ -187,8 +189,8 @@ const knowledgeGateOpening: SuperpowerDef = {
         kit.back('p26DoorLeaf', P26_GATE_W * GATE_S + wx + rattle, GATE_FOOT + wy, 0, GATE_S, doorOn, -leaf);
       }
     }
-    if (kit.once('rumble', 0.1)) kit.shout('ゴゴゴゴ', -96, -156, -8, 'fxGrey', 1.9, 1_400);
-    if (kit.once('creak', 0.2)) kit.shout('ギィィ…', 60, -190, 8, 'fxGrey', 1.8, 1_500);
+    if (kit.once('rumble', 0.1)) kit.shout('ゴゴゴゴ', -66, -140, -8, 'fxGrey', 1.8, 1_400);
+    if (kit.once('creak', 0.2)) kit.shout('ギィィ…', 56, -165, 8, 'fxGrey', 1.7, 1_500);
     if (kit.once('open', 0.335)) {
       kit.jolt(1.5);
     }
@@ -253,10 +255,10 @@ const knowledgeGateOpening: SuperpowerDef = {
     // ── inside: the dark, light rushing in, glyphs pouring into its head ──
     if (inside) {
       const flick = Math.floor(e / 70) % 2 === 0;
-      kit.back(flick ? 'p26InsideA' : 'p26InsideB', 0, -4, 0, 1.1);
+      kit.back(flick ? 'p26InsideA' : 'p26InsideB', wx, -42 + wy, 0, 0.9);
       // The great eye looms in the dark behind it, watching.
-      kit.back('p26GateEye', 0, -54, 0, 1.6, 0.55);
-      kit.back('p26GateIris', 0, -51, 0, 1.6, 0.55);
+      kit.back('p26GateEye', wx, -58 + wy, 0, 1.2, 0.6);
+      kit.back('p26GateIris', wx, -56 + wy, 0, 1.2, 0.6);
       kit.hand(-23 + 1.5 * Math.sin(e / 20), -17);
       kit.hand(23 - 1.5 * Math.sin(e / 23), -17);
       if (kit.every(50)) {
@@ -274,15 +276,15 @@ const knowledgeGateOpening: SuperpowerDef = {
         kit.spawn({ kind: 'steamPuff', life: 600, x: side * 26, y: -16, vx: side * 30, vy: -26, scale0: 0.25, scale1: 0.7 });
       }
     }
-    if (kit.once('flood', FLOOD_FROM + 0.01)) kit.shout('うわあああっ!', -40, -40, -10, 'fxPurple', 1.25, 1_600);
+    if (kit.once('flood', FLOOD_FROM + 0.01)) kit.shout('うわあああっ!', 0, -98, -6, 'fxPurple', 1.05, 1_600);
     kit.flash(bell(q, FLOOD_FROM, FLOOD_FROM + 0.002, FLOOD_FROM + 0.006, FLOOD_FROM + 0.012));
 
     // ── thrown out; the door slams ──
-    kit.flash(bell(q, SLAM_AT + 0.004, SLAM_AT + 0.005, SLAM_AT + 0.009, SLAM_AT + 0.013));
-    if (q > SLAM_AT + 0.004 && q < SLAM_AT + 0.009) kit.back('veilWhite', wx, -80 + wy, 0, 2.2, 1);
+    kit.flash(bell(q, SLAM_AT, SLAM_AT + 0.001, SLAM_AT + 0.006, SLAM_AT + 0.01));
+    if (q >= SLAM_AT && q < SLAM_AT + 0.006) kit.back('veilWhite', wx, -50 + wy, 0, 1.25, 1);
     if (kit.once('slam', SLAM_AT + 0.006)) {
       kit.jolt(9);
-      kit.shout('ドンッ!!', 74, -170, 8, 'fxGrey', 2.4, 1_000);
+      kit.shout('ドンッ!!', 66, -150, 8, 'fxGrey', 2.2, 1_000);
       for (let i = 0; i < 6; i++) {
         const side = i % 2 === 0 ? 1 : -1;
         kit.spawn({ kind: 'dust', life: 900, x: side * (60 + 20 * kit.random()) + wx, y: 22 + wy, vx: side * (60 + 50 * kit.random()), vy: -14, drag: 3, scale0: 1.6, scale1: 3.4 });
@@ -295,10 +297,10 @@ const knowledgeGateOpening: SuperpowerDef = {
     }
 
     // ── dazed; a last glyph pops out of its ear as the white fades ──
-    if (q > 0.86 && q < 0.93 && kit.every(260)) kit.spawn({ kind: 'steamPuff', life: 700, x: 24 * kit.flip(), y: -20, vy: -18, scale0: 0.25, scale1: 0.6 });
-    if (kit.once('last', 0.925)) {
-      kit.spawn({ kind: 'p26GlyphA', life: 1_000, x: 26, y: -6, vx: 40, vy: -70, gravity: 160, scale0: 1.3, scale1: 1.1, spin: 260 });
-      kit.shout('ポンッ', 44, -40, 10, 'fxPurple', 1, 700);
+    if (q > 0.86 && q < 0.89 && kit.every(260)) kit.spawn({ kind: 'steamPuff', life: 600, x: 24 * kit.flip(), y: -20, vy: -18, scale0: 0.25, scale1: 0.6 });
+    if (kit.once('last', 0.905)) {
+      kit.spawn({ kind: 'p26GlyphA', life: 520, x: 26, y: -6, vx: 50, vy: -80, gravity: 160, scale0: 1.3, scale1: 0.5, spin: 260 });
+      kit.shout('ポンッ', 44, -40, 10, 'fxPurple', 1, 500);
     }
 
     const mouth: [number, number] | null = inside ? [1, 0] : grabbed > 0.3 ? [0.6, 0] : q > 0.33 && q < 0.48 ? [0.22, 0] : q > 0.86 ? [0.14, 0] : null;
@@ -407,10 +409,11 @@ const hexagonShieldWall: SuperpowerDef = {
     // ── the shots ──
     // Medium; close on the hand as it changes; medium as the shell climbs; wide left for the boulder;
     // wide right for the sword; medium for the brush-off; close for the itch.
+    // The pull back for the boulder is driven slowly here, so the spring never lurches.
+    const toRock = smoothstep(0.34, 0.41, q);
     if (q < 0.07) kit.camera(1, 0, -4);
-    else if (q < RISE_FROM) kit.camera(1.55 + 0.1 * smoothstep(0.07, RISE_FROM, q), 20, -4);
-    else if (q < 0.4) kit.camera(1.08, 0, -6);
-    else if (q < 0.535) kit.camera(0.5, -86, -36);
+    else if (q < RISE_FROM) kit.camera(1.42 + 0.06 * smoothstep(0.07, RISE_FROM, q), 18, -4);
+    else if (q < 0.535) kit.camera(lerp(1.05, 0.55, toRock), lerp(0, -52, toRock), -6);
     else if (q < 0.645) kit.camera(0.62, 50, -34);
     else if (q < 0.78) kit.camera(0.82, -4, -8);
     else if (q < 0.915) kit.camera(1.25, 8, -6);
@@ -575,18 +578,18 @@ const GLINT_AT = 0.255;
 const THROW_AT = 0.265;
 const BONK_AT = 0.33;
 const BONK_GO = 0.34;
-const THROW_FROM = { x: -270, y: -40 };
+const THROW_FROM = { x: -200, y: -44 };
 const THROW_TO = { x: -10, y: -32 };
 const WRENCH_OFF = { x: -10, y: -36, vx: -120, vy: -170, gravity: 720, floor: 24, bounce: 0.35, grip: 0.55, spin: -720 };
-const BOLT_AT = 0.93;
+const BOLT_AT = 0.905;
 const BOLT_DROP = { x: SHOULDER.x - 22, y: 14, vx: -30, vy: -60, gravity: 700, floor: 25, bounce: 0.45, grip: 0.6, spin: -500 };
 const WFLIGHT = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
 /** Spiky bubbles of scolding from off to the left, in the scene: when each pops in, where, how big. */
 const BUBBLES = [
-  { at: 0.42, x: -122, y: -46, rot: -8, s: 1.45 },
-  { at: 0.47, x: -104, y: 6, rot: 10, s: 1.2 },
-  { at: 0.52, x: -78, y: -82, rot: -14, s: 1.05 },
-  { at: 0.56, x: -142, y: -10, rot: 4, s: 0.95 },
+  { at: 0.42, x: -100, y: -50, rot: -8, s: 1.4 },
+  { at: 0.47, x: -82, y: 0, rot: 10, s: 1.15 },
+  { at: 0.52, x: -62, y: -90, rot: -14, s: 1 },
+  { at: 0.56, x: -118, y: -6, rot: 4, s: 0.9 },
 ] as const;
 const MEEK_FROM = 0.62;
 const MEEK_TO = 0.87;
@@ -656,7 +659,7 @@ const wrenchBonkScolding: SuperpowerDef = {
     const wx = -body.x;
     const wy = -body.y;
     const meek = meekOf(q);
-    const up = q < 0.4 || (q > MEEK_TO && q < 0.965);
+    const up = q < 0.4 || q > MEEK_TO;
     const dents = 1 - smoothstep(0.72, 0.84, q);
     const proud = bell(q, 0.02, 0.06, 0.24, 0.27);
     const pump = up ? 1 + 0.07 * Math.max(0, Math.sin(e / 140)) * proud : 1;
@@ -664,15 +667,17 @@ const wrenchBonkScolding: SuperpowerDef = {
     // ── the shots ──
     // Medium on the proud flex; wide for the throw; close on the bump; the scolding fills the left;
     // close on the mending; medium for the flex and the bolt.
-    if (q < GLINT_AT) kit.camera(1.02, -12, -10);
-    else if (q < BONK_GO + 0.01) kit.camera(0.5, -104, -30);
-    else if (q < 0.41) kit.camera(1.2, -4, -16);
-    else if (q < MEEK_FROM + 0.01) kit.camera(0.66, -56, -24);
-    else if (q < MEEK_TO) kit.camera(1.05, -34, 0);
-    else kit.camera(0.9, -22, -6);
+    // The pull back to the glint is slow; the push in on the bump is a hard cut on the impact frame.
+    const toThrow = smoothstep(0.19, 0.255, q);
+    if (q < BONK_AT) kit.camera(lerp(1.02, 0.52, toThrow), lerp(-12, -80, toThrow), 0);
+    else if (q < 0.41) kit.camera(1.12, -4, 0);
+    else if (q < MEEK_FROM + 0.01) kit.camera(0.7, -52, 0);
+    else if (q < MEEK_TO) kit.camera(0.96, -20, 0);
+    else kit.camera(0.9, -20, 0);
+    if (kit.once('cutBonk', BONK_AT)) kit.cut();
 
     // ── the steel arm, on its right side, its shoulder tucked behind the body ──
-    const armOn = bell(q, 0, 0.02, 0.965, 0.99);
+    const armOn = bell(q, 0, 0.02, 0.94, 0.965);
     if (armOn > 0.01) {
       const sy = SHOULDER.y + 3 * meek;
       if (up) {
@@ -718,7 +723,7 @@ const wrenchBonkScolding: SuperpowerDef = {
     if (q >= BONK_GO) {
       tossAt(((q - BONK_GO) * WRENCH_MS) / 1000, WRENCH_OFF, WFLIGHT);
       // Down for good, it lies flat on the ground.
-      kit.front('wrench', WFLIGHT.x + wx, WFLIGHT.y + wy - (WFLIGHT.resting ? 2 : 0), WFLIGHT.resting ? 180 : 60 + WFLIGHT.rot, 1.2, 1 - smoothstep(0.95, 0.975, q));
+      kit.front('wrench', WFLIGHT.x + wx, WFLIGHT.y + wy - (WFLIGHT.resting ? 2 : 0), WFLIGHT.resting ? 180 : 60 + WFLIGHT.rot, 1.2, 1 - smoothstep(0.55, 0.58, q));
     }
     // The bump, and stars going round it for a moment.
     const bump = popOut((q - BONK_GO) / 0.04) * smoothstep(BONK_GO, BONK_GO + 0.002, q) * (1 - smoothstep(0.95, 0.98, q));
@@ -743,11 +748,11 @@ const wrenchBonkScolding: SuperpowerDef = {
       kit.front('p26ScoldBubble', b.x + wx + jig, b.y + wy - jig, b.rot, b.s * popOut((q - b.at) / 0.025), on);
       if (kit.once(`scold${i}`, b.at)) kit.jolt(1.5);
     }
-    if (kit.once('scoldA', 0.43)) kit.shout('ガミガミ', -100, 50, -6, 'fxRed', 1.5, 1_300);
+    if (kit.once('scoldA', 0.43)) kit.shout('ガミガミ', -88, -118, -6, 'fxRed', 1.4, 1_300);
     if (kit.once('scoldB', 0.53)) kit.shout('ガミガミ!!', 10, -60, 8, 'fxRed', 1.5, 1_200);
     if (kit.once('sweat', 0.45)) kit.sweat();
     if (kit.once('sweat2', 0.55)) kit.sweat();
-    if (q > 0.43 && q < MEEK_FROM && kit.emotes.manga) kit.front('anger', -150, -84, 0, 1.5 + 0.2 * Math.sin(e / 60), bell(q, 0.43, 0.45, 0.6, MEEK_FROM));
+    if (q > 0.43 && q < MEEK_FROM && kit.emotes.manga) kit.front('anger', -108, -104, 0, 1.5 + 0.2 * Math.sin(e / 60), bell(q, 0.43, 0.45, 0.6, MEEK_FROM));
 
     // ── mended: a gloved hand works a wrench on the elbow, another a screwdriver at the shoulder ──
     const mend = bell(q, 0.645, 0.67, 0.84, 0.865);
@@ -777,9 +782,9 @@ const wrenchBonkScolding: SuperpowerDef = {
     }
     if (q >= BOLT_AT) {
       tossAt(((q - BOLT_AT) * WRENCH_MS) / 1000, BOLT_DROP, WFLIGHT);
-      kit.front('nut', WFLIGHT.x + wx, WFLIGHT.y + wy, WFLIGHT.rot, 1.1, 1 - smoothstep(0.97, 0.99, q));
+      kit.front('nut', WFLIGHT.x + wx, WFLIGHT.y + wy, WFLIGHT.rot, 1.1, 1 - smoothstep(0.945, 0.965, q));
     }
-    if (kit.once('drop', BOLT_AT + 0.02)) kit.shout('コロン', -70, -10, -8, 'paper', 1, 700);
+    if (kit.once('drop', BOLT_AT + 0.02)) kit.shout('コロン', -70, -10, -8, 'paper', 1, 450);
     if (kit.once('gulp', BOLT_AT + 0.01)) kit.sweat();
 
     const mouth: [number, number] | null =
@@ -806,7 +811,7 @@ const HOME_FROM = 0.865;
 const HOME_TO = 0.955;
 const APEX = { x: 118, y: -150 };
 const MID = { x: 176, y: -84 };
-const LANDING = { x: 252, y: 0 };
+const LANDING = { x: 274, y: 0 };
 /** Where the leap carries it, from where it stands at rest. Scratch, rewritten every frame. */
 const LEAP = { x: 0, y: 0 };
 function leapAt(q: number): void {
@@ -913,24 +918,40 @@ const clawedCrescentLeap: SuperpowerDef = {
     const { q, e, body } = kit;
     const wx = -body.x;
     const wy = -body.y;
-    const rockOn = bell(q, 0, 0.02, 0.95, 0.98);
+    const rockOn = bell(q, 0, 0.02, 0.93, 0.96);
     const part = smoothstep(PART_AT, PART_AT + 0.04, q);
     const fall = smoothstep(TOPPLE_AT, TOPPLE_AT + 0.06, q);
 
     // ── the shots ──
     // Close on the knuckles; wide for the crouch, leap and swipe; medium on the landing and the
     // boulder parting; close on the cool and the sting; wide again for the bound home.
-    if (q < CROUCH_AT) kit.camera(1.4, 10, -6);
-    else if (q < LAND_AT + 0.01) kit.camera(0.42, 118, -56);
-    else if (q < 0.66) kit.camera(0.6, 196, -24);
-    else if (q < HOME_FROM) kit.camera(1.05, 268, -8);
-    else kit.camera(lerp(0.48, 0.9, smoothstep(HOME_TO - 0.02, 0.98, q)), lerp(110, 0, smoothstep(HOME_TO - 0.02, 0.98, q)), lerp(-30, -4, smoothstep(HOME_TO - 0.02, 0.98, q)));
+    // Every change of framing is driven slowly here, so the spring follows without a lurch.
+    const toWide = smoothstep(0.13, 0.23, q);
+    const toLand = smoothstep(LAND_AT - 0.01, LAND_AT + 0.05, q);
+    const toCool = smoothstep(0.64, 0.7, q);
+    const toBound = smoothstep(0.81, 0.865, q);
+    const across = smoothstep(HOME_FROM, HOME_TO, q);
+    const toHome = smoothstep(0.935, 0.985, q);
+    let zoom = lerp(1.15, 0.5, toWide);
+    zoom = lerp(zoom, 0.52, toLand);
+    zoom = lerp(zoom, 0.95, toCool);
+    zoom = lerp(zoom, 0.55, toBound);
+    zoom = lerp(zoom, 0.95, toHome);
+    let cx = lerp(10, 88, toWide);
+    cx = lerp(cx, 192, toLand);
+    cx = lerp(cx, 280, toCool);
+    cx = lerp(cx, 216, toBound);
+    cx = lerp(cx, 30, across);
+    cx = lerp(cx, 0, toHome);
+    kit.camera(zoom, cx, 0);
 
     // ── long white hair behind it, streaming as it leaps ──
     const trail = 24 * bell(q, LEAP_AT, LEAP_AT + 0.01, APEX_AT - 0.02, APEX_AT) + 44 * bell(q, DIVE_AT, DIVE_AT + 0.004, LAND_AT - 0.002, LAND_AT + 0.004);
     const settle = q > LAND_AT ? -16 * springAt(((q - LAND_AT) * CLAW_MS) / 1000, 2.2, 4) * (q < HOME_FROM ? 1 : 0) : 0;
     const homeTrail = -20 * bell(q, HOME_FROM, HOME_FROM + 0.01, HOME_TO - 0.02, HOME_TO);
-    kit.back('p26WhiteMane', 0, -16, trail + settle + homeTrail + 3 * Math.sin(e / 300), 1, bell(q, 0, 0.02, 0.97, 0.99));
+    // The mane goes by shrinking as well as fading, so it never lingers as a grey disc.
+    const maneOn = bell(q, 0, 0.02, 0.93, 0.96);
+    if (maneOn > 0.01) kit.back('p26WhiteMane', 0, -16, trail + settle + homeTrail + 3 * Math.sin(e / 300), 0.6 + 0.4 * maneOn, maneOn);
 
     // ── the boulder: whole until the claws go through, then slabs that part and topple ──
     const rx = ROCK_X + wx;
@@ -998,7 +1019,7 @@ const clawedCrescentLeap: SuperpowerDef = {
       kit.front('p26Claw', 28, 12, 160, 1.2);
       kit.hand(-25, 10);
     } else if (q >= HOME_FROM) {
-      kit.front('p26Claw', 26, 4, 40, 1.15, bell(q, HOME_FROM, HOME_FROM + 0.01, 0.96, 0.99));
+      kit.front('p26Claw', 26, 4, 40, 1.15, bell(q, HOME_FROM, HOME_FROM + 0.01, 0.94, 0.965));
       kit.hand(-25, 4);
     }
     if (kit.once('crackA', 0.06)) kit.shout('ポキッ', 34, -30, 10, 'paper', 0.8, 600);
@@ -1045,10 +1066,10 @@ const clawedCrescentLeap: SuperpowerDef = {
       kit.jolt(1.5);
       kit.spawn({ kind: 'dust', life: 700, x: 0, y: 24, vx: 40, vy: -10, drag: 3, scale0: 1.2, scale1: 2.4 });
     }
-    if (kit.once('home', HOME_TO)) kit.spawn({ kind: 'dust', life: 600, x: 0, y: 24, vx: -30, vy: -8, drag: 3, scale0: 1, scale1: 2 });
+    if (kit.once('home', HOME_TO)) kit.spawn({ kind: 'dust', life: 200, x: 0, y: 24, vx: -30, vy: -8, drag: 3, scale0: 1, scale1: 2 });
 
     const mouth: [number, number] | null = q < CROUCH_AT ? [0.14, 1] : q > DIVE_AT && q < LAND_AT ? [0.85, 0.2] : q > 0.69 && q < 0.79 ? [0.16, 0] : null;
-    return { mouth, head: q < 0.98 ? 'p26DogEars' : null };
+    return { mouth, head: q < 0.965 ? 'p26DogEars' : null };
   },
 };
 
@@ -1072,7 +1093,7 @@ const leafSec = (q: number, at: number): number => ((q - at) * LEAF_MS) / 1000;
 const BALLOON = { x: 0, y: 0 };
 function balloonAt(q: number, e: number): void {
   const rise = smoothstep(POOF_BALLOON + 0.01, POOF_BALLOON + 0.09, q);
-  BALLOON.x = 26 * Math.sin((q - POOF_BALLOON) * 26) * rise;
+  BALLOON.x = 9 * Math.sin((q - POOF_BALLOON) * 26) * rise;
   BALLOON.y = lerp(-8, BALLOON_Y, rise) + 4 * Math.sin(e / 260) * rise;
 }
 /** Where the top is at `q`: dropping from the balloon's last place, then skittering about on its point. */
@@ -1161,9 +1182,12 @@ const leafTransformationTrick: SuperpowerDef = {
     // Close on the leaf and the sign; wide and looking up for the balloon in the sky; wide on the ground for
     // the top; close on the statue; medium for the sheepish end.
     if (q < POOF_BALLOON) kit.camera(1.3, 6, -12);
-    else if (q < POOF_TOP + 0.01) kit.camera(0.78, 0, lerp(-20, -62, smoothstep(POOF_BALLOON, POOF_BALLOON + 0.09, q)));
-    else if (q < POOF_STATUE) kit.camera(0.62, 6, -24);
-    else if (q < POOF_BACK) kit.camera(1.2 + 0.08 * smoothstep(POOF_STATUE, SLIP_AT, q), 0, -14);
+    else if (q < POOF_TOP + 0.01) {
+      // The camera keeps the balloon in the middle of the frame as it drifts.
+      balloonAt(q, e);
+      kit.camera(0.78, BALLOON.x, 0);
+    } else if (q < POOF_STATUE) kit.camera(0.62, 6, -24);
+    else if (q < POOF_BACK) kit.camera(1 + 0.08 * smoothstep(POOF_STATUE, SLIP_AT, q), 0, -14);
     else kit.camera(1.05, 0, -8);
 
     if (kit.once('poof0', POOF_BALLOON)) poof(kit, 0, -4, 1.3);
@@ -1172,7 +1196,7 @@ const leafTransformationTrick: SuperpowerDef = {
       poof(kit, BALLOON.x, BALLOON.y, 1.5);
     }
     if (kit.once('poof2', POOF_STATUE)) poof(kit, 0, 0, 1.3);
-    if (kit.once('poof3', POOF_BACK)) poof(kit, 0, 0, 1.1);
+    if (kit.once('poof3', POOF_BACK)) poof(kit, 0, 0, 0.7);
 
     if (q < POOF_BALLOON) {
       // Itself, a fox's tail wagging behind it.
@@ -1241,10 +1265,12 @@ const leafTransformationTrick: SuperpowerDef = {
       if (kit.once('slip', SLIP_AT + 0.004)) kit.shout('あっ', -40, -52, -8, 'paper', 1.1, 700);
     } else {
       // Itself again, the leaf at its feet, scratching its head.
-      const after = bell(q, POOF_BACK, POOF_BACK + 0.01, 0.95, 0.99);
+      const after = bell(q, POOF_BACK, POOF_BACK + 0.01, 0.94, 0.965);
       if (after > 0.01) {
-        kit.back('p26FoxTail', 16, 16, -12 + 18 * Math.sin(e / 90), 1.15, after);
-        kit.front('p26Leaf', 35, 24, 80, 0.85, after);
+        // The tail stays solid and tucks away behind it by shrinking, never a faded ghost.
+        const tuck = 1 - smoothstep(0.935, 0.965, q);
+        if (tuck > 0.02) kit.back('p26FoxTail', 16 - 6 * (1 - tuck), 16, -12 + 18 * Math.sin(e / 90), 1.15 * tuck);
+        kit.front('p26Leaf', 35, 24, 80, 0.85 * (0.5 + 0.5 * after), after);
         kit.hand(-18 + 2 * Math.sin(e / 50), -22 + 1.5 * Math.sin(e / 40));
         kit.hand(24, 12);
       }
@@ -1257,7 +1283,7 @@ const leafTransformationTrick: SuperpowerDef = {
     balloonAt(POOF_TOP, e);
     poofCloud(kit, POOF_TOP, BALLOON.x, BALLOON.y, 1.5);
     poofCloud(kit, POOF_STATUE, 0, 0, 1.3);
-    poofCloud(kit, POOF_BACK, 0, 0, 1.1);
+    poofCloud(kit, POOF_BACK, 0, 0, 0.66);
 
     return { mouth: q < 0.05 ? [0.2, 0] : q < 0.11 ? [0.12, 0.9] : q > POOF_BACK ? [0.16, 0.8] : null, head: null };
   },
@@ -1399,7 +1425,7 @@ const lightWhipLash: SuperpowerDef = {
     blend(p, asleep, away * k);
     p.arc = lerp(p.arc, 0.1, away * k);
     p.gazeX = lerp(p.gazeX, -0.9, away * k);
-    p.x -= 9 * smoothstep(0.66, 0.78, q) * away * k;
+    p.x -= 4 * smoothstep(0.66, 0.78, q) * away * k;
     p.rot -= 3 * away * k;
     p.y -= 0.8 * Math.abs(Math.sin(e / 260)) * bell(q, 0.67, 0.69, 0.76, 0.78) * k;
   },
@@ -1407,19 +1433,25 @@ const lightWhipLash: SuperpowerDef = {
     const { q, e, body } = kit;
     const wx = -body.x;
     const wy = -body.y;
-    const scene = bell(q, 0, 0.03, 0.94, 0.98);
+    const scene = bell(q, 0, 0.03, 0.93, 0.965);
     const t = ((q - FLICK_AT) * WHIP_MS) / 1000;
 
     // ── the shots ──
     // Close on the face and the fingers as they rise and the light gathers; cut wide on the flick so the
     // whole field shows, the boulder far off; the aftermath a touch closer; a medium on it for the blade of grass.
-    if (q < FLICK_AT) kit.camera(1.45 + 0.17 * smoothstep(GATHER_FROM, FLICK_AT, q), 10, -8);
-    else if (q < 0.84) kit.camera(0.5 + 0.04 * smoothstep(WHIP_END, 0.8, q), lerp(106, 100, smoothstep(WHIP_END, 0.8, q)), -34);
-    else kit.camera(1.05, -6, -10);
+    // The close-up to wide is a hard cut on the flick's flash; after it the camera holds steady through the
+    // whip, then eases over to keep it in frame as it turns away, and pushes in slowly for the blade of grass.
+    const settle = smoothstep(WHIP_END, WHIP_END + 0.05, q);
+    const closeIn = smoothstep(0.8, 0.865, q);
+    if (q < FLICK_AT) kit.camera(1.3 + 0.12 * smoothstep(GATHER_FROM, FLICK_AT, q), 10, 0);
+    else kit.camera(lerp(lerp(0.42, 0.5, settle), 0.95, closeIn), lerp(lerp(80, 56, settle), -4, closeIn), 0);
+    if (kit.once('cutWide', FLICK_AT)) kit.cut();
 
     // ── the fur trailing from its shoulder, lifting in the wind ──
-    kit.back(Math.floor(e / 280) % 2 === 0 ? 'p26PeltA' : 'p26PeltB', -18, -12, 4 * bell(q, FLICK_AT, FLICK_AT + 0.01, FLICK_AT + 0.05, FLICK_AT + 0.1), 1);
-    if (kit.every(700) && q < 0.9) kit.spawn({ kind: 'leafBit', life: 2_400, x: -150 + wx, y: -60 + 50 * kit.random() + wy, vx: 90, vy: 10, wobble: 10, wobbleRate: 4, spin: 220, scale0: 1, scale1: 1 });
+    // Gone by the end: it shrinks back to the shoulder rather than fading to grey.
+    const peltOn = 1 - smoothstep(0.94, 0.97, q);
+    if (peltOn > 0.02) kit.back(Math.floor(e / 280) % 2 === 0 ? 'p26PeltA' : 'p26PeltB', -18, -12, 4 * bell(q, FLICK_AT, FLICK_AT + 0.01, FLICK_AT + 0.05, FLICK_AT + 0.1), peltOn);
+    if (kit.every(700) && q < 0.62) kit.spawn({ kind: 'leafBit', life: 2_400, x: -150 + wx, y: -60 + 50 * kit.random() + wy, vx: 90, vy: 10, wobble: 10, wobbleRate: 4, spin: 220, scale0: 1, scale1: 1 });
 
     // ── the field: grass between, the boulder far off ──
     if (scene > 0.01) {
@@ -1431,7 +1463,7 @@ const lightWhipLash: SuperpowerDef = {
         kit.front(cut ? 'p26TuftCut' : 'p26Tuft', x + wx, 26 + wy, 0, 1.5, scene, i % 2 === 0 ? 1 : -1);
         if (cut && kit.once(`tuft${i}`, whipQ(tuftCutT(x)))) {
           for (let j = 0; j < 3; j++) {
-            kit.spawn({ kind: 'p26GrassBit', life: 4_000, x: x + wx - 6 + 6 * j, y: 14 + wy, vx: 30 + 50 * kit.random(), vy: -90 - 70 * kit.random(), gravity: 420, floor: 24 + wy, bounce: 0.2, spin: 600 * kit.flip(), scale0: 1.2, scale1: 1.1 });
+            kit.spawn({ kind: 'p26GrassBit', life: 3_000, x: x + wx - 6 + 6 * j, y: 14 + wy, vx: 30 + 50 * kit.random(), vy: -90 - 70 * kit.random(), gravity: 420, floor: 24 + wy, bounce: 0.2, spin: 600 * kit.flip(), scale0: 1.2, scale1: 1.1 });
           }
           kit.spawn({ kind: 'spark', life: 260, x: x + wx, y: 16 + wy, vx: 60, vy: -20, drag: 4, scale0: 1.1, scale1: 0.2 });
         }
@@ -1454,7 +1486,7 @@ const lightWhipLash: SuperpowerDef = {
             kit.jolt(6);
             kit.shout('ズズン', rx + 10, ry - 96, 8, 'paper', 1.6, 1_000);
             for (let i = 0; i < 4; i++) kit.spawn({ kind: 'dust', life: 1_200, x: TOP_AT.x + wx - 20 + 14 * i, y: 22 + wy, vx: (i - 1.5) * 50, vy: -16, drag: 2.5, scale0: 1.8, scale1: 3.6 });
-            for (let i = 0; i < 4; i++) kit.spawn({ kind: 'pebble', life: 3_000, x: TOP_AT.x + wx - 10 + 7 * i, y: 16 + wy, vx: (i - 1.5) * 70, vy: -120 - 60 * kit.random(), gravity: 600, floor: 26 + wy, bounce: 0.4, spin: 400 * kit.flip(), scale0: 1.6, scale1: 1.5 });
+            for (let i = 0; i < 4; i++) kit.spawn({ kind: 'pebble', life: 1_200, x: TOP_AT.x + wx - 10 + 7 * i, y: 16 + wy, vx: (i - 1.5) * 70, vy: -120 - 60 * kit.random(), gravity: 600, floor: 26 + wy, bounce: 0.4, spin: 400 * kit.flip(), scale0: 1.6, scale1: 1.5 });
           }
         }
         // The seam of light along the cut, burning for a moment and fading.
@@ -1510,8 +1542,11 @@ const lightWhipLash: SuperpowerDef = {
       // A green light thrown on its side facing the whip.
       kit.tint('fxGreen', 0.1 * whip);
     }
+    // The flick's flash: an impact frame at the fingertips, which the cut to the wide shot hides behind.
+    kit.flash(bell(q, FLICK_AT, FLICK_AT + 0.001, FLICK_AT + 0.004, FLICK_AT + 0.007));
+    if (q >= FLICK_AT && q < FLICK_AT + 0.005) kit.front('veilWhite', tipX, tipY, 0, 0.45, 0.85);
     if (kit.once('flick', FLICK_AT)) kit.shout('シュッ', -10, -56, -8, 'fxGreen', 1.6, 800);
-    if (kit.once('grass', whipQ(tuftCutT(90)))) kit.shout('ザザザッ', 70, 46, 0, 'fxGreen', 1.5, 800);
+    if (kit.once('grass', whipQ(tuftCutT(90)))) kit.shout('ザザザッ', 70, -40, 0, 'fxGreen', 1.5, 800);
     // The cut: the picture holds, a white frame, then the jolt.
     if (q > CUT_AT && q < CUT_AT + 0.006) kit.front('veilWhite', WROCK_X + wx, -20 + wy, 0, 1.1, 0.85);
     if (kit.once('cut', CUT_AT + 0.004)) {
@@ -1522,14 +1557,14 @@ const lightWhipLash: SuperpowerDef = {
     if (kit.once('slide', SLIDE_AT + 0.01)) kit.shout('ズズ…', WROCK_X + wx - 30, -90 + wy, 6, 'paper', 1.3, 900);
 
     // A cut blade of grass drifts down and settles on its head; it does not notice.
-    const blade = bell(q, 0.84, 0.9, 0.95, 0.98);
+    const blade = bell(q, 0.84, 0.9, 0.94, 0.965);
     if (blade > 0.01) {
       const land = smoothstep(0.84, 0.9, q);
       kit.front('p26GrassBit', lerp(36, 4, land) + 6 * Math.sin(e / 140) * (1 - land), lerp(-80, -30, land), lerp(-40, 76, land) + 40 * Math.sin(e / 170) * (1 - land), 1.1, blade);
     }
     if (kit.once('blade', 0.905)) kit.shout('…', 30, -40, 8, 'paper', 1.2, 900);
 
-    return { mouth: [0.05, 0], head: 'p26Lord' };
+    return { mouth: [0.05, 0], head: q < 0.97 ? 'p26Lord' : null };
   },
 };
 

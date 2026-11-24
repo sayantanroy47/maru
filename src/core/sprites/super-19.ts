@@ -70,10 +70,10 @@ const ALL_RINGS = RINGS.map((r) => octagon(r)).join('');
 
 // ── the blank blue sky ───────────────────────────────────────────────────────
 const SKY_CLOUDS =
-  ellipse(-105, -110, 30, 9) + ellipse(-88, -117, 19, 12) + ellipse(-122, -113, 14, 8) +
-  ellipse(92, -90, 34, 9) + ellipse(112, -98, 19, 12) + ellipse(76, -97, 14, 8) +
-  ellipse(-30, -136, 26, 7) + ellipse(-16, -141, 14, 8) + ellipse(34, -56, 20, 5.4) + ellipse(-80, -44, 16, 4.6);
-const SKY_CLOUD_SHADE = ellipse(-105, -105, 26, 3.6) + ellipse(92, -85, 30, 3.6) + ellipse(-30, -132, 22, 2.6);
+  ellipse(-72, -96, 24, 7) + ellipse(-58, -102, 15, 10) + ellipse(-86, -99, 11, 6.4) +
+  ellipse(66, -80, 26, 7) + ellipse(82, -87, 15, 10) + ellipse(54, -86, 11, 6.4) +
+  ellipse(-14, -126, 20, 5.6) + ellipse(-3, -130, 11, 6.4) + ellipse(30, -50, 15, 4.2);
+const SKY_CLOUD_SHADE = ellipse(-72, -92, 21, 3) + ellipse(66, -76, 23, 3) + ellipse(-14, -122, 17, 2.2);
 /** A little round figure in one colour, eyes shut in a smile, cheeks pink. Origin at its middle. */
 function folk(paint: 'fxRed' | 'fxPurple' | 'fxCyan' | 'fxGold' | 'fxBrown' | 'fxGreen' | 'fxGrey'): readonly Shape[] {
   return [
@@ -138,7 +138,7 @@ const CLOUD_LINES = 'M-200 -4Q-186 2 -172 -4M-150 -6Q-134 0 -118 -6M-96 -4Q-82 2
 // The deck of a great ship, seen edge on: its top at the origin, a hatch in the middle for the lift.
 const HATCH_STRIPES = (() => {
   let d = '';
-  for (let x = -40; x < 40; x += 8) d += `M${x} 0L${x + 4} 0L${x + 8} 5L${x + 4} 5Z`;
+  for (let x = -40; x < 40; x += 8) d += `M${x} -4.4L${x + 4} -4.4L${x + 8} 0L${x + 4} 0Z`;
   return d;
 })();
 
@@ -231,14 +231,15 @@ const sprites = {
   ],
   /** A low red glow along the horizon, behind everything. */
   p19Dusk: [
-    { d: ellipse(0, 0, 170, 52), fill: 'softRed', opacity: 0.75 },
-    { d: ellipse(0, 8, 120, 22), fill: 'softOrange', opacity: 0.55 },
+    { d: ellipse(0, -34, 160, 44), fill: 'softRed', opacity: 0.7 },
+    { d: ellipse(0, -12, 110, 16), fill: 'softOrange', opacity: 0.5 },
   ],
-  /** The ground in a wide shot: a band of shadow with a lit edge. Origin on the ground line. */
+  /** The ground in a wide shot: a lit edge along the ground line that fades out at both ends, a faint shadow under it. Origin on the ground line. */
   p19Ground: [
-    { d: 'M-280 0H280V46H-280Z', fill: 'fxBlack', opacity: 0.26 },
-    { d: 'M-280 0H280V2.4H-280Z', fill: 'fxGrey', opacity: 0.55 },
-    { d: 'M-240 9H-150M-90 14H40M110 8H230', stroke: 'fxGrey', width: 1.2, opacity: 0.3 },
+    { d: ellipse(0, 2, 200, 6), fill: 'softBlack', opacity: 0.3 },
+    { d: ellipse(0, -0.4, 210, 2.2), fill: 'softGrey', opacity: 0.9 },
+    { d: ellipse(0, -0.6, 150, 0.9), fill: 'softWhite', opacity: 0.6 },
+    { d: ellipse(-120, -1.4, 34, 1.4) + ellipse(30, -1.6, 50, 1.4) + ellipse(140, -1.2, 30, 1.2), fill: 'softGrey', opacity: 0.5 },
   ],
   /** A big boulder. Origin at its foot, on the ground. */
   p19Boulder: [
@@ -313,15 +314,13 @@ const sprites = {
   // ── the blank blue sky ──
   /** A clear blue sky over a pale plain, a few soft clouds; it fades out at its far edges. Origin on the ground line. */
   p19Sky: [
-    { d: ellipse(0, -40, 250, 200), fill: 'softCyan' },
-    { d: ellipse(0, -40, 190, 150), fill: 'softCyan' },
-    { d: ellipse(0, -40, 130, 110), fill: 'softCyan', opacity: 0.8 },
-    { d: ellipse(0, -130, 200, 70), fill: 'softBlue', opacity: 0.7 },
-    { d: ellipse(0, -8, 200, 30), fill: 'softWhite', opacity: 0.9 },
-    { d: ellipse(0, 22, 170, 30), fill: 'softWhite', opacity: 0.8 },
-    { d: SKY_CLOUDS, fill: 'fxWhite', opacity: 0.92 },
+    { d: ellipse(0, -62, 150, 96), fill: 'softCyan' },
+    { d: ellipse(0, -62, 112, 74), fill: 'softCyan', opacity: 0.9 },
+    { d: ellipse(0, -112, 110, 46), fill: 'softBlue', opacity: 0.6 },
+    { d: ellipse(0, -10, 130, 16), fill: 'softWhite', opacity: 0.85 },
+    { d: SKY_CLOUDS, fill: 'fxWhite', opacity: 0.9 },
     { d: SKY_CLOUD_SHADE, fill: 'fxBlue', opacity: 0.16 },
-    { d: 'M-150 0Q0 -2 150 0', stroke: 'fxWhite', width: 1.4, opacity: 0.7 },
+    { d: ellipse(0, -0.6, 120, 1.2), fill: 'softWhite', opacity: 0.8 },
   ],
   /** The dark before it breaks: a wide black shadow to shatter. */
   p19Void: [
@@ -331,8 +330,11 @@ const sprites = {
   ],
   /** A shard of the dark, flying away with a glint on its edge. */
   p19Shard: [
-    { d: 'M-9 -7L10 -3L2 9Z', fill: 'fxBlack', stroke: 'fxGrey', width: 0.9 },
-    { d: 'M-9 -7L10 -3', stroke: 'fxWhite', width: 1.1, opacity: 0.8 },
+    { d: 'M-9 -7L10 -3L2 9Z', fill: 'fxBlack', stroke: 'outline', width: 1.6 },
+    { d: 'M-9 -7L10 -3L2.6 0Z', fill: 'fxPurple', opacity: 0.55 },
+    { d: 'M10 -3L2 9L2.6 0Z', fill: 'fxBlue', opacity: 0.3 },
+    { d: 'M-9 -7L10 -3L2 9Z', stroke: 'fxGrey', width: 0.8, opacity: 0.9 },
+    { d: 'M-7 -6.2L8.4 -3', stroke: 'fxWhite', width: 1.1, opacity: 0.85 },
   ],
   p19FolkRed: folk('fxRed'),
   p19FolkPurple: folk('fxPurple'),
@@ -416,21 +418,28 @@ const sprites = {
   // ── the folded-arm rise ──
   /** The deck it rises through, edge on: a lit top edge over a soft dark wash that fades away below and at both ends, and a hazard-striped hatch. Origin at its top, in the middle. */
   p19Deck: [
-    { d: ellipse(0, 10, 190, 22), fill: 'softBlack', opacity: 0.9 },
-    { d: ellipse(0, 6, 120, 14), fill: 'softBlack', opacity: 0.8 },
-    { d: ellipse(0, 2.6, 170, 5), fill: 'softGrey' },
-    { d: ellipse(0, 0.6, 160, 1.6), fill: 'softWhite' },
-    { d: 'M-42 0H42V5H-42Z', fill: 'fxGold', stroke: 'outline', width: 1.2 },
+    { d: ellipse(0, 1.4, 150, 4), fill: 'softBlack', opacity: 0.35 },
+    { d: ellipse(0, -1, 170, 2.6), fill: 'softGrey' },
+    { d: ellipse(0, -0.6, 150, 1.2), fill: 'softWhite' },
+    { d: 'M-42 -4.4H42V0H-42Z', fill: 'fxGold', stroke: 'outline', width: 1.2 },
     { d: HATCH_STRIPES, fill: 'fxBlack', opacity: 0.85 },
-    { d: ellipse(-46, 2.6, 3, 3) + ellipse(46, 2.6, 3, 3), fill: 'fxOrange', stroke: 'outline', width: 0.9 },
+    { d: 'M-41 -3.8H41', stroke: 'fxWhite', width: 0.8, opacity: 0.5 },
+    { d: ellipse(-46, -2.4, 3, 2.4) + ellipse(46, -2.4, 3, 2.4), fill: 'fxOrange', stroke: 'outline', width: 0.9 },
   ],
   /** An amber warning lamp's glow. */
   p19Lamp: [{ d: circle(0, 0, 10), fill: 'glowOrange' }],
   /** The lift it stands on: a plate on a piston. Origin at the top of the plate. */
   p19Lift: [
-    { d: ellipse(0, 12, 14, 10), fill: 'softBlack' },
-    { d: 'M-36 0H36L32 6H-32Z', fill: 'metal', stroke: 'outline', width: O },
-    { d: 'M-34 0H34V1.6H-34Z', fill: 'fxWhite', opacity: 0.6 },
+    { d: 'M-34 0H34L30 6H-30Z', fill: 'metal', stroke: 'outline', width: O },
+    { d: 'M-32 0H32V1.6H-32Z', fill: 'fxWhite', opacity: 0.6 },
+    { d: 'M14 0H34L30 6H12Z', fill: 'metalShade', opacity: 0.5 },
+  ],
+  /** The lift's piston, lying flat one unit long from the origin: turn it 90 degrees to hang down and stretch it with sx. */
+  p19Piston: [
+    { d: 'M0 -6H1V6H0Z', fill: 'metal' },
+    { d: 'M0 1.6H1V6H0Z', fill: 'metalShade', opacity: 0.6 },
+    { d: 'M0 -3.6H1V-2H0Z', fill: 'fxWhite', opacity: 0.6 },
+    { d: 'M0 -6H1V-5.2H0Z' + 'M0 5.2H1V6H0Z', fill: 'outline' },
   ],
   /** Two stubby arms folded across the lower chest, one hand showing. Origin at the body's centre. */
   p19ArmsFolded: [
@@ -446,10 +455,10 @@ const sprites = {
   p19CapeC: cape(71, 10, -3, 4),
   /** A blaze of light behind it, so it stands against the glare. */
   p19Backlight: [
-    { d: circle(0, 0, 120), fill: 'softGold', opacity: 0.7 },
-    { d: sunburst(18, 30, 130), fill: 'fxWhite', opacity: 0.14 },
-    { d: sunburst(9, 30, 100), fill: 'fxGold', opacity: 0.16 },
-    { d: circle(0, 0, 60), fill: 'glowWhite', opacity: 0.85 },
+    { d: circle(0, 0, 95), fill: 'softGold', opacity: 0.7 },
+    { d: sunburst(18, 26, 105), fill: 'softWhite', opacity: 0.45 },
+    { d: sunburst(9, 26, 85), fill: 'softGold', opacity: 0.55 },
+    { d: circle(0, 0, 50), fill: 'glowWhite', opacity: 0.85 },
   ],
   /** The cape hanging limp once the wind drops. Drawn behind the body. */
   p19CapeLimp: [
@@ -464,6 +473,12 @@ const sprites = {
   ],
 
   // ── the docking ──
+  /** Rays of gold light behind a raised blade, fading out with distance. */
+  p19GloryRays: [
+    { d: circle(0, 0, 70), fill: 'softGold', opacity: 0.7 },
+    { d: sunburst(14, 18, 88), fill: 'softGold', opacity: 0.9 },
+    { d: sunburst(7, 18, 72), fill: 'softWhite', opacity: 0.5 },
+  ],
   /** A red machine, sleek, flying right. */
   p19JetRed: [
     { d: ellipse(-15, 0, 7, 4), fill: 'glowOrange' },
@@ -557,8 +572,14 @@ const sprites = {
   ],
   /** A white trail of speed, lying flat with its head at the origin: stretch it with sx back along the path. */
   p19Trail: [
-    { d: 'M-10 -4Q-3 -4.6 0 -3.6Q1.6 0 0 3.6Q-3 4.6 -10 4Z', fill: 'softCyan', opacity: 0.7 },
-    { d: 'M-10 -2.4Q-3 -2.8 0 -2Q1 0 0 2Q-3 2.8 -10 2.4Z', fill: 'beamWhite' },
+    { d: 'M-10 0Q-4 -2.6 0 -4.4Q2.2 0 0 4.4Q-4 2.6 -10 0Z', fill: 'softOrange', opacity: 0.8 },
+    { d: 'M-8 0Q-3 -1.6 0 -2.8Q1.4 0 0 2.8Q-3 1.6 -8 0Z', fill: 'glowGold', opacity: 0.9 },
+    { d: 'M-3.6 0Q-1.4 -1 0 -1.8Q1 0 0 1.8Q-1.4 1 -3.6 0Z', fill: 'glowWhite', opacity: 0.9 },
+  ],
+  /** Wind rushing past, a thin streak tapering back from its head at the origin. */
+  p19Wind: [
+    { d: 'M-20 0Q-8 -1.2 0 -1.3Q1.2 0 0 1.3Q-8 1.2 -20 0Z', fill: 'softWhite', opacity: 0.9 },
+    { d: 'M-12 0Q-5 -0.5 0 -0.6Q0.6 0 0 0.6Q-5 0.5 -12 0Z', fill: 'fxWhite', opacity: 0.7 },
   ],
   /** The jet out of a boot, pointing down from the origin; two drawings to flicker. */
   p19FlameA: flame(22, 0),

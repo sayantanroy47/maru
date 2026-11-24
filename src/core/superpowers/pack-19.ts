@@ -218,22 +218,28 @@ const restrainedBeastPounce: SuperpowerDef = {
 
     // The shots: close in the dark, pushing in; tight on the eyes; the roar, tilted; wide for the pounce;
     // in on the perch; back home.
-    if (ms < B_EYES) kit.camera(1.15 + 0.25 * smoothstep(300, B_EYES, ms), 0, 2);
-    else if (ms < B_CRACK) kit.camera(1.8, 0, -4);
-    else if (ms < B_FOURS) kit.camera(0.95, 8, -16, -5);
-    else if (ms < B_LAND + 500) kit.camera(0.55, 72, -22);
+    // Each change of framing is a slow push or pull, never a lurch.
+    if (ms < B_EYES - 200) kit.camera(1.1 + 0.2 * smoothstep(300, B_EYES - 200, ms), 0, 2);
+    else if (ms < B_CRACK) kit.camera(lerp(1.3, 1.45, smoothstep(B_EYES - 200, B_EYES + 100, ms)), 0, -4);
+    else if (ms < B_FOURS - 300) {
+      const out = smoothstep(B_CRACK, B_CRACK + 900, ms);
+      kit.camera(lerp(1.45, 0.95, out), 8 * out, -16, -5 * out);
+    } else if (ms < B_LAND + 500) {
+      const out = smoothstep(B_FOURS - 300, B_FOURS + 400, ms);
+      kit.camera(lerp(0.95, 0.55, out), lerp(8, 72, out), -22, lerp(-5, 0, out));
+    }
     else if (ms < HOPS[0]) kit.camera(0.82, 112, -50 + 6 * smoothstep(B_HOWL, B_HOWL + 400, ms));
     else kit.camera(lerp(0.62, 0.95, smoothstep(HOPS[0], HOPS[2] + HOP_MS, ms)), lerp(90, 0, smoothstep(HOPS[0], HOPS[2] + HOP_MS, ms)), lerp(-30, -6, smoothstep(HOPS[0], HOPS[2] + HOP_MS, ms)));
     kit.shake(0.5 * beat + 1.4 * roar + 0.9 * howl);
 
     // The world: dark, a red glow low on the horizon once it wakes, and the ground in the wide shots.
     if (dark > 0.01) {
-      kit.back('veilDark', 70 + wx, -10 + wy, 0, 2, 0.9 * dark);
-      kit.back('p19Dusk', 70 + wx, GROUND - 4 + wy, 0, 1, 0.75 * lit * dark);
+      kit.back('veilDark', 70 + wx, -60 + wy, 0, 1.9, 0.9 * dark);
+      kit.back('p19Dusk', 70 + wx, GROUND + wy, 0, 1, 0.75 * lit * dark);
       kit.back('p19Ground', 60 + wx, GROUND + wy, 0, 1, smoothstep(B_FOURS - 200, B_FOURS, ms) * dark);
     }
     // The boulder, waiting off to the right; split once it has been landed on.
-    const rockIn = bell(ms, B_FOURS - 300, B_FOURS, BERSERK_MS - 500, BERSERK_MS - 150);
+    const rockIn = bell(ms, B_FOURS - 300, B_FOURS, BERSERK_MS - 750, BERSERK_MS - 380);
     if (rockIn > 0.01) {
       const tremble = ms > B_LAND + B_STOP && ms < B_LAND + 400 ? 1.4 * jitter(kit.now, 3) : 0;
       kit.back('p19Boulder', ROCK_X + tremble + wx, GROUND + wy, 0, ROCK_S, rockIn);
@@ -246,7 +252,7 @@ const restrainedBeastPounce: SuperpowerDef = {
     // At the very end it powers down with a puff and the cap is gone.
     const capOn = 1 - smoothstep(BERSERK_MS - 420, BERSERK_MS - 220, ms);
     const cap = onBody(rot, 0, 0);
-    if (capOn > 0.01) kit.front('p19Horn', cap.x, cap.y + 26 * (1 - tall) + 20 * (1 - capOn), rot, capOn);
+    if (capOn > 0.01) kit.front('p19Horn', cap.x, cap.y + 26 * (1 - tall) - 14 * (1 - capOn), rot, capOn);
     if (kit.once('capOff', (BERSERK_MS - 380) / BERSERK_MS)) kit.spawn({ kind: 'puff', life: 500, x: 0, y: -30, vy: -20, scale0: 1.4, scale1: 2.6 });
     // The eyes, burning gold.
     const glow = lit * (ms < B_OUT ? 1 : 0);
@@ -355,7 +361,7 @@ const restrainedBeastPounce: SuperpowerDef = {
     // The landing: a white frame and a held instant, then the blow, the rubble, the wave.
     const whiteOut = bell(ms, B_LAND - 5, B_LAND, B_LAND + 50, B_LAND + 80);
     kit.flash(whiteOut);
-    if (whiteOut > 0.01) kit.front('veilWhite', 0, 20, 0, 1.3, whiteOut);
+    if (whiteOut > 0.01) kit.front('veilWhite', 0, 20, 0, 1.1, 0.5 * whiteOut);
     if (kit.once('land', (B_LAND + B_STOP) / BERSERK_MS)) {
       kit.jolt(9);
       kit.shout('ドンッ!!', -40, -60, -8, 'fxWhite', 2.2, 1_100);
@@ -365,7 +371,7 @@ const restrainedBeastPounce: SuperpowerDef = {
         const side = i % 2 === 0 ? -1 : 1;
         kit.spawn({
           kind: i < 5 ? 'p19Chunk' : 'pebble',
-          life: 2_800,
+          life: 2_200,
           x: side * (6 + 10 * kit.random()),
           y: 24,
           vx: side * (40 + 120 * kit.random()),
@@ -426,6 +432,8 @@ const H_FIELD_OFF = 4_300;
 const H_KNOCK_1 = 5_050;
 const H_KNOCK_2 = 5_400;
 const H_BONK = 5_800;
+/** The boulder gives up and falls apart. */
+const H_CRUMBLE = 6_250;
 /** Where the barrier stands in the world (its middle), and how far it is seen side on. */
 const FIELD_X = 64;
 const FIELD_Y = -38;
@@ -508,6 +516,12 @@ const octagonBarrierBlock: SuperpowerDef = {
     p.stretch -= 0.12 * Math.max(0, bonk) * k;
     blend(p, sad, 0.6 * rub * k);
     p.rot += 4 * Math.sin(e / 120) * rub * k;
+    // The boulder falls apart beside it: a start and a look.
+    const look = bell(ms, H_CRUMBLE - 60, H_CRUMBLE + 60, H_CRUMBLE + 650, H_CRUMBLE + 850);
+    blend(p, wide, look * k);
+    p.gazeX = lerp(p.gazeX, 1, look * k);
+    p.gazeY = lerp(p.gazeY, 0.3, look * k);
+    p.y -= 3 * bell(ms, H_CRUMBLE, H_CRUMBLE + 60, H_CRUMBLE + 90, H_CRUMBLE + 220) * k;
   },
   stage(kit) {
     const { q, e, body } = kit;
@@ -520,10 +534,12 @@ const octagonBarrierBlock: SuperpowerDef = {
     const field = smoothstep(H_HIT - 5, H_HIT + 15, ms) * (1 - smoothstep(H_FIELD_OFF, H_FIELD_OFF + 300, ms));
 
     // The shots: medium as it hears it; wide while the boulder flies in; tight on the strike; medium for the knocking.
-    if (ms < H_THROWN - 150) kit.camera(0.9, 30, -8);
-    else if (ms < H_HIT) kit.camera(0.5, 104, -52);
+    if (ms < H_HIT) {
+      const out = smoothstep(H_THROWN - 550, H_THROWN + 50, ms);
+      kit.camera(Math.exp(lerp(Math.log(0.9), Math.log(0.5), out)), lerp(30, 104, out), -8);
+    }
     else if (ms < H_FIELD_OFF + 300) kit.camera(0.64 + 0.05 * smoothstep(H_HIT, H_SLIDE, ms), 56, -16);
-    else kit.camera(1, 26, -4);
+    else kit.camera(0.76, 44, -4);
     kit.shake(0.7 * bell(ms, H_RUMBLE, H_RUMBLE + 200, H_THROWN - 200, H_THROWN));
 
     // The ground in the wide shot.
@@ -532,10 +548,24 @@ const octagonBarrierBlock: SuperpowerDef = {
 
     // The boulder, drawn behind so the barrier lies over it like glass. It turns about its middle.
     const stone = stoneAt(ms);
-    const stoneIn = smoothstep(H_THROWN, H_THROWN + 60, ms) * (1 - smoothstep(BARRIER_MS - 500, BARRIER_MS - 150, ms));
+    // At the end it shudders, cracks and falls apart into rubble, which settles and fades.
+    const crumble = smoothstep(H_CRUMBLE, H_CRUMBLE + 110, ms);
+    const stoneIn = smoothstep(H_THROWN, H_THROWN + 60, ms) * (1 - crumble);
     if (stoneIn > 0.01) {
       const foot = onBody(stone.turn, 0, -STONE_MID);
-      kit.back('p19Boulder', stone.x - foot.x + wx, stone.y - foot.y + wy, stone.turn, STONE_S, stoneIn);
+      const quake = ms > H_CRUMBLE - 260 ? 1.2 * jitter(kit.now, 5) : 0;
+      const size = STONE_S * (1 - 0.25 * crumble);
+      kit.back('p19Boulder', stone.x - foot.x + quake + wx, stone.y - foot.y + wy, stone.turn, size, stoneIn);
+      if (ms > H_CRUMBLE - 260) kit.back('p19BoulderCrack', stone.x - foot.x + quake + wx, stone.y - foot.y + wy, stone.turn, size, stoneIn);
+    }
+    if (kit.once('crumble', H_CRUMBLE / BARRIER_MS)) {
+      kit.jolt(1.5);
+      kit.shout('ガラガラ…', STOP_X + wx + 10, -40 + wy, 8, 'paper', 1.1, 800);
+      for (let i = 0; i < 9; i++) {
+        const side = i % 2 === 0 ? -1 : 1;
+        kit.spawn({ kind: i < 4 ? 'p19Chunk' : 'pebble', life: 900, x: stone.x + wx + side * 14 * kit.random(), y: stone.y + wy - 10 * kit.random(), vx: side * (30 + 50 * kit.random()), vy: -60 - 60 * kit.random(), gravity: 560, floor: GROUND - body.y, bounce: 0.3, spin: side * 300, scale0: 1.6, scale1: 1 });
+      }
+      kit.spawn({ kind: 'smokePuff', life: 800, x: stone.x + wx, y: GROUND + wy - 10, vy: -10, drag: 2, scale0: 1.2, scale1: 2.4 });
     }
     if (ms > H_THROWN && ms < H_HIT && kit.every(45)) {
       kit.spawn({ kind: 'dashLine', life: 220, x: stone.x + wx + 30, y: stone.y + wy - 30 + 30 * kit.random(), rot0: 31, scale0: 2.2, scale1: 1 });
@@ -661,13 +691,14 @@ const RING = [
   { a: 125, kind: 'p19FolkGrey' },
 ] as const;
 const RING_SIZE = RING.length;
-const RING_RX = 96;
-const RING_RY = 22;
+const RING_RX = 80;
+const RING_RY = 20;
 /** Where each one stands (its middle), how big it is, and whether it is behind the body; worked out once. */
 const SPOTS = RING.map(({ a }) => {
   const r = (a * Math.PI) / 180;
   const s = 0.5 + 0.1 * Math.sin(r);
-  const foot = GROUND + RING_RY * Math.sin(r) - 4;
+  // The near side of the ring stands on the ground line, the far side higher up the plain: nothing below the ground.
+  const foot = GROUND - 1 - RING_RY * (1 - Math.sin(r)) * 0.6;
   return { x: RING_RX * Math.cos(r), y: foot - 26 * s, s, behind: Math.sin(r) < 0 };
 });
 const WORD_NAMES = RING.map((_, i) => `word${i}`);
@@ -722,16 +753,20 @@ const applauseRingEnding: SuperpowerDef = {
 
     // The shots: close in the dark; pulling back to show the ring; following the words round;
     // in close on the smile; back out on everyone clapping.
-    const reveal = smoothstep(A_SHATTER + 150, A_RING + 700, ms);
-    const panX = who >= 0 ? 0.3 * SPOTS[who]!.x : 0;
-    if (ms < A_SMILE - 100) kit.camera(lerp(1.4, 0.62, reveal), lerp(0, panX, smoothstep(A_WORDS - 300, A_WORDS, ms)), lerp(0, -16, reveal));
-    else if (ms < A_WIDE) kit.camera(1.45 + 0.08 * smoothstep(A_SMILE, A_WIDE, ms), 0, -4);
-    else kit.camera(0.62, 0, -16);
+    // Every change is a slow push or pull, and the wide shot holds the whole ring centred.
+    const reveal = smoothstep(A_SHATTER + 100, A_RING + 800, ms);
+    const push = smoothstep(A_SMILE - 400, A_SMILE + 500, ms) * (1 - smoothstep(A_WIDE - 250, A_WIDE + 650, ms));
+    const home = smoothstep(A_GONE + 100, APPLAUSE_MS - 100, ms);
+    const wide = lerp(lerp(1.3, 0.56, reveal), 1, home);
+    const zoom = Math.exp(lerp(Math.log(wide), Math.log(1.3), push));
+    kit.camera(zoom, 0, -8);
+    // The sky is far off: it keeps about the same size on screen however close the camera comes.
+    const skyS = Math.min(1, Math.max(0.45, 0.6 / zoom));
 
     // The dark, then the sky.
     const sky = smoothstep(A_SHATTER - 10, A_SHATTER, ms) * (1 - smoothstep(A_SKY_OFF, APPLAUSE_MS - 150, ms));
     if (ms < A_SHATTER) kit.back('p19Void', wx, -10 + wy, 0, 1, smoothstep(0, 300, ms));
-    if (sky > 0.01) kit.back('p19Sky', 0.4 * Math.sin(e / 900) + wx, GROUND + wy, 0, 1, sky);
+    if (sky > 0.01) kit.back('p19Sky', 0.4 * Math.sin(e / 900) + wx, GROUND + wy, 0, skyS, sky);
     if (kit.once('alone', 300 / APPLAUSE_MS)) kit.shout('…', 26, -36, 6, 'paper', 1, 700);
 
     // The dark breaks: a white frame, and shards of it flung away in every direction.
@@ -742,7 +777,7 @@ const applauseRingEnding: SuperpowerDef = {
       for (let i = 0; i < 18; i++) {
         const a = (i / 18) * TAU + 0.3 * kit.random();
         const r = 20 + 50 * kit.random();
-        kit.spawn({ kind: 'p19Shard', life: 900, x: r * Math.cos(a), y: -10 + 0.8 * r * Math.sin(a), vx: (90 + 120 * kit.random()) * Math.cos(a), vy: (70 + 100 * kit.random()) * Math.sin(a) + 40, gravity: 260, spin: 400 * kit.flip(), rot0: 360 * kit.random(), scale0: 1.4 + 1.6 * kit.random(), scale1: 0.6 });
+        kit.spawn({ kind: 'p19Shard', life: 900, x: r * Math.cos(a), y: -10 + 0.8 * r * Math.sin(a), vx: (90 + 120 * kit.random()) * Math.cos(a), vy: (70 + 100 * kit.random()) * Math.sin(a) - 60, gravity: 260, floor: GROUND - 4 - kit.body.y, bounce: 0.2, spin: 400 * kit.flip(), rot0: 360 * kit.random(), scale0: 0.9 + 0.8 * kit.random(), scale1: 0.2 });
       }
     }
 
@@ -776,7 +811,7 @@ const applauseRingEnding: SuperpowerDef = {
     }
     if (ms > A_RING + 700 && ms < A_GONE && kit.every(520)) {
       const side = kit.flip();
-      kit.shout('パチパチ', side * (70 + 30 * kit.random()), 46, side * 8, 'paper', 1, 600);
+      kit.shout('パチパチ', side * (60 + 24 * kit.random()), -44 - 16 * kit.random(), side * 8, 'paper', 1, 600);
     }
 
     // Bewildered.
@@ -813,30 +848,37 @@ const D_TWINKLE = 6_150;
 const D_FALL = 6_700;
 const D_LAND = 7_100;
 /** How big the drill grows: its height is 50 units at size 1. */
-const DRILL_BIG = 4.2;
-/** How high it is carried: up off the top of the sky, accelerating. */
-const RIDE_HIGH = 560;
+const DRILL_BIG = 3.4;
+/** How high it is carried: the camera pulls back far enough to keep it, the drill and the clouds in frame. */
+const RIDE_HIGH = 140;
 /** The bank of cloud it pierces, high above, in the world. */
 const CLOUD_Y = -300;
-/** When the drill's point reaches the clouds: its point is 30 + 50·size above the body. */
-const D_PIERCE = D_RIDE + (D_GONE - D_RIDE) * Math.sqrt(Math.max(0, -CLOUD_Y - 30 - 50 * DRILL_BIG) / RIDE_HIGH);
+/** How far the drill's point is above the body once it is fully grown and held overhead. */
+const TIP_OFF = 30 + 6.6 * (DRILL_BIG - 0.2) + 50 * DRILL_BIG;
 
-/** How far it has risen on the drill, and when it falls back. */
+/** How far it has risen on the drill (it eases to a stop up there), and when it falls back. */
 function riseY(ms: number): number {
   if (ms < D_RIDE) return 0;
   if (ms < D_FALL) {
     const t = span(ms, D_RIDE, D_GONE);
-    return -RIDE_HIGH * t * t;
+    return -RIDE_HIGH * t * t * (3 - 2 * t) + (ms > D_GONE ? 2 * Math.sin((ms - D_GONE) / 160) : 0);
   }
   const t = span(ms, D_FALL, D_LAND);
-  return -320 * (1 - t * t);
+  return -RIDE_HIGH * (1 - t * t);
 }
+/** When the drill's point reaches the clouds. */
+const D_PIERCE = (() => {
+  let at = D_RIDE;
+  while (at < D_GONE && riseY(at) - TIP_OFF > CLOUD_Y) at += 5;
+  return at;
+})();
 /** How big the drill is now: tiny in the fist, then growing faster and faster. */
 function drillSize(ms: number): number {
   if (ms < D_DRILL) return 0;
   const pop = popOut(span(ms, D_DRILL, D_DRILL + 200));
   const t = span(ms, D_GROW, D_BIG);
-  return 0.2 * pop + (DRILL_BIG - 0.2) * t * t * (3 - 2 * t);
+  // At the top it bursts into green light and is gone, and down it comes.
+  return (0.2 * pop + (DRILL_BIG - 0.2) * t * t * (3 - 2 * t)) * (1 - smoothstep(D_FALL - 140, D_FALL + 20, ms));
 }
 
 /**
@@ -855,10 +897,14 @@ const skyPiercingDrill: SuperpowerDef = {
     const cool = bell(ms, D_SHADES, D_SHADES + 150, D_POINT - 150, D_POINT);
     const yell = bell(ms, D_POINT, D_POINT + 80, D_DRILL - 150, D_DRILL);
     const strain = bell(ms, D_DRILL, D_GROW + 200, D_BIG, D_RIDE);
-    const ride = bell(ms, D_RIDE - 60, D_RIDE, D_GONE, D_GONE + 10);
+    const ride = bell(ms, D_RIDE - 60, D_RIDE, D_GONE, D_GONE + 150);
+    const top = bell(ms, D_GONE, D_GONE + 150, D_FALL - 80, D_FALL);
     const fall = bell(ms, D_FALL, D_FALL + 60, D_LAND - 20, D_LAND);
     const flat = ms < D_LAND ? 0 : Math.max(0, springAt((ms - D_LAND) / 1_000, 1.2, 3)) * (1 - smoothstep(D_LAND + 700, D_LAND + 1_000, ms));
     const dizzy = bell(ms, D_LAND + 300, D_LAND + 500, DRILL_MS - 300, DRILL_MS);
+    // Up there, holding on, triumphant.
+    blend(p, fierce, top * k);
+    p.gazeY = lerp(p.gazeY, -0.9, top * k);
     // Cool behind the shades: half-lidded, a tilt of the head, a smirk.
     blend(p, halfLid, cool * k);
     p.rot += 6 * cool * k;
@@ -887,23 +933,24 @@ const skyPiercingDrill: SuperpowerDef = {
     const wy = -body.y;
     const size = drillSize(ms);
     const mid = eyesMid(kit);
-    const grow = smoothstep(D_GROW - 300, D_BIG - 200, ms);
 
     // The shots: close on the shades; low and tilted on the finger; tight on the tiny drill; pulling far
     // back as it grows; following it up into the clouds; holding on the hole; back down for the landing.
-    if (ms < D_POINT - 100) kit.camera(1.5, 0, -8);
-    else if (ms < D_DRILL) kit.camera(0.95, 4, -28, 5);
-    else if (ms < D_GROW) kit.camera(1.6, 12, -36);
-    else if (ms < D_RIDE) kit.camera(lerp(0.9, 0.42, grow), 0, lerp(-30, -112, grow), 3 * grow);
-    else if (ms < D_GONE) kit.camera(0.44, 0, lerp(-112, CLOUD_Y + 40, smoothstep(D_RIDE, D_PIERCE, ms)));
-    else if (ms < D_FALL) kit.camera(0.5, 0, CLOUD_Y + 50);
-    else if (ms < D_LAND + 600) kit.camera(0.8, 0, -30);
-    else kit.camera(1.05, 0, -6);
+    // Height is shown by zooming out, never by panning up: one steady close shot through the shades,
+    // the finger and the tiny drill; a long pull back as it grows, held wide for the ride and the clouds;
+    // a push back in as it falls.
+    const pull = smoothstep(D_GROW - 300, D_BIG, ms);
+    const back = smoothstep(D_FALL - 100, D_LAND + 500, ms);
+    const settle = smoothstep(D_LAND + 500, DRILL_MS - 200, ms);
+    const close = 1.3 + 0.08 * smoothstep(D_DRILL - 300, D_DRILL + 200, ms);
+    const zoom = Math.exp(lerp(lerp(Math.log(close), Math.log(0.42), pull), Math.log(lerp(0.85, 1, settle)), back));
+    const tilt = 4 * bell(ms, D_POINT - 200, D_POINT + 100, D_DRILL - 200, D_DRILL + 200) + 3 * pull * (1 - back);
+    kit.camera(zoom, 4 * (1 - pull), 0, tilt);
     kit.shake(1.6 * bell(ms, D_GROW, D_GROW + 500, D_BIG, D_RIDE + 200));
 
     // The ground in the wide shots, and green light thrown round it while the drill grows.
-    kit.back('p19Ground', wx, GROUND + wy, 0, 1, bell(ms, D_GROW, D_GROW + 300, D_GONE, D_GONE + 100));
-    const haze = bell(ms, D_DRILL, D_GROW + 400, D_GONE, D_GONE + 200);
+    kit.back('p19Ground', wx, GROUND + wy, 0, 1, bell(ms, D_GROW, D_GROW + 300, D_LAND + 300, D_LAND + 700));
+    const haze = bell(ms, D_DRILL, D_GROW + 400, D_FALL - 200, D_FALL + 100);
     if (haze > 0.01) {
       kit.back('p19GreenHaze', 0, -30 - 25 * size, 0, 0.6 + 0.9 * size, 0.9 * haze);
       kit.tint('fxGreen', 0.14 * haze);
@@ -917,7 +964,7 @@ const skyPiercingDrill: SuperpowerDef = {
       kit.spawn({ kind: 'glint', life: 500, x: mid.x + 18, y: mid.y - 8, scale0: 0.5, scale1: 2, spin: 160 });
     }
     if (kit.once('shadesOff', D_LAND / DRILL_MS)) {
-      kit.spawn({ kind: 'p19Shades', life: 1_300, x: mid.x + 4, y: mid.y, vx: 60, vy: -150, gravity: 520, floor: GROUND - 3, bounce: 0.3, rot0: 0, spin: 520, scale0: 1, scale1: 1 });
+      kit.spawn({ kind: 'p19Shades', life: 720, x: mid.x + 4, y: mid.y, vx: 60, vy: -150, gravity: 520, floor: GROUND - 3, bounce: 0.3, rot0: 0, spin: 520, scale0: 1, scale1: 1 });
     }
 
     // One finger at the sky and the yell; then the fist closes on a tiny drill; then both hands hold it overhead.
@@ -928,7 +975,7 @@ const skyPiercingDrill: SuperpowerDef = {
     if (ms > D_POINT - 180 && ms < D_DRILL) {
       kit.front('p19Point', lerp(24, 19, lift), lerp(14, -44, lift), lerp(60, 0, lift), 1.3);
       kit.hand(-24, 14);
-    } else if (ms >= D_DRILL && ms < D_GONE + 100) {
+    } else if (ms >= D_DRILL && ms < D_FALL + 40) {
       kit.hand(gx + lerp(0, -9, toTop), lerp(gy + 4, -28, toTop));
       kit.hand(lerp(-24, 9, toTop), lerp(14, -28, toTop));
     } else {
@@ -943,7 +990,7 @@ const skyPiercingDrill: SuperpowerDef = {
     if (lines > 0.01) kit.back(Math.floor(e / 80) % 2 === 0 ? 'focusA' : 'focusB', 0, -10, 0, 1.4, 0.65 * lines);
 
     // The drill: tiny, then growing, spinning, wrapped in green spiral energy.
-    if (size > 0 && ms < D_GONE + 150) {
+    if (size > 0.02) {
       const frame = Math.floor(e / 40) % 3;
       kit.front(frame === 0 ? 'p19DrillA' : frame === 1 ? 'p19DrillB' : 'p19DrillC', gx, gy, 0, size);
       const tall = 50 * size;
@@ -967,13 +1014,16 @@ const skyPiercingDrill: SuperpowerDef = {
     }
 
     // The bank of cloud overhead, torn open by the point, then healing.
-    const clouds = smoothstep(D_RIDE - 200, D_RIDE, ms) * (1 - smoothstep(D_FALL - 100, D_FALL, ms));
+    // They stay solid until the camera has pushed back in past them, then go: no grey half-faded cloud.
+    const cloudsIn = smoothstep(D_RIDE - 300, D_RIDE + 100, ms);
+    const clouds = smoothstep(D_RIDE - 300, D_RIDE - 180, ms) * (1 - smoothstep(D_LAND + 150, D_LAND + 250, ms));
     if (clouds > 0.01) {
       const pierced = smoothstep(D_PIERCE - 40, D_PIERCE + 220, ms) * (1 - smoothstep(D_TWINKLE + 300, D_FALL, ms) * 0.5);
-      const open = 70 * pierced;
+      // They drift together as it rises, and the point tears them apart.
+      const open = 40 * pierced + 50 * (1 - cloudsIn);
       const drift = 3 * Math.sin(e / 700);
-      kit.front('p19CloudHalf', -open + drift + wx, CLOUD_Y + wy, 0, 1, clouds);
-      kit.front('p19CloudHalf', open + drift + wx, CLOUD_Y + wy, 0, 1, clouds, -1);
+      kit.front('p19CloudHalf', -open + drift + wx, CLOUD_Y + wy, 0, 0.44, clouds);
+      kit.front('p19CloudHalf', open + drift + wx, CLOUD_Y + wy, 0, 0.44, clouds, -1);
       if (pierced > 0.01) kit.back('p19HoleLight', wx, CLOUD_Y - 40 + wy, 0, 1, pierced * clouds);
     }
     kit.flash(0.5 * bell(ms, D_PIERCE - 10, D_PIERCE, D_PIERCE + 30, D_PIERCE + 70));
@@ -983,23 +1033,32 @@ const skyPiercingDrill: SuperpowerDef = {
       kit.spawn({ kind: 'shockRing', life: 600, x: wx, y: CLOUD_Y + wy, scale0: 1, scale1: 5 });
       for (let i = 0; i < 10; i++) {
         const side = i % 2 === 0 ? -1 : 1;
-        kit.spawn({ kind: 'steamPuff', life: 1_100, x: side * (10 + 12 * i) + wx, y: CLOUD_Y + wy - 10 + 20 * kit.random(), vx: side * (90 + 40 * kit.random()), vy: -20, drag: 2, scale0: 2, scale1: 3.6 });
+        kit.spawn({ kind: 'steamPuff', life: 1_100, x: side * (10 + 8 * i) + wx, y: CLOUD_Y + wy - 10 + 20 * kit.random(), vx: side * (60 + 30 * kit.random()), vy: -20, drag: 2, scale0: 1.6, scale1: 3 });
       }
     }
     // Riding up: wind streaming down past it.
     if (ms > D_RIDE && ms < D_GONE && kit.every(40)) {
-      kit.spawn({ kind: 'streak', life: 260, x: -70 + 140 * kit.random(), y: -40 + 120 * kit.random(), vy: 600, scale0: 3, scale1: 4 });
+      kit.spawn({ kind: 'p19Wind', life: 260, x: -60 + 120 * kit.random(), y: -60 + 100 * kit.random(), vy: 600, rot0: 90, scale0: 2, scale1: 2.6 });
     }
     if (kit.once('ride', D_RIDE / DRILL_MS)) kit.shout('いっけえええ!', 70, 0, 8, 'fxGreen', 2.4, 900);
     // Gone: a twinkle up through the hole, green sparks drifting down.
     if (kit.once('twinkle', D_TWINKLE / DRILL_MS)) {
-      kit.spawn({ kind: 'glint', life: 900, x: wx, y: CLOUD_Y - 70 + wy, scale0: 1, scale1: 5, spin: 240 });
-      kit.shout('キラーン', 60 + wx, CLOUD_Y - 90 + wy, 8, 'fxGreen', 2.4, 900);
+      // A twinkle at the drill's point, up through the hole in the clouds.
+      kit.spawn({ kind: 'glint', life: 900, x: 0, y: -TIP_OFF, scale0: 1, scale1: 5, spin: 240 });
+      kit.shout('キラーン', 70, -TIP_OFF + 10, 8, 'fxGreen', 2.4, 900);
     }
     if (ms > D_GONE && ms < D_FALL && kit.every(110, 'fall')) {
       kit.spawn({ kind: 'p19Curl', life: 1_000, x: -40 + 80 * kit.random() + wx, y: CLOUD_Y + 10 + wy, vy: 60, spin: 200, scale0: 2, scale1: 0.6 });
     }
 
+    // The drill bursts into green light at the top.
+    if (kit.once('burst', (D_FALL - 120) / DRILL_MS)) {
+      kit.spawn({ kind: 'glint', life: 500, x: 0, y: -TIP_OFF * 0.5, scale0: 1.5, scale1: 4, spin: 200 });
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        kit.spawn({ kind: 'p19Curl', life: 600, x: 0, y: -TIP_OFF * (0.2 + 0.1 * i), vx: 120 * Math.cos(a), vy: 80 * Math.sin(a), drag: 3, spin: 300, scale0: 1.8, scale1: 0.4 });
+      }
+    }
     // The fall and the flat landing.
     if (kit.once('fall', (D_FALL + 80) / DRILL_MS)) kit.shout('ひゅううう', 30 + wx, -70 + wy, 8, 'paper', 1.4, 600);
     kit.flash(0.4 * bell(ms, D_LAND - 10, D_LAND, D_LAND + 30, D_LAND + 60));
@@ -1011,7 +1070,7 @@ const skyPiercingDrill: SuperpowerDef = {
       }
     }
     if (ms > D_LAND + 300 && ms < DRILL_MS - 150) {
-      const on = bell(ms, D_LAND + 300, D_LAND + 450, DRILL_MS - 400, DRILL_MS - 150);
+      const on = bell(ms, D_LAND + 300, D_LAND + 450, DRILL_MS - 650, DRILL_MS - 400);
       for (let i = 0; i < 3; i++) {
         const a = e / 250 + (i * TAU) / 3;
         kit.front('dizzyStar', 17 * Math.cos(a), -32 + 4 * Math.sin(a), e / 3, 0.85, on);
@@ -1031,8 +1090,8 @@ const R_START = 600;
 const R_TOP = 3_000;
 const R_CALM = 5_300;
 const R_UNFOLD = 6_100;
-/** How far below the deck it starts, hidden. */
-const LOW_Y = 92;
+/** How high the lift carries it above the deck. Nothing goes below the ground line. */
+const LIFT_H = 30;
 /** When each fork of lightning strikes behind it, where, and which way round. */
 const LIGHTNING: readonly (readonly [number, number, number])[] = [
   [1_200, -70, 1],
@@ -1042,10 +1101,11 @@ const LIGHTNING: readonly (readonly [number, number, number])[] = [
 ];
 const BOLT_NAMES = ['bolt0', 'bolt1', 'bolt2', 'bolt3'] as const;
 
-/** Where it is: hidden below the deck, rising on the lift, standing on it. */
+/** Where it is: on the lift in the hatch, carried slowly up above the deck, lowered again at the end. */
 function riseAt(ms: number): number {
   const t = span(ms, R_START, R_TOP);
-  return LOW_Y * (1 - t) * (1 - t);
+  const down = smoothstep(R_UNFOLD + 50, R_UNFOLD + 380, ms);
+  return -LIFT_H * (1 - (1 - t) * (1 - t)) * (1 - down);
 }
 
 /**
@@ -1089,11 +1149,7 @@ const armsFoldedRisingPose: SuperpowerDef = {
     const storm = bell(ms, 0, 500, R_CALM + 400, RISE_MS - 300);
     const hero = bell(ms, 300, 800, R_UNFOLD - 200, R_UNFOLD);
     const wind = 1 - smoothstep(R_CALM - 100, R_CALM + 150, ms);
-    const deck = bell(ms, 0, 300, RISE_MS - 500, RISE_MS - 150);
-    // Hidden while it sinks out of sight under the deck at the start.
-    // With no solid deck to hide behind, it fades up out of the dark as it clears the hatch.
-    const shown = smoothstep(R_START - 100, R_START + 60, ms) * (1 - smoothstep(0.25 * LOW_Y, 0.75 * LOW_Y, riseAt(ms)));
-    kit.fade(shown);
+    const deck = bell(ms, 0, 300, R_UNFOLD + 300, R_UNFOLD + 460);
 
     // The shot: low and wide on the deck while it rises; a slow push in on the held pose; level for the joke.
     if (ms < R_TOP) kit.camera(0.74, 0, -14);
@@ -1103,8 +1159,8 @@ const armsFoldedRisingPose: SuperpowerDef = {
 
     // The storm: dark sky and a glare behind where it will stand.
     if (storm > 0.01) {
-      kit.back('veilDark', wx, -20 + wy, 0, 2, 0.95 * storm);
-      kit.back('p19Backlight', wx, -12 + wy, e / 300, 1 + 0.03 * Math.sin(e / 160), storm * (0.8 + 0.2 * Math.sin(e / 90)) * smoothstep(R_START, R_START + 600, ms));
+      kit.back('veilDark', wx, -60 + wy, 0, 1.9, 0.95 * storm);
+      kit.back('p19Backlight', wx, -40 + wy, e / 300, 0.92 + 0.03 * Math.sin(e / 160), storm * (0.8 + 0.2 * Math.sin(e / 90)) * smoothstep(R_START, R_START + 600, ms));
     }
     for (let i = 0; i < LIGHTNING.length; i++) {
       const [at, x, flip] = LIGHTNING[i]!;
@@ -1118,8 +1174,11 @@ const armsFoldedRisingPose: SuperpowerDef = {
     if (kit.once('thunder', 1_250 / RISE_MS)) kit.shout('ゴロゴロ…', -70, -80, -6, 'paper', 1.1, 900);
 
     // The lift it rides on, and the deck in front of it.
-    kit.back('p19Lift', 0, 26, 0, 1, deck);
-    if (kit.once('motor', 250 / RISE_MS)) kit.shout('ウィィィン', 60, 50, 8, 'fxOrange', 1.1, 1_200);
+    // The lift under its feet, on a piston that runs down into the hatch.
+    const piston = GROUND - body.y - 32;
+    if (piston > 0.5) kit.back('p19Piston', 0, 32, 90, 1, deck * smoothstep(5, 9, -riseAt(ms)), piston);
+    kit.back('p19Lift', 0, 26, 0, 1, deck * smoothstep(5, 9, -riseAt(ms)));
+    if (kit.once('motor', 250 / RISE_MS)) kit.shout('ウィィィン', 62, -6, 8, 'fxOrange', 1.1, 1_200);
     // Steam billowing out of the hatch along the deck as it comes up.
     if (ms > R_START && ms < R_TOP + 400 && kit.every(90)) {
       const side = kit.flip();
@@ -1134,30 +1193,31 @@ const armsFoldedRisingPose: SuperpowerDef = {
     if (hero > 0.01) {
       if (wind > 0.5) {
         const frame = Math.floor(e / 80) % 3;
-        kit.back(frame === 0 ? 'p19CapeA' : frame === 1 ? 'p19CapeB' : 'p19CapeC', 0, 0, 0, 1, hero * shown);
+        kit.back(frame === 0 ? 'p19CapeA' : frame === 1 ? 'p19CapeB' : 'p19CapeC', 0, 0, 0, 1, hero);
       } else {
         kit.back('p19CapeLimp', 0, 2 * (1 - smoothstep(R_CALM, R_CALM + 300, ms)), 0, 1, hero);
       }
       if (wind > 0.3 && kit.every(160)) kit.spawn({ kind: 'dashLine', life: 500, x: -90 - 20 * kit.random(), y: -60 + 80 * kit.random(), vx: 300, rot0: 0, scale0: 1.4, scale1: 1 });
     }
     // Arms folded across its chest, feet planted apart.
-    if (hero > 0.01) {
-      kit.front('p19ArmsFolded', 0, 0, 0, 1, Math.min(1, hero * 1.5) * shown);
-    } else {
-      kit.hand(-24, 14);
-      kit.hand(24, 14);
+    // Unfolding: the folded arms fade as the hands come out from where they crossed.
+    if (hero > 0.3) kit.front('p19ArmsFolded', 0, 0, 0, 1, smoothstep(0.3, 0.65, hero));
+    if (hero < 0.5) {
+      const out = smoothstep(0.5, 0, hero);
+      kit.hand(lerp(-10, -24, out), lerp(20, 14, out));
+      kit.hand(lerp(10, 24, out), lerp(20, 14, out));
     }
 
     // The deck in front of it all, hiding it until it rises clear.
     if (deck > 0.01) {
       kit.front('p19Deck', wx, GROUND + wy, 0, 1, deck);
       const blink = Math.floor(e / 220) % 2 === 0 && ms < R_TOP + 300 ? 1 : 0.25;
-      kit.front('p19Lamp', -46 + wx, GROUND + 3 + wy, 0, 1, deck * blink);
-      kit.front('p19Lamp', 46 + wx, GROUND + 3 + wy, 0, 1, deck * (1.25 - blink));
+      kit.front('p19Lamp', -46 + wx, GROUND - 2.4 + wy, 0, 1, deck * blink);
+      kit.front('p19Lamp', 46 + wx, GROUND - 2.4 + wy, 0, 1, deck * (1.25 - blink));
     }
 
     // Feet planted apart on the lift, once it is up.
-    if (hero > 0.01 && ms > R_TOP - 150) {
+    if (hero > 0.01) {
       kit.front('foot', -15, 24, 0, 1.2, hero);
       kit.front('foot', 15, 24, 0, 1.2, hero);
     }
@@ -1300,11 +1360,14 @@ const threeMachineCombine: SuperpowerDef = {
       const at = K_DIVE[i]! + DIVE_MS;
       if (ms >= at && ms < at + 380) closeOn = i;
     }
-    if (closeOn >= 0) kit.camera(1.45, 0, MACHINES[closeOn]!.aim - 6, closeOn === 1 ? 4 : -4);
-    else if (ms < K_DIVE[0]) kit.camera(0.5, -10, -60);
-    else if (ms < K_SWORD - 100) kit.camera(0.62, 0, -50);
-    else if (ms < K_HELMET_OFF - 200) kit.camera(0.84 + 0.06 * smoothstep(K_RAISE, K_HELMET_OFF, ms), 12, -26, -4);
-    else kit.camera(0.95, 0, -6);
+    // A few steady set-ups joined by slow pushes; each lock lands with a jolt and a small lean, not a zoom.
+    const dock = smoothstep(K_DIVE[0] - 600, K_DIVE[0] + 100, ms);
+    const arm = smoothstep(K_SWORD - 300, K_RAISE + 100, ms);
+    const after = smoothstep(K_HELMET_OFF - 400, K_HELMET_OFF + 200, ms);
+    const open = smoothstep(0, 900, ms);
+    const z = Math.exp(lerp(lerp(lerp(lerp(0, Math.log(0.5), open), Math.log(0.72), dock), Math.log(0.88), arm), Math.log(0.88), after));
+    const lean = closeOn >= 0 ? (closeOn === 1 ? 3 : -3) * bell(ms, K_DIVE[closeOn]! + DIVE_MS, K_DIVE[closeOn]! + DIVE_MS + 80, K_DIVE[closeOn]! + DIVE_MS + 200, K_DIVE[closeOn]! + DIVE_MS + 380) : 0;
+    kit.camera(z, lerp(lerp(-10, 0, dock), 12, arm * (1 - after)), 0, lean - 4 * arm * (1 - after));
 
     kit.back('p19Ground', wx, GROUND + wy, 0, 1, bell(ms, 0, 300, K_SWORD - 200, K_SWORD));
     if (kit.once('engines', (K_ENTER + 200) / DOCK_MS)) kit.shout('ゴォォォッ', -40, -150, -6, 'paper', 2.2, 1_000);
@@ -1346,9 +1409,10 @@ const threeMachineCombine: SuperpowerDef = {
           kit.spawn({ kind: 'p19Boots', life: 420, x: 0, y: GROUND - body.y, scale0: 1, scale1: 0.4 });
           kit.spawn({ kind: 'puff', life: 500, x: 0, y: GROUND - 6, scale0: 1, scale1: 2 });
         } else if (i === 1) {
-          kit.spawn({ kind: m.part, life: 1_300, x: -6, y: -4, vx: -120, vy: -90, gravity: 560, floor: GROUND - 22 - body.y, bounce: 0.3, spin: -160, scale0: 1, scale1: 1 });
+          kit.spawn({ kind: m.part, life: 950, x: -6, y: -4, vx: -75, vy: -90, gravity: 560, floor: GROUND - 22 - body.y, bounce: 0.3, spin: -160, scale0: 1, scale1: 1 });
         } else {
-          kit.spawn({ kind: m.part, life: 1_800, x: 0, y: 0, vx: 50, vy: -150, gravity: 520, floor: GROUND + 8 - body.y, bounce: 0.35, spin: 300, scale0: 1, scale1: 1 });
+          // The helmet pops up off its head and away to the right, turning slowly, clear of its face.
+          kit.spawn({ kind: m.part, life: 1_450, x: 10, y: -8, vx: 18, vy: -170, gravity: 520, floor: GROUND + 9 - body.y, bounce: 0.3, rot0: 0, spin: 0, scale0: 1, scale1: 1 });
         }
         kit.shout(i === 0 ? 'スポッ' : i === 1 ? 'ゴトッ' : 'ガラン', i === 2 ? 40 : -44, i === 0 ? 4 : -24, i === 2 ? 8 : -8, 'paper', 1, 700);
       }
@@ -1376,10 +1440,10 @@ const threeMachineCombine: SuperpowerDef = {
     }
     const glory = bell(ms, K_RAISE - 100, K_GLEAM, K_HELMET_OFF - 300, K_HELMET_OFF);
     if (glory > 0.01) {
-      kit.back('veilDark', 0, 0, 0, 1.4, 0.6 * glory);
-      kit.back('haloGold', 0, -10, 0, 2 + 0.1 * Math.sin(e / 120), 0.8 * glory);
-      kit.back('sunburst', 0, -10, e / 40, 1.6, 0.7 * glory);
-      kit.back(Math.floor(e / 90) % 2 === 0 ? 'focusA' : 'focusB', 0, 0, 0, 1.3, 0.5 * glory);
+      kit.back('veilDark', 0, -30, 0, 0.9, 0.4 * glory);
+      kit.back('haloGold', 0, -10, 0, 1.1 + 0.05 * Math.sin(e / 120), 0.8 * glory);
+      kit.back('p19GloryRays', 0, -10, e / 40, 0.8, 0.9 * glory);
+      kit.back(Math.floor(e / 90) % 2 === 0 ? 'focusA' : 'focusB', 0, -6, 0, 1, 0.45 * glory);
       kit.eyes('fxGold');
     }
     if (kit.once('gleam', K_GLEAM / DOCK_MS)) {
@@ -1389,8 +1453,9 @@ const threeMachineCombine: SuperpowerDef = {
       kit.shout('キラーン', -44, -60, -8, 'fxGold', 1.4, 1_200);
     }
     if (kit.once('swordOff', K_SWORD_OFF / DOCK_MS)) {
-      kit.spawn({ kind: 'p19Sword', life: 1_500, x: 30, y: -20, vx: 30, vy: -60, gravity: 560, floor: GROUND - 3 - body.y, bounce: 0.25, rot0: 90, spin: 0, scale0: 1, scale1: 1 });
-      kit.shout('カラン', 50, 6, 8, 'paper', 0.9, 600);
+      // It slips from its hand, turns point down and sticks in the ground beside it.
+      kit.spawn({ kind: 'p19Sword', life: 1_200, x: 40, y: -40, vx: 12, vy: -40, gravity: 560, floor: GROUND - 62 - body.y, bounce: 0, rot0: 180, spin: 0, scale0: 1, scale1: 1 });
+      kit.shout('ザクッ', 58, -30, 8, 'paper', 0.9, 600);
     }
     if (kit.once('sweat', 7_100 / DOCK_MS)) kit.sweat();
 
@@ -1415,8 +1480,8 @@ const J_DROP = 6_200;
 const J_LAND = 6_450;
 /** The hover spot, and the great loop it flies through the sky. */
 const HOVER_Y = -42;
-const LOOP_CX = 70;
-const LOOP_CY = -125;
+const LOOP_CX = 55;
+const LOOP_CY = -120;
 const LOOP_R = Math.hypot(LOOP_CX, LOOP_CY - HOVER_Y);
 const LOOP_FROM = Math.atan2(HOVER_Y - LOOP_CY, -LOOP_CX);
 
@@ -1503,8 +1568,8 @@ const rocketBootHover: SuperpowerDef = {
     const wx = -body.x;
     const wy = -body.y;
     const f = jetAt(ms, e);
-    const kit2 = bell(ms, J_HAIR, J_HAIR + 150, JET_MS - 450, JET_MS - 200);
-    const boots = bell(ms, J_BOOTS, J_BOOTS + 150, JET_MS - 450, JET_MS - 200);
+    const kit2 = bell(ms, J_HAIR, J_HAIR + 150, JET_MS - 650, JET_MS - 420);
+    const boots = bell(ms, J_BOOTS, J_BOOTS + 150, JET_MS - 650, JET_MS - 420);
     const jets = bell(ms, J_IGNITE, J_IGNITE + 60, J_CUT, J_CUT + 60);
     const sputter = ms > J_COUGH && ms < J_CUT ? (Math.floor(e / 55) % 3 === 0 ? 0.15 : 0.8) : 1;
     const flying = bell(ms, J_LOOP - 150, J_LOOP + 50, J_LOOP_END - 50, J_BACK);
@@ -1512,11 +1577,13 @@ const rocketBootHover: SuperpowerDef = {
     const rot = body.rot;
 
     // The shots: medium on the hair and boots; following it up; wide on the loop; back in for the cough and drop.
-    if (ms < J_IGNITE) kit.camera(1.3, 0, -10);
-    else if (ms < J_LOOP - 100) kit.camera(0.82, 0, lerp(-10, -34, smoothstep(J_LIFT, J_LOOP - 300, ms)));
-    else if (ms < J_LOOP_END + 100) kit.camera(0.43, 62, -122);
-    else if (ms < J_DROP) kit.camera(0.95, 0, -40);
-    else kit.camera(0.85, 0, -14);
+    // Each change of framing is a slow pull or push, with the pan on the same curve.
+    const lifted = smoothstep(J_IGNITE - 300, J_IGNITE + 300, ms);
+    const loopOut = smoothstep(J_LOOP - 700, J_LOOP + 100, ms);
+    const loopBack = smoothstep(J_LOOP_END - 400, J_LOOP_END + 500, ms);
+    const settle = smoothstep(J_DROP - 100, J_LAND + 200, ms);
+    const lz = lerp(lerp(lerp(Math.log(1.3), Math.log(0.82), lifted), Math.log(0.43), loopOut), Math.log(0.95), loopBack);
+    kit.camera(Math.exp(lerp(lz, Math.log(0.88), settle)), LOOP_CX * loopOut * (1 - loopBack));
     kit.shake(0.9 * bell(ms, J_IGNITE, J_IGNITE + 100, J_LIFT + 200, J_LIFT + 600));
 
     kit.back('p19Ground', wx, GROUND + wy, 0, 1, bell(ms, J_LOOP - 300, J_LOOP - 100, J_LOOP_END + 100, J_LOOP_END + 300));
@@ -1579,7 +1646,7 @@ const rocketBootHover: SuperpowerDef = {
         kit.spawn({ kind: 'puff', life: 1_000, x: tail.x, y: tail.y, scale0: 1.2, scale1: 2.4 });
       }
       kit.back('p19Trail', -f.hx * 22, -f.hy * 22, (Math.atan2(f.hy, f.hx) * 180) / Math.PI, 4, 0.9 * flying, 2.4);
-      if (kit.every(60, 'dash')) kit.spawn({ kind: 'dashLine', life: 200, x: -f.hx * 50, y: -f.hy * 50, rot0: (Math.atan2(f.hy, f.hx) * 180) / Math.PI, scale0: 2, scale1: 1 });
+      if (flying > 0.7 && kit.every(60, 'dash')) kit.spawn({ kind: 'dashLine', life: 200, x: -f.hx * 62 + 14 * f.hy * (kit.random() - 0.5), y: -f.hy * 62 - 14 * f.hx * (kit.random() - 0.5), rot0: (Math.atan2(f.hy, f.hx) * 180) / Math.PI, scale0: 2, scale1: 1 });
     }
     if (kit.once('zoom', J_LOOP / JET_MS)) kit.shout('ビューン', 110, -60, 8, 'fxWhite', 2.2, 1_000);
     if (kit.once('proud', (J_BACK + 150) / JET_MS)) kit.shout('へへっ', -36, -48, -8, 'paper', 1, 700);

@@ -313,10 +313,11 @@ const TEETH = (() => {
   return d;
 })();
 
-const THIGH = 'M-2 -6L16 -3.4L16 3.4L-2 6Z';
-const SHIN = 'M0 -2.4L19 -1.6L19 1.6L0 2.4Z';
-const TALON =
-  'M-3 -2Q4 -3.4 10.6 0.6L12 3L8 2Q4 1.4 1.4 2.6L6 6L2.6 6L-0.8 3.2L-1.6 6.2L-3.8 6L-4.2 1.8L-8.4 3.4L-8.2 0.8Z';
+const THIGH = 'M-2.4 -6.6Q6 -8 16 -2.8L16 2.8Q6 8 -2.4 6.6Q-6.8 0 -2.4 -6.6Z';
+const SHIN = 'M0 -2.8L19 -1.5L19 1.5L0 2.8Z';
+/** Toes of a hen's foot seen from the side, lying flat: the long middle toe, a side toe, the hind toe. */
+const TALON_TOES = 'M0 0Q8 0.4 15 1.2M0 0.4Q6 0.8 10.4 1.4M0 0.4Q-5 0.6 -8 1.2';
+const TALON_CLAWS = 'M14.6 0.2Q17.8 0.4 18.6 2.6Q16.6 1.8 14.6 2.2ZM10 0.4Q12.8 0.8 13.4 2.8Q11.8 2 9.8 2.4ZM-7.6 0.2Q-10.6 0.4 -11.2 2.4Q-9.4 1.8 -7.6 2.2Z';
 
 /** Far hills and the meadow ground, soft at the ends: about 440 wide, its ground line at the origin. */
 const HILLS = 'M-220 0Q-170 -42 -112 -22Q-64 -54 -4 -26Q58 -60 120 -24Q172 -44 220 0Z';
@@ -333,13 +334,15 @@ const FISH_STREAKS = 'M-66 -26Q-30 -44 10 -48M-50 -14Q-10 -30 40 -32M20 -22Q50 -
 const FISH_FOAM = 'M-80 -24Q-50 -46 -18 -56Q16 -66 50 -56Q70 -50 84 -36';
 const FISH_FIN = 'M-14 -57Q-10 -80 10 -84Q22 -84 26 -74Q14 -78 8 -70Q4 -64 8 -60Z';
 const FISH_GILL = 'M64 -40Q56 -24 64 -8';
-/** The storm sea, a lens of dark water about 520 wide, its surface at the origin. */
-const SEA_TOP = (() => {
-  let d = 'M-260 0';
-  for (let x = -260; x < 260; x += 20) d += `Q${x + 5} -7 ${x + 10} -2Q${x + 15} -6 ${x + 20} 0`;
+/** A run of choppy crest along the sea's surface, from `x0` to `x1`, the surface at the origin. */
+function seaCrest(x0: number, x1: number): string {
+  let d = `M${x0} 0`;
+  for (let x = x0; x < x1; x += 20) d += `Q${x + 5} -7 ${x + 10} -2Q${x + 15} -6 ${x + 20} 0`;
   return d;
-})();
-const SEA = `${SEA_TOP}Q0 140 -260 0Z`;
+}
+/** The crown of a splash: five tongues of water thrown up and out. */
+const SPLASH_CROWN =
+  'M-24 0Q-22 -8 -28 -18Q-17 -11 -13 -4Q-13 -16 -9 -27Q-4 -13 -2 -4Q0 -20 4 -31Q7 -15 6 -4Q10 -16 17 -23Q15 -9 14 -2Q20 -10 29 -15Q23 -5 24 0Z';
 /** A dark headland on the right with the coast road along its top. */
 const CLIFF = 'M-70 40Q-50 10 -30 0L60 -6Q90 -4 110 10Q130 30 120 60Q30 80 -70 40Z';
 
@@ -600,32 +603,37 @@ const sprites = {
     { d: 'M15.6 -3.6H19V3.6H15.6Z', fill: 'metal', stroke: 'outline', width: 1.2 },
     { d: 'M2 -1.6H14', stroke: 'fxWhite', width: 1, opacity: 0.5 },
   ],
-  /** The upper leg: a riveted iron thigh, 16 long along +x from the hip. */
+  /** The upper leg: a fat, plated iron drumstick, 16 long along +x from the hip, like a hen's thigh. */
   p21Thigh: [
     { d: THIGH, fill: 'metal', stroke: 'outline', width: 1.4 },
-    { d: 'M3 -2.6Q5 0 3 2.6M8 -2.2Q10 0 8 2.2M13 -2Q15 0 13 2', stroke: 'metalShade', width: 1.2 },
-    { d: 'M0 3.6L16 2', stroke: 'metalShade', width: 1.2, opacity: 0.8 },
-    { d: circle(0, 0, 5), fill: 'metalShade', stroke: 'outline', width: 1.3 },
-    { d: circle(0, 0, 1.6), fill: 'fxWhite', opacity: 0.6 },
+    { d: 'M-4.6 2.4Q6 7.2 16 1.8L16 2.8Q6 8 -2.4 6.6Q-4.6 4.6 -4.6 2.4Z', fill: 'metalShade', opacity: 0.85 },
+    { d: 'M1.4 -6.8Q4.4 0 1.4 6.8M6.4 -7Q9.2 0 6.4 7M11 -5Q13.2 0 11 5', stroke: 'metalShade', width: 1.1 },
+    { d: 'M-0.6 -4.4Q6 -6 13 -2.8', stroke: 'fxWhite', width: 1, opacity: 0.45 },
+    { d: circle(3.8, -3.4, 0.8) + circle(8.8, -3.8, 0.8) + circle(3.8, 3.4, 0.8) + circle(8.8, 3.8, 0.8), fill: 'outline' },
+    { d: circle(0, 0, 3.4), fill: 'metalShade', stroke: 'outline', width: 1.2 },
+    { d: circle(0, 0, 1.2), fill: 'fxWhite', opacity: 0.6 },
   ],
-  /** The lower leg: a thin scaly shank, 19 long along +x from the backward-bending joint. */
+  /** The lower leg: a bare, scaly shank, 19 long along +x from the big backward-bending joint. */
   p21Shin: [
     { d: SHIN, fill: 'metalShade', stroke: 'outline', width: 1.2 },
-    { d: 'M4 -1.8L6 0L4 1.8M9 -1.7L11 0L9 1.7M14 -1.6L16 0L14 1.6', stroke: 'metal', width: 0.9 },
-    { d: circle(0, 0, 3.4), fill: 'metal', stroke: 'outline', width: 1.2 },
+    { d: 'M4 -1.8L6 0L4 1.8M8 -1.6L10 0L8 1.6M12 -1.4L14 0L12 1.4M16 -1.3L18 0L16 1.3', stroke: 'metal', width: 0.9 },
+    { d: circle(0, 0, 4.2), fill: 'metal', stroke: 'outline', width: 1.3 },
+    { d: circle(-1, -1.2, 1.4), fill: 'fxWhite', opacity: 0.5 },
   ],
-  /** A clawed bird foot, three toes forward and one back. */
+  /** A big flat hen's foot: three long toes splayed forward and one back, hooked claws, flat on the ground. */
   p21Talon: [
-    { d: TALON, fill: 'metalShade', stroke: 'outline', width: 1.2 },
-    { d: 'M10.6 0.6L12.6 3.4M-8.2 0.8L-10 2.4', stroke: 'outline', width: 1.2 },
-    { d: circle(0, 0, 2.4), fill: 'metal', stroke: 'outline', width: 1 },
+    { d: TALON_TOES, stroke: 'outline', width: 4.6 },
+    { d: TALON_TOES, stroke: 'metalShade', width: 2.6 },
+    { d: 'M5 -0.4V1.4M9.4 0.2V2.2M4 1.2L4.6 2.6M-4 0.2V1.8', stroke: 'outline', width: 0.7, opacity: 0.8 },
+    { d: TALON_CLAWS, fill: 'fxWhite', stroke: 'outline', width: 0.7 },
+    { d: circle(0, 0, 2.8), fill: 'metal', stroke: 'outline', width: 1.1 },
   ],
   /** Rolling green hills far off, and the meadow under its feet, soft at both ends. */
   p21Hills: [
     { d: ellipse(0, -10, 230, 70), fill: 'softGreen', opacity: 0.2 },
     { d: HILLS, fill: 'leaf', opacity: 0.28 },
     { d: HILLS_NEAR, fill: 'leaf', opacity: 0.4 },
-    { d: ellipse(0, 18, 230, 26), fill: 'softGreen', opacity: 0.45 },
+    { d: ellipse(0, -4, 230, 16), fill: 'softGreen', opacity: 0.35 },
   ],
   /** One stretch of meadow, 160 long, its ground at the origin. */
   p21Meadow: [
@@ -654,12 +662,27 @@ const sprites = {
     { d: circle(72.4, -31.6, 1.6), fill: 'fxWhite' },
     { d: 'M92 -6Q86 -3 82 -7', stroke: 'fxWhite', width: 1.4, opacity: 0.7 },
   ],
-  /** The heaving storm sea: a lens of dark water, foam along its top. */
+  /**
+   * The heaving storm sea: a shallow, soft band of water between its surface (the origin) and the
+   * ground 12 below, fading out at every edge, with a choppy crest that thins away at both ends.
+   */
   p21StormSea: [
-    { d: SEA, fill: 'fxBlue', opacity: 0.95 },
-    { d: SEA, fill: 'fxBlack', opacity: 0.5 },
-    { d: 'M-200 22Q-100 12 0 22Q100 32 200 18M-150 44Q-60 36 30 46Q110 54 170 40', stroke: 'fxCyan', width: 1.6, opacity: 0.4 },
-    { d: SEA_TOP, stroke: 'fxWhite', width: 2.4, opacity: 0.85 },
+    { d: ellipse(0, 3, 220, 11), fill: 'softBlue', opacity: 0.9 },
+    { d: ellipse(0, 2, 170, 7), fill: 'softCyan', opacity: 0.3 },
+    { d: 'M-130 6Q-60 3 0 6Q60 9 130 5', stroke: 'fxCyan', width: 1.2, opacity: 0.35 },
+    { d: seaCrest(-200, -140) + seaCrest(140, 200), stroke: 'fxWhite', width: 2, opacity: 0.2 },
+    { d: seaCrest(-140, -80) + seaCrest(80, 140), stroke: 'fxWhite', width: 2.2, opacity: 0.5 },
+    { d: seaCrest(-80, 80), stroke: 'fxWhite', width: 2.4, opacity: 0.85 },
+    { d: seaCrest(-80, 80), stroke: 'fxCyan', width: 0.8, opacity: 0.6 },
+  ],
+  /** A crown of water thrown up by something dropping into the sea, its base on the waterline at the origin. */
+  p21SplashCrown: [
+    { d: ellipse(0, 0, 28, 4), fill: 'softCyan', opacity: 0.7 },
+    { d: SPLASH_CROWN, fill: 'fxCyan', opacity: 0.8, stroke: 'fxBlue', width: 1.2 },
+    { d: SPLASH_CROWN, fill: 'softWhite', opacity: 0.45 },
+    { d: 'M-12 -4Q-12 -12 -16 -16M-2 -4Q-2 -16 0 -24M8 -4Q10 -12 14 -16', stroke: 'fxWhite', width: 1.4, opacity: 0.85 },
+    { d: ellipse(0, -0.6, 24, 2.6), fill: 'fxWhite', opacity: 0.8 },
+    { d: circle(-27, -22, 1.6) + circle(-9, -32, 1.8) + circle(4, -36, 2) + circle(17, -28, 1.6) + circle(29, -19, 1.5), fill: 'fxCyan', stroke: 'fxBlue', width: 0.8 },
   ],
   /** Low, heavy storm cloud: soft dark masses. */
   p21StormSky: [
@@ -799,12 +822,12 @@ const sprites = {
   ],
   /** The mountain hairpin, in the world: dark asphalt, white edge lines, dashes down the middle; its straights fade out into the dark. */
   p21Road: [
-    { d: ROAD, stroke: 'fxBlack', width: 50, opacity: 0.3 },
-    { d: ROAD, stroke: 'fxGrey', width: 46, opacity: 0.75 },
-    { d: roadTail(0), stroke: 'fxGrey', width: 46, opacity: 0.55 },
-    { d: roadTail(1), stroke: 'fxGrey', width: 46, opacity: 0.38 },
-    { d: roadTail(2), stroke: 'fxGrey', width: 46, opacity: 0.22 },
-    { d: roadTail(3), stroke: 'fxGrey', width: 46, opacity: 0.1 },
+    { d: ROAD, stroke: 'fxBlack', width: 50, opacity: 0.14 },
+    { d: ROAD, stroke: 'fxGrey', width: 46, opacity: 0.42 },
+    { d: roadTail(0), stroke: 'fxGrey', width: 46, opacity: 0.22 },
+    { d: roadTail(1), stroke: 'fxGrey', width: 46, opacity: 0.12 },
+    { d: roadTail(2), stroke: 'fxGrey', width: 46, opacity: 0.06 },
+    { d: roadTail(3), stroke: 'fxGrey', width: 46, opacity: 0.025 },
     { d: roadEdges(), stroke: 'fxWhite', width: 1.4, opacity: 0.7 },
     { d: roadDashes(), stroke: 'fxWhite', width: 1.6, opacity: 0.85 },
   ],
@@ -828,6 +851,11 @@ const sprites = {
   p21ReflectorStreak: [
     { d: 'M-9 -1.6L9 -1L9 1L-9 1.6Z', fill: 'beamOrange' },
     { d: 'M4 -0.6H9V0.6H4Z', fill: 'fxWhite' },
+  ],
+  /** Tyre smoke: a light, soft-edged puff that thins out instead of going muddy grey. */
+  p21TyreSmoke: [
+    { d: circle(0, 0, 9), fill: 'softWhite', opacity: 0.5 },
+    { d: circle(-3, -2, 5), fill: 'softWhite', opacity: 0.35 },
   ],
   /** A black tyre mark, drawn along +x. */
   p21Skid: [{ d: 'M-6 -0.9L6 -0.9L6 0.9L-6 0.9Z', fill: 'fxBlack', opacity: 0.6 }],

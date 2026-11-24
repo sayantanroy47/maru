@@ -63,11 +63,12 @@ const BILLOW = circle(-14, 4, 15) + circle(4, -8, 18) + circle(18, 4, 14) + circ
 const BILLOW_UNDER = 'M-28 10C-24 20 -10 22 0 22C12 22 26 20 30 10C24 15 12 17 0 17C-12 17 -22 15 -28 10Z';
 /** The cloud the toad comes out of: lumps piled up into a tower, about 300 across. */
 const SMOKE =
-  circle(-92, -10, 50) + circle(-46, -62, 62) + circle(18, -84, 66) + circle(78, -40, 56) + circle(0, -8, 74) +
-  circle(-124, 34, 38) + circle(124, 30, 40) + ellipse(0, 46, 156, 30);
+  circle(-92, -52, 50) + circle(-46, -104, 62) + circle(18, -126, 66) + circle(78, -82, 56) + circle(0, -76, 74) +
+  circle(-124, -30, 30) + circle(124, -30, 30) + circle(62, -36, 34) + ellipse(0, -14, 150, 16);
+/** Its shadowed lower half, and the creases between the lumps. */
 const SMOKE_UNDER =
-  'M-150 40C-130 76 -40 80 0 80C60 80 130 74 156 40C120 58 60 64 0 64C-60 64 -120 58 -150 40Z' +
-  'M-70 0C-50 18 -10 22 20 14C-10 28 -50 26 -70 0Z' + 'M30 -30C50 -14 90 -14 110 -26C92 -6 50 -6 30 -30Z';
+  'M-150 -14C-130 4 -40 2 0 2C60 2 130 4 150 -14C120 -4 60 -6 0 -6C-60 -6 -120 -4 -150 -14Z' +
+  'M-70 -42C-50 -24 -10 -20 20 -28C-10 -14 -50 -16 -70 -42Z' + 'M30 -72C50 -56 90 -56 110 -68C92 -48 50 -48 30 -72Z';
 
 /**
  * The toad, seen from the front, sitting: feet on the ground at the origin,
@@ -345,11 +346,15 @@ const sprites = {
   ],
   /** The great tower of smoke the toad comes out of. Its base is on the ground at the origin. */
   p12Smoke: [
-    { d: circle(0, -40, 200), fill: 'softWhite', opacity: 0.45 },
-    { d: SMOKE, stroke: 'fxGrey', width: 6, opacity: 0.8 },
-    { d: SMOKE, fill: 'fxWhite' },
-    { d: SMOKE_UNDER, fill: 'fxGrey', opacity: 0.4 },
-    { d: 'M-80 -30Q-64 -46 -46 -34M-10 -110Q8 -128 28 -112M40 -60Q58 -74 76 -60M-30 26Q-10 12 10 24M60 20Q78 8 96 20', stroke: 'fxGrey', width: 3, opacity: 0.5 },
+    { d: ellipse(0, -100, 210, 125), fill: 'softWhite', opacity: 0.5 },
+    { d: SMOKE, stroke: 'fxWhite', width: 22, opacity: 0.22 },
+    { d: SMOKE, stroke: 'fxWhite', width: 11, opacity: 0.35 },
+    { d: SMOKE, stroke: 'fxGrey', width: 3.4, opacity: 0.45 },
+    { d: SMOKE, fill: 'fxWhite', opacity: 0.94 },
+    { d: ellipse(30, -40, 150, 46), fill: 'softGrey', opacity: 0.35 },
+    { d: SMOKE_UNDER, fill: 'fxGrey', opacity: 0.3 },
+    { d: circle(-50, -120, 36) + circle(10, -150, 30), fill: 'softWhite', opacity: 0.9 },
+    { d: 'M-80 -72Q-64 -88 -46 -76M-10 -152Q8 -170 28 -154M40 -102Q58 -116 76 -102M-30 -16Q-10 -30 10 -18M60 -22Q78 -34 96 -22', stroke: 'fxGrey', width: 2.6, opacity: 0.4 },
   ],
   /** The huge toad: orange with darker blotches, a pale belly, a blue jacket open over it, a grumpy mouth. Its feet are at the origin. */
   p12Toad: [
@@ -401,13 +406,20 @@ const sprites = {
   // ── the weights ──────────────────────────────────────────────────────────
   /** A small, impossibly heavy weight strapped round its ankle, the strap hanging loose. */
   p12Weight: [
-    { d: 'M-8 -1.2Q-12 -1 -12.6 2.6M8 -1.2Q12 -1 12.6 2.6', stroke: 'outline', width: 3 },
-    { d: 'M-8 -1.2Q-12 -1 -12.6 2.6M8 -1.2Q12 -1 12.6 2.6', stroke: 'fxBrown', width: 1.7 },
+    { d: 'M-4.4 -4.4Q-4.6 -8.6 0 -8.8Q4.6 -8.6 4.4 -4.4', stroke: 'outline', width: 3 },
+    { d: 'M-4.4 -4.4Q-4.6 -8.6 0 -8.8Q4.6 -8.6 4.4 -4.4', stroke: 'fxBrown', width: 1.7 },
     { d: WEIGHT, fill: 'fxGrey', stroke: 'outline', width: 1.6 },
     { d: 'M-8 1H8V3Q8 4.5 6.5 4.5H-6.5Q-8 4.5 -8 3Z', fill: 'outline', opacity: 0.3 },
     { d: 'M-3 -4.5V4.5M3 -4.5V4.5', stroke: 'outline', width: 1.1, opacity: 0.65 },
     { d: 'M-6 -3.1H6', stroke: 'fxWhite', width: 1.1, opacity: 0.7 },
     { d: 'M-5.4 -1.2H-4.2M4.2 -1.2H5.4', stroke: 'fxWhite', width: 0.9, opacity: 0.5 },
+  ],
+  /** A stubby leg and foot that pop out under the body, so the weights have an ankle to sit on. Its top is at the origin, the sole 8 below; the toe points to +x. */
+  p12Leg: [
+    { d: 'M-3.6 -6H3.6V3H-3.6Z', fill: 'body', stroke: 'outline', width: 1.5 },
+    { d: ellipse(1.6, 4.6, 6.4, 3.4), fill: 'body', stroke: 'outline', width: 1.5 },
+    { d: 'M-1 7.2Q3 8.2 7 6', stroke: 'outline', width: 1, opacity: 0.25 },
+    { d: 'M1 -6V2', stroke: 'outline', width: 2.2, opacity: 0.18 },
   ],
   /** The stone pillar it stands on: its top at the origin, its foot 100 below on the ground. */
   p12Pillar: [
@@ -432,12 +444,19 @@ const sprites = {
   ],
   /** A great column of dust thrown up by a weight landing. Its foot is on the ground at the origin. */
   p12DustPlume: [
-    { d: ellipse(0, -56, 80, 80), fill: 'softBrown', opacity: 0.6 },
-    { d: PLUME, stroke: 'fxBrown', width: 3, opacity: 0.7 },
-    { d: PLUME, fill: 'fxWhite' },
-    { d: PLUME, fill: 'fxBrown', opacity: 0.32 },
-    { d: PLUME_UNDER, fill: 'fxBrown', opacity: 0.45 },
-    { d: 'M-22 -44Q-14 -52 -4 -46M2 -84Q10 -92 20 -86M-30 -100Q-22 -108 -12 -102', stroke: 'fxBrown', width: 2, opacity: 0.55 },
+    { d: ellipse(0, -56, 80, 70), fill: 'softWhite', opacity: 0.4 },
+    { d: PLUME, stroke: 'fxWhite', width: 9, opacity: 0.25 },
+    { d: PLUME, stroke: 'fxGrey', width: 2.6, opacity: 0.6 },
+    { d: PLUME, fill: 'fxWhite', opacity: 0.92 },
+    { d: ellipse(14, -40, 46, 46), fill: 'softGrey', opacity: 0.45 },
+    { d: PLUME_UNDER, fill: 'fxGrey', opacity: 0.4 },
+    { d: circle(-10, -92, 16) + circle(-26, -30, 12), fill: 'softWhite', opacity: 0.9 },
+    { d: 'M-22 -44Q-14 -52 -4 -46M2 -84Q10 -92 20 -86M-30 -100Q-22 -108 -12 -102', stroke: 'fxGrey', width: 1.8, opacity: 0.5 },
+  ],
+  /** A soft drift of dust with no hard edge, for rubble smoking. */
+  p12Haze: [
+    { d: ellipse(0, 0, 14, 9), fill: 'softGrey', opacity: 0.8 },
+    { d: ellipse(-3, -2, 8, 5), fill: 'softWhite', opacity: 0.7 },
   ],
 
   // ── the rock-paper-scissors punch ───────────────────────────────────────
@@ -594,9 +613,9 @@ const sprites = {
   ],
   /** The light the giant stands in: a golden haze, rays from behind its head. Its base is on the ground at the origin. */
   p12GiantGlow: [
-    { d: ellipse(0, -160, 250, 220), fill: 'softGold', opacity: 0.85 },
-    { d: rays(0, -232, 28, 70, 300), fill: 'fxGold', opacity: 0.12 },
-    { d: circle(0, -232, 90), fill: 'glowGold', opacity: 0.55 },
+    { d: ellipse(0, -150, 230, 190), fill: 'softGold', opacity: 0.45 },
+    { d: rays(0, -232, 28, 70, 300), fill: 'softGold', opacity: 0.22 },
+    { d: circle(0, -232, 90), fill: 'glowGold', opacity: 0.45 },
   ],
   /** The giant's ring of arms, fanned out from behind its shoulders, palms open. Its base is on the ground at the origin. */
   p12GiantArms: [
@@ -613,13 +632,13 @@ const sprites = {
   p12GiantBody: [
     { d: circle(0, -236, 54), stroke: 'fxGold', width: 5, opacity: 0.8 },
     { d: circle(0, -236, 54), stroke: 'fxWhite', width: 1.6, opacity: 0.7 },
-    { d: G_PETALS, fill: 'fxGold', stroke: 'fxOrange', width: 3, opacity: 0.95 },
-    { d: G_ROBE, fill: 'fxGold', stroke: 'fxOrange', width: 3.4, opacity: 0.95 },
-    { d: G_ROBE_SHADE, fill: 'fxOrange', opacity: 0.3 },
+    { d: G_PETALS, fill: 'fxGold', stroke: 'fxOrange', width: 3, opacity: 0.6 },
+    { d: G_ROBE, fill: 'softGold', opacity: 0.7 },
+    { d: G_ROBE, fill: 'fxGold', stroke: 'fxOrange', width: 3.4, opacity: 0.38 },
+    { d: G_ROBE_SHADE, fill: 'softOrange', opacity: 0.5 },
     { d: G_FOLDS, stroke: 'fxOrange', width: 3, opacity: 0.6 },
     { d: 'M-58 -168C-84 -146 -98 -90 -104 -30', stroke: 'fxWhite', width: 3, opacity: 0.5 },
     { d: G_HANDS, fill: 'fxGold', stroke: 'fxOrange', width: 3 },
-    { d: 'M-1 -100V-160', stroke: 'fxOrange', width: 2, opacity: 0.7 },
     { d: G_HEAD, fill: 'fxGold', stroke: 'fxOrange', width: 3.4 },
     { d: 'M10 -264C30 -256 36 -236 30 -212C24 -204 16 -200 10 -200C24 -214 26 -242 10 -264Z', fill: 'fxOrange', opacity: 0.3 },
     { d: G_FACE, stroke: 'fxOrange', width: 3 },

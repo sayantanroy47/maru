@@ -242,14 +242,26 @@ describe('every superpower', () => {
     }
   });
 
-  it('plays from start to finish with every number drawable and every drawing real', { timeout: 120_000 }, () => {
+  it('plays from start to finish with every number drawable and every drawing real', { timeout: 600_000 }, () => {
     for (const name of CHECKED) {
       for (const behavior of [{ superpowers: true }, { superpowers: true, emotes: { sfx: false, manga: false, sweat: false, love: false } }]) {
         const s = setup(behavior);
         s.engine.send({ type: 'superpower', name });
         let shown = 0;
+        let lastZoom = 1;
+        let lastRot = 0;
         s.run(SUPERPOWERS[name]!.ms + 2_500, (frame) => {
           if (frame.superpower === name) shown++;
+          // The camera glides: no frame jumps the zoom or the lean (a cut reads as a glitch on a small avatar).
+          const zoom = frame.camera?.zoom ?? 1;
+          const rot = frame.camera?.rot ?? 0;
+          // ...unless the move asked for a hard cut on this frame (`kit.cut`).
+          if (!frame.camera?.cut) {
+            expect(Math.abs(Math.log(zoom / lastZoom)), `${name}: the zoom jumps`).toBeLessThan(0.2);
+            expect(Math.abs(rot - lastRot), `${name}: the lean jumps`).toBeLessThan(4);
+          }
+          lastZoom = zoom;
+          lastRot = rot;
           expect(problemsIn(frame), name).toEqual([]);
           for (const sprite of [...frame.backdrop, ...frame.held, ...frame.worn, ...frame.emotes]) {
             if (sprite.kind === 'sfx' || sprite.kind === 'custom') continue;

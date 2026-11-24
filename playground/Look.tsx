@@ -60,7 +60,7 @@ export function Look({ query }: { query: string }) {
   }, [theme]);
 
   const problems: string[] = [];
-  const cells: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps> }[] = [];
+  const cells: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; tall?: boolean }[] = [];
 
   const sprites = list('sprites');
   for (const kind of sprites) if (!(kind in SPRITES)) problems.push(`no sprite called "${kind}"`);
@@ -106,7 +106,8 @@ export function Look({ query }: { query: string }) {
     else {
       const moments = list('at').map(Number);
       for (const q of moments.length > 0 ? moments : [0.08, 0.22, 0.36, 0.5, 0.66, 0.82, 0.95]) {
-        cells.push({ label: `${superpower} @ ${q}`, setup: (engine) => engine.send({ type: 'superpower', name: superpower }), at: q * def.ms, look });
+        // Tall, with the avatar low: a superpower's picture grows upward from the ground it stands on.
+        cells.push({ label: `${superpower} @ ${q}`, setup: (engine) => engine.send({ type: 'superpower', name: superpower }), at: q * def.ms, look, tall: true });
       }
     }
   }
@@ -181,7 +182,7 @@ const WARM_MS = 3_000;
 const STEP_MS = 48;
 
 /** One avatar on a clock of its own, run forward to a moment and stopped there. */
-function Moment({ label, setup, at, look, size, hour }: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; size: number; hour: number }) {
+function Moment({ label, setup, at, look, size, hour, tall }: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; size: number; hour: number; tall?: boolean }) {
   const clock = useRef(0);
   const [engine] = useState(
     () => new AvatarEngine({ now: () => clock.current, wallClock: () => new Date(2026, 0, 15, hour, 0), life: { greeted: '2026-01-15' }, sleepAfterMs: 36_000_000 }),
@@ -211,7 +212,7 @@ function Moment({ label, setup, at, look, size, hour }: { label: string; setup: 
   }, []);
   return (
     <figure className="look-cell" data-reached={reached || undefined}>
-      <div className="look-stage" style={{ width: size * 2, height: size * 2.1 }}>
+      <div className="look-stage" style={tall ? { width: size * 2, height: size * 3.6, paddingTop: size * 2.2 } : { width: size * 2, height: size * 2.1 }}>
         <Maru engine={engine} size={size} trackCursor={false} interactive={false} customProps={WORK_PROPS} {...look} />
       </div>
       <figcaption>{label}</figcaption>

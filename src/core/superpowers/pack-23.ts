@@ -173,7 +173,7 @@ const fiercePenWriting: SuperpowerDef = {
   },
   stage(kit) {
     const { e, body } = kit;
-    const on = smoothstep(0, 400, e) * (1 - smoothstep(7_150, 7_500, e));
+    const on = smoothstep(0, 400, e) * (1 - smoothstep(6_950, 7_300, e));
     const red = smoothstep(1_350, 1_900, e) * (1 - smoothstep(5_600, 5_950, e));
     const write = e >= WRITE_FROM && e < WRITE_TO;
     const dx = -body.x;
@@ -189,8 +189,8 @@ const fiercePenWriting: SuperpowerDef = {
     let tilt = 0;
     if (e >= WRITE_FROM && e < WRITE_TO + 40) {
       const into = (e - WRITE_FROM) / 1_000;
-      zoom = 1.34 + 0.05 * Math.sin(into * 4);
-      cx = 26;
+      zoom = 1.24 + 0.04 * Math.sin(into * 4);
+      cx = 18;
       cy = -4;
       tilt = 6 * Math.sin(into * 3.4);
     } else if (e >= WRITE_TO + 40) {
@@ -202,10 +202,10 @@ const fiercePenWriting: SuperpowerDef = {
     }
     kit.camera(zoom, cx, cy, tilt);
 
-    // The hard red light, wheeling slowly and flipping like a redrawn cel.
+    // The hard red light, swaying and flipping like a redrawn cel; its rays rise from the desk, never below it.
     if (red > 0.01) {
       const flick = Math.floor(e / 90) % 2 === 0 ? 1 : -1;
-      kit.back('p23RedStage', dx + 10, dy - 4, e / 30, 1.15 + 0.03 * Math.sin(e / 60), red, flick);
+      kit.back('p23RedStage', dx + 10, dy - 4, 7 * Math.sin(e / 260), 1 + 0.03 * Math.sin(e / 60), red, flick);
       kit.tint('fxRed', 0.2 * red);
       // Lit from below: shadow falls over the top of its head.
       kit.front('p23BrowShade', 0, 0, 0, 1, 0.85 * red);
@@ -245,7 +245,7 @@ const fiercePenWriting: SuperpowerDef = {
       kit.hand(67, 2 + 30 * away * away);
     }
     if (kit.once('tada', noteQ(6_560))) {
-      kit.shout('じゃーん', -8, -44, -10, 'fxGold', 1.25, 1_200);
+      kit.shout('じゃーん', -8, -44, -10, 'fxGold', 1.25, 750);
       kit.spawn({ kind: 'spark', life: 600, x: 70, y: -30, scale0: 1.4, scale1: 0.3, spin: 200 });
       kit.spawn({ kind: 'spark', life: 600, x: 12, y: -32, scale0: 1.1, scale1: 0.3, spin: -200 });
     }
@@ -366,7 +366,7 @@ const dramaticCrispBite: SuperpowerDef = {
   },
   stage(kit) {
     const { e, body } = kit;
-    const on = smoothstep(0, 400, e) * (1 - smoothstep(7_000, 7_350, e));
+    const on = smoothstep(0, 400, e) * (1 - smoothstep(6_850, 7_200, e));
     const dx = -body.x;
     const dy = -body.y;
     const dim = smoothstep(3_150, 3_500, e) * (1 - smoothstep(BITE + 300, BITE + 700, e));
@@ -375,14 +375,14 @@ const dramaticCrispBite: SuperpowerDef = {
     // face, the picture leaning; a cut in on the bite; the desk again.
     const lift = smoothstep(2_700, 3_600, e);
     const afterBite = e >= BITE;
-    let zoom = lerp(1, 1.62, lift);
-    let cx = lerp(-6, -14, lift);
+    let zoom = lerp(1, 1.48, lift);
+    let cx = lerp(-6, -22, lift);
     let cy = lerp(0, -8, lift);
     let tilt = -5 * lift;
     if (afterBite) {
       const back = smoothstep(BITE + 450, BITE + 1_100, e);
-      zoom = lerp(1.42, 1, back);
-      cx = lerp(-2, -6, back);
+      zoom = lerp(1.36, 1, back);
+      cx = lerp(-10, -6, back);
       cy = lerp(4, 0, back);
       tilt = lerp(7, 0, back);
     }
@@ -448,7 +448,7 @@ const dramaticCrispBite: SuperpowerDef = {
       }
       for (let i = 0; i < 7; i++) {
         const side = i % 2 === 0 ? 1 : -1;
-        kit.spawn({ kind: 'p23ChipShard', life: 2_600, x: -4 + 4 * side, y: 10, vx: side * (30 + 70 * kit.random()), vy: -(70 + 90 * kit.random()), gravity: 520, floor: 18 - body.y, bounce: 0.35, scale0: 1.5, scale1: 1.3, rot0: 360 * kit.random(), spin: 500 * kit.flip() });
+        kit.spawn({ kind: 'p23ChipShard', life: 2_300, x: -4 + 4 * side, y: 10, vx: side * (30 + 70 * kit.random()), vy: -(70 + 90 * kit.random()), gravity: 520, floor: 18 - body.y, bounce: 0.35, scale0: 1.5, scale1: 1.3, rot0: 360 * kit.random(), spin: 500 * kit.flip() });
       }
     }
     // Glittering dust drifting down while it chews.
@@ -534,7 +534,7 @@ const sugarCubeTowerThinking: SuperpowerDef = {
   },
   stage(kit) {
     const { e, body } = kit;
-    const on = smoothstep(0, 350, e) * (1 - smoothstep(7_050, 7_400, e));
+    const on = smoothstep(0, 350, e) * (1 - smoothstep(6_950, 7_300, e));
     const dx = -body.x;
     const dy = -body.y;
 
@@ -555,18 +555,24 @@ const sugarCubeTowerThinking: SuperpowerDef = {
       camX = lerp(-30, -6, k);
       camY = lerp(-2, -8, k);
     } else if (e >= SIP - 150) {
-      const k = smoothstep(SIP - 150, SIP + 350, e);
-      zoom = lerp(0.98, 1.32, k);
-      camX = lerp(-6, 6, k);
+      // In for the sip, then a slow pull home before the move lets go of the camera.
+      const k = smoothstep(SIP - 150, SIP + 350, e) * (1 - smoothstep(6_700, 7_350, e));
+      zoom = lerp(0.98, 1.22, k);
+      camX = lerp(-6, 6, k) * (1 - smoothstep(6_700, 7_350, e));
       camY = lerp(-8, -6, k);
     }
     kit.camera(zoom, camX, camY);
 
     // The chair, and the knees drawn up on it.
-    kit.back('p23ChairBack', dx, dy, 0, 1, on);
-    kit.front('p23ChairSeat', dx, dy, 0, 1, on);
-    const knees = smoothstep(250, 600, e) * (1 - smoothstep(6_950, 7_250, e));
-    if (knees > 0.01) kit.front('p23Knees', 0, 8 + 4 * (1 - knees), 0, 1, knees);
+    // The chair fades first; then the knees fold up and in under the body.
+    const chair = on * (1 - smoothstep(6_650, 6_950, e));
+    if (chair > 0.01) {
+      kit.back('p23ChairBack', dx, dy, 0, 1, chair);
+      kit.front('p23ChairSeat', dx, dy, 0, 1, chair);
+    }
+    const knees = smoothstep(250, 600, e);
+    const fold = smoothstep(6_950, 7_300, e);
+    if (knees > 0.01 && fold < 0.99) kit.front('p23Knees', 0, 8 + 4 * (1 - knees) - 4 * fold, 0, lerp(1, 0.35, fold), knees * (1 - smoothstep(7_150, 7_300, e)));
     // Dark rings under the eyes.
     const mid = eyesMid(kit);
     const rings = smoothstep(500, 1_000, e) * (1 - smoothstep(6_900, 7_200, e));
@@ -651,8 +657,8 @@ const sugarCubeTowerThinking: SuperpowerDef = {
     if (on > 0.01) kit.hand(lerp(tx, lip.x, home), lerp(ty, lip.y, home));
     const cupGone = smoothstep(6_950, 7_150, e);
     kit.front('teacup', cx + dx, cy + dy, swing - 24 * bell(e, SIP, SIP + 150, 6_800, 6_950), 1.05, on * (1 - cupGone));
-    if (kit.once('sip', thinkQ(SIP + 200))) kit.shout('ズズッ', -30, -40, -8, 'paper', 1.05, 800);
-    if (kit.once('glow', thinkQ(SIP + 400)) && kit.emotes.love) kit.spawn({ kind: 'heart', life: 900, x: 24, y: -30, vy: -14, scale0: 0.6, scale1: 1 });
+    if (kit.once('sip', thinkQ(SIP + 200))) kit.shout('ズズッ', -30, -40, -8, 'paper', 1.05, 600);
+    if (kit.once('glow', thinkQ(SIP + 400)) && kit.emotes.love) kit.spawn({ kind: 'heart', life: 450, x: 24, y: -30, vy: -14, scale0: 0.6, scale1: 1 });
 
     const sipMouth = bell(e, SIP + 100, SIP + 250, 6_800, 7_000);
     return { mouth: sipMouth > 0.05 ? [0.3 * sipMouth, 0.6] : null, head: null };
@@ -666,6 +672,8 @@ const pointQ = (ms: number): number => ms / POINT_MS;
 const REALISE = 2_400;
 const POINT = 3_750;
 const PUSH = 5_700;
+/** The glasses and bow tie go in a puff. */
+const OFF = 6_350;
 /** The culprit, standing in the dark across the room. */
 const CULPRIT = { x: 104 };
 
@@ -726,7 +734,7 @@ const dramaticDeductionPoint: SuperpowerDef = {
       zoom = 1.6 + 0.08 * smoothstep(REALISE, POINT, e);
       camY = -8;
     } else if (e >= POINT && e < PUSH) {
-      zoom = 0.74 + 0.05 * smoothstep(POINT, PUSH, e);
+      zoom = 0.66 + 0.05 * smoothstep(POINT, PUSH, e);
       camX = 56;
       camY = -6;
     } else if (e >= PUSH) {
@@ -734,6 +742,10 @@ const dramaticDeductionPoint: SuperpowerDef = {
       camY = -6;
     }
     kit.camera(zoom, camX, camY, e >= POINT && e < PUSH ? -4 : 0);
+    // Both big changes of framing are hard cuts, each hidden under a white impact frame.
+    if (kit.once('cutIn', pointQ(REALISE))) kit.cut();
+    if (kit.once('cutWide', pointQ(POINT))) kit.cut();
+    kit.flash(0.4 * bell(e, POINT, POINT + 15, POINT + 35, POINT + 60));
     if (kit.once('pointJolt', pointQ(POINT + 40))) kit.jolt(3);
     if (kit.once('realiseJolt', pointQ(REALISE))) kit.jolt(2);
 
@@ -743,7 +755,7 @@ const dramaticDeductionPoint: SuperpowerDef = {
     const lineOn = shoot * (1 - smoothstep(REALISE + 700, REALISE + 1_100, e));
     if (lineOn > 0.01) {
       const crackle = Math.floor(e / 50) % 2 === 0 ? 1 : 0.75;
-      kit.back('p23Insight', -96, -14, -8, 1.95, crackle * (1 - 0.3 * (1 - shoot)), shoot);
+      kit.back('p23Insight', -60, -14, -8, 1.25, crackle * (1 - 0.3 * (1 - shoot)), shoot);
     }
     kit.flash(0.4 * bell(e, REALISE, REALISE + 15, REALISE + 35, REALISE + 60));
     if (kit.once('realise', pointQ(REALISE))) {
@@ -751,14 +763,15 @@ const dramaticDeductionPoint: SuperpowerDef = {
       kit.spawn({ kind: 'glint', life: 380, x: -14, y: -12, scale0: 0.6, scale1: 2 });
     }
 
-    // Glasses and bow tie, worn all through.
+    // Glasses and bow tie, worn all through: they come and go in a puff, the
+    // glasses in one step (a fading lens would ghost over the eyes), the bow tie shrinking.
     const mid = eyesMid(kit);
     const pushUp = bell(e, PUSH + 80, PUSH + 220, 6_100, 6_300);
-    if (on > 0.01) {
-      kit.front(glare ? 'roundSpecsGlare' : 'roundSpecs', mid.x, mid.y - 1.6 * pushUp, 0, 1, on);
-      kit.front('p23BowTie', 0, 20, 0, 1.05 * popOut(span(e, 150, 450)), on);
-    }
+    const tie = popOut(span(e, 150, 450)) * (1 - smoothstep(OFF, OFF + 180, e));
+    if (on > 0.01 && e < OFF) kit.front(glare ? 'roundSpecsGlare' : 'roundSpecs', mid.x, mid.y - 1.6 * pushUp, 0, 1, Math.min(1, on * 1.6));
+    if (tie > 0.01) kit.front('p23BowTie', 0, 20, 0, 1.05 * tie, on);
     if (kit.once('puff', pointQ(200))) kit.spawn({ kind: 'puff', life: 380, x: 0, y: -2, scale0: 0.8, scale1: 1.6 });
+    if (kit.once('puffOff', pointQ(OFF))) kit.spawn({ kind: 'puff', life: 380, x: 0, y: -2, scale0: 0.8, scale1: 1.6 });
 
     // Hand at its chin while it thinks.
     const think = bell(e, 500, 900, REALISE - 40, REALISE + 100);
@@ -812,7 +825,7 @@ const dramaticDeductionPoint: SuperpowerDef = {
 const CMD_MS = 7_400;
 const cmdQ = (ms: number): number => ms / CMD_MS;
 /** A small copy of itself standing to the right, in the world, who will obey. */
-const PAWN = { x: 100, y: GROUND - 0.62 * 26, s: 0.62 };
+const PAWN = { x: 90, y: GROUND - 0.9 * 26, s: 0.9 };
 const COVER = 1_500;
 const FLING = 2_600;
 const LOCK = 3_050;
@@ -870,7 +883,7 @@ const redEyeMindCommand: SuperpowerDef = {
   },
   stage(kit) {
     const { e, body } = kit;
-    const on = smoothstep(0, 400, e) * (1 - smoothstep(6_900, 7_300, e));
+    const on = smoothstep(0, 400, e) * (1 - smoothstep(6_700, 7_100, e));
     const dx = -body.x;
     const dy = -body.y;
 
@@ -881,26 +894,29 @@ const redEyeMindCommand: SuperpowerDef = {
     let camX = 0;
     let camY = -4;
     let tilt = 0;
-    if (e >= COVER - 300 && e < FLING) {
+    if (e >= COVER - 300 && e < FLING + 60) {
       const k = smoothstep(COVER - 300, COVER + 200, e);
       zoom = lerp(1, 1.5, k);
       camX = lerp(0, 6, k);
       camY = lerp(-4, -6, k);
       tilt = -4 * k;
-    } else if (e >= FLING && e < FLING + 300) {
-      zoom = 0.94;
+    } else if (e >= FLING + 60 && e < FLING + 300) {
+      zoom = 0.84;
       camX = 4;
       camY = -6;
     } else if (e >= FLING + 300 && e < FREE + 250) {
-      zoom = 0.74;
-      camX = 50;
+      // Wide enough for the whole flung cape on the left and the bystander on the right.
+      zoom = 0.66;
+      camX = 22;
       camY = -8;
     } else if (e >= FREE + 250) {
-      zoom = 1.12;
+      zoom = 1.08;
       camX = -4;
       camY = -8;
     }
     kit.camera(zoom, camX, camY, tilt);
+    // Out of the close-up as a hard cut, under the white frame as the eye ignites.
+    if (kit.once('cutOut', cmdQ(FLING + 60))) kit.cut();
     if (kit.once('flingJolt', cmdQ(FLING + 60))) kit.jolt(3);
 
     // The world dims while the eye burns.
@@ -942,7 +958,7 @@ const redEyeMindCommand: SuperpowerDef = {
       kit.front('p23Sigil', eye.x, eye.y, 0, 0.95 * popOut(span(e, FLING + 60, FLING + 200)), on);
       kit.tint('fxRed', 0.12);
     }
-    kit.flash(0.35 * bell(e, FLING + 60, FLING + 75, FLING + 95, FLING + 120));
+    kit.flash(0.35 * bell(e, FLING + 45, FLING + 60, FLING + 85, FLING + 115));
     if (kit.once('blaze', cmdQ(FLING + 80))) {
       kit.shout('キィィン', 4, -50, 6, 'fxRed', 1.4, 1_100);
       kit.spawn({ kind: 'p23RedRing', life: 700, x: eye.x, y: eye.y, scale0: 0.15, scale1: 2.6 });
@@ -963,7 +979,7 @@ const redEyeMindCommand: SuperpowerDef = {
     if (kit.once('ring2', cmdQ(FLING + 220))) kit.spawn({ kind: 'p23RedRing', life: 650, x: eye.x, y: eye.y, scale0: 0.1, scale1: 2.2 });
 
     // The bystander: it stiffens under the red rims, hops three times turning round, then wonders why.
-    const pawnOn = smoothstep(0, 500, e) * (1 - smoothstep(6_900, 7_300, e));
+    const pawnOn = smoothstep(0, 500, e) * (1 - smoothstep(6_700, 7_100, e));
     if (pawnOn > 0.01) {
       let hop = 0;
       let turn = 1;

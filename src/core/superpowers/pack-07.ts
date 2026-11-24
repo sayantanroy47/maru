@@ -18,6 +18,8 @@ import type { SuperKit, SuperpowerDef } from '../superpower-kit';
 
 const TAU = Math.PI * 2;
 const DEG = 180 / Math.PI;
+/** A zoom between `a` and `b`, eased evenly in log space (so a push in and a pull out feel alike). */
+const zoomTo = (a: number, b: number, u: number): number => a * Math.pow(b / a, u);
 /** Where the ledge it stands on is, in body units. */
 const GROUND = 26;
 
@@ -28,7 +30,7 @@ const GROUND = 26;
 const HOUND_MS = 8_000;
 const hq = (ms: number): number => ms / HOUND_MS;
 /** Where each wolf stands, either side of it and a step behind, and how big: twice its height at the ears. */
-const WOLF_X = 50;
+const WOLF_X = 44;
 const WOLF_SIZE = 1.55;
 /** The body is drawn a little narrower than it is tall: long-legged and lean. */
 const LEAN = 0.86;
@@ -153,13 +155,16 @@ const shadowWolfPair: SuperpowerDef = {
     const wx = (x: number): number => x - kit.body.x;
     const gy = GROUND - kit.body.y;
 
-    // The shots: close on the hands; down to the ground as the shadow answers; a cut to wide as the
-    // columns burst and they howl; in on the lick; back out as they go.
-    if (q < hq(1_500)) kit.camera(1.6, 14, 4);
-    else if (q < hq(2_850)) kit.camera(lerp(1.05, 0.8, smoothstep(hq(1_500), hq(2_700), q)), 0, lerp(10, 4, smoothstep(hq(1_500), hq(2_700), q)));
-    else if (q < hq(5_400)) kit.camera(0.54, 0, -30, -3 * b.howl);
-    else if (q < hq(6_850)) kit.camera(0.8, 30, -18);
-    else kit.camera(0.6, 0, -24);
+    // The shots: close on the hands; a long slow pull back as the shadow answers and spreads, settling
+    // wide before the columns burst, held while they growl and howl; a slow push in on the lick; out as they go.
+    if (q < hq(1_500)) kit.camera(1.6, 14);
+    else if (q < hq(5_300)) {
+      const u = smoothstep(hq(1_500), hq(2_850), q);
+      kit.camera(zoomTo(1.6, 0.48, u), lerp(14, 0, u), 0, -3 * b.howl);
+    } else if (q < hq(6_850)) {
+      const u = smoothstep(hq(5_300), hq(5_900), q);
+      kit.camera(zoomTo(0.48, 0.72, u), lerp(0, 32, u));
+    } else kit.camera(0.6, 4);
 
     // The hands come in from its sides and are laid one on the other: the puppet, held at its chest.
     if (b.sign > 0.01 && b.puppet < 0.5) {
@@ -181,7 +186,7 @@ const shadowWolfPair: SuperpowerDef = {
 
     // The world goes dark round them while they stand there.
     const dark = Math.max(b.surge, b.rise) * (1 - b.turn);
-    if (dark > 0.01) kit.back('veilDark', wx(0), gy - 50, 0, 1.3, 0.5 * dark);
+    if (dark > 0.01) kit.back('p07Dusk', wx(0), gy, 0, 1, 0.85 * dark);
     // Its shadow, the same dog's head, falls on the ground in front of it, then spreads into a black pool.
     if (b.cast > 0.01 && b.spread < 0.7) {
       kit.front('p07PuppetShadow', wx(40), gy + 1, 0, 1.4 * (1 + 0.5 * b.spread), b.cast * (1 - b.spread / 0.7));
@@ -293,6 +298,8 @@ const LINE_Y = GROUND - 34;
 const POINT_X = SLAB_LEFT + 0.7 * SLAB_W;
 /** The blade's reach from the hand to its tip. */
 const BLADE = 36;
+/** The blade at rest, held low and forward with its tip clear of the ground. */
+const REST_ROT = 26;
 /** How far it steps in to strike. */
 const STEP_X = 40;
 const STRIKE = cq(3_820);
@@ -408,12 +415,18 @@ const preciseStoneCut: SuperpowerDef = {
 
     // The shots: close on the glasses; the two of them, it and the slab; wider as the slab comes down;
     // close on the watch, close on the fist; back out for after hours.
-    if (q < cq(1_150)) kit.camera(1.6, 2, -4);
-    else if (q < COLLAPSE) kit.camera(lerp(0.82, 0.92, smoothstep(cq(2_900), STRIKE, q)), 48, -14);
-    else if (q < cq(5_350)) kit.camera(0.74, 52, -14);
-    else if (q < cq(6_150)) kit.camera(1.9, -17, 2);
-    else if (q < AFTER_HOURS) kit.camera(1.35, -8, -2);
-    else kit.camera(lerp(0.8, 0.86, smoothstep(AFTER_HOURS, cq(8_800), q)), 36, -16);
+    if (q < COLLAPSE) {
+      // A slow pull back off the glasses to the two of them, then a creep in while the blade is held up.
+      const u = smoothstep(cq(1_150), cq(1_900), q);
+      kit.camera(zoomTo(1.5, 0.82, u) * lerp(1, 0.92 / 0.82, smoothstep(cq(2_900), STRIKE, q)), lerp(6, 48, u));
+    } else if (q < cq(5_250)) kit.camera(0.7, 44);
+    else if (q < AFTER_HOURS) {
+      // A slow push in on the wrist and the fist, the camera sliding across with it.
+      const u = smoothstep(cq(5_250), cq(5_900), q);
+      kit.camera(zoomTo(0.7, 1.4, u), lerp(44, -10, u));
+    } else kit.camera(lerp(0.8, 0.86, smoothstep(AFTER_HOURS, cq(8_800), q)), 36);
+    // After hours hits in one white frame: the camera cuts straight out on it.
+    if (kit.once('afterCut', AFTER_HOURS)) kit.cut();
 
     // The glasses and the tie, worn the whole way through (the tie until it is pulled off).
     const [left, right] = kit.body.eyes;
@@ -469,11 +482,11 @@ const preciseStoneCut: SuperpowerDef = {
     const lowered = smoothstep(STRIKE + cq(CUT_HOLD_MS + 150), cq(4_500), q);
     const atSide = 1 - b.raise;
     let hx = lerp(lerp(23, 10, b.raise), POINT_X - BLADE - kit.body.x, down);
-    let hy = lerp(lerp(9, -32, b.raise), LINE_Y - kit.body.y, down);
-    let rot = lerp(lerp(64, -104, b.raise), 0, down);
+    let hy = lerp(lerp(7, -32, b.raise), LINE_Y - kit.body.y, down);
+    let rot = lerp(lerp(REST_ROT, -104, b.raise), 0, down);
     hx = lerp(hx, 23, lowered * atSide);
-    hy = lerp(hy, 9, lowered * atSide);
-    rot = lerp(rot, 64, lowered * atSide);
+    hy = lerp(hy, 7, lowered * atSide);
+    rot = lerp(rot, REST_ROT, lowered * atSide);
     if (b.stow < 0.99) {
       kit.front('spotCleaver', hx, hy, rot, 1.05, b.worn * (1 - b.stow));
       kit.hand(hx, hy);
@@ -527,13 +540,14 @@ const preciseStoneCut: SuperpowerDef = {
 
     // The watch: its wrist raised to its face; a beep. The face glows: working hours are over.
     if (b.watch > 0.01) {
-      const wxh = lerp(-26, -14, b.watch);
-      const wyh = lerp(12, 4, b.watch);
+      // Raised in front of its chin, below the eyes, the face turned up to them.
+      const wxh = lerp(-28, -18, b.watch);
+      const wyh = lerp(16, 13, b.watch);
       kit.hand(wxh, wyh);
-      kit.front('p07Watch', wxh + 4, wyh + 5, -70, 1.3, b.watch);
+      kit.front('p07Watch', wxh + 6, wyh + 2, -80, 1.2, b.watch);
     }
     if (kit.once('beep', cq(5_650))) kit.shout('ピピッ', -44, -22, -8, 'fxCyan', 1.2, 800);
-    if (b.watch > 0.6 && kit.every(250)) kit.spawn({ kind: 'shockRing', life: 300, x: -9, y: 5, scale0: 0.1, scale1: 0.35 });
+    if (b.watch > 0.6 && kit.every(250)) kit.spawn({ kind: 'shockRing', life: 300, x: -12, y: 15, scale0: 0.1, scale1: 0.35 });
 
     // The tie: tugged loose, pulled off, wound round the fist.
     const fistX = -24;
@@ -603,7 +617,7 @@ const FREEZE = wq(FREEZE_MS);
 const LET_GO_MS = 4_400;
 const LET_GO = wq(LET_GO_MS);
 /** The boulder: where it starts rolling, where it is stopped, its size. */
-const ROCK_FROM = 320;
+const ROCK_FROM = 250;
 const ROCK_STOP = 104;
 const ROCK_R = 40;
 const ROCK_HOP = 7;
@@ -691,10 +705,20 @@ const spokenStopCommand: SuperpowerDef = {
     const rockY = gy - ROCK_R - r.lift;
 
     // The shots: the street, the boulder coming; close on the collar; wide for the word and the stop; in for the price.
-    if (q < wq(1_350)) kit.camera(0.5, 120, -24);
-    else if (q < wq(2_350)) kit.camera(1.9, 0, 10);
-    else if (q < LET_GO + wq(300)) kit.camera(lerp(0.66, 0.7, smoothstep(wq(2_350), LET_GO, q)), 54, -12);
-    else kit.camera(1.3, 8, -8);
+    if (q < SAY) {
+      // The street, and a slow push in on the collar as it reaches for the zip; held close for the breath.
+      // It opens a little closer and eases out to the whole street as the boulder comes into view.
+      const open = smoothstep(0, wq(1_000), q);
+      const u = smoothstep(wq(1_150), wq(2_300), q);
+      kit.camera(zoomTo(zoomTo(0.66, 0.46, open), 1.4, u), lerp(lerp(36, 70, open), 4, u));
+    } else if (q < LET_GO + wq(100)) kit.camera(lerp(0.62, 0.66, smoothstep(SAY, LET_GO, q)), 54);
+    else {
+      // In again, slowly, for the price.
+      const u = smoothstep(LET_GO + wq(100), LET_GO + wq(800), q);
+      kit.camera(zoomTo(0.66, 1.25, u), lerp(54, 6, u));
+    }
+    // The word goes out on a white frame: the camera cuts wide on it.
+    if (kit.once('sayCut', SAY)) kit.cut();
     // The ground trembles as it comes; nothing moves once it is stopped.
     if (q < FREEZE) kit.shake(0.3 + 1.4 * smoothstep(0, FREEZE, q));
 
@@ -737,7 +761,7 @@ const spokenStopCommand: SuperpowerDef = {
     if (kit.once('zip', wq(6_150))) kit.shout('ジィッ', -40, -18, -8, 'paper', 1, 600);
 
     // The word: one, quiet, and it rolls out at the boulder in waves.
-    kit.flash(0.25 * bell(q, SAY - wq(10), SAY, SAY + wq(25), SAY + wq(50)));
+    kit.flash(0.45 * bell(q, SAY - wq(10), SAY, SAY + wq(30), SAY + wq(60)));
     if (kit.once('say', SAY)) {
       kit.shout('止まれ', 6, -56, 0, 'fxPurple', 2.3, 1_300);
       for (let i = 0; i < 5; i++) {
@@ -806,13 +830,13 @@ const FLIGHT_MS = 820;
 const GRIP = { x: 2, y: 8 };
 const MUZZLE = { x: 50, y: -1.6 };
 /** The street, in the world: the shop's corner, the cover wall, the crate with the can on it. */
-const FACADE_X = 245;
-const WALL_X = 165;
-const CRATE_X = 212;
+const FACADE_X = 212;
+const WALL_X = 140;
+const CRATE_X = 180;
 const CAN_FOOT = GROUND - 22;
 const CAN_SIZE = 1.5;
 /** The path: muzzle, the sign plate on the shop, the pavement, the lamp, the can. */
-const PATH_X = [0, FACADE_X - 5, 80, FACADE_X - 40, CRATE_X] as number[];
+const PATH_X = [0, FACADE_X - 5, 72, FACADE_X - 40, CRATE_X] as number[];
 const PATH_Y = [0, GROUND - 110, GROUND, GROUND - 140, CAN_FOOT - 8] as number[];
 const AIM = Math.atan2((PATH_Y[1] as number) - GRIP.y, (PATH_X[1] as number) - GRIP.x);
 PATH_X[0] = GRIP.x + MUZZLE.x * Math.cos(AIM) - MUZZLE.y * Math.sin(AIM);
@@ -930,10 +954,20 @@ const bankedRifleShot: SuperpowerDef = {
     const flown = clamp(((q - BANG) * SHOT_MS) / FLIGHT_MS, 0, 1) * PATH_LEN;
 
     // The shots: the street to see where everything is; close on the aim; wide for the flight; back in for the joke.
-    if (q < sq(1_450)) kit.camera(0.5, 115, -42);
-    else if (q < BANG) kit.camera(lerp(1.3, 1.5, smoothstep(sq(1_450), BANG, q)), 14, -8);
-    else if (q < sq(5_300)) kit.camera(0.48, 117, -42);
-    else kit.camera(1, 12, -10);
+    if (q < BANG) {
+      // The street; then a slow push in on the aim as the rifle comes up, creeping closer while it waits.
+      // It opens a little closer and eases out to the whole street.
+      const open = smoothstep(0, sq(1_000), q);
+      const u = smoothstep(sq(1_300), sq(2_500), q);
+      kit.camera(zoomTo(zoomTo(0.62, 0.42, open), 1.3, u) * lerp(1, 1.5 / 1.3, smoothstep(sq(2_500), BANG, q)), lerp(lerp(40, 96, open), 14, u));
+    } else if (q < sq(5_200)) kit.camera(0.42, 96);
+    else {
+      // A slow push back in for the joke.
+      const u = smoothstep(sq(5_200), sq(6_100), q);
+      kit.camera(zoomTo(0.42, 1, u), lerp(96, 12, u));
+    }
+    // The shot goes off on a white frame: the camera cuts wide on it to follow the ricochets.
+    if (kit.once('bangCut', BANG)) kit.cut();
 
     // The street: the corner of a shop, a block wall, a crate behind it.
     const props = b.props;
@@ -1000,7 +1034,7 @@ const bankedRifleShot: SuperpowerDef = {
     // The held beat before the shot: focus lines close in.
     const focus = bell(q, sq(2_700), sq(2_900), BANG, BANG + sq(40));
     if (focus > 0.01) kit.back(Math.floor(e / 90) % 2 === 0 ? 'focusA' : 'focusB', 0, 0, 0, 1.15, 0.6 * focus);
-    kit.flash(0.35 * bell(q, BANG - sq(8), BANG, BANG + sq(30), BANG + sq(60)));
+    kit.flash(0.5 * bell(q, BANG - sq(8), BANG, BANG + sq(30), BANG + sq(60)));
     if (kit.once('bangSay', BANG)) kit.shout('ズドンッ', -20, -74, -8, 'fxOrange', 2.6, 900);
 
     // The shot along its banked path: a white-hot slug with a short glowing tail, a dotted line left behind it.
@@ -1034,7 +1068,9 @@ const bankedRifleShot: SuperpowerDef = {
         kit.spawn({ kind: 'p07Ping', life: 300, x, y, scale0: i === 4 ? 2.6 : 1.8, scale1: i === 4 ? 4.4 : 3.2 });
         for (let j = 0; j < 6; j++) {
           const angle = (j / 6) * TAU + i;
-          kit.spawn({ kind: 'p07Spark', life: 480, x, y, vx: 220 * Math.cos(angle), vy: 220 * Math.sin(angle) - 60, drag: 4, gravity: 260, scale0: 2, scale1: 0.6 });
+          // Near the ground the sparks only fly upward, so none falls through it.
+          const up = i === 2 || i === 4 ? -Math.abs(Math.sin(angle)) : Math.sin(angle);
+          kit.spawn({ kind: 'p07Spark', life: 480, x, y, vx: 220 * Math.cos(angle), vy: 220 * up - 60, drag: 4, gravity: 260, scale0: 2, scale1: 0.6 });
         }
         if (i === 2) {
           // The pavement: grit thrown up, falling back to lie where it lands.
@@ -1123,8 +1159,8 @@ const sparklingMusclePose: SuperpowerDef = {
     p.rot += 2 * Math.sin(e / 400) * b.pose1 * k;
     // The second: crushed down and straining, trembling with power...
     blend(p, fierce, b.pose3 * (1 - b.weep) * k);
-    p.pear += 0.18 * b.pose3 * k;
-    p.stretch -= 0.05 * b.pose3 * k;
+    p.pear += 0.07 * b.pose3 * k;
+    p.stretch -= 0.02 * b.pose3 * k;
     p.x += 0.5 * Math.sin(e / 20) * b.pose3 * (1 - b.weep) * k;
     // ...and overcome: weeping rivers, chin up.
     blend(p, squeeze, b.weep * k);
@@ -1205,12 +1241,15 @@ const sparklingMusclePose: SuperpowerDef = {
 
     // The great pose: both arms flexed overhead.
     if (b.pose1 > 0.01) {
-      const s = g * (0.6 + 0.4 * b.pose1);
+      // They swing up out of the burst shirt: from low at its sides, growing as they curl up into the flex.
+      const out = smoothstep(RIP, RIP + fq(260), q);
+      const s = g * lerp(0.4, 0.85, out);
+      const swing = 70 * (1 - out);
       // One point at a time: `onBody` hands back the same object each call.
-      const r = onBody(15, -2, g);
-      kit.back('flexArmUp', r.x, r.y, 0, s, 1, 1);
-      const l = onBody(-15, -2, g);
-      kit.back('flexArmUp', l.x, l.y, 0, s, 1, -1);
+      const r = onBody(lerp(8, 13, out), lerp(10, -2, out), g);
+      kit.back('flexArmUp', r.x, r.y, swing, s, Math.min(1, b.pose1 * 2), 1);
+      const l = onBody(lerp(-8, -13, out), lerp(10, -2, out), g);
+      kit.back('flexArmUp', l.x, l.y, -swing, s, Math.min(1, b.pose1 * 2), -1);
     }
     // The second: arms crushed down in front, fists meeting.
     const arms3 = b.pose3 * (1 - b.deflate) + b.deflate * (1 - smoothstep(fq(7_100), fq(7_300), q));

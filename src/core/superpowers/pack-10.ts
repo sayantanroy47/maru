@@ -27,6 +27,17 @@ const popOut = (t: number): number => {
   const u = clamp(t, 0, 1) - 1;
   return 1 + 2.70158 * u * u * u + 1.70158 * u * u;
 };
+/** A zoom between `a` and `b`, eased in log space so a push reads at an even pace. */
+const zlerp = (a: number, b: number, t: number): number => a * Math.pow(b / a, clamp(t, 0, 1));
+/**
+ * How far below its origin an upright drawing reaches once turned by `rot`
+ * degrees: it reaches `up` above the origin, `down` below it and `half` to each
+ * side. Keeps a tumbling dummy on top of the ground instead of half through it.
+ */
+const reachBelow = (rot: number, up: number, down: number, half: number): number => {
+  const c = Math.cos(rot * RAD);
+  return (c >= 0 ? c * down : -c * up) + Math.abs(Math.sin(rot * RAD)) * half;
+};
 /** 0..1 across `a..b`, straight, no easing. */
 const span = (q: number, a: number, b: number): number => clamp((q - a) / (b - a), 0, 1);
 
@@ -36,12 +47,16 @@ const span = (q: number, a: number, b: number): number => clamp((q - a) / (b - a
 
 const GUN_MS = 7_200;
 const gt = (ms: number): number => ms / GUN_MS;
-const G_CLOSE = gt(1_250);
 const G_STILL = gt(3_950);
 const G_SHOT = gt(4_500);
 /** The bolt takes 350 ms to cross to the boulder. */
 const G_HIT = gt(4_850);
 const G_MEDIUM = gt(5_950);
+/** The push in on the hand runs from the first gathering light until it is close. */
+const G_GATHER = gt(900);
+const G_CLOSE_IN = gt(2_700);
+/** The hard cut wide, hidden inside the shot's flash, once the bolt is out of the finger. */
+const G_CUT = G_SHOT + gt(30);
 /** The boulder, far off across the ground. */
 const ROCK_X = 182;
 const ROCK_SCALE = 1.4;
@@ -149,27 +164,35 @@ const fingerGunBlast: SuperpowerDef = {
     const g = gunAt(q);
     const flick = Math.floor(e / 55) % 2 === 0;
 
-    // The shots: wide to show the boulder far off; in on the hand as the light gathers; right in on
-    // the eye and the fingertip for the held beat; wide again for the shot; a medium shot to finish.
-    if (q < G_CLOSE) kit.camera(0.52, 88, -18);
-    else if (q < G_STILL) {
-      const push = smoothstep(G_CLOSE, G_STILL, q);
-      kit.camera(lerp(1.3, 1.62, push), lerp(20, 26, push), lerp(-6, -8, push));
-    } else if (q < G_SHOT) kit.camera(2.1, 27, -7, -3);
-    else if (q < G_MEDIUM) kit.camera(0.5, 92, -24);
-    else kit.camera(lerp(1.08, 1.22, smoothstep(G_MEDIUM, gt(7_000), q)), 4, -6);
+    // The shots: wide to show the boulder far off; a slow push in on the hand from the moment the
+    // light starts to gather; in on the eye and the fingertip for the held beat, held until the bolt
+    // leaves the finger; a hard cut wide inside the shot's flash; a slow push back to a medium shot.
+    if (q < G_STILL) {
+      const push = smoothstep(G_GATHER, G_CLOSE_IN, q);
+      const creep = smoothstep(G_CLOSE_IN, G_STILL, q);
+      // It opens on a medium shot and draws back to show the boulder, so the move does not start with a lurch.
+      const open = zlerp(0.8, 0.48, smoothstep(0, gt(750), q));
+      kit.camera(zlerp(open, 1.34, push) * (1 + 0.08 * creep), lerp(78 * smoothstep(0, gt(750), q), 16, push) + 4 * creep);
+    } else if (q < G_CUT) kit.camera(1.6, 28, 0, -3);
+    else {
+      const back = smoothstep(G_MEDIUM - gt(150), G_MEDIUM + gt(750), q);
+      kit.camera(zlerp(0.48, 1.0, back) * (1 + 0.08 * smoothstep(G_MEDIUM + gt(750), gt(7_000), q)), lerp(82, 4, back));
+    }
+    if (kit.once('cutWide', G_CUT)) kit.cut();
     kit.shake(0.5 * charge * (1 - still) * (q < G_SHOT ? 1 : 0));
 
     // The world: the ground, the boulder, and once it is hit, its stump in a scorched patch.
     const world = smoothstep(0, gt(200), q) * (1 - smoothstep(gt(6_900), gt(7_200), q));
     kit.back('p10Ground', -bx, GROUND - by, 0, 1, world);
+    // The stump and its scorch go first, so nothing of the boulder is left at the end.
+    const ruin = world * (1 - smoothstep(gt(6_400), gt(6_900), q));
     const hitT = (q - G_HIT) * (GUN_MS / 1000);
     if (hitT < 0) {
       const near = smoothstep(G_HIT - gt(120), G_HIT, q);
       kit.back('p10Rock', ROCK_X - bx + 1.2 * near * Math.sin(e / 9), GROUND - by, 0, ROCK_SCALE, world);
     } else {
-      kit.back('p10Scorch', ROCK_X - bx, GROUND - by, 0, 1, world);
-      kit.back('p10Stump', ROCK_X - bx, GROUND - by, 0, ROCK_SCALE, world);
+      kit.back('p10Scorch', ROCK_X - bx, GROUND - by, 0, 1, ruin);
+      kit.back('p10Stump', ROCK_X - bx, GROUND - by, 0, ROCK_SCALE * (0.85 + 0.15 * ruin), ruin);
     }
 
     // The steadying hand, gripped under the wrist until the kick tears it loose.
@@ -241,7 +264,7 @@ const fingerGunBlast: SuperpowerDef = {
       kit.shout('ドォンッ', ROCK_X - 50 - bx, -110, 8, 'fxCyan', 2.4, 1_500);
       for (let i = 0; i < 12; i++) {
         const side = i % 3 === 0 ? -1 : 1;
-        kit.spawn({ kind: i % 2 === 0 ? 'p01Chunk' : 'pebble', life: 2_600, x: ROCK_X - bx + 36 * (kit.random() - 0.5), y: -40 - by + 30 * kit.random(), vx: side * (side > 0 ? 50 + 150 * kit.random() : 30 + 60 * kit.random()), vy: -(120 + 170 * kit.random()), gravity: 560, floor: GROUND - by, bounce: 0.4, spin: side * (200 + 300 * kit.random()), scale0: 1 + 1.1 * kit.random(), scale1: 1 });
+        kit.spawn({ kind: i % 2 === 0 ? 'p01Chunk' : 'pebble', life: 1_900, x: ROCK_X - bx + 36 * (kit.random() - 0.5), y: -40 - by + 30 * kit.random(), vx: side * (side > 0 ? 50 + 150 * kit.random() : 30 + 60 * kit.random()), vy: -(120 + 170 * kit.random()), gravity: 560, floor: GROUND - by, bounce: 0.4, spin: side * (200 + 300 * kit.random()), scale0: 1 + 1.1 * kit.random(), scale1: 1 });
       }
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;
@@ -249,13 +272,13 @@ const fingerGunBlast: SuperpowerDef = {
       }
     }
     // Smoke climbing off the stump.
-    if (q > G_HIT + gt(300) && q < G_MEDIUM && kit.every(120)) {
-      kit.spawn({ kind: 'p10Smoke', life: 1_600, x: ROCK_X - bx - 20 + 40 * kit.random(), y: GROUND - 10 - by, vx: 6 * kit.flip(), vy: -34, scale0: 1, scale1: 2.4 });
+    if (q > G_HIT + gt(300) && q < gt(5_600) && kit.every(120)) {
+      kit.spawn({ kind: 'p10Smoke', life: 1_100, x: ROCK_X - bx - 20 + 40 * kit.random(), y: GROUND - 10 - by, vx: 6 * kit.flip(), vy: -34, scale0: 1, scale1: 2.4 });
     }
 
     // Smoke curling off the fingertip, and a puff of breath to cool it.
-    if (q > G_MEDIUM && q < gt(6_900) && kit.every(160)) {
-      kit.spawn({ kind: 'puff', life: 800, x: g.tipX, y: g.tipY - 2, vx: 3 * kit.flip(), vy: -16, scale0: 0.5, scale1: 1.2 });
+    if (q > G_MEDIUM && q < gt(6_550) && kit.every(160)) {
+      kit.spawn({ kind: 'puff', life: 600, x: g.tipX, y: g.tipY - 2, vx: 3 * kit.flip(), vy: -16, scale0: 0.5, scale1: 1.2 });
     }
     if (kit.once('blow', gt(6_300))) {
       kit.spawn({ kind: 'puff', life: 500, x: 6, y: 9, vx: 12, vy: -24, scale0: 0.4, scale1: 0.9 });
@@ -316,7 +339,8 @@ const S_GATHER = st(4_400);
 const S_HOLD = st(4_800);
 const FLURRY = st(5_100);
 const S_LAUNCH = st(6_000);
-const S_MEDIUM = st(6_900);
+/** The close-up on the fists holds into the flurry; then a hard cut wide, hidden in an impact frame. */
+const S_CUT = st(5_400);
 /** When each star lights: the first time the tracing reaches it. Worked out once. */
 const STAR_LIT: readonly number[] = (() => {
   const lit = STARS.map(() => 2);
@@ -417,13 +441,20 @@ const constellationPunchFlurry: SuperpowerDef = {
     const dud = starDud(q);
     const flip = Math.floor(e / 70) % 2 === 0 ? 1 : -1;
 
-    // The shots: medium as the light rises; pulled back and looking up at the sky while it traces;
-    // close on the drawn-back fist; wide across the ground for the flurry; medium for the joke.
-    if (q < TRACE_FROM - st(300)) kit.camera(1.05, 0, -10);
-    else if (q < S_GATHER) kit.camera(lerp(0.6, 0.56, smoothstep(TRACE_FROM, S_GATHER, q)), 6, -64);
-    else if (q < FLURRY) kit.camera(lerp(1.35, 1.55, smoothstep(S_GATHER, FLURRY, q)), 14, -6, -3);
-    else if (q < S_MEDIUM) kit.camera(0.5, 98, -30);
-    else kit.camera(1.15, 8, -2);
+    // The shots: medium as the light rises, easing back to take in the sky as the tracing starts; a slow
+    // push in on the fist as the stars stream down into it, held into the first of the flurry; a hard
+    // cut wide across the ground inside an impact frame; a slow push back to a medium shot for the joke.
+    if (q < S_GATHER - st(200)) {
+      const up = smoothstep(st(400), st(1_200), q);
+      kit.camera(zlerp(1.05, 0.6, up) * (1 - 0.07 * smoothstep(TRACE_FROM, S_GATHER, q)), 6 * up);
+    } else if (q < S_CUT) {
+      const push = smoothstep(S_GATHER - st(200), FLURRY, q);
+      kit.camera(zlerp(0.56, 1.4, push), lerp(6, 18, push), 0, -3 * push);
+    } else {
+      const back = smoothstep(st(6_700), st(7_600), q);
+      kit.camera(zlerp(0.5, 1.1, back), lerp(80, 8, back));
+    }
+    if (kit.once('cutWide', S_CUT)) kit.cut();
     kit.shake(0.8 * hold + 1.2 * flurry);
 
     // The world: the ground and the dummy far across it.
@@ -435,7 +466,8 @@ const constellationPunchFlurry: SuperpowerDef = {
       kit.back('sackDummy', SACK_X - bx + pummel, SACK_Y - by, pummel * 1.5, SACK_SCALE, world);
     } else {
       const f = tossAt(launchT, { x: SACK_X, y: SACK_Y, vx: 55, vy: -280, gravity: 620, floor: GROUND - 12, bounce: 0.35, grip: 0.6, spin: 520 });
-      kit.back('sackDummy', f.x - bx, f.y - by, f.rot, SACK_SCALE, world);
+      const fy = Math.min(f.y, GROUND - SACK_SCALE * reachBelow(f.rot, 25.6, 28.5, 15.6));
+      kit.back('sackDummy', f.x - bx, fy - by, f.rot, SACK_SCALE, world);
       if (f.bounces >= 1 && kit.once('thud', S_LAUNCH + st(400))) {
         kit.jolt(4);
         kit.spawn({ kind: 'dust', life: 700, x: f.x - bx, y: GROUND - 4 - by, vx: 30, vy: -14, scale0: 1.6, scale1: 3 });
@@ -515,12 +547,13 @@ const constellationPunchFlurry: SuperpowerDef = {
         const tt = e + n * 38;
         const beat = Math.floor(tt / 76);
         const ext = Math.sin(Math.PI * ((tt % 76) / 76));
-        const y = FIST_Y + 12 * Math.sin(beat * 2.7 + n);
-        kit.front('p10PunchFist', lerp(12, FIST_X + 4, ext * flurry), lerp(8, y, flurry), 0, 1.3, 1);
+        // Each fist pulls back only to the cheek's edge, never across the eyes.
+        const y = FIST_Y + 2 + 10 * Math.sin(beat * 2.7 + n);
+        kit.front('p10PunchFist', lerp(24, FIST_X + 10, ext * flurry), lerp(8, y, flurry), 0, 1.3, 1);
       }
       for (let j = 0; j < 5; j++) {
         if ((Math.floor(e / 45) + j * 2) % 3 === 0) continue;
-        kit.front('p10FistBlur', FIST_X + 8 - 2 * Math.abs(j - 2), FIST_Y + 9 * (j - 2), 8 * (j - 2), 1.1, 0.75 * flurry);
+        kit.front('p10FistBlur', FIST_X + 18 - 2 * Math.abs(j - 2), FIST_Y + 9 * (j - 2), 8 * (j - 2), 1.1, 0.75 * flurry);
       }
     } else {
       kit.front('p10PunchFist', 24, 8, -20 * smoothstep(st(7_000), st(7_150), q), 1.3, 1 - smoothstep(st(7_700), st(7_950), q));
@@ -539,22 +572,29 @@ const constellationPunchFlurry: SuperpowerDef = {
       for (let n = 0; n < 3; n++) {
         const tx = SACK_X - 12 + 30 * (kit.random() - 0.5);
         const ty = SACK_Y + 70 * (kit.random() - 0.5);
-        const fx = FIST_X + 10;
+        // They leave from just ahead of the fists and stretch out as they fly, so no tail crosses its face.
+        const fx = FIST_X + 22;
         const fy = FIST_Y + 16 * (kit.random() - 0.5);
         const ang = Math.atan2(ty - fy, tx - fx);
         const dist = Math.hypot(tx - fx, ty - fy);
         const speed = 720 + 160 * kit.random();
-        kit.spawn({ kind: 'p10Meteor', life: (1000 * dist) / speed + 60, x: fx, y: fy, vx: speed * Math.cos(ang), vy: speed * Math.sin(ang), rot0: ang / RAD, scale0: 1.6, scale1: 1.4 });
+        kit.spawn({ kind: 'p10Meteor', life: (1000 * dist) / speed + 60, x: fx, y: fy, vx: speed * Math.cos(ang), vy: speed * Math.sin(ang), rot0: ang / RAD, scale0: 0.45, scale1: 1.7 });
       }
       kit.spawn({ kind: 'p10StarHit', life: 160, x: SACK_X - bx - 8 + 22 * (kit.random() - 0.5), y: SACK_Y - by + 46 * (kit.random() - 0.5), scale0: 0.8, scale1: 1.6, rot0: 45 * kit.random() });
     }
     if (flurry > 0.3 && q < S_LAUNCH) kit.back('p10GroundGlowCyan', 100 - bx, GROUND - by, 0, 1, 0.7 * flurry, 1.4);
     if (kit.once('yell', FLURRY)) {
       kit.jolt(3);
-      kit.shout('はあああっ!', -20, -76, -8, 'fxCyan', 2.1, 1_500);
+      kit.shout('はあああっ!', 14, -80, -8, 'fxCyan', 1.8, 1_500);
     }
     kit.flash(bell(q, FLURRY - st(10), FLURRY, FLURRY + st(30), FLURRY + st(70)));
-    if (kit.once('pound', st(5_450))) kit.shout('ドドドドドッ', SACK_X - 60, -96, 8, 'paper', 1.9, 1_100);
+    // The cut wide: an impact frame as the shooting stars start hammering home.
+    if (q >= S_CUT && q < S_CUT + st(40)) kit.front('p10WhiteFrame', 80 - bx, -30 - by, 0, 1, 0.85);
+    kit.flash(bell(q, S_CUT - st(10), S_CUT, S_CUT + st(40), S_CUT + st(80)));
+    if (kit.once('pound', S_CUT)) {
+      kit.jolt(3);
+      kit.shout('ドドドドドッ', SACK_X - 60, -96, 8, 'paper', 1.9, 1_100);
+    }
     // The last blow: the dummy is thrown high.
     if (kit.once('launch', S_LAUNCH)) {
       kit.jolt(6);
@@ -568,7 +608,9 @@ const constellationPunchFlurry: SuperpowerDef = {
     if (q > st(7_100) && q < st(7_900)) {
       const dropT = (q - st(7_100)) * (STAR_MS / 1000);
       const f = tossAt(dropT, { x: 36, y: 6, vx: 14, vy: -40, gravity: 300, floor: GROUND - 2, bounce: 0.3, spin: 200 });
-      kit.front('p10Meteor', f.x, f.y, f.rot - 60, 0.5, 1 - smoothstep(st(7_700), st(7_900), q));
+      // A tiny star, not a streak: it shrinks away as it goes out.
+      const out = 1 - smoothstep(st(7_650), st(7_900), q);
+      kit.front('p10Star', f.x, f.y, f.rot, 0.42 * (0.4 + 0.6 * out), out);
     }
     if (kit.once('plop', st(7_420))) kit.letter('ぽてっ', 44, 4, 10);
     if (kit.once('sweat', st(7_500))) kit.sweat();
@@ -684,11 +726,15 @@ const hundredJabFlurry: SuperpowerDef = {
 
     // The shots: close on the knuckles; a two-shot with the boulder; tilted and shaking for the
     // flurry; wide while it walks away and the long beat passes and the rock goes; medium for the pebble.
-    if (q < J_TWO) kit.camera(1.6, 2, 8);
-    else if (q < JABS) kit.camera(0.82, 42, -18);
-    else if (q < FINISH + jt(120)) kit.camera(lerp(0.9, 1.0, smoothstep(JABS, FINISH, q)), 30, -14, 6);
-    else if (q < J_MEDIUM) kit.camera(lerp(0.7, 0.62, smoothstep(J_AWAY, BURST, q)), 26, -22);
-    else kit.camera(1.2, -32, -8);
+    // Each change of framing is eased over at least half a second; the last is a gentle push, late.
+    if (q < JABS) {
+      const out = smoothstep(J_TWO - jt(150), JABS - jt(50), q);
+      kit.camera(zlerp(1.4, 0.82, out), lerp(4, 40, out));
+    } else if (q < FINISH + jt(120)) kit.camera(lerp(0.9, 1.0, smoothstep(JABS, FINISH, q)), lerp(40, 32, smoothstep(JABS, JABS + jt(300), q)), 0, 6);
+    else {
+      const late = smoothstep(J_MEDIUM - jt(100), J_MEDIUM + jt(500), q);
+      kit.camera(zlerp(lerp(0.7, 0.62, smoothstep(J_AWAY, BURST, q)), 0.95, late), lerp(26, -30, late));
+    }
     kit.shake(1.1 * flurry);
 
     // The world: the ground, and the boulder (shaking under the blows, bulging before it goes).
@@ -735,14 +781,15 @@ const hundredJabFlurry: SuperpowerDef = {
         const t = e + n * 40;
         const beat = Math.floor(t / 80);
         const ext = Math.sin(Math.PI * ((t % 80) / 80));
-        kit.front('p10PunchFist', 14 + 16 * ext, -10 + 14 * Math.sin(beat * 2.3 + n * 1.3), 0, 1.25, 1);
+        kit.front('p10PunchFist', 26 + 16 * ext, -10 + 12 * Math.sin(beat * 2.3 + n * 1.3), 0, 1.25, 1);
       }
-      // A fan of fists, too many to count, spread from the shoulder to every height of the rock's face.
+      // A fan of fists, too many to count, spread from the shoulder to every height of the rock's face,
+      // all of it out past the cheek so the eyes stay clear.
       for (let j = 0; j < 9; j++) {
         if ((Math.floor(e / 40) + j) % 3 === 0) continue;
-        const a = (-58 + 12 * j) * RAD;
-        const reach = 40 + 5 * Math.sin(e / 23 + j * 2.1);
-        kit.front('p10FistBlur', 4 + reach * Math.cos(a), -6 + reach * Math.sin(a), a / RAD, 1.05, (0.55 + 0.35 * ((j * 7) % 3) / 2) * flurry);
+        const a = (-50 + 11 * j) * RAD;
+        const reach = 30 + 5 * Math.sin(e / 23 + j * 2.1);
+        kit.front('p10FistBlur', 20 + reach * Math.cos(a), -6 + reach * Math.sin(a), a / RAD, 1.05, (0.55 + 0.35 * ((j * 7) % 3) / 2) * flurry);
       }
       if (kit.every(45)) {
         kit.spawn({ kind: 'p01Spark', life: 260, x: rx - 50 + 6 * kit.random(), y: -30 + 36 * kit.random(), vx: -160 * kit.random(), vy: -80 + 160 * kit.random(), drag: 4, scale0: 1.2, scale1: 0.4, rot0: 360 * kit.random() });
@@ -754,7 +801,7 @@ const hundredJabFlurry: SuperpowerDef = {
       const name = CRY_NAMES[i];
       if (at !== undefined && name && kit.once(name, at)) {
         const left = i % 2 === 0;
-        kit.shout(i === CRY.length - 1 ? 'アタタタタタタッ' : 'アタタタタ', left ? -40 : -10, -52 - 7 * i, left ? -10 : 6, 'paper', 1.1 + 0.15 * i, 750);
+        kit.shout(i === CRY.length - 1 ? 'アタタタタタタッ' : 'アタタタタ', left ? 6 : 34, -58 - 7 * i, left ? -10 : 6, 'paper', 1.1 + 0.12 * i, 750);
       }
     }
     // The last strike: a lunge, an impact frame, a held instant.
@@ -762,7 +809,7 @@ const hundredJabFlurry: SuperpowerDef = {
     kit.flash(bell(q, FINISH - jt(10), FINISH, FINISH + jt(50), FINISH + jt(90)));
     if (kit.once('finish', FINISH)) {
       kit.jolt(4);
-      kit.shout('ホワタァッ!!', -40, -84, -8, 'fxGold', 2.3, 1_400);
+      kit.shout('ホワタァッ!!', 22, -92, -8, 'fxGold', 2.1, 1_400);
       kit.spawn({ kind: 'shockRing', life: 420, x: rx - 48, y: -12, scale0: 0.3, scale1: 1.4 });
     }
 
@@ -787,7 +834,7 @@ const hundredJabFlurry: SuperpowerDef = {
     if (kit.once('crackC', CRACKS[2])) kit.letter('ビキビキッ', rx + 6, -76, -6);
     if (q >= BURST && q < BURST + jt(50)) kit.front('p10WhiteFrame', 26 - bx, -22 - by, 0, 1, 1);
     const glare = q >= BURST + jt(50) ? 1 - smoothstep(BURST + jt(100), BURST + jt(600), q) : 0;
-    if (glare > 0.01) kit.front('haloGold', rx, -30 - by, 0, 1.6 * (0.6 + 0.4 * glare), glare);
+    if (glare > 0.01) kit.front('haloGold', rx, -30 - by, 0, 1.3 * (0.6 + 0.4 * glare), 0.45 * glare);
     if (kit.once('burst', BURST)) {
       kit.jolt(8);
       kit.shout('ドガァッ', rx - 40, -100, 6, 'fxGold', 2.2, 1_400);
@@ -834,6 +881,8 @@ const SWUNG = ct(4_020);
 /** The crescent takes half a second to cross to the spire. */
 const C_HIT = ct(4_520);
 const C_MEDIUM = ct(5_900);
+/** The hard cut wide, inside the swing's impact frame, as the crescent leaves the blade. */
+const C_CUT = SWUNG + ct(30);
 const CLEAVER_SCALE = 0.85;
 /** The spire far off across the ground. */
 const CRAG_X = 205;
@@ -856,7 +905,8 @@ function cleaverAt(q: number): typeof CLEAVE {
   const hoist = clvHoist(q);
   // On its back, then hauled up overhead, then swung down to the ground ahead, then up onto the shoulder.
   let x = lerp(10, 6, raise);
-  let y = lerp(-6, -40, raise);
+  // Raised high enough that the grip and both hands sit clear above its head.
+  let y = lerp(-6, -50, raise);
   let rot = lerp(130, 262, raise);
   x = lerp(x, 34, swing);
   y = lerp(y, 6, swing);
@@ -922,14 +972,21 @@ const blackPowerCrescentSlash: SuperpowerDef = {
     const held = clvHeld(q);
     const flick = Math.floor(e / 60) % 2 === 0;
     const away = 1 - smoothstep(ct(7_200), ct(7_550), q);
-    const there = smoothstep(0, ct(120), q) * away;
+    // The cleaver is put away (shrinking off its shoulder) before the end, so no blade is left hanging.
+    const stow = 1 - smoothstep(ct(6_950), ct(7_300), q);
+    const there = smoothstep(0, ct(120), q) * stow;
+    const bladeScale = CLEAVER_SCALE * (0.6 + 0.4 * stow);
 
     // The shots: medium as it draws; looking up at the raised blade while the power gathers, pushing
-    // in; wide the instant it swings, to follow the crescent across; a medium shot for the totter.
-    if (q < C_RAISED - ct(200)) kit.camera(1.05, 4, -10);
-    else if (q < SWING) kit.camera(lerp(0.92, 1.12, smoothstep(C_RAISED, SWING, q)), 10, -38, -4);
-    else if (q < C_MEDIUM) kit.camera(0.48, 98, -40);
-    else kit.camera(1.05, -2, -18);
+    // in, held through the swing; a hard cut wide inside the swing's impact frame, to follow the
+    // crescent across; a slow push back to a medium shot for the totter.
+    if (q < C_RAISED - ct(200)) kit.camera(1.05, 4);
+    else if (q < C_CUT) kit.camera(lerp(0.92, 1.12, smoothstep(C_RAISED, SWING, q)), 10, 0, -4);
+    else {
+      const back = smoothstep(ct(5_700), ct(6_700), q);
+      kit.camera(zlerp(0.42, 1.0, back), lerp(104, -2, back));
+    }
+    if (kit.once('cutWide', C_CUT)) kit.cut();
     kit.shake(1.1 * gather * held);
 
     // The world: the ground, the far spire, the sky darkening while the power gathers.
@@ -975,17 +1032,26 @@ const blackPowerCrescentSlash: SuperpowerDef = {
     const whip = -70 * bell(q, SWING, SWUNG, SWUNG + ct(150), SWUNG + ct(600));
     const clothRot = 100 + 14 * Math.sin(e / 160) + whip + 0.3 * (c.rot - 262);
     const cloth = Math.floor(e / 140) % 2 === 0 ? 'p10ClothA' : 'p10ClothB';
-    // Once the swing is done the cloth hangs behind it, never across its face.
-    if (c.behind || q > SWUNG + ct(300)) kit.back(cloth, endX, endY, clothRot, 0.9, there);
-    else kit.front(cloth, endX, endY, clothRot, 0.9, there);
-    if (c.behind) kit.back('p10Cleaver', c.x, c.y, c.rot, CLEAVER_SCALE, there);
-    else kit.front('p10Cleaver', c.x, c.y, c.rot, CLEAVER_SCALE, there);
-    // Hands on the grip: one to draw it, both overhead and through the swing, one to steady it on the shoulder.
-    const reach = smoothstep(ct(80), ct(300), q) * away;
+    // The cloth always hangs behind it, never across its face.
+    kit.back(cloth, endX, endY, clothRot, 0.9, there);
+    if (c.behind) kit.back('p10Cleaver', c.x, c.y, c.rot, bladeScale, there);
+    else kit.front('p10Cleaver', c.x, c.y, c.rot, bladeScale, there);
+    // Hands on the grip: one to draw it, both overhead and through the swing, one to steady it on the
+    // shoulder. While the blade is in front, the hands are drawn over the grip, wrapped round it.
+    const reach = smoothstep(ct(80), ct(300), q) * stow;
     if (reach > 0.02) {
-      kit.hand(lerp(24, c.x - 4 * ux, reach), lerp(12, c.y - 4 * uy, reach));
-      const both = smoothstep(ct(600), ct(1_000), q) * (1 - smoothstep(ct(7_150), ct(7_450), q));
-      kit.hand(lerp(-24, c.x - 11 * ux, both), lerp(12, c.y - 11 * uy, both));
+      const ax = lerp(24, c.x - 4 * ux, reach);
+      const ay = lerp(12, c.y - 4 * uy, reach);
+      const both = smoothstep(ct(600), ct(1_000), q) * stow;
+      const bx2 = lerp(-24, c.x - 11 * ux, both);
+      const by2 = lerp(12, c.y - 11 * uy, both);
+      if (c.behind) {
+        kit.hand(ax, ay);
+        kit.hand(bx2, by2);
+      } else {
+        kit.front('hand', ax, ay, c.rot - 270, 1.15, 1);
+        kit.front('hand', bx2, by2, c.rot - 270, 1.15, 1);
+      }
     }
     if (kit.once('rumble', ct(2_000))) kit.shout('ゴゴゴゴ', -64, -80, -8, 'fxRed', 1.5, 1_600);
 
@@ -1132,11 +1198,16 @@ const bladeUnleashingTransformation: SuperpowerDef = {
     const trip = relTrip(q);
     const flick = Math.floor(e / 60) % 2 === 0;
 
-    // The shots: close on the held-out blade, pushing in; cut wide for the whirlwind; a medium shot
-    // for the reveal and the leaf; the same for the fall.
-    if (q < RELEASE) kit.camera(lerp(1.2, 1.4, smoothstep(rt(700), RELEASE, q)), 42, -8, -2 * still);
-    else if (q < CLEAR) kit.camera(0.5, 10, -84);
-    else kit.camera(lerp(1.1, 1.18, smoothstep(CLEAR, BLINK, q)), 22, -12);
+    // The shots: on the held-out blade, pushing in slowly; a hard cut wide inside the release's flash
+    // for the whirlwind; a hard cut back inside the white-out as the dust is blown apart, to a medium
+    // shot for the reveal and the leaf; the same for the fall.
+    if (q < RELEASE) {
+      const push = smoothstep(rt(500), RELEASE, q);
+      kit.camera(zlerp(1.08, 1.3, push), lerp(16, 30, push), 0, -2 * still);
+    } else if (q < CLEAR) kit.camera(0.5, 10);
+    else kit.camera(lerp(1.1, 1.18, smoothstep(CLEAR, BLINK, q)), 22);
+    if (kit.once('cutWide', RELEASE)) kit.cut();
+    if (kit.once('cutBack', CLEAR)) kit.cut();
     kit.shake(0.5 * still + 1.6 * hidden);
 
     // The world: the ground.
@@ -1187,7 +1258,7 @@ const bladeUnleashingTransformation: SuperpowerDef = {
     if (q >= CLEAR && q < CLEAR + rt(40)) kit.front('p10WhiteFrame', 22 - bx, -12 - by, 0, 1, 1);
     for (let i = 0; i < 3; i++) {
       if (kit.once(`ring${i}`, CLEAR + rt(70 * i))) {
-        kit.spawn({ kind: 'p10DustRing', life: 520 + 120 * i, x: 0, y: 2, scale0: 0.7 + 0.2 * i, scale1: 3.4 + 0.8 * i });
+        kit.spawn({ kind: 'p10DustRing', life: 460 + 100 * i, x: 0, y: 4 - 6 * i, scale0: 0.6 + 0.15 * i, scale1: 1.8 + 0.3 * i });
       }
     }
     if (kit.once('clear', CLEAR)) {
@@ -1208,16 +1279,19 @@ const bladeUnleashingTransformation: SuperpowerDef = {
       const billow = 0.1 * springAt(tc, 1.4, 2.5) + (tb > 0 ? 0.12 * springAt(tb, 2, 3) : 0);
       kit.back('p10Coat', 0, 0, 0.5 * kit.body.rot, 1, shown, 1 + billow + 0.02 * Math.sin(e / 110));
       const swung = smoothstep(BACK - rt(2), BACK, q);
-      const hx = lerp(22, 28, swung);
-      const hy = lerp(12, 0, swung);
-      kit.front('p10BlackBlade', hx, hy, lerp(48, -8, swung) + 0.8 * kit.body.rot * trip, 1.05, shown * (1 - smoothstep(rt(7_300), rt(7_500), q)));
+      // Held low, but the tip never dips through the ground.
+      const hx = lerp(24, 28, swung);
+      const hy = lerp(8, 0, swung);
+      kit.front('p10BlackBlade', hx, hy, Math.min(12, lerp(12, -8, swung) + 0.8 * kit.body.rot * trip), 1.05, shown * (1 - smoothstep(rt(7_300), rt(7_500), q)));
       kit.hand(hx - 2, hy);
     }
     // The blink: an afterimage left behind shrinking away, streaks to the right, a cut in the air.
+    // The afterimage keeps the coat's colours and shrinks away rather than fading through grey.
     const ghost = bell(q, BLINK, BLINK + rt(10), BLINK + rt(30), BLINK + rt(160));
     if (ghost > 0.01) {
-      kit.back('p10Coat', 0, 0, 0, 1 - 0.3 * (1 - ghost), ghost);
-      kit.front('buddy', 0, 0, 0, 1 - 0.3 * (1 - ghost), ghost);
+      const size = 0.55 + 0.45 * ghost;
+      kit.back('p10Coat', 0, 26 - 26 * size, 0, size, Math.min(1, 1.5 * ghost));
+      kit.front('p10Ghost', 0, 26 - 26 * size, 0, size, Math.min(1, 1.5 * ghost));
     }
     if (kit.once('blink', BLINK)) {
       kit.letter('シュンッ', -40, -40, -8);
@@ -1251,7 +1325,7 @@ const bladeUnleashingTransformation: SuperpowerDef = {
     if (trip > 0.5 && kit.once('stars', rt(6_950))) kit.spawn({ kind: 'dizzyStar', life: 900, x: 24, y: -20, vy: -12, scale0: 1.2, scale1: 0.8, spin: 200 });
     // The coat goes in a puff when it gets up.
     if (kit.once('poof', R_SPENT)) {
-      for (let n = 0; n < 5; n++) kit.spawn({ kind: 'smokePuff', life: 700, x: -40 + 20 * n, y: 14 + 10 * kit.random(), vy: -18, scale0: 0.9, scale1: 1.8 });
+      for (let n = 0; n < 5; n++) kit.spawn({ kind: 'p10Smoke', life: 650, x: -40 + 20 * n, y: 14 + 8 * kit.random(), vy: -18, scale0: 0.45, scale1: 1.1 });
     }
     if (kit.once('sweat', rt(7_650))) kit.sweat();
 
@@ -1270,6 +1344,8 @@ const FIRE = bt(4_400);
 /** The beam takes 150 ms to cross to the hill. */
 const STRIKE = bt(4_550);
 const B_MEDIUM = bt(6_300);
+/** The hard cut wide, inside the flash as the beam leaves the palms. */
+const B_CUT = FIRE + bt(30);
 /** The hill, far off across the ground. */
 const HILL_X = 212;
 /** The murmured chant, one phrase after another. */
@@ -1353,10 +1429,15 @@ const giantRedSphereBlast: SuperpowerDef = {
 
     // The shots: medium, pushing in slowly through the chant; close on its face and the sphere when its
     // eyes open; cut wide for the beam and the blast; medium for the V and the slump.
-    if (q < B_OPEN) kit.camera(lerp(1.0, 1.3, smoothstep(bt(600), B_OPEN, q)), lerp(4, 16, smoothstep(bt(600), B_OPEN, q)), -6);
-    else if (q < FIRE) kit.camera(1.65, 18, -4, -3);
-    else if (q < B_MEDIUM) kit.camera(0.45, 116, -50);
-    else kit.camera(1.12, 0, -8);
+    // The close-up holds until the beam is out of the palms; the cut wide is hidden in its flash; the
+    // way back to a medium shot is a slow push.
+    if (q < B_OPEN) kit.camera(zlerp(1.0, 1.3, smoothstep(bt(600), B_OPEN, q)), lerp(4, 16, smoothstep(bt(600), B_OPEN, q)));
+    else if (q < B_CUT) kit.camera(1.55, 18, 0, -3);
+    else {
+      const back = smoothstep(bt(6_000), bt(7_000), q);
+      kit.camera(zlerp(0.45, 1.05, back), lerp(98, 0, back));
+    }
+    if (kit.once('cutWide', B_CUT)) kit.cut();
     kit.shake(0.6 * grow * chant + 0.8 * hold + 1.2 * fire);
 
     // The world: the ground, the sky darkening through the chant, the hill far off.
@@ -1430,9 +1511,9 @@ const giantRedSphereBlast: SuperpowerDef = {
     kit.flash(bell(q, FIRE - bt(10), FIRE, FIRE + bt(40), FIRE + bt(80)));
 
     // The strike: a white frame, a black frame with the dome cut in white, then the dome swells.
-    if (q >= STRIKE && q < STRIKE + bt(50)) kit.front('p10WhiteFrame', 116 - bx, -50 - by, 0, 1, 1);
+    if (q >= STRIKE && q < STRIKE + bt(50)) kit.front('p10WhiteFrame', 98 - bx, -50 - by, 0, 1, 1);
     else if (q >= STRIKE + bt(50) && q < STRIKE + bt(100)) {
-      kit.front('p10BlackFrame', 116 - bx, -50 - by, 0, 1, 1);
+      kit.front('p10BlackFrame', 98 - bx, -50 - by, 0, 1, 1);
       kit.front('p10DomeCut', hx, GROUND - by, 0, 1, 1);
     }
     const dome = q >= STRIKE + bt(100) ? smoothstep(STRIKE + bt(100), STRIKE + bt(500), q) * (1 - smoothstep(bt(5_600), bt(6_200), q)) : 0;
@@ -1457,8 +1538,8 @@ const giantRedSphereBlast: SuperpowerDef = {
       for (let n = 0; n < 6; n++) kit.spawn({ kind: 'dust', life: 700, x: 20 + 20 * n, y: GROUND - 4 - by, vx: -140, vy: -16, drag: 2, scale0: 1.6, scale1: 3 });
     }
     // Smoke climbing off the hollow where the hill was.
-    if (q > bt(5_300) && q < bt(7_000) && kit.every(110)) {
-      kit.spawn({ kind: 'p10Smoke', life: 1_800, x: hx - 40 + 80 * kit.random(), y: GROUND - 10 - by, vx: 6 * kit.flip(), vy: -40, scale0: 1.6, scale1: 4 });
+    if (q > bt(5_300) && q < bt(6_600) && kit.every(110)) {
+      kit.spawn({ kind: 'p10Smoke', life: 1_500, x: hx - 40 + 80 * kit.random(), y: GROUND - 10 - by, vx: 6 * kit.flip(), vy: -40, scale0: 1.6, scale1: 4 });
     }
 
     // Proud, then out of magic.
@@ -1505,7 +1586,6 @@ const DASH = nt(3_300);
 /** The dash takes 150 ms; the strikes land as it arrives. */
 const HIT = nt(3_450);
 const N_FLY = nt(4_100);
-const N_MEDIUM = nt(5_300);
 /** Where it stops after the dash: just short of the dummy. */
 const DASH_TO = 112;
 /** Where the sheathed sword sits at its left hip, and which way the scabbard runs (degrees). */
@@ -1580,27 +1660,34 @@ const nineStrikeBladeDash: SuperpowerDef = {
     const away = 1 - smoothstep(nt(7_450), nt(7_750), q);
     const dx = DUMMY_X - bx;
 
-    // The shots: wide to show the dummy far off; close on the drawn blade; medium for the stance; wide
-    // for the dash; in on the dummy for the nine; wide as it flies; medium on the dizzy wobble home.
-    if (q < N_CLOSE) kit.camera(0.55, 84, -24);
-    else if (q < N_STANCE) kit.camera(lerp(1.6, 1.75, smoothstep(N_CLOSE, N_STANCE, q)), 38, 0, -4);
-    else if (q < DASH) kit.camera(lerp(1.1, 1.25, smoothstep(N_STANCE, DASH, q)), 12, -4, 3);
-    else if (q < HIT) kit.camera(0.55, 84, -24);
-    else if (q < HIT + nt(500)) kit.camera(1.2, DUMMY_X + 2, NINE_CY - 4);
-    else if (q < N_MEDIUM) kit.camera(0.55, 120, -30);
-    else kit.camera(1.1, lerp(DASH_TO, 0, nineHome(q)), -8);
+    // The shots: wide to show the dummy far off, pushing slowly in on the blade as it is drawn; medium
+    // for the stance, held as it vanishes out of frame; one hard cut, inside the strikes' white-out, to
+    // the dummy as the nine land; then one medium shot that eases back and follows it home.
+    if (q < N_STANCE - nt(100)) {
+      const push = smoothstep(nt(500), nt(1_700), q);
+      kit.camera(zlerp(0.55, 1.45, push), lerp(72, 34, push), 0, -4 * push);
+    } else if (q < HIT) kit.camera(lerp(1.1, 1.2, smoothstep(N_STANCE, DASH, q)), 12, 0, 3);
+    else {
+      const ease = smoothstep(HIT + nt(400), HIT + nt(1_000), q);
+      const home = nineHome(q);
+      kit.camera(zlerp(1.1, 0.85, ease) * (1 + 0.15 * home), lerp(140, lerp(DASH_TO, 0, home), ease));
+    }
+    if (kit.once('cutNine', HIT)) kit.cut();
 
     // The world: the ground and the dummy, rocked by the nine and thrown tumbling away.
     const world = smoothstep(0, nt(200), q) * away;
     kit.back('p10Ground', -bx, GROUND - by, 0, 1, world);
     const flyT = (q - (HIT + nt(420))) * (NINE_MS / 1000);
+    // Thrown tumbling away out of the picture, then gone well before the end.
+    const dummyThere = world * (1 - smoothstep(nt(5_900), nt(6_600), q));
     if (flyT <= 0) {
       const shudder = q > HIT ? 1.4 * Math.sin(e / 9) : 0;
       kit.back('strawDummy', dx + shudder, GROUND - by, 0, DUMMY_SCALE, world);
-    } else {
+    } else if (dummyThere > 0.01) {
       const f = tossAt(flyT, { x: DUMMY_X, y: GROUND, vx: 150, vy: -300, gravity: 640, floor: GROUND, bounce: 0.3, grip: 0.5, spin: 420 });
-      const lying = f.resting ? 1 : 0;
-      kit.back('strawDummy', f.x - bx, f.y - by, f.rot * (1 - lying) + 90 * lying, DUMMY_SCALE, world);
+      // Kept on top of the ground, however it lands: it stands 40 tall on its foot and 14 to each side.
+      const fy = Math.min(f.y, GROUND - DUMMY_SCALE * reachBelow(f.rot, 40, 0, 14));
+      kit.back('strawDummy', f.x - bx, fy - by, f.rot, DUMMY_SCALE, dummyThere);
       if (f.bounces >= 1 && kit.once('thud', HIT + nt(1_100))) {
         kit.jolt(4);
         kit.spawn({ kind: 'dust', life: 700, x: f.x - bx, y: GROUND - 4 - by, vx: 30, vy: -14, scale0: 1.8, scale1: 3.4 });
@@ -1610,7 +1697,8 @@ const nineStrikeBladeDash: SuperpowerDef = {
 
     // The long red tail of hair, lagging behind the dash and swinging with the sway.
     const lag = bell(q, DASH, HIT, HIT + nt(150), HIT + nt(500));
-    kit.back('p10Ponytail', 0, 0, -28 * lag + 6 * Math.sin(e / 190) * dizzy + 2 * Math.sin(e / 600), 1, smoothstep(0, nt(150), q) * away);
+    // Lifted a little so its tip never dips through the ground.
+    kit.back('p10Ponytail', 0, -6, -28 * lag + 6 * Math.sin(e / 190) * dizzy + 2 * Math.sin(e / 600), 1, smoothstep(0, nt(150), q) * away);
 
     // The sword: sheathed at the hip, drawn and held up for the close-up, then low ahead; put away after.
     const drawn = smoothstep(DRAW, DRAW + nt(60), q) * (1 - smoothstep(nt(4_700), nt(4_900), q));
@@ -1674,7 +1762,8 @@ const nineStrikeBladeDash: SuperpowerDef = {
       }
       kit.front('p10StrikeStreak', cx, cy, 0, 1.3, streak);
     }
-    const nine = smoothstep(HIT + nt(30), HIT + nt(40), q) * (1 - smoothstep(HIT + nt(420), HIT + nt(600), q));
+    // The star-points go out as the dummy is thrown, so none hang where it was.
+    const nine = smoothstep(HIT + nt(30), HIT + nt(40), q) * (1 - smoothstep(HIT + nt(300), HIT + nt(420), q));
     if (nine > 0.01) {
       const pop = popOut(span(q, HIT + nt(30), HIT + nt(110)));
       for (let i = 0; i < CUT_ANGLES.length; i++) {

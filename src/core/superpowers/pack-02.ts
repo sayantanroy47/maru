@@ -156,32 +156,36 @@ const twinOrbMerge: SuperpowerDef = {
     const b = orbBeats(q);
     const tick = kit.every(60);
 
-    // ── The camera: medium on the two orbs, close on the merge and the hold,
-    // a cut to a wide shot for the release, then medium for the joke.
-    if (q < FLICK) {
+    // ── The camera: medium on the two orbs, a slow push in on the merge and the hold
+    // (still centred on the body, so it never slides out of frame), a hard cut to a
+    // wide shot inside the white-out of the release, then a slow push back for the joke.
+    const CUT = FLICK + 0.002;
+    if (q < CUT) {
       const push = smoothstep(0.335, MERGE, q);
       // Pulled back enough that both orbs, held out wide, sit inside the picture.
       const pan = lerp(lerp(0, -6, smoothstep(0.04, 0.1, q)), 3, smoothstep(0.16, 0.24, q));
       const hold = smoothstep(MERGE, FLICK, q);
-      kit.camera(lerp(0.84, 1.44, push) + 0.1 * hold, lerp(pan, 30, push) + 4 * hold, lerp(-8, -14, push), -4 * hold);
-    } else if (q < 0.8) {
+      kit.camera(lerp(0.84, 1.15, push), lerp(pan, 16, push), 0, -4 * hold);
+    } else if (q < 0.775) {
       const follow = smoothstep(FLICK + 0.03, FLICK + TRAVEL, q);
-      kit.camera(0.46, lerp(92, 108, follow), -28);
+      kit.camera(0.5, lerp(62, 70, follow));
     } else {
-      kit.camera(0.92, 30, -6);
+      const back = smoothstep(0.775, 0.855, q);
+      kit.camera(lerp(0.5, 0.88, back), lerp(70, 18, back));
     }
+    if (kit.once('wideCut', CUT)) kit.cut();
     kit.shake(1.4 * bell(q, 0.37, MERGE - 0.01, MERGE, MERGE + 0.004) + 1.2 * bell(q, FLICK + 0.01, FLICK + 0.03, FLICK + TRAVEL * 0.7, FLICK + TRAVEL));
 
     // The world darkens round the power from the moment the orbs meet until the sphere is gone.
     const dim = smoothstep(0.35, MERGE, q) * (1 - smoothstep(FLICK + TRAVEL, 0.8, q));
-    if (dim > 0.01) kit.back('veilDark', q < FLICK ? 36 : 120, -20, 0, q < FLICK ? 1 : 2.6, 0.6 * dim);
+    if (dim > 0.01) kit.back('veilDark', q < FLICK ? 20 : 90, -20, 0, q < FLICK ? 1 : 1.8, 0.6 * dim);
     // White hair standing up off its head, lit by the orbs, over the dark; the eyes burn cold blue while it holds the power.
-    kit.back('p02Hair', 0, 0, 0, 1, 1 - smoothstep(0.97, 0.995, q));
+    kit.back('p02Hair', 0, 0, 0, 1, 1 - smoothstep(0.94, 0.97, q));
     if (b.held > 0.3 || b.wide) kit.eyes('fxCyan');
 
     // The ground and what stands on it far off to the right, seen once the camera pulls back.
     if (q >= FLICK) {
-      kit.back('p02Ground', 0, GROUND, 0, 1, 1 - smoothstep(0.95, 0.99, q));
+      kit.back('p02Ground', 0, GROUND, 0, 1, 1 - smoothstep(0.93, 0.97, q));
       // Whatever the sphere's front edge touches is simply gone: no wreckage, nothing left.
       for (const thing of IN_PATH) {
         if (q < thing.at) kit.back(thing.kind, thing.x, GROUND, 0, thing.scale, 1);
@@ -319,7 +323,7 @@ const twinOrbMerge: SuperpowerDef = {
           const side = i === 0 ? -1 : 1;
           kit.spawn({
             kind: 'pebble',
-            life: 2_600,
+            life: 2_000,
             x: at + side * (4 + 8 * kit.random()),
             y: GROUND - 3,
             vx: side * (30 + 70 * kit.random()) + 70,
@@ -339,12 +343,12 @@ const twinOrbMerge: SuperpowerDef = {
     // ── What it leaves: a straight trench from where it touched down far out of sight, glowing as it cools.
     const reach = Math.min(sx - 10, SPHERE_X1) - TRENCH_FROM;
     if (q > FLICK + 0.012 && reach > 1) {
-      const fade = 1 - smoothstep(0.93, 0.985, q);
+      const fade = 1 - smoothstep(0.92, 0.965, q);
       kit.back('p02Trench', TRENCH_FROM, GROUND, 0, 1, fade, reach / 100);
       const heat = 1 - smoothstep(FLICK + TRAVEL, 0.93, q) * 0.75;
       kit.back('p02TrenchGlow', TRENCH_FROM, GROUND, 0, 1, heat * fade, reach / 100);
       // Smoke curls off its lips for a while.
-      if (q > FLICK + TRAVEL && q < 0.92 && tick && kit.random() < 0.5) {
+      if (q > FLICK + TRAVEL && q < 0.77 && tick && kit.random() < 0.5) {
         kit.spawn({ kind: 'p02Dust', life: 1_600, x: TRENCH_FROM + 20 + 260 * kit.random(), y: GROUND - 6, vy: -12, scale0: 1, scale1: 2.2 });
       }
     }
@@ -371,7 +375,7 @@ const twinOrbMerge: SuperpowerDef = {
 /** The void breaks and the world comes back. */
 const SHATTER = 0.86;
 /** The frozen target, out to its right. */
-const MARK_X = 70;
+const MARK_X = 62;
 /** The sign, raised beside its face on the far side from the target. */
 const SEAL = { x: -31, y: -16 };
 /** The hand that pushes the blindfold up rests here, beside its face. */
@@ -389,7 +393,7 @@ function voidBeats(q: number): typeof VOID {
   VOID.crack = smoothstep(0.79, 0.85, q);
   VOID.after = smoothstep(SHATTER, SHATTER + 0.02, q);
   VOID.float = smoothstep(0.33, 0.42, q) * (1 - smoothstep(SHATTER, SHATTER + 0.025, q));
-  VOID.topple = smoothstep(0.885, 0.93, q);
+  VOID.topple = smoothstep(0.875, 0.915, q);
   return VOID;
 }
 
@@ -425,14 +429,16 @@ const voidRealmShatter: SuperpowerDef = {
     const tick = kit.every(70);
 
     // ── The camera: close on the blindfold, medium for the sign, an insert on the
-    // hand, pulled right back as the void takes everything, then medium again.
-    if (q < 0.14) kit.camera(1.6, 2, -10);
-    else if (q < 0.215) kit.camera(1.02, 24, -6);
-    else if (q < 0.275) kit.camera(1.75, SEAL.x + 8, SEAL.y - 14, -3);
+    // hand, a slow pull right back as the void takes everything, then a hard cut
+    // to medium inside the white instant it breaks.
+    if (q < 0.14) kit.camera(1.42, 2);
+    else if (q < 0.215) kit.camera(0.96, 16);
+    else if (q < 0.275) kit.camera(1.42, SEAL.x + 10, 0, -3);
     else if (q < SHATTER) {
-      const back = smoothstep(0.28, 0.37, q);
-      kit.camera(lerp(0.9, 0.56, back) + 0.07 * smoothstep(0.37, 0.84, q), lerp(10, 30, back), lerp(-8, -14, back));
-    } else kit.camera(1.02, 26, -4);
+      const back = smoothstep(0.275, 0.4, q);
+      kit.camera(lerp(1.42, 0.6, back) + 0.06 * smoothstep(0.4, 0.84, q), lerp(SEAL.x + 10, 30, back));
+    } else kit.camera(0.76, 40);
+    if (kit.once('backCut', SHATTER)) kit.cut();
     kit.shake(1.1 * bell(q, 0.28, 0.33, 0.35, 0.37) + 0.9 * b.crack * (1 - b.after));
 
     // The world dims while the sign is held, before anything else happens.
@@ -441,15 +447,18 @@ const voidRealmShatter: SuperpowerDef = {
 
     // ── Inside: endless space, a vast black sun behind it, light streaming everywhere.
     if (b.inside > 0.01) {
-      kit.back('p02VoidSky', 30, -10, e / 300, 1, b.inside);
+      // A dome of space over the stage, soft at every edge; it drifts but never turns, so its stars stay above the ground.
+      kit.back('p02VoidSky', 30 + 4 * Math.sin(e / 900), -10, 0, 1, b.inside);
       const flow = (e / 1_400) % 1;
-      kit.back(Math.floor(e / 90) % 2 === 0 ? 'p02StreamA' : 'p02StreamB', 0, -14, e / 160, 0.7 + 0.6 * flow, b.inside * (1 - flow));
-      kit.back(Math.floor(e / 90) % 2 === 0 ? 'p02StreamB' : 'p02StreamA', 0, -14, -e / 200, 0.7 + 0.6 * ((flow + 0.5) % 1), b.inside * (1 - ((flow + 0.5) % 1)));
-      kit.back('p02VoidSun', 0, -16, 0, 1.5 + 0.03 * Math.sin(e / 400), b.inside);
-      // Now and then a streak of light crossing the dark.
+      const sway = 3 * Math.sin(e / 700);
+      kit.back(Math.floor(e / 90) % 2 === 0 ? 'p02StreamA' : 'p02StreamB', 0, -30, sway, 0.6 + 0.5 * flow, b.inside * (1 - flow));
+      kit.back(Math.floor(e / 90) % 2 === 0 ? 'p02StreamB' : 'p02StreamA', 0, -30, -sway, 0.6 + 0.5 * ((flow + 0.5) % 1), b.inside * (1 - ((flow + 0.5) % 1)));
+      // The black sun hangs behind and above it, like an eclipse over its head.
+      kit.back('p02VoidSun', 0, -34, 0, 0.92 + 0.02 * Math.sin(e / 400), b.inside);
+      // Now and then a streak of light crossing the dark, high up.
       if (tick && kit.random() < 0.18) {
         const side = kit.flip();
-        kit.spawn({ kind: 'p02Streak', life: 520, x: 30 - side * 150, y: -110 + 160 * kit.random(), vx: side * 520, vy: 60, rot0: side > 0 ? 6 : 186, scale0: 1, scale1: 1 });
+        kit.spawn({ kind: 'p02Streak', life: 450, x: 30 - side * 90, y: -110 + 80 * kit.random(), vx: side * 400, vy: 30, rot0: side > 0 ? 4 : 184, scale0: 1, scale1: 1 });
       }
     }
     // The cracks: they run across the dark from two points before it breaks.
@@ -459,7 +468,7 @@ const voidRealmShatter: SuperpowerDef = {
       if (second > 0.01) kit.front('voidCrack', -60, 10, 150, 0.8 + 1.2 * second, second, -1);
     }
     // The darkness swells out of it and takes everything: drawn last behind, so it covers the world.
-    if (b.spread > 0.01 && q < 0.37) kit.back('p02VoidShell', 0, -8, e / 50, 0.12 + 2.6 * b.spread * b.spread, 1);
+    if (b.spread > 0.01 && q < 0.37) kit.back('p02VoidShell', 0, -8, 0, 0.12 + 1.0 * b.spread * b.spread, 1);
 
     // ── The target: it stands there all along, frozen inside, and falls over afterwards.
     const markUp = smoothstep(0.14, 0.18, q);
@@ -469,18 +478,20 @@ const voidRealmShatter: SuperpowerDef = {
     const base = 26.4;
     const freeze = b.inside > 0.5 ? 0.5 * Math.sin(e / 23) : 0;
     const markX = MARK_X + base * Math.sin(fallRad) - kit.body.x + freeze;
-    const markY = base - base * Math.cos(fallRad) - kit.body.y + 24 * (1 - markUp);
-    if (markUp > 0.01) {
+    // It drops in from just above and settles; after it has fallen over it fades away.
+    const markY = base - base * Math.cos(fallRad) - kit.body.y - 18 * (1 - markUp) * (1 - markUp);
+    const markGone = 1 - smoothstep(0.94, 0.97, q);
+    if (markUp > 0.01 && markGone > 0.01) {
       if (b.inside > 0.01) kit.front('p02Flood', markX, markY - 6, e / 7, 1.15 + 0.1 * Math.sin(e / 45), b.inside * smoothstep(0.37, 0.42, q));
-      kit.front('sackDummy', markX, markY, fall, 0.86, markUp);
+      kit.front('sackDummy', markX, markY, fall, 0.86, markUp * markGone);
     }
-    if (kit.once('markUp', 0.14)) kit.spawn({ kind: 'p02Dust', life: 600, x: MARK_X, y: GROUND - 6, vy: -10, scale0: 0.8, scale1: 1.6 });
+    if (kit.once('markUp', 0.178)) kit.spawn({ kind: 'p02Dust', life: 600, x: MARK_X, y: GROUND - 6, vy: -10, scale0: 0.8, scale1: 1.6 });
 
     // ── The blindfold: pushed up off its eyes by one hand, and slid back down at the end.
     const at = eyesMid(kit);
     const up = b.lift * (1 - b.down);
-    kit.back('p02Hair', 0, 0, 0, 1, 1 - smoothstep(0.97, 0.995, q));
-    kit.front('p02Band', at.x, at.y - 17 * up, -4 * up, 1, 1 - smoothstep(0.97, 0.995, q), 1 - 0.36 * up);
+    kit.back('p02Hair', 0, 0, 0, 1, 1 - smoothstep(0.945, 0.97, q));
+    kit.front('p02Band', at.x, at.y - 17 * up, -4 * up, 1, 1 - smoothstep(0.945, 0.97, q), 1 - 0.36 * up);
     if (b.bare > 0.5 && b.down < 0.5) kit.eyes('fxCyan');
     if (kit.once('glint', 0.13)) {
       kit.spawn({ kind: 'glint', life: 500, x: at.x - 10, y: at.y - 6, scale0: 0.5, scale1: 1.6, spin: 90 });
@@ -522,12 +533,14 @@ const voidRealmShatter: SuperpowerDef = {
         const sy = -14 + far * 0.8 * Math.sin(angle);
         kit.spawn({
           kind: 'voidShard',
-          life: 1_200,
+          life: 850,
           x: sx,
           y: sy,
           vx: 1.4 * (sx - 26),
           vy: -50 - 60 * kit.random(),
           gravity: 520,
+          floor: GROUND,
+          bounce: 0.3,
           scale0: 0.6 + 0.5 * kit.random(),
           scale1: 0.5,
           rot0: 360 * kit.random(),
@@ -535,10 +548,10 @@ const voidRealmShatter: SuperpowerDef = {
         });
       }
     }
-    if (kit.once('thud', 0.93)) {
+    if (kit.once('thud', 0.915)) {
       kit.jolt(3);
-      kit.spawn({ kind: 'p02Dust', life: 800, x: MARK_X + 22, y: GROUND - 6, vx: 20, vy: -12, scale0: 1, scale1: 2.2 });
-      kit.shout('バタン', 72, -26, 10, 'fxWhite', 1.05, 800);
+      kit.spawn({ kind: 'p02Dust', life: 500, x: MARK_X + 22, y: GROUND - 6, vx: 20, vy: -12, scale0: 1, scale1: 2.2 });
+      kit.shout('バタン', MARK_X + 4, -26, 10, 'fxWhite', 1.05, 600);
     }
 
     const say = bell(q, 0.22, 0.23, 0.265, 0.275);
@@ -588,7 +601,7 @@ const GUARD_Y: Keys = [[0, 12], [0.07, -4], [0.272, -4], [HIT1, 6], [0.345, -4],
 
 const BAG_BOUNCES: readonly string[] = ['bagLand1', 'bagLand2', 'bagLand3'];
 const BAG_FLIGHT = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
-const BAG_TOSS = { x: BAG_X1, y: BAG_Y, vx: 170, vy: -300, gravity: 560, floor: GROUND - 11, bounce: 0.34, grip: 0.55, spin: 640 };
+const BAG_TOSS = { x: BAG_X1, y: BAG_Y, vx: 115, vy: -300, gravity: 560, floor: GROUND - 11, bounce: 0.34, grip: 0.55, spin: 640 };
 
 /** When time restarts after each hit: name, moment, where the contact was, how big. */
 const RELEASES: readonly (readonly [string, number, number, number])[] = [
@@ -653,20 +666,26 @@ const darkLightningPunches: SuperpowerDef = {
     const bodyX = kit.body.x;
     const bodyY = kit.body.y;
 
-    // ── The camera: medium, then in close on the wind-up, tight on each hit, a cut
-    // to a wide shot as the bag is sent flying, and back for the joke.
-    if (q < 0.07) kit.camera(1, 28, -4);
-    else if (q < 0.272) kit.camera(lerp(1.05, 1.4, smoothstep(0.07, 0.26, q)), lerp(24, 10, smoothstep(0.07, 0.26, q)), -6, -5 * smoothstep(0.1, 0.25, q));
-    else if (q < 0.378) kit.camera(1.15, 38, -4);
-    else if (q < LAUNCH) kit.camera(1.3, 52, -4, 4);
-    else if (q < 0.7) kit.camera(0.45, 128, -30);
-    else kit.camera(1, 22, -4);
+    // ── The camera: medium, then in close on the wind-up, tight on each hit, a hard cut
+    // inside the white flash to a wide shot as the bag is sent flying, and a slow
+    // pull back in for the joke, on the same curve as the body walking home.
+    if (q < 0.07) kit.camera(1, 28);
+    else if (q < 0.272) kit.camera(lerp(1.05, 1.4, smoothstep(0.07, 0.26, q)), lerp(24, 10, smoothstep(0.07, 0.26, q)), 0, -5 * smoothstep(0.1, 0.25, q));
+    else if (q < 0.378) kit.camera(1.15, 38);
+    else if (q < LAUNCH) kit.camera(1.3, 52, 0, 4);
+    else {
+      // Centred just ahead of the body as it walks home, so it never slides out of the side.
+      const home = smoothstep(0.6, 0.7, q);
+      kit.camera(lerp(0.5, 0.95, home), track(q, SPARK_X) + lerp(70, 22, smoothstep(0.6, 0.67, q)));
+    }
+    if (kit.once('wideCut', LAUNCH)) kit.cut();
     kit.shake(1.2 * b.coil * smoothstep(0.1, 0.26, q));
 
     // Short pink hair, spiky.
-    kit.back('p02PinkHair', 0, 0, 0, 1, 1 - smoothstep(0.97, 0.995, q));
-    // The ground, for the wide shot.
-    if (b.wide > 0) kit.back('p02Ground', -bodyX, GROUND - bodyY, 0, 1, 1);
+    kit.back('p02PinkHair', 0, 0, 0, 1, 1 - smoothstep(0.945, 0.97, q));
+    // The ground, a soft shadow for the wide shot; it fades as the camera comes back in.
+    const ground = (q >= LAUNCH ? 1 : 0) * (1 - smoothstep(0.64, 0.72, q));
+    if (ground > 0.01) kit.back('p02Ground', -bodyX, GROUND - bodyY, 0, 1, ground);
 
     // ── The impact frame: black, torn by red light from the point of contact.
     const contactX = (q < 0.35 ? BAG_X0 : BAG_X1) - 12;
@@ -674,7 +693,12 @@ const darkLightningPunches: SuperpowerDef = {
       kit.back('p02Impact', contactX - bodyX, -2 - bodyY, 0, 1, b.ink);
       kit.tint('fxBlack', 0.92 * b.ink);
     }
-    const white = Math.max(bell(q, HIT1 - 0.0005, HIT1, HIT1 + 0.0015, HIT1 + 0.002), bell(q, HIT2 - 0.0005, HIT2, HIT2 + 0.0015, HIT2 + 0.002));
+    const white = Math.max(
+      bell(q, HIT1 - 0.0005, HIT1, HIT1 + 0.0015, HIT1 + 0.002),
+      bell(q, HIT2 - 0.0005, HIT2, HIT2 + 0.0015, HIT2 + 0.002),
+      // Time starts again: one more white frame, which hides the cut to the wide shot.
+      bell(q, LAUNCH - 0.0005, LAUNCH, LAUNCH + 0.002, LAUNCH + 0.003),
+    );
     kit.flash(white);
     if (white > 0.01) kit.front('veilWhite', contactX - bodyX, -bodyY, 0, 1.2, white);
 
@@ -728,8 +752,10 @@ const darkLightningPunches: SuperpowerDef = {
       kit.jolt(2);
       kit.spawn({ kind: 'p02Dust', life: 700, x: BAG_X0 - bodyX, y: GROUND - 6, vx: 10, vy: -10, scale0: 0.9, scale1: 1.8 });
     }
-    if (q > 0.02 && q < 0.72) {
-      kit.front(b.ink > 0.5 ? 'p02BagInk' : 'p02Bag', bagX - bodyX + (squash < 1 ? 2 : 0), bagY - bodyY, bagRot + (squash < 1 ? 6 : 0), 1, 1, squash);
+    // It lies where it landed, and fades before the camera comes back in and leaves it behind.
+    const bagGone = 1 - smoothstep(0.62, 0.67, q);
+    if (q > 0.02 && bagGone > 0.01) {
+      kit.front(b.ink > 0.5 ? 'p02BagInk' : 'p02Bag', bagX - bodyX + (squash < 1 ? 2 : 0), bagY - bodyY, bagRot + (squash < 1 ? 6 : 0), 1, bagGone, squash);
     }
 
     // ── The hits: black lightning, edged red, bursting from the fist and held while time stands still.
@@ -750,12 +776,14 @@ const darkLightningPunches: SuperpowerDef = {
     }
     if (kit.once('hit2', HIT2)) {
       kit.jolt(9);
-      kit.shout('ドンッ!!', -20, -60, -10, 'fxRed', 2, 1_300);
+      kit.shout('ドンッ!!', 6, -60, -10, 'fxRed', 2, 1_300);
     }
-    // When time starts again the lightning flies apart.
+    // When time starts again the lightning flies apart, and a ring of red force spreads
+    // out behind everything, so it never crosses the face.
     for (const [name, at, x, reach] of RELEASES) {
+      const ring = (q - at) / (380 / SPARK_MS);
+      if (ring >= 0 && ring < 1) kit.back('p02RedRing', x - bodyX, -2 - bodyY, 0, lerp(0.4, 1.2 + reach, 1 - (1 - ring) * (1 - ring)), 1 - ring * ring);
       if (kit.once(name, at)) {
-        kit.spawn({ kind: 'p02RedRing', life: 380, x: x - bodyX, y: -2 - bodyY, scale0: 0.4, scale1: 1.2 + reach });
         for (let i = 0; i < 6; i++) {
           const angle = (i / 6) * TAU + 0.4;
           kit.spawn({ kind: i % 2 === 0 ? 'p02BoltA' : 'p02BoltB', life: 260, x: x - bodyX, y: -2 - bodyY, vx: 260 * reach * Math.cos(angle), vy: 260 * reach * Math.sin(angle), drag: 5, rot0: (angle * 180) / Math.PI, scale0: 0.7 * reach, scale1: 0.2 });
@@ -825,12 +853,15 @@ const LEAN_TIE = 18;
 /** Where it lands in the crates, knocked back from where it stood. */
 const SLUMP_X = -36;
 /** The blur: three hard stops far apart across the ground, a can struck at each, then home. */
-const DASH_STOPS = [SLUMP_X, 100, -100, 30, 0] as const;
+const DASH_STOPS = [SLUMP_X, 80, -80, 30, 0] as const;
 const DASH_FROM = 0.425;
-/** Each leg: a dart over its first 30%, then a dead stop. */
-const DASH_LEG = 0.14 / (DASH_STOPS.length - 1);
+/** How long the whole blur takes, as a share of the move. */
+const DASH_SPAN = 0.15;
+/** Each leg: a dart over its first 42% (about an eighth of a second), then a dead stop. */
+const DART = 0.42;
+const DASH_LEG = DASH_SPAN / (DASH_STOPS.length - 1);
 /** When it arrives at stop `i` (1-based). */
-const arriveAt = (i: number): number => DASH_FROM + DASH_LEG * (i - 1) + DASH_LEG * 0.3;
+const arriveAt = (i: number): number => DASH_FROM + DASH_LEG * (i - 1) + DASH_LEG * DART;
 /** Which way it darted to reach stop `i`. */
 const dashDir = (i: number): number => Math.sign((DASH_STOPS[i] as number) - (DASH_STOPS[i - 1] as number));
 /** Three tins kicked up out of the smashed crates, and struck in mid-air at the three stops. */
@@ -848,12 +879,12 @@ const TIN_TOSS = { x: 0, y: 0, vx: 0, vy: -210, gravity: 620, floor: GROUND - 6,
 /** When the tins are kicked up. */
 const KICK = 0.385;
 function dashX(q: number): number {
-  const t = clamp((q - DASH_FROM) / 0.14, 0, 1) * (DASH_STOPS.length - 1);
+  const t = clamp((q - DASH_FROM) / DASH_SPAN, 0, 1) * (DASH_STOPS.length - 1);
   const leg = Math.min(DASH_STOPS.length - 2, Math.floor(t));
   const from = DASH_STOPS[leg] as number;
   const to = DASH_STOPS[leg + 1] as number;
-  // Each leg is a near-instant dart and a stop.
-  return lerp(from, to, smoothstep(0, 0.3, t - leg));
+  // Each leg is a fast dart and a dead stop.
+  return lerp(from, to, smoothstep(0, DART, t - leg));
 }
 
 /** Where the body is: home, knocked back into the crates, then darting about and home again. */
@@ -916,16 +947,22 @@ const leanFormDash: SuperpowerDef = {
     const b = slimBeats(q);
     const heavy = 1 - b.lean;
     const tick = kit.every(70);
-    const end = 1 - smoothstep(0.95, 0.99, q);
+    const end = 1 - smoothstep(0.92, 0.96, q);
 
-    // ── The camera: medium on the crash, close on the strain, back for the burst,
-    // wide for the blur, medium for the cool pose and the bun.
-    if (q < 0.14) kit.camera(0.85, -20, -6);
-    else if (q < BURST) kit.camera(lerp(1.3, 1.6, smoothstep(0.14, BURST, q)), SLUMP_X, -8, -3 * smoothstep(0.2, BURST, q));
-    else if (q < KICK) kit.camera(lerp(1.05, 1.15, smoothstep(BURST, KICK, q)), SLUMP_X, -14);
-    else if (q < DASH_FROM) kit.camera(0.5, 0, -18);
-    else if (q < 0.575) kit.camera(0.5, 0, -18);
-    else kit.camera(1.05, 4, -10);
+    // ── The camera: medium on the crash, a slow push in on the strain, a hard cut
+    // back inside the burst of steam, a slow pull out wide for the blur, and a slow
+    // push back in for the cool pose and the bun.
+    if (q < 0.14) kit.camera(0.85, -20);
+    else if (q < BURST) kit.camera(lerp(1.2, 1.45, smoothstep(0.14, BURST, q)), SLUMP_X, 0, -3 * smoothstep(0.2, BURST, q));
+    else if (q < 0.33) kit.camera(1.05, SLUMP_X);
+    else if (q < 0.575) {
+      const out = smoothstep(0.33, 0.42, q);
+      kit.camera(lerp(1.05, 0.48, out), lerp(SLUMP_X, 0, out));
+    } else {
+      const back = smoothstep(0.575, 0.655, q);
+      kit.camera(lerp(0.48, 1, back), lerp(0, 4, back));
+    }
+    if (kit.once('burstCut', BURST)) kit.cut();
     kit.shake(1.4 * b.strain * smoothstep(0.18, BURST, q));
 
     kit.grow(1.05 + 0.1 * b.lean);
@@ -1001,12 +1038,18 @@ const leanFormDash: SuperpowerDef = {
 
     // ── Burnt off: a burst of steam fills the picture; out of it, something tall and lean.
     kit.flash(0.5 * b.burst);
-    if (b.haze > 0.01) kit.front('p02SteamCloud', 0, -10, e / 40, 1 + 0.5 * smoothstep(BURST, 0.4, q), b.haze);
+    // In front only for the instant of the change; then it drops behind, so the new shape shows through.
+    if (b.haze > 0.01) {
+      const veil = 1 - smoothstep(BURST + 0.004, BURST + 0.03, q);
+      const spread = 1 + 0.5 * smoothstep(BURST, 0.4, q);
+      if (veil > 0.01) kit.front('p02SteamCloud', 0, -10, e / 40, spread, b.haze * veil * 0.9);
+      kit.back('p02SteamCloud', 0, -10, e / 40, spread, b.haze * (1 - veil) * 0.8);
+    }
     if (kit.once('burst', BURST)) {
       kit.jolt(5);
       for (let i = 0; i < 10; i++) {
         const angle = (i / 10) * TAU;
-        kit.spawn({ kind: 'p02Steam', life: 1_000, x: 20 * Math.cos(angle), y: 20 * Math.sin(angle) - 8, vx: 110 * Math.cos(angle), vy: 90 * Math.sin(angle) - 20, drag: 2.5, scale0: 1.6, scale1: 2.6 });
+        kit.spawn({ kind: 'p02Steam', life: 900, x: 28 * Math.cos(angle), y: 24 * Math.sin(angle) - 8, vx: 120 * Math.cos(angle), vy: 90 * Math.sin(angle) - 20, drag: 2.5, scale0: 1.2, scale1: 2 });
       }
       kit.shout('シュウウッ', -50, -58, -8, 'fxWhite', 1.3, 1_000);
     }
@@ -1020,7 +1063,7 @@ const leanFormDash: SuperpowerDef = {
       kit.shout('カッ', SLUMP_X - 30 - kit.body.x, -56, -8, 'fxWhite', 1, 500);
       kit.spawn({ kind: 'p02Dust', life: 700, x: SLUMP_X - 12 - kit.body.x, y: GROUND - 8, vy: -14, scale0: 0.9, scale1: 1.8 });
     }
-    if (q > KICK && q < 0.95) {
+    if (q > KICK && q < 0.965) {
       for (const tin of TINS) {
         let tx: number;
         let ty: number;
@@ -1052,13 +1095,13 @@ const leanFormDash: SuperpowerDef = {
 
     // ── The blur: a crisp lean afterimage left at each stop, a streak of light along each dart.
     if (b.dash > 0.01) {
-      const t = clamp((q - DASH_FROM) / 0.14, 0, 1) * (DASH_STOPS.length - 1);
+      const t = clamp((q - DASH_FROM) / DASH_SPAN, 0, 1) * (DASH_STOPS.length - 1);
       const leg = Math.min(DASH_STOPS.length - 2, Math.floor(t));
       const frac = t - leg;
       const here = dashX(q);
       const from = (DASH_STOPS[leg] as number) - here;
       // The streak hangs only while it darts, and a beat after.
-      const streak = 1 - smoothstep(0.3, 0.6, frac);
+      const streak = 1 - smoothstep(DART, DART + 0.3, frac);
       if (streak > 0.01) kit.back('p02Swish', from / 2, -10, 0, 1, 0.9 * streak * b.dash, Math.abs(from) / 100);
       for (let j = 1; j <= 3; j++) {
         const left = DASH_FROM + DASH_LEG * j;
@@ -1069,7 +1112,7 @@ const leanFormDash: SuperpowerDef = {
       const dir = dashDir(leg + 1);
       kit.hand(dir * 25, -8);
       kit.hand(-dir * 19, 14);
-      if (frac < 0.3 && tick) kit.spawn({ kind: 'p02Dust', life: 500, x: -dir * 10, y: GROUND - 6, vx: -dir * 30, vy: -8, scale0: 0.7, scale1: 1.4 });
+      if (frac < DART && tick) kit.spawn({ kind: 'p02Dust', life: 500, x: -dir * 10, y: GROUND - 6, vx: -dir * 30, vy: -8, scale0: 0.7, scale1: 1.4 });
       if (kit.once('whoosh', DASH_FROM + 0.005)) kit.shout('シュッ', 60, -70, 10, 'fxWhite', 1.8, 600);
     }
 
@@ -1096,11 +1139,13 @@ const leanFormDash: SuperpowerDef = {
     // ── Hungry: a rumble, a bun, a bite.
     if (kit.once('rumble', 0.715)) kit.shout('グゥ〜', 26, -46, 8, 'fxOrange', 1.05, 1_300);
     const bunOut = smoothstep(0.72, 0.75, q);
-    if (bunOut > 0.01) {
+    // What is left of the bun is finished off and gone before the end.
+    const bunLeft = 1 - smoothstep(0.93, 0.965, q);
+    if (bunOut > 0.01 && bunLeft > 0.01) {
       const toMouth = b.bite;
       const bx = lerp(26, 13, toMouth);
       const by = lerp(12, 14, toMouth);
-      kit.put(q > 0.815 ? 'porkBunBit' : 'porkBun', bx, by, -8 + 8 * toMouth, 1.05);
+      kit.put(q > 0.815 ? 'porkBunBit' : 'porkBun', bx, by, -8 + 8 * toMouth, 1.05 * (0.6 + 0.4 * bunLeft), bunLeft);
       kit.hand(bx + 7, by + 6);
       if (q > 0.86) kit.hand(bx - 9, by + 5);
     } else if (b.hungry > 0.01) {
@@ -1112,11 +1157,14 @@ const leanFormDash: SuperpowerDef = {
     // ── And round again, with a pop.
     if (kit.once('pop', 0.84)) {
       kit.jolt(2);
-      kit.spawn({ kind: 'shockRing', life: 380, y: -2, scale0: 0.8, scale1: 1.5 });
       kit.shout('ポンッ', -42, -48, -10, 'fxPink', 1.35, 900);
-      for (let i = 0; i < 6; i++) {
-        const angle = (i / 6) * TAU + 0.3;
-        kit.spawn({ kind: 'puff', life: 600, x: 26 * Math.cos(angle), y: 26 * Math.sin(angle), vx: 40 * Math.cos(angle), vy: 40 * Math.sin(angle), drag: 3, scale0: 1.6, scale1: 2.4 });
+      // A soft breath of steam off its sides and top (never down into the ground), shrinking away rather than going grey, and a few sparkles.
+      for (let i = 0; i < 7; i++) {
+        const angle = Math.PI * (1.05 + (0.9 * i) / 6) + 0.15 * (kit.random() - 0.5);
+        kit.spawn({ kind: 'p02Steam', life: 420, x: 24 * Math.cos(angle), y: 24 * Math.sin(angle) - 2, vx: 80 * Math.cos(angle), vy: 80 * Math.sin(angle) - 10, drag: 4, scale0: 1.3, scale1: 0.3 });
+      }
+      for (let i = 0; i < 3; i++) {
+        kit.spawn({ kind: 'glint', life: 420, x: -20 + 20 * i, y: -30 - 6 * (i % 2), scale0: 0.4, scale1: 1.1, spin: 90 * kit.flip() });
       }
     }
     if (b.content > 0.5 && kit.emotes.love && kit.once('yum', 0.93)) kit.spawn({ kind: 'heart', life: 900, x: 20, y: -28, vy: -14, scale0: 1, scale1: 1.4 });
@@ -1143,8 +1191,8 @@ const BONK = 0.585;
 /** The counter's top, which hides the lower part of the body. */
 const COUNTER_TOP = 15;
 /** Where the goon stands (its centre) and where its gun's muzzle is. */
-const GOON = { x: 96, y: GROUND - 21 };
-const MUZZLE = { x: 60, y: 2 };
+const GOON = { x: 86, y: GROUND - 21 };
+const MUZZLE = { x: 50, y: 2 };
 const MOUTH_AT = { x: 2, y: 11.6 };
 /** Where the sweet meets the bullet, mid-air between them. */
 const MEET_AT = { x: 30, y: 7 };
@@ -1165,7 +1213,7 @@ function shopBeats(q: number): typeof SHOP {
   SHOP.ko = smoothstep(BONK, BONK + 0.06, q);
   SHOP.lost = bell(q, 0.68, 0.71, 0.79, 0.82);
   SHOP.again = smoothstep(0.82, 0.86, q);
-  SHOP.end = smoothstep(0.95, 0.99, q);
+  SHOP.end = smoothstep(0.92, 0.96, q);
   return SHOP;
 }
 
@@ -1176,7 +1224,7 @@ function bulletX(q: number): number {
 
 const CAN_FLIGHT = { x: 0, y: 0 };
 const CAN_DROP = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
-const CAN_BOUNCE = { x: GOON.x - 8, y: GOON.y - 22, vx: 60, vy: -190, gravity: 600, floor: GROUND - 6, bounce: 0.45, grip: 0.6, spin: -720 };
+const CAN_BOUNCE = { x: GOON.x - 8, y: GOON.y - 22, vx: 40, vy: -190, gravity: 600, floor: GROUND - 6, bounce: 0.45, grip: 0.6, spin: -720 };
 const GUN_DROP = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
 const GUN_FALL = { x: MUZZLE.x + 10, y: MUZZLE.y, vx: 40, vy: -80, gravity: 620, floor: GROUND - 3, bounce: 0.35, grip: 0.5, spin: 500 };
 const SWEET_DROP = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
@@ -1215,13 +1263,12 @@ const shopCounterShowdown: SuperpowerDef = {
     const tick = kit.every(80);
     const fade = 1 - b.end;
 
-    // ── The camera: the shop in a medium shot, in close on the glasses before the
-    // shot, then held on the gap between mouth and bullet, and out again for the can.
-    if (q < 0.235) kit.camera(0.86, 38, -8);
-    else if (q < BANG) kit.camera(lerp(1.5, 1.65, smoothstep(0.235, BANG, q)), 4, -2);
-    else if (q < CONTACT + 0.03) kit.camera(lerp(0.95, 1.35, smoothstep(BANG + 0.02, SPIT, q)), lerp(36, 20, smoothstep(BANG + 0.02, SPIT, q)), 2);
-    else if (q < 0.66) kit.camera(0.8, 46, -8);
-    else kit.camera(0.95, 30, -4);
+    // ── The camera: the shopkeeper on its own for the sweet, then one framing that
+    // holds the whole exchange, shop, shopkeeper and goon all in the picture,
+    // leaning in only a touch through the slowed-down shot.
+    const wide = smoothstep(0.12, 0.2, q);
+    const lean = bell(q, 0.31, 0.37, 0.47, 0.53);
+    kit.camera(lerp(0.88, 0.66, wide) + 0.05 * lean, lerp(10, 38, wide) - 4 * lean);
 
     // ── The shop: shelves of goods behind, a counter in front.
     kit.back('p02Shelf', -6, GROUND, 0, 1, fade);
@@ -1271,10 +1318,10 @@ const shopCounterShowdown: SuperpowerDef = {
     // ── The goon: in from the right, gun up; knocked out cold by a tin can.
     const goonX = lerp(GOON.x + 90, GOON.x, b.walkIn) - kit.body.x;
     const topple = b.ko;
-    const goonRot = 78 * topple * topple;
-    // Topples back over its own foot, which is 21 below its centre.
-    const goonY = GOON.y + 21 - 21 * Math.cos((goonRot * Math.PI) / 180) - kit.body.y + 2 * Math.abs(Math.sin(e / 90)) * b.walkIn * (1 - smoothstep(0.17, 0.19, q));
-    const goonDX = 21 * Math.sin((goonRot * Math.PI) / 180);
+    // Round as it is, it rolls back onto its back: it turns, and rolls a little way, but never sinks into the ground.
+    const goonRot = 70 * topple * topple;
+    const goonY = GOON.y - kit.body.y - 2 * Math.abs(Math.sin(e / 90)) * b.walkIn * (1 - smoothstep(0.17, 0.19, q));
+    const goonDX = 12 * topple * topple;
     if (b.walkIn > 0.01) kit.front(q < BONK ? 'p02Goon' : 'p02GoonOut', goonX + goonDX, goonY, goonRot, 1, fade * smoothstep(0.13, 0.15, q));
     if (b.stunned > 0.3 && kit.once('gasp', CONTACT + 0.02)) {
       kit.shout('!?', GOON.x - 6, -40, 10, 'fxWhite', 1.4, 800);
@@ -1353,7 +1400,7 @@ const shopCounterShowdown: SuperpowerDef = {
     if (b.ko > 0.5 && fade > 0.05) {
       for (let i = 0; i < 3; i++) {
         const angle = e / 260 + (i * TAU) / 3;
-        kit.front('p02Star', GOON.x + 18 + 13 * Math.cos(angle) - kit.body.x, GROUND - 16 + 4 * Math.sin(angle) - kit.body.y, e / 4, 1.1, fade);
+        kit.front('p02Star', GOON.x + 12 + 13 * Math.cos(angle) - kit.body.x, GOON.y - 20 + 4 * Math.sin(angle) - kit.body.y, e / 4, 1.1, fade);
       }
     }
 

@@ -39,12 +39,23 @@ export interface SuperKit extends StageKit {
    * Direct the camera for this frame (call it every frame it should hold).
    * `zoom` below 1 pulls back for a wide shot, so there is room for distance:
    * a target far across the ground, a sphere high overhead, a long beam. Above
-   * 1 pushes in: a close-up on the eyes before the release. `x`, `y` is the
-   * point the camera centres on, measured from where the avatar stands at
-   * rest (not from wherever the body has moved to). `tilt` leans the whole
-   * picture, in degrees. It eases in and out with the move by itself.
+   * 1 pushes in: a close-up on the eyes before the release. The ground never
+   * moves: the line it stands on stays on the host's ledge (the composer), and
+   * the picture grows or shrinks upward from it. `x` is the point along the
+   * ground the camera centres on, measured from where the avatar stands at
+   * rest (not from wherever the body has moved to). `y` is ignored (older
+   * moves pass it). `tilt` leans the whole picture about the ground under the
+   * centre, in degrees. It eases in and out with the move by itself, and
+   * glides to each new framing (about a third of a second) instead of cutting.
    */
   camera(zoom: number, x?: number, y?: number, tilt?: number): void;
+  /**
+   * A hard cut: this frame the camera jumps straight to what `camera` asked
+   * for instead of gliding there. Only for a real change of scene hidden by
+   * something: a white-out, a flash, an impact frame. Call it once, from
+   * `once(...)`, after `camera`.
+   */
+  cut(): void;
   /** Shake the whole picture this frame by about `amount` units: a rumble while power builds. */
   shake(amount: number): void;
   /** A blow that shakes the whole picture and dies away by itself. Call it once, from `once(...)`. 3 is a hit, 8 is an explosion. */

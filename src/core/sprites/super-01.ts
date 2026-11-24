@@ -200,8 +200,8 @@ const sprites = {
   p01Spark: [{ d: 'M-6 0L0 -1.4L6 0L0 1.4Z', fill: 'fxWhite', stroke: 'fxCyan', width: 0.6 }],
   /** Cracks in the ground under braced feet, drawn on the ground at the origin. */
   p01Cracks: [
-    { d: ellipse(-2, 1, 34, 2.6), fill: 'outline', opacity: 0.25 },
-    { d: 'M-22 0L-30 3L-42 2M-26 1L-30 6M-12 0L-16 4L-24 6M14 0L22 4L32 4M24 2L30 6', stroke: 'outline', width: 1.4, opacity: 0.75 },
+    { d: ellipse(-2, 0, 34, 2.2), fill: 'softBlack', opacity: 0.35 },
+    { d: 'M-22 0L-30 1.6L-42 1M-26 0.6L-30 2.6M-12 0L-16 2L-24 2.8M14 0L22 2L32 2M24 1L30 2.8', stroke: 'outline', width: 1.2, opacity: 0.5 },
   ],
   /** Cracks spreading through the rock as the beam bores in, glowing from inside. On the rock's own frame. */
   p01RockCracks: [
@@ -237,9 +237,11 @@ const sprites = {
   ],
   /** The wake it leaves through the sky: a bar of light lying flat, trailing off to -x from the origin. Turn it along the flight. */
   p01Trail: [
-    { d: 'M-130 -10L0 -40V40L-130 10Z', fill: 'softCyan', opacity: 0.6 },
-    { d: 'M-120 -4L0 -27V27L-120 4Z', fill: 'fxCyan', opacity: 0.3 },
-    { d: 'M-110 -3L0 -22V22L-110 3Z', fill: 'beamCyan', opacity: 0.8 },
+    // Soft-edged throughout: long ellipses whose light fades out to every edge, tapering off behind.
+    { d: ellipse(-62, 0, 74, 38), fill: 'softCyan', opacity: 0.55 },
+    { d: ellipse(-52, 0, 60, 24), fill: 'softWhite', opacity: 0.45 },
+    { d: ellipse(-48, 0, 56, 18), fill: 'beamCyan', opacity: 0.75 },
+    { d: ellipse(-36, 0, 40, 8), fill: 'beamWhite', opacity: 0.6 },
   ],
   /** A crag far off on the horizon, standing on the ground at the origin: the target. */
   p01Crag: [
@@ -251,8 +253,9 @@ const sprites = {
   ],
   /** A faint ground line, running far to either side of the origin. */
   p01Ground: [
-    { d: 'M-320 -1.2H360V1.2H-320Z', fill: 'fxGrey', opacity: 0.45 },
-    { d: 'M-300 4H-240M-170 6H-120M-60 4H-20M40 6H90M150 4H210M260 6H330', stroke: 'fxGrey', width: 1, opacity: 0.35 },
+    // A thin line that tapers to nothing at both ends, with a very faint soft shadow under it.
+    { d: ellipse(20, 0, 300, 4), fill: 'softGrey', opacity: 0.22 },
+    { d: ellipse(20, 0, 330, 1), fill: 'fxGrey', opacity: 0.4 },
   ],
   /** Light on the ground from far overhead. */
   p01GroundGlow: [{ d: ellipse(0, 0, 70, 9), fill: 'softCyan' }],
@@ -287,9 +290,9 @@ const sprites = {
   ],
   /** A scorched crater left on the ground, its rim still glowing. */
   p01Crater: [
-    { d: ellipse(0, 1, 46, 7), fill: 'softCyan', opacity: 0.6 },
-    { d: ellipse(0, 1, 36, 4.6), fill: 'outline', opacity: 0.75 },
-    { d: 'M-36 1Q0 -5 36 1', stroke: 'fxCyan', width: 1.6, opacity: 0.9 },
+    { d: ellipse(0, 0, 46, 6), fill: 'softCyan', opacity: 0.5 },
+    { d: 'M-36 0Q0 -6 36 0Q0 2.4 -36 0Z', fill: 'outline', opacity: 0.6 },
+    { d: 'M-36 0Q0 -6 36 0', stroke: 'fxCyan', width: 1.6, opacity: 0.9 },
     { d: 'M-30 -1L-34 -6M-16 -3L-18 -9M10 -3L14 -10M26 -2L32 -7', stroke: 'outline', width: 1.6, opacity: 0.8 },
   ],
 
@@ -310,13 +313,20 @@ const sprites = {
   fuseWhite: [{ d: circle(0, 0, 26.4), fill: 'fxWhite' }],
   /** The flash of light that swallows both dancers. */
   fuseFlare: [
-    { d: circle(0, 0, 70), fill: 'softGold' },
-    { d: star(14, 60, 30), fill: 'glowWhite' },
-    { d: star(14, 50, 30, -77), fill: 'fxWhite', opacity: 0.85 },
-    { d: circle(0, 0, 34), fill: 'fxWhite' },
-    { d: circle(0, 0, 36), stroke: 'fxGold', width: 1.4, opacity: 0.8 },
+    // Soft all the way out: a golden haze, soft rays, a glowing body and only a small hard white heart.
+    { d: circle(0, 0, 72), fill: 'softGold' },
+    { d: star(14, 66, 14), fill: 'softWhite' },
+    { d: star(14, 50, 12, -77), fill: 'glowGold', opacity: 0.8 },
+    { d: circle(0, 0, 44), fill: 'glowWhite' },
+    { d: circle(0, 0, 30), fill: 'softWhite' },
+    { d: circle(0, 0, 18), fill: 'fxWhite', opacity: 0.9 },
   ],
 
+  /** Soft golden rays behind the one that is left: thin spokes whose light fades out toward their tips. */
+  p01Rays: [
+    { d: star(12, 78, 7), fill: 'softGold' },
+    { d: star(12, 56, 4, 15), fill: 'softWhite', opacity: 0.6 },
+  ],
   /** A copy of itself with its eyes shut in concentration, head a little bowed. */
   blinkSelf: [
     BODY_SHADE,
@@ -331,9 +341,10 @@ const sprites = {
    * outline on the light one, never as a dark smudge.
    */
   blinkGhost: [
-    { d: circle(0, 0, 30), fill: 'softCyan', opacity: 0.5 },
-    { d: circle(0, 0, 26), fill: 'fxCyan', opacity: 0.16 },
-    { d: circle(0, 0, 25.2), stroke: 'fxCyan', width: 2.8, opacity: 0.7 },
+    // No fill: a light outline only, so it never reads as a dark ball on a dark page.
+    { d: circle(0, 0, 25.2), stroke: 'fxCyan', width: 6, opacity: 0.22 },
+    { d: circle(0, 0, 25.2), stroke: 'fxCyan', width: 2.4, opacity: 0.8 },
+    { d: circle(0, 0, 27.4), stroke: 'fxBlue', width: 0.8, opacity: 0.55 },
     { d: circle(0, 0, 25.2), stroke: 'fxWhite', width: 1.3 },
     { d: 'M-15.4 0Q-10.4 1.6 -5.8 -0.8M5.8 -0.8Q10.4 1.6 15.4 0', stroke: 'fxWhite', width: 2.4, opacity: 0.9 },
     { d: 'M-34 -10H-28M-36 6H-30M28 -4H34M30 12H36', stroke: 'fxCyan', width: 1.2, opacity: 0.7 },

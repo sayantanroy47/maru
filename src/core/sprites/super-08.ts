@@ -429,10 +429,13 @@ const sprites = {
   ],
   /** The blur of the boomerang whirling: spin it with the boomerang. */
   boneWhirl: [
-    { d: circle(0, -2, 54), stroke: 'fxWhite', width: 5, opacity: 0.16 },
-    { d: 'M-54 -2A54 54 0 0 1 -2 -56M54 -2A54 54 0 0 1 2 52', stroke: 'fxWhite', width: 3.2, opacity: 0.8 },
+    { d: circle(0, -2, 58), fill: 'softWhite', opacity: 0.4 },
+    { d: circle(0, -2, 54), stroke: 'woodLight', width: 10, opacity: 0.3 },
+    { d: 'M-54 -2A54 54 0 0 1 -2 -56M54 -2A54 54 0 0 1 2 52', stroke: 'woodLight', width: 9, opacity: 0.8 },
+    { d: 'M-54 -2A54 54 0 0 1 -2 -56M54 -2A54 54 0 0 1 2 52', stroke: 'fxWhite', width: 5 },
+    { d: 'M-59 -2A59 59 0 0 1 -2 -61M59 -2A59 59 0 0 1 2 57', stroke: 'outline', width: 1.3, opacity: 0.55 },
     { d: 'M-44 -32A54 54 0 0 1 -10 -55M44 28A54 54 0 0 1 10 51', stroke: 'outline', width: 1.1, opacity: 0.35 },
-    { d: 'M-50 18A54 54 0 0 1 -53 -10M50 -22A54 54 0 0 1 53 6', stroke: 'fxWhite', width: 1.4, opacity: 0.5 },
+    { d: 'M-50 18A54 54 0 0 1 -53 -10M50 -22A54 54 0 0 1 53 6', stroke: 'fxWhite', width: 2.4, opacity: 0.6 },
   ],
   /** A wisp of straw torn loose. */
   p08StrawBit: [{ d: 'M-4 -0.8L4 -1.4L4.2 0.6L-3.8 1Z', fill: 'woodLight', stroke: 'outline', width: 0.7 }],
@@ -651,6 +654,43 @@ const sprites = {
     { d: 'M14 -7.4H30V4.4H14Z', fill: 'fxBlack', stroke: 'fxGrey', width: 1 },
     { d: PAT, fill: 'woodLight', stroke: 'outline', width: 1.3 },
     { d: 'M-2 -3.6Q2 -2 6 -3.6', stroke: 'outline', width: 0.8, opacity: 0.4 },
+  ],
+  /** The sky going dark round the void (or the miasma): a purple dusk with a darker heart, a tint rather than a grey fog on a pale page. */
+  p08VoidVeil: [
+    { d: circle(0, 0, 130), fill: 'softPurple', opacity: 0.75 },
+    { d: circle(0, 0, 80), fill: 'softBlack', opacity: 0.4 },
+  ],
+  /** The white frame of a kick landing: a pink rim round a white heart, so it still reads on a pale page. */
+  p08HitFlash: [
+    { d: circle(0, 0, 120), fill: 'softPink', opacity: 0.6 },
+    { d: circle(0, 0, 84), fill: 'glowWhite' },
+  ],
+  /** The bottom half of a boulder cut clean through: a bevelled cut face on top, lit from the left, shaded right and under. */
+  p08RockBase: [
+    { d: 'M-17 0L17 0C19 6 19 12 16 16.4L-16 16.4C-19 12 -19 6 -17 0Z', fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: 'M-18.2 9C-18 12 -17.4 14.4 -16 16.4L16 16.4C17.6 14.4 18.6 12 18.8 9Z', fill: 'outline', opacity: 0.14 },
+    { d: 'M17 0C19 6 19 12 16 16.4L9 16.4C13 10 14 4 12 0Z', fill: 'outline', opacity: 0.22 },
+    { d: 'M-15.6 3C-17.2 7 -17 11 -14.8 14.4', stroke: 'fxWhite', width: 1.6, opacity: 0.55 },
+    { d: 'M-16.6 1.6Q0 6.2 16.6 1.6', stroke: 'outline', width: 1.2, opacity: 0.4 },
+    { d: ellipse(0, 0.2, 16.8, 2.8), fill: 'paper', stroke: 'outline', width: 1.2 },
+    { d: ellipse(-1.4, -0.2, 12.6, 1.5), fill: 'fxWhite', opacity: 0.75 },
+    { d: 'M-12 9L-8 7M6 6L10 9L9 13', stroke: 'outline', width: 1.1, opacity: 0.55 },
+    { d: circle(-6, 11, 0.9) + circle(3, 13.4, 0.7) + circle(12, 4.6, 0.8), fill: 'outline', opacity: 0.3 },
+  ],
+  /** The top half of the same boulder: domed, lit from the upper left, its cut face a pale bevelled band along the bottom. */
+  p08RockTop: [
+    { d: 'M-17 0C-19 -8 -15 -18 -5 -21.4C6 -23.4 15.6 -16 17.6 -6L17 0Z', fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: 'M8 -19C15 -15 18.6 -6 17 0L11 0C13 -6 12 -12 8 -19Z', fill: 'outline', opacity: 0.22 },
+    { d: 'M-14 -9C-12.6 -15 -8 -19 -2 -20', stroke: 'fxWhite', width: 1.8, opacity: 0.6 },
+    { d: 'M-11 -12L-7 -9L-8 -5M3 -16L5 -12', stroke: 'outline', width: 1.1, opacity: 0.55 },
+    { d: circle(-3, -10, 0.8) + circle(6, -6, 0.7) + circle(-9, -3.4, 0.7), fill: 'outline', opacity: 0.3 },
+    { d: 'M-17 0L17 0L16.8 -3Q0 -5.2 -16.8 -3Z', fill: 'paper', stroke: 'outline', width: 1.1 },
+    { d: 'M-14 -1.6Q0 -3 14 -1.6', stroke: 'fxWhite', width: 1.2, opacity: 0.85 },
+  ],
+  /** The air going hot and dark round the fire: an ember-red dusk, a tint rather than a grey fog on a pale page. */
+  p08EmberVeil: [
+    { d: circle(0, 0, 130), fill: 'softRed', opacity: 0.6 },
+    { d: circle(0, 0, 80), fill: 'softBlack', opacity: 0.35 },
   ],
 } satisfies Record<string, readonly Shape[]>;
 

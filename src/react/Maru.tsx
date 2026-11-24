@@ -331,6 +331,7 @@ export function Maru({
     let targetRect: DOMRect | null = null;
     let layerX = Number.NaN;
     let layerY = Number.NaN;
+    let layerBox = Number.NaN;
     const pointer = pointerRef.current;
     // Refilled every frame rather than made anew; the animator reads them at once and keeps nothing.
     const centreAt = { x: 0, y: 0 };
@@ -350,9 +351,11 @@ export function Maru({
       const at = world.step(animator.still ? 0 : dt);
 
       // Following the host's UI as it moves is motion too: keep to the full rate.
-      if (at.x !== layerX || at.y !== layerY) {
+      // A new size moves the layer too: it is placed by its top-left corner.
+      if (at.x !== layerX || at.y !== layerY || box !== layerBox) {
         layerX = at.x;
         layerY = at.y;
+        layerBox = box;
         wake = true;
         layer.style.transform = `translate(${n(at.x - box / 2)}px, ${n(at.y - box + box * FOOT_GAP)}px)`;
       }
@@ -1341,7 +1344,12 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
       at[1] = cam.rot;
       at[2] = cam.x;
       at[3] = cam.y;
-      const camera = `scale(${zoom.toFixed(4)}) rotate(${n(cam.rot)}) translate(${n(-cam.x)} ${n(-cam.y)})`;
+      // Pinned at the ground: the line it stands on stays on the host's ledge
+      // whatever the zoom, so a wide shot never floats and a close-up never
+      // sinks into the composer; the picture grows and shrinks upward from it.
+      const camera =
+        `translate(0 ${BODY_RADIUS}) scale(${zoom.toFixed(4)}) rotate(${n(cam.rot)}) ` +
+        `translate(${n(-cam.x)} ${n(-BODY_RADIUS - cam.y)})`;
       if (camera !== seen.camera) {
         seen.camera = camera;
         set(el.scene, 'transform', camera);
@@ -1658,7 +1666,13 @@ function lightStops(light: string, name: string): readonly Stop[] {
   const heart = dark ? colour : '#fff';
   const rim = dark ? 'var(--mr-fx-purple)' : colour;
   if (light === 'glow') return [[0, heart, 1], [0.22, heart, 0.96], [0.5, rim, 0.85], [0.78, rim, 0.35], [1, rim, 0]];
-  if (light === 'soft') return [[0, colour, 0.85], [0.5, colour, 0.6], [1, colour, 0]];
+  // A dark haze on a light page reads as a grey smudge: there it becomes a
+  // fainter dusk tint instead (see --mr-veil-*).
+  const veil = name === 'Black' || name === 'Grey' || name === 'Brown';
+  if (light === 'soft') {
+    const tone = veil ? `var(--mr-veil-${name.toLowerCase()})` : colour;
+    return [[0, tone, 0.85], [0.5, tone, 0.6], [1, tone, 0]];
+  }
   return [[0, rim, 0], [0.18, rim, 0.8], [0.4, heart, 1], [0.6, heart, 1], [0.82, rim, 0.8], [1, rim, 0]];
 }
 
@@ -1881,6 +1895,10 @@ const CSS = `
   --mr-fx-black: #14131c;
   --mr-fx-grey: #9aa3b2;
   --mr-fx-brown: #8a5a33;
+  /* Soft hazes of the dark paints: themselves on a dark page, a faint dusk tint on a light one. */
+  --mr-veil-black: light-dark(color-mix(in oklab, #4b3a7a 24%, transparent), #14131c);
+  --mr-veil-grey: light-dark(color-mix(in oklab, #7a86a8 28%, transparent), #9aa3b2);
+  --mr-veil-brown: light-dark(color-mix(in oklab, #b08a5a 45%, transparent), #8a5a33);
   display: inline-block;
   position: relative;
   line-height: 0;

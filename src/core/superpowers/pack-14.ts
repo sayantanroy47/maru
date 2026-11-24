@@ -187,28 +187,37 @@ const frozenTimeBladeVolley: SuperpowerDef = {
 
     // The shots: wide on the dummy far off; close on the eyes; wide as the world stops and the knives fly;
     // tracking the stroll; wide for the knives landing; a little closer for the aftermath.
-    if (e < S_EYE) kit.camera(0.56, 64, -16);
-    else if (e < S_STOP) kit.camera(lerp(1.6, 1.85, span(e, S_EYE, S_STOP)), 2, -6, -3 * span(e, S_YELL, S_STOP));
+    // Two hard cuts: in to the eyes behind a blink of white, out to the wide shot on the impact frame.
+    if (e < S_EYE) kit.camera(0.56, 64);
+    else if (e < S_STOP) kit.camera(lerp(1.36, 1.45, span(e, S_EYE, S_STOP)), 2, 0, -3 * span(e, S_YELL, S_STOP));
     else if (e < S_WALK) kit.camera(lerp(0.52, 0.56, span(e, S_STOP, S_WALK)), 74, -16);
     else if (e < S_BACK) {
       const near = smoothstep(S_WALK, S_ARRIVE, e);
       kit.camera(lerp(0.6, 0.74, near), lerp(70, 100, near), -16);
     } else if (e < S_LOOSE + 600) kit.camera(0.56, 72, -14);
-    else kit.camera(lerp(0.56, 0.5, span(e, S_LOOSE + 600, S_TOPPLE)), lerp(72, 92, span(e, S_LOOSE + 600, S_TOPPLE)), -12);
+    else {
+      // After the thud, an easy push back in on it, pleased, so the move ends near its usual framing.
+      const after = smoothstep(S_THUD + 150, 7_800, e);
+      kit.camera(lerp(lerp(0.56, 0.52, span(e, S_LOOSE + 600, S_TOPPLE)), 0.64, after), lerp(lerp(72, 92, span(e, S_LOOSE + 600, S_TOPPLE)), 76, after), 0);
+    }
+    if (kit.once('eyeCut', S_EYE / STOP_MS)) kit.cut();
+    if (kit.once('stopCut', S_STOP / STOP_MS)) kit.cut();
     kit.shake(1.4 * bell(e, S_STOP, S_STOP + 40, S_STOP + 250, S_STOP + 400));
+    const eyeBlink = bell(e, S_EYE - 10, S_EYE, S_EYE + 30, S_EYE + 90);
+    if (eyeBlink > 0.01) kit.back('veilWhite', 0, -10, 0, 0.9, 0.7 * eyeBlink);
 
     // The world behind: the stopped grey; the sphere swelling out; the negative world inside it.
     if (grey > 0.01) kit.back('p14StopPanel', wx + 75, wy - 10, 0, 1, grey * scene);
     if (blink > 0) kit.back('p14NegPanel', wx + 75, wy - 10, 0, 1, scene);
     if (sphere > 0 && sphere < 1 && e < S_GREY) {
-      kit.back('p14NegSphere', 0, 0, 0, 0.3 + 11 * easeOut(sphere), 1 - smoothstep(S_STOP + 300, S_GREY, e));
+      kit.back('p14NegSphere', 0, wy + GROUND, 0, 0.5 + 3.4 * easeOut(sphere), 1 - smoothstep(S_STOP + 300, S_GREY, e));
     }
     // It alone keeps its colour; for the negative it goes gold with white eyes.
     if (negative > 0.01) {
       kit.tint('fxGold', 0.6 * negative);
       kit.eyes('fxWhite');
     } else if (grey > 0.01) kit.tint('fxGrey', 0.1 * grey);
-    kit.flash(bell(e, S_STOP - 20, S_STOP, S_STOP + 20, S_STOP + 60));
+    kit.flash(Math.max(bell(e, S_STOP - 20, S_STOP, S_STOP + 20, S_STOP + 60), 0.6 * eyeBlink));
     // Greyed with the world: faded into the grey rather than covered.
     const dim = scene * (1 - 0.45 * grey) * (negative > 0.5 ? 0.6 : 1);
 
@@ -413,7 +422,7 @@ const contortedFashionPose: SuperpowerDef = {
     // The shots: a medium shot; a low, leaning push-in on the first pose; a cut the other way for the second.
     if (e < P_ONE + 40) kit.camera(lerp(1, 1.08, span(e, 0, P_ONE)), 0, -4);
     else if (e < P_TWO + 40) kit.camera(lerp(1.18, 1.3, span(e, P_ONE, P_TWO)), 4, -8, -7);
-    else if (e < P_DROP + 100) kit.camera(lerp(1.02, 1.12, span(e, P_TWO, P_DROP)), 20, -8, 7);
+    else if (e < P_DROP + 100) kit.camera(lerp(1.02, 1.1, span(e, P_TWO, P_DROP)), 8, -8, 7);
     else kit.camera(1, 0, -4);
 
     // The light drops; the colours turn: violet for the first pose, a hot gold for the second.
@@ -423,7 +432,7 @@ const contortedFashionPose: SuperpowerDef = {
     }
     // A blink of white at each snap, the way the frame flashes on the beat.
     const blink = Math.max(bell(e, P_ONE + 20, P_ONE + 40, P_ONE + 70, P_ONE + 110), bell(e, P_TWO + 20, P_TWO + 40, P_TWO + 70, P_TWO + 110));
-    if (blink > 0.01) kit.back('veilWhite', 0, 0, 0, 2.4, 0.9 * blink);
+    if (blink > 0.01) kit.back('veilWhite', 0, -10, 0, 0.8, 0.8 * blink);
     kit.flash(0.7 * blink);
 
     // The long hard shadow thrown across the ground, away from the light.
@@ -570,12 +579,14 @@ const spiritFistFlurry: SuperpowerDef = {
     // The shots: wide on the boulder; low on the spirit rising; wide as it strikes; in close for the
     // last punch; wide for the burst; a medium shot for the aftermath.
     if (e < F_RISE) kit.camera(0.56, 80, -22);
-    else if (e < F_LUNGE) kit.camera(lerp(0.88, 0.98, span(e, F_RISE, F_LUNGE)), 4, -34, -4);
-    else if (e < F_RUSH) kit.camera(0.62, 80, -26);
-    else if (e < F_RUSH_END) kit.camera(lerp(0.78, 0.86, span(e, F_RUSH, F_RUSH_END)), 84, -34, 3);
-    else if (e < F_HIT) kit.camera(lerp(0.85, 1, span(e, F_RUSH_END, F_HIT)), 86, -40);
+    else if (e < F_LUNGE) kit.camera(lerp(0.86, 0.92, span(e, F_RISE, F_LUNGE)), 4, -34, -4);
+    else if (e < F_RUSH) kit.camera(0.58, 78, -26);
+    else if (e < F_RUSH_END) kit.camera(lerp(0.5, 0.52, span(e, F_RUSH, F_RUSH_END)), 76, 0, 3);
+    else if (e < F_HIT) kit.camera(lerp(0.52, 0.62, smoothstep(F_RUSH_END, F_HIT, e)), 76);
     else if (e < F_SINK) kit.camera(0.58, 84, -24);
     else kit.camera(lerp(0.58, 0.64, span(e, F_SINK, 7_400)), lerp(84, 70, span(e, F_SINK, 7_400)), -16);
+    // A hard cut back to the wide shot on the white impact frame.
+    if (kit.once('hitCut', F_HIT / FLURRY_MS)) kit.cut();
     kit.shake(1.2 * rush);
 
     // The figure of light, risen out of its back; a glow round it while it strikes.
@@ -781,7 +792,7 @@ const freezeFrameCliffhanger: SuperpowerDef = {
     const frozen = e >= C_FREEZE && e < C_THAW;
     const sepia = frozen ? 1 : 0;
     const arrowIn = easeOut(span(e, C_ARROW, C_ARROW + 380));
-    const scene = bell(e, 0, 250, 7_150, 7_550);
+    const scene = bell(e, 0, 250, 7_100, 7_400);
     const wx = -body.x;
     const wy = -body.y;
 
@@ -838,7 +849,7 @@ const freezeFrameCliffhanger: SuperpowerDef = {
     }
 
     // The flowerpot: teetering on the sill, then dropping straight at it.
-    const potIn = bell(e, 0, 250, 6_900, 7_300);
+    const potIn = bell(e, 0, 250, 7_250, 7_440);
     if (potIn > 0.01) {
       if (e < C_DROP) {
         // Rocking on the sill's edge, more and more.
@@ -860,9 +871,9 @@ const freezeFrameCliffhanger: SuperpowerDef = {
     // Over everything, a brown wash; then the arrow banner slides in at the bottom-left of the frame.
     if (sepia > 0) {
       kit.front('p14SepiaVeil', wx + FREEZE_CAM.x, wy + FREEZE_CAM.y, 0, 1, scene);
-      const hw = 60 / FREEZE_CAM.zoom;
+      const hw = 52 / FREEZE_CAM.zoom;
       const hh = 64 / FREEZE_CAM.zoom;
-      const ax = FREEZE_CAM.x - hw + 52 - 140 * (1 - arrowIn) - body.x;
+      const ax = FREEZE_CAM.x - hw + 68 - 140 * (1 - arrowIn) - body.x;
       const ay = FREEZE_CAM.y + hh - 22 - body.y;
       if (arrowIn > 0) kit.front('p14Arrow', ax, ay, 0, 1.5, 1);
     }
@@ -973,7 +984,7 @@ const singlePlainPunch: SuperpowerDef = {
     const { e, body } = kit;
     const wx = -body.x;
     const wy = -body.y;
-    const scene = bell(e, 0, 300, 7_150, 7_550);
+    const scene = bell(e, 0, 300, 7_000, 7_350);
     const rise = easeOut(span(e, N_RISE, N_RISEN));
     const split = easeOut(span(e, N_BURST, N_BURST + 900));
     const clear = smoothstep(N_BURST, N_BURST + 1_200, e);
@@ -982,20 +993,23 @@ const singlePlainPunch: SuperpowerDef = {
 
     // The shots: wide on the crag rising over it; close on its bored face; medium as it plods up and raises
     // its fist; wide for the punch and the sky splitting; medium for the sigh.
-    if (e < N_FACE) kit.camera(0.44, 96, -58);
-    else if (e < N_WALK) kit.camera(lerp(1.5, 1.65, span(e, N_FACE, N_WALK)), 2, -6);
-    else if (e < N_PUNCH) kit.camera(lerp(0.78, 0.84, span(e, N_WALK, N_PUNCH)), 64, -30);
-    else if (e < N_SIGH) kit.camera(lerp(0.44, 0.42, span(e, N_BURST, N_SIGH)), 110, -62);
+    // Two hard cuts: to its bored face as the scene changes, and out wide on the white impact frame.
+    if (e < N_FACE) kit.camera(lerp(0.62, 0.46, smoothstep(N_RISE, N_RISEN, e)), lerp(80, 96, smoothstep(N_RISE, N_RISEN, e)));
+    else if (e < N_WALK) kit.camera(lerp(1.28, 1.32, span(e, N_FACE, N_WALK)), 2);
+    else if (e < N_HIT) kit.camera(lerp(0.76, 0.8, span(e, N_WALK, N_HIT)), 64);
+    else if (e < N_SIGH) kit.camera(lerp(0.46, 0.44, span(e, N_BURST, N_SIGH)), 110);
     else kit.camera(lerp(0.62, 0.7, span(e, N_SIGH, 7_200)), lerp(70, 30, span(e, N_SIGH, 7_200)), -30);
+    if (kit.once('faceCut', N_FACE / PUNCH_MS)) kit.cut();
+    if (kit.once('hitCut', N_HIT / PUNCH_MS)) kit.cut();
     kit.shake(1.6 * bell(e, N_RISE, N_RISE + 200, N_RISEN - 200, N_RISEN) + 2 * bell(e, N_ROAR, N_ROAR + 80, N_ROAR + 500, N_ROAR + 800));
 
     // The sky: heavy and grey, then torn open and sunlit; the bank of cloud behind, parted by the blast.
     if (scene > 0.01) {
-      kit.back('p14Sky', wx + 110, wy - 60, 0, 1, scene * (1 - clear));
-      if (clear > 0.01) kit.back('p14SkyClear', wx + 110, wy - 60, 0, 1, scene * clear);
-      kit.back('p14CloudUp', wx + 420, wy + LANE_Y - 40 * split, 10 * split, 1, scene);
-      kit.back('p14CloudDown', wx + 420, wy + LANE_Y + 30 * split, -5 * split, 1, scene * (1 - 0.7 * split));
-      if (split > 0.01) kit.back('p14Lane', wx + CRAG.x - 40, wy + LANE_Y - 4, 0, 1, scene * split, 0.4 + 0.6 * split);
+      kit.back('p14Sky', wx + 110, wy - 90, 0, 1, scene * (1 - clear));
+      if (clear > 0.01) kit.back('p14SkyClear', wx + 110, wy - 90, 0, 1, scene * clear);
+      kit.back('p14CloudUp', wx + 240, wy + LANE_Y - 30 * split, 6 * split, 1, scene, 0.7);
+      kit.back('p14CloudDown', wx + 240, wy + LANE_Y + 14 * split, -3 * split, 1, scene * (1 - 0.7 * split), 0.7);
+      if (split > 0.01) kit.back('p14Lane', wx + CRAG.x - 40, wy + LANE_Y - 4, 0, 1, scene * split, 0.3 + 0.4 * split);
       // Rain, until the blast clears it.
       const rain = scene * (1 - smoothstep(N_BURST, N_BURST + 500, e));
       if (rain > 0.01) {
@@ -1075,10 +1089,10 @@ const singlePlainPunch: SuperpowerDef = {
     }
     // The blast tearing on along the lane to the horizon.
     const blast = bell(e, N_BURST, N_BURST + 60, N_BURST + 350, N_BURST + 800);
-    if (blast > 0.01) kit.front('p14Blast', wx + PUNCH_X + 60, wy + LANE_Y + 4, 0, 1, blast, 0.6 + 2.4 * easeOut(span(e, N_BURST, N_BURST + 400)));
+    if (blast > 0.01) kit.front('p14Blast', wx + PUNCH_X + 60, wy + LANE_Y + 4, 0, 1, blast, 0.6 + 1.6 * easeOut(span(e, N_BURST, N_BURST + 400)));
     if (kit.once('heavy', (N_BURST + 1_000) / PUNCH_MS)) kit.jolt(5);
     // Sunbeams once the sky is open.
-    if (clear > 0.01) kit.back('p14SunRays', wx + 230, wy - 150, 4 * Math.sin(e / 900), 1, clear * scene);
+    if (clear > 0.01) kit.back('p14SunRays', wx + 200, wy - 120, 4 * Math.sin(e / 900), 1, clear * scene);
 
     // The sigh.
     if (kit.once('sigh', (N_SIGH + 200) / PUNCH_MS)) {
@@ -1161,14 +1175,23 @@ const deflatingBlankFace: SuperpowerDef = {
     const panting = bell(e, O_STOP, O_STOP + 100, O_REPLY - 100, O_REPLY + 100);
     const deflate = smoothstep(O_DEFLATE, O_TOPPLE, e);
     const topple = smoothstep(O_TOPPLE, O_TOPPLE + 300, e);
-    const closeUp = (e >= O_CLOSE && e < O_CLOSED) || (e >= O_REPLY - 250 && e < O_DEFLATE);
 
     // The shots: a two-shot that pulls back as the words pile up; a close-up on the blank face twice.
-    if (closeUp) kit.camera(e < O_CLOSED ? lerp(1.7, 1.8, span(e, O_CLOSE, O_CLOSED)) : 1.55, 0, -6);
-    else if (e < O_DEFLATE) {
-      const back = smoothstep(O_RANT, O_STOP, e);
-      kit.camera(lerp(0.72, 0.52, back), lerp(-40, -48, back), lerp(-24, -56, back));
-    } else kit.camera(0.66, -44, -28);
+    // A hard cut in to the blank face and a hard cut back out; then a slow push in for the reply and a
+    // pull back for the deflating.
+    if (e >= O_CLOSE && e < O_CLOSED) kit.camera(lerp(1.36, 1.42, span(e, O_CLOSE, O_CLOSED)), 0);
+    else if (e < O_CLOSE) {
+      const back = smoothstep(O_RANT, O_CLOSE, e);
+      kit.camera(lerp(0.68, 0.56, back), lerp(-50, -54, back));
+    } else if (e < O_REPLY + 250) {
+      const push = smoothstep(3_700, O_REPLY - 100, e);
+      kit.camera(lerp(0.56, 1.12, push), lerp(-54, -6, push));
+    } else {
+      const pull = smoothstep(O_REPLY + 250, O_TOPPLE, e);
+      kit.camera(lerp(1.12, 0.6, pull), lerp(-6, -50, pull));
+    }
+    if (kit.once('closeCut', O_CLOSE / OK_MS)) kit.cut();
+    if (kit.once('backCut', O_CLOSED / OK_MS)) kit.cut();
 
     // The rival, puffed up, bouncing with every word; then deflating and toppling.
     if (there > 0.01) {
@@ -1199,18 +1222,16 @@ const deflatingBlankFace: SuperpowerDef = {
     // Out of breath.
     if (kit.once('pant', (O_STOP + 120) / OK_MS)) kit.shout('ゼェ…ゼェ…', RANTER.x + 10, -36, -6, 'paper', 1, 900);
     // Its tiny reply, one ordinary word. Without lettering it nods instead.
-    const reply = bell(e, O_REPLY, O_REPLY + 80, 5_900, 6_200);
-    if (reply > 0.01 && kit.emotes.sfx) kit.front('p14ReplyBubble', -18, -34 - 4 * span(e, O_REPLY, O_REPLY + 1_300), 0, 1.1, reply, -1);
-    if (kit.once('reply', (O_REPLY + 40) / OK_MS)) kit.shout('OK', -18, -36, 0, 'outline', 0.8, 1_250);
+    // It shrinks away with its word rather than fading to a grey blot.
+    const reply = bell(e, O_REPLY, O_REPLY + 80, 5_600, 5_820);
+    if (reply > 0.01 && kit.emotes.sfx) kit.front('p14ReplyBubble', -18, -34 - 4 * span(e, O_REPLY, O_REPLY + 1_300), 0, 1.1 * (0.3 + 0.7 * reply), Math.min(1, 2 * reply), -1);
+    if (kit.once('reply', (O_REPLY + 40) / OK_MS)) kit.shout('OK', -18, -36, 0, 'outline', 0.8, 1_180);
     // The rival deflates with a hiss, and topples.
     if (kit.once('hiss', O_DEFLATE / OK_MS)) {
       kit.shout('プシュー', RANTER.x + 20, -60, 8, 'paper', 1.1, 800);
-      for (let i = 0; i < 3; i++) kit.spawn({ kind: 'steamPuff', life: 700, x: wx + RANTER.x + 10 * i, y: wy - 20, vx: 20 * (i - 1), vy: -30, drag: 2, scale0: 0.5, scale1: 1.2 });
+      for (let i = 0; i < 3; i++) kit.spawn({ kind: 'steamPuff', life: 600, x: wx + RANTER.x + 10 * i, y: wy - 20, vx: 20 * (i - 1), vy: -30, drag: 2, scale0: 0.9, scale1: 0.3 });
     }
-    if (kit.once('thump', (O_TOPPLE + 300) / OK_MS)) {
-      kit.jolt(2);
-      kit.spawn({ kind: 'dust', life: 600, x: wx + RANTER.x - 20, y: wy + GROUND - 3, vx: -30, vy: -8, drag: 3, scale0: 1, scale1: 2 });
-    }
+    if (kit.once('thump', (O_TOPPLE + 300) / OK_MS)) kit.jolt(2);
 
     const blank = blankness(e);
     return { mouth: blank > 0.3 ? [0, 0] : null, head: null };

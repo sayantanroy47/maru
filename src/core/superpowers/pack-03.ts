@@ -256,22 +256,29 @@ const waveCrestBladeSlash: SuperpowerDef = {
     const bodyY = kit.body.y;
     const ground = 26 - bodyY;
 
-    // The shots: wide on the boulder, close on the breath, wide for the sweep and the cut, medium for the joke.
-    if (q < WS_CLOSE) kit.camera(lerp(0.42, 0.45, q / WS_CLOSE), 104, -52);
-    else if (q < WS_WIDE) kit.camera(lerp(1.4, 1.6, smoothstep(WS_CLOSE, WS_WIDE, q)), -12, 4);
-    else if (q < WS_MED) {
-      // Medium and still for the sweep, then the camera is pulled out after the wave as it runs; a slow pan for the slide.
-      const out = smoothstep(WS_SW1 - ws(0.02), WS_SW1 + ws(0.4), q);
-      const pan = smoothstep(WS_SEAM, WS_SLIDE1, q);
-      kit.camera(lerp(lerp(0.8, 0.44, out), 0.42, pan), lerp(lerp(34, 106, out), 140, pan), lerp(lerp(-8, -52, out), -44, pan));
-    } else {
-      const home = smoothstep(ws(8.2), ws(8.55), q);
-      kit.camera(lerp(0.56, 1, home), lerp(76, 0, home), lerp(-22, 0, home));
+    // The shots: wide on the boulder, a cut to close on the breath, a glide back to medium for the sweep,
+    // pulled out after the wave as it runs, a slow pan for the slide, medium for the joke, home.
+    if (q < WS_CLOSE) {
+      // A slow pull back from the swordsman to take in the boulder.
+      const open = smoothstep(0, WS_CLOSE - ws(0.2), q);
+      kit.camera(Math.exp(lerp(0, Math.log(0.44), open)), lerp(0, 104, open));
     }
+    else if (q < WS_WIDE) kit.camera(lerp(1.35, 1.45, smoothstep(WS_CLOSE, WS_WIDE, q)), -12);
+    else if (q < WS_MED) {
+      const out = smoothstep(WS_SW1 - ws(0.05), WS_SW1 + ws(0.65), q);
+      const pan = smoothstep(WS_SEAM, WS_SLIDE1, q);
+      kit.camera(Math.exp(lerp(lerp(Math.log(0.85), Math.log(0.44), out), Math.log(0.42), pan)), lerp(lerp(34, 106, out), 140, pan));
+    } else {
+      const home = smoothstep(ws(7.6), ws(8.15), q);
+      kit.camera(lerp(0.56, 1, home), lerp(76, 0, home));
+    }
+    if (kit.once('closeCut', WS_CLOSE)) kit.cut();
     kit.shake(0.5 * bell(q, WS_IN0 + ws(0.4), WS_IN1 - ws(0.2), WS_IN1, WS_OPEN));
 
     // The boulder, standing to the right, until the top slides off a beat after the cut.
-    const rock = smoothstep(0, ws(0.25), q) * (1 - smoothstep(ws(8.2), ws(8.5), q));
+    // At the end the stump sinks back into itself, shrinking onto its base, so it never fades through a grey ghost.
+    const rockGo = smoothstep(ws(7.9), ws(8.28), q);
+    const rock = smoothstep(0, ws(0.25), q) * (1 - smoothstep(ws(8.2), ws(8.3), q)) * (q > WS_WIDE ? smoothstep(WS_WIDE, WS_WIDE + ws(0.2), q) : 1);
     const rx = ROCK_X - bodyX;
     const ry = CUT_Y - bodyY;
     if (q > WS_CLOSE && q < WS_WIDE) {
@@ -279,9 +286,11 @@ const waveCrestBladeSlash: SuperpowerDef = {
     } else if (q < WS_SEAM + ws(0.12)) kit.back('p03Rock', rx, ry, 0, ROCK_S, rock);
     else {
       const top = rockTop(q);
-      kit.back('p03RockBase', rx, ry, 0, ROCK_S, rock);
-      // The top lies where it fell; the closer shot after leaves it out of the frame.
-      if (q < WS_MED) kit.back('p03RockTop', top.x - bodyX, top.y - bodyY, top.rot, ROCK_S, rock);
+      const s = 1 - 0.9 * rockGo;
+      kit.back('p03RockBase', rx, 26 - 48 * ROCK_S * s - bodyY, 0, ROCK_S * s, rock);
+      // The top lies where it fell; it shrinks away as the closer shot comes in.
+      const topGo = smoothstep(ws(6.55), ws(6.9), q);
+      if (topGo < 0.99) kit.back('p03RockTop', top.x - bodyX, top.y - bodyY + 20 * topGo, top.rot, ROCK_S * (1 - 0.7 * topGo), rock * (1 - topGo));
     }
 
     // The blade: drawn and set low behind on the left, swept round the front, held out after.
@@ -400,7 +409,7 @@ const waveCrestBladeSlash: SuperpowerDef = {
       const at = sample(WAVE, tail + 10);
       kit.spawn({ kind: 'waterDrop', life: 800, x: (WAVE.x[at] ?? 0) - bodyX + 6 * kit.flip(), y: (WAVE.y[at] ?? 0) - bodyY, vx: 20 * kit.random(), vy: -30 * kit.random(), gravity: 460, floor: ground, bounce: 0.25, scale0: 1.6, scale1: 1.4 });
     }
-    const wet = smoothstep(WS_TAIL0, WS_TAIL1, q) * (1 - smoothstep(ws(8.1), ws(8.5), q));
+    const wet = smoothstep(WS_TAIL0, WS_TAIL1, q) * (1 - smoothstep(ws(7.9), ws(8.3), q));
     if (wet > 0.01) kit.back('p03Puddle', ROCK_X - 20 - bodyX, ground + 0.6, 0, 1.15, wet);
 
     // Silence, then the cut shows: a white line straight through.
@@ -431,9 +440,9 @@ const waveCrestBladeSlash: SuperpowerDef = {
       for (let i = 0; i < 3; i++) kit.spawn({ kind: 'waterDrop', life: 480 + 60 * i, x: -9 + 9 * i, y: -64 - 10 * i, vy: 60, gravity: 380, scale0: 1.4, scale1: 1.4 });
     }
     if (kit.once('plip', WS_DRIP + ws(0.3))) kit.letter('ポタッ', 24, -40, 8);
-    if (q > WS_SHAKE0 && q < WS_SHAKE1 && kit.every(55)) {
+    if (q > WS_SHAKE0 && q < ws(7.9) && kit.every(55)) {
       const side = kit.flip();
-      kit.spawn({ kind: 'waterDrop', life: 900, x: 22 * side, y: -10 + 16 * kit.random(), vx: (80 + 60 * kit.random()) * side, vy: -60 - 50 * kit.random(), gravity: 420, floor: ground, bounce: 0.2, scale0: 1.1, scale1: 1, rot0: 70 * side });
+      kit.spawn({ kind: 'waterDrop', life: 450, x: 22 * side, y: -10 + 16 * kit.random(), vx: (80 + 60 * kit.random()) * side, vy: -60 - 50 * kit.random(), gravity: 420, floor: ground, bounce: 0.2, scale0: 1.1, scale1: 1, rot0: 70 * side });
     }
     if (kit.once('brr', WS_SHAKE0 + ws(0.05))) kit.letter('ブルルッ', -32, -40, -8);
 
@@ -480,7 +489,7 @@ const TD_GO = td(3.55);
 const TD_ARRIVE = td(3.62);
 const TD_TWIRL0 = td(4.15);
 const TD_TWIRL1 = td(4.32);
-const TD_CLOSE = td(4.55);
+const TD_PUSH0 = td(3.95);
 const TD_HOME = td(4.85);
 const TD_AFTER = td(5.05);
 const TD_SLICE = td(5.25);
@@ -600,58 +609,61 @@ const sleepwalkLightningDash: SuperpowerDef = {
 
     // The shots: close on the sleeper, medium on the crouch with an insert on the hand,
     // then wide and still; the dash; close on the click; back out to see the post fall.
+    // The cut to the wide shot comes straight off the insert; the cut at the boom is invisible, since the
+    // world and the camera shift together; the push in on the click is slow, zoom and pan on one curve.
     let zoom = 1;
     let cx = 0;
-    let cy = 0;
     if (q < TD_MEDIUM) {
-      zoom = lerp(1.55, 1.7, q / TD_MEDIUM);
-      cx = 2;
-      cy = 2;
-    } else if (q < TD_INSERT0 || (q >= TD_INSERT1 && q < TD_WIDE)) {
-      zoom = lerp(0.95, 1.12, smoothstep(TD_MEDIUM, TD_WIDE, q));
-      cx = 8;
-      cy = 4;
+      zoom = lerp(1.2, 1.28, q / TD_MEDIUM);
+      cx = -12;
+    } else if (q < TD_INSERT0) {
+      zoom = lerp(0.95, 1.05, smoothstep(TD_MEDIUM, TD_INSERT0, q));
+      cx = 4;
     } else if (q < TD_INSERT1) {
-      zoom = 1.6;
-      cx = 0.6 * gx + bodyX;
-      cy = 0.6 * gy + bodyY;
-    } else if (q < TD_CLOSE) {
-      zoom = 0.44;
-      cx = 92 - shift;
-      cy = -18;
-    } else if (q < TD_AFTER) {
       zoom = 1.5;
-      cx = 0.4 * mx + bodyX + 4;
-      cy = 0.4 * my + bodyY;
+      cx = 0.6 * gx + bodyX;
+    } else if (q < TD_PUSH0) {
+      zoom = 0.4;
+      cx = 94 - shift;
+    } else if (q < TD_AFTER) {
+      const push = smoothstep(TD_PUSH0, TD_HOME, q);
+      zoom = Math.exp(lerp(Math.log(0.4), Math.log(0.92), push));
+      cx = lerp(94 - TD_STOP, 6, push);
     } else if (q < td(6.0)) {
       zoom = 0.62;
       cx = -46;
-      cy = -14;
     } else {
-      const home = smoothstep(TD_BACK, td(7.95), q);
+      const home = smoothstep(TD_BACK - td(0.2), td(7.85), q);
       zoom = lerp(0.76, 1, home);
       cx = lerp(-30, 0, home);
-      cy = lerp(-8, 0, home);
     }
-    kit.camera(zoom, cx, cy);
+    kit.camera(zoom, cx);
+    if (kit.once('wideCut', TD_INSERT1)) kit.cut();
+    if (kit.once('arriveCut', TD_ARRIVE)) kit.cut();
     kit.shake(1.3 * charge * (q < TD_WIDE ? smoothstep(TD_HISS, TD_WIDE, q) : 0));
-    const wideOpen = (q >= TD_WIDE && q < TD_CLOSE) || q >= TD_AFTER;
-
+    // The world far off is drawn only while the camera is out wide enough to hold it: it comes in on the
+    // cut, fades as the camera pushes in on the click, and back as it pulls out again.
+    const wideOpen = (q >= TD_INSERT1 ? 1 : 0) * (1 - smoothstep(td(4.68), td(4.8), q) * (1 - smoothstep(TD_AFTER, TD_AFTER + td(0.2), q)));
+    /** Everything worn or held leaves at the end: shrinking and fading together. */
+    const away = 1 - smoothstep(td(7.6), td(7.95), q);
     // The ground: scorched along the dash and cratered where it pushed off, for the rest of the move.
-    const marks = (q >= TD_GO ? 1 : 0) * (1 - smoothstep(td(7.7), td(8.0), q));
-    if (marks > 0.01 && wideOpen) {
+    const marks = (q >= TD_GO ? 1 : 0) * (1 - smoothstep(td(7.55), td(7.9), q)) * wideOpen;
+    if (marks > 0.01) {
       kit.back('p03Scorch', wx(4), ground, 0, 1, marks, (TD_STOP - 14) / 100);
       kit.back('p03Crater', wx(0), ground, 0, 1.2, marks);
     }
 
     // The post, far off: whole until the cut shows a beat after the click.
-    const post = smoothstep(td(0.1), td(0.4), q) * (1 - smoothstep(td(7.7), td(8.0), q));
-    if (wideOpen) {
-      if (q < TD_SLICE) kit.back('p03Post', wx(TD_POST), ground, 0, 1, post);
+    // At the end the pieces shrink away into the ground as they fade, so they never turn to grey ghosts.
+    const postGo = smoothstep(td(7.5), td(7.9), q);
+    const post = (1 - smoothstep(td(7.7), td(7.9), q)) * wideOpen;
+    if (post > 0.01) {
+      const ps = 1 - 0.8 * postGo;
+      if (q < TD_SLICE) kit.back('p03Post', wx(TD_POST), ground, 0, ps, post);
       else {
         const top = postTop(q, TD_POST);
-        kit.back('p03PostBase', wx(TD_POST), ground, 0, 1, post);
-        kit.back('p03PostTop', wx(top.x), top.y - bodyY, top.rot, 1, post);
+        kit.back('p03PostBase', wx(TD_POST), ground, 0, ps, post);
+        kit.back('p03PostTop', wx(TD_POST + (top.x - TD_POST) * ps), ground + (top.y - 26) * ps, top.rot, ps, post);
         if (top.bounces > 0 && kit.once('flop', TD_SLICE)) {
           kit.jolt(2);
           for (let i = 0; i < 4; i++) kit.spawn({ kind: 'dust', life: 700, x: wx(top.x + 10 + 10 * i), y: ground - 3, vx: -20 + 40 * kit.random(), vy: -16, drag: 2, scale0: 1.4, scale1: 2.6 });
@@ -660,12 +672,12 @@ const sleepwalkLightningDash: SuperpowerDef = {
     }
 
     // Its coat: it hangs while it sleeps, lifts in the charge, streams back from the dash and swings forward again.
-    const coat = smoothstep(td(0.05), td(0.3), q) * (gone ? 0 : 1);
+    const coat = smoothstep(td(0.05), td(0.3), q) * (gone ? 0 : 1) * away;
     if (coat > 0.01) {
       const swing = q >= TD_ARRIVE ? -18 * springAt((q - TD_ARRIVE) * TD_SEC, 1.6, 3.2) : 0;
       const lift = 4 * charge * Math.sin(e / 45);
       const c = onBody(kit, 0, 0);
-      kit.back('p03CoatGold', c.x, c.y, lean + swing + lift, 1, coat, 1 + 0.06 * charge);
+      kit.back('p03CoatGold', c.x, c.y, lean + swing + lift, 0.4 + 0.6 * away, coat, 1 + 0.06 * charge);
     }
 
     // The nose bubble swells and shrinks with each breath, until it pops.
@@ -710,12 +722,12 @@ const sleepwalkLightningDash: SuperpowerDef = {
 
     // The bolt where it ran: straight across the whole ground, flickering, then gone.
     const bolt = (q >= TD_GO ? 1 : 0) * (1 - smoothstep(td(4.05), td(4.4), q));
-    if (bolt > 0.01 && wideOpen) {
+    if (bolt * wideOpen > 0.01) {
       const flick = Math.floor(e / 50) % 2 === 0;
       const x0 = -14;
       const x1 = TD_STOP - 8;
       const scale = 1.5 * (1 - 0.35 * smoothstep(td(3.9), td(4.4), q));
-      kit.front(flick ? 'p03BoltA' : 'p03BoltB', wx(x0), TD_BOLT_Y - bodyY, flick ? 0 : 1.5, scale, bolt, (x1 - x0) / (100 * scale));
+      kit.front(flick ? 'p03BoltA' : 'p03BoltB', wx(x0), TD_BOLT_Y - bodyY, flick ? 0 : 1.5, scale, bolt * wideOpen, (x1 - x0) / (100 * scale));
     }
     // Afterimages left along the path, each going out in turn.
     if (q >= TD_ARRIVE && q < td(4.2)) {
@@ -755,11 +767,11 @@ const sleepwalkLightningDash: SuperpowerDef = {
       } else {
         // Slow at first, then it snaps the last of it home.
         const drawn = 42 * (1 - slide ** 2.2);
-        sheathed(kit, mx, my, rot, drawn, 1);
+        sheathed(kit, mx, my, rot, drawn, away);
         const grip = 7.6 * SW_S + drawn + 5;
         if (q < TD_HOME + td(0.4)) kit.hand(mx + grip * Math.cos(a), my + grip * Math.sin(a));
       }
-      kit.hand(mx - 7 * Math.cos(a), my - 7 * Math.sin(a));
+      if (away > 0.5) kit.hand(mx - 7 * Math.cos(a), my - 7 * Math.sin(a));
     }
     if (kit.once('click', TD_HOME)) {
       kit.jolt(1.5);
@@ -819,7 +831,6 @@ const SD_DANCE0 = sd(3.15);
 const SD_DANCE1 = sd(4.45);
 const SD_TURN = sd(3.75);
 const SD_LAND = sd(5.25);
-const SD_MED = sd(5.5);
 const SD_BACK = sd(8.05);
 
 /** How far round the circle the blade has gone, 0..1. */
@@ -887,12 +898,22 @@ const flamingCircleSweep: SuperpowerDef = {
     const cy = SUN_CY - bodyY;
 
     // The shots: close on the memory, in on the brow, wide and low for the leap and the circle, medium for the joke.
-    if (q < SD_IGNITE) kit.camera(lerp(1.3, 1.42, q / SD_IGNITE), 0, -4);
-    else if (q < SD_WIDE) kit.camera(lerp(1.5, 1.6, smoothstep(SD_IGNITE, SD_WIDE, q)), 6, -8);
-    else if (q < SD_MED) kit.camera(0.48, 0, -58, 4 * Math.sin(Math.PI * smoothstep(SD_DANCE0, SD_DANCE1, q)));
-    else {
-      const home = smoothstep(SD_BACK, sd(8.35), q);
-      kit.camera(lerp(0.9, 1, home), lerp(4, 0, home), lerp(-6, 0, home));
+    // Every change of framing is a glide: a slow pull back through the gather and the leap, a gentle push
+    // in on the sun as it sinks, and a slow push back to medium after the landing.
+    {
+      const inBrow = smoothstep(SD_IGNITE - sd(0.1), SD_IGNITE + sd(0.25), q);
+      const out = smoothstep(sd(2.3), sd(3.1), q);
+      const onSun = smoothstep(sd(4.6), sd(5.1), q);
+      const med = smoothstep(sd(5.3), sd(6.0), q);
+      const home = smoothstep(SD_BACK - sd(0.1), sd(8.3), q);
+      let z = lerp(Math.log(1.15), Math.log(1.25), smoothstep(0, SD_IGNITE, q));
+      z = lerp(z, Math.log(1.4), inBrow);
+      z = lerp(z, Math.log(0.6), out);
+      z = lerp(z, Math.log(0.68), onSun);
+      z = lerp(z, Math.log(0.88), med);
+      z = lerp(z, 0, home);
+      const tilt = 4 * Math.sin(Math.PI * smoothstep(SD_DANCE0, SD_DANCE1, q));
+      kit.camera(Math.exp(z), lerp(lerp(lerp(-4, 6, inBrow), 0, out), 4, med) * (1 - home), undefined, tilt);
     }
 
     // Night: the world dims round the memory and round the fire.
@@ -917,11 +938,13 @@ const flamingCircleSweep: SuperpowerDef = {
     if (kit.once('breath', sd(0.35))) kit.shout('スゥ…', -26, -36, -8, 'fxWhite', 1, 1_800);
 
     // Its checked cape, streaming out behind, swinging with the leap and the roll.
-    const capeOn = smoothstep(0, sd(0.3), q);
-    {
+    // It comes off at the end, shrinking as it fades.
+    const capeOff = smoothstep(sd(7.75), sd(8.1), q);
+    const capeOn = smoothstep(0, sd(0.3), q) * (1 - capeOff);
+    if (capeOn > 0.01) {
       const c = onBody(kit, 0, 0);
       const swing = 10 * Math.sin(e / 400) * (1 - fire) + 20 * fire;
-      kit.back('p03CoatCheck', c.x, c.y, kit.body.rot + swing, 1, capeOn);
+      kit.back('p03CoatCheck', c.x, c.y, kit.body.rot + swing, 1 - 0.6 * capeOff, capeOn);
     }
 
     // Lit: the mark burns in on its brow, flickering, and the blade heats through.
@@ -1024,16 +1047,16 @@ const flamingCircleSweep: SuperpowerDef = {
     if (kit.once('finish', SD_DANCE1)) {
       kit.jolt(8);
       kit.shout('ドォン!!', -64, -122, -10, 'fxRed', 2.2, 1_600);
-      kit.spawn({ kind: 'shockRing', life: 560, x: cx, y: cy, scale0: 1, scale1: 4.4 });
+      kit.spawn({ kind: 'shockRing', life: 560, x: cx, y: cy, scale0: 1, scale1: 3.4 });
       for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2;
-        kit.spawn({ kind: 'p03Ember', life: 1_800, x: cx + SUN_R * Math.cos(a), y: cy + SUN_R * Math.sin(a), vx: 90 * Math.cos(a), vy: 90 * Math.sin(a) - 30, drag: 1.6, gravity: 120, scale0: 1.6, scale1: 0.6, spin: 200 });
+        kit.spawn({ kind: 'p03Ember', life: 1_200, x: cx + SUN_R * Math.cos(a), y: cy + SUN_R * Math.sin(a), vx: 26 * Math.cos(a), vy: 30 * Math.sin(a) - 30, gravity: 220, floor: ground, bounce: 0.3, scale0: 1.6, scale1: 0.6, spin: 200 });
       }
     }
     // The ring lets go of its embers as it crumbles; they fall and lie glowing on the ground.
     if (q > SD_DANCE1 + sd(0.2) && q < sd(5.2) && kit.every(60)) {
       const a = SUN_FROM + kit.random() * SUN_TURN;
-      kit.spawn({ kind: 'p03Ember', life: 1_600, x: cx + SUN_R * Math.cos(a), y: cy + SUN_R * Math.sin(a), vx: -20 + 40 * kit.random(), vy: 10, gravity: 260, floor: ground, bounce: 0.3, scale0: 1.4, scale1: 0.8 });
+      kit.spawn({ kind: 'p03Ember', life: 1_200, x: cx + SUN_R * Math.cos(a), y: cy + SUN_R * Math.sin(a), vx: -12 + 24 * kit.random(), vy: 10, gravity: 260, floor: ground, bounce: 0.3, scale0: 1.4, scale1: 0.8 });
     }
 
     // Down with a bump.
@@ -1043,7 +1066,7 @@ const flamingCircleSweep: SuperpowerDef = {
     }
 
     // Overheated: steam off the top of its head, a fizz, a bead of sweat.
-    if (q > sd(5.6) && q < sd(7.7) && kit.every(200)) {
+    if (q > sd(5.6) && q < sd(7.15) && kit.every(200)) {
       kit.spawn({ kind: 'steam', life: 1_000, x: -12 + 24 * kit.random(), y: -28, vy: -26, wobble: 4, wobbleRate: 3, scale0: 1.2, scale1: 2 });
     }
     if (kit.once('fizz', sd(5.75))) kit.shout('ぷしゅう…', 24, -38, 8, 'paper', 1.1, 1_400);
@@ -1071,7 +1094,7 @@ const bc = (s: number): number => s / BC_SEC;
  * spring, so the body stays put and the world (and the camera) are moved
  * back by the distance run instead, which on screen is the same thing.
  */
-const BC_TREE = 214;
+const BC_TREE = 165;
 const BC_HIT = BC_TREE - 36;
 
 const BC_LAND = bc(0.5);
@@ -1087,6 +1110,9 @@ const BC_DIZZY = bc(4.6);
 const BC_AGAIN = bc(5.55);
 const BC_FLOP = bc(6.2);
 const BC_HOME = bc(7.05);
+/** The tree finally gives way: it topples away from the boar and crashes down in a cloud of dust. */
+const BC_TOPPLE0 = bc(6.25);
+const BC_TOPPLE1 = bc(6.65);
 
 /** The three snorts while it paws the ground: name, when, which side the sound goes. */
 const SNORTS: readonly (readonly [string, number, number])[] = [
@@ -1181,8 +1207,10 @@ const twinBladeTuskCharge: SuperpowerDef = {
     p.stretch += 0.26 * flat * k;
     p.rot -= 8 * flat * k;
     p.x += 4 * flat * k;
-    // Flung back, tumbling, then sat down with a bump.
-    p.x += fly.x * k;
+    // Flung back, tumbling, then sat down with a bump; at the end it scoots back to its spot in a little hop.
+    const scoot = smoothstep(BC_HOME, BC_HOME + bc(0.35), q);
+    p.x += fly.x * (1 - scoot) * k;
+    p.y -= 5 * Math.sin(Math.PI * scoot) * k;
     p.y += fly.y * k;
     p.rot += (fly.resting ? 0 : fly.rot % 360) * k;
     p.stretch -= 0.16 * thump * k;
@@ -1213,23 +1241,39 @@ const twinBladeTuskCharge: SuperpowerDef = {
 
     // The shots: close as the mask drops on, medium on the crouch, wide for the run and the crash,
     // medium on the dizzy joke, then home.
-    if (q < BC_MEDIUM) kit.camera(lerp(1.35, 1.45, q / BC_MEDIUM), 0, -8);
-    else if (q < BC_WIDE) kit.camera(lerp(0.92, 0.98, smoothstep(BC_MEDIUM, BC_WIDE, q)), 8, -2);
-    else if (q < BC_DIZZY) {
+    // Every change is a glide: the pull back to wide runs slowly through the last of the pawing, zoom and
+    // pan on one curve; after the crash the camera follows the boar to where it lands, and home with it.
+    if (q < BC_MEDIUM) kit.camera(lerp(1.35, 1.45, q / BC_MEDIUM), 0);
+    else if (q < BC_GO) {
+      const wide = smoothstep(BC_WIDE - bc(0.3), BC_WIDE + bc(0.4), q);
+      kit.camera(Math.exp(lerp(Math.log(lerp(0.92, 0.98, smoothstep(BC_MEDIUM, BC_WIDE, q))), Math.log(0.41), wide)), lerp(8, 94, wide));
+    } else if (q < BC_DIZZY) {
+      // The camera stays put in the world as it runs: aimed a little ahead, so its glide does not leave the boar behind.
       const pan = smoothstep(BC_GO, BC_CRASH, q);
-      kit.camera(lerp(0.45, 0.47, pan), lerp(96, 118, pan) - ran, -52);
+      kit.camera(lerp(0.41, 0.47, pan), lerp(94, 70, pan) - boarRun(q + bc(0.12)));
     } else {
       const home = smoothstep(BC_HOME, BC_HOME + bc(0.35), q);
-      // Medium on the joke: the dizzy boar where it landed on the left, the tree it hit on the right.
-      kit.camera(lerp(0.72, 1, home), lerp(-8, 0, home), lerp(-24, 0, home));
+      // Medium on the joke: the dizzy boar where it landed, the tree it hit at the right edge.
+      kit.camera(lerp(0.58, 1, home), lerp(-36, 0.7 * bodyX, home));
     }
 
     // The tree across the ground: there from the wide shot on; it shudders when hit.
-    const treeOn = (q >= BC_WIDE ? 1 : 0) * (1 - smoothstep(BC_HOME, BC_HOME + bc(0.3), q));
+    const treeOn = smoothstep(bc(2.68), bc(2.85), q) * (1 - smoothstep(BC_TOPPLE1 + bc(0.2), BC_TOPPLE1 + bc(0.3), q));
+    /** Once down, the fallen tree shrinks away inside its own dust, so it never fades through a muddy green. */
+    const treeGo = 1 - 0.8 * smoothstep(BC_TOPPLE1 + bc(0.05), BC_TOPPLE1 + bc(0.3), q);
     if (treeOn > 0.01) {
       const shudder = q >= BC_HOLD ? 3.5 * springAt((q - BC_HOLD) * BC_SEC, 5, 5) : held ? 2 : 0;
-      kit.back('p03Tree', wx(BC_TREE), ground, shudder, 1, treeOn);
-      if (q >= BC_CRASH) kit.back('p03TreeCrack', wx(BC_TREE), ground, shudder, 1, treeOn);
+      const creak = 2 * Math.sin(e / 30) * bell(q, BC_TOPPLE0 - bc(0.25), BC_TOPPLE0 - bc(0.15), BC_TOPPLE0, BC_TOPPLE0 + bc(0.05));
+      const u = clamp((q - BC_TOPPLE0) / (BC_TOPPLE1 - BC_TOPPLE0), 0, 1);
+      const topple = 88 * u * u + (q > BC_TOPPLE1 ? -3 * springAt((q - BC_TOPPLE1) * BC_SEC, 4, 6) : 0);
+      kit.back('p03Tree', wx(BC_TREE), ground, shudder + creak + topple, treeGo, treeOn);
+      if (q >= BC_CRASH) kit.back('p03TreeCrack', wx(BC_TREE), ground, shudder + creak + topple, treeGo, treeOn);
+    }
+    if (kit.once('creak', BC_TOPPLE0 - bc(0.2))) kit.shout('メキメキ…', wx(BC_TREE) - 10, ground - 120, 8, 'paper', 1.1, 700);
+    if (kit.once('timber', BC_TOPPLE1)) {
+      kit.jolt(5);
+      kit.shout('ドサッ', wx(BC_TREE) + 60, ground - 60, 8, 'paper', 1.4, 600);
+      for (let n = 0; n < 8; n++) kit.spawn({ kind: 'dust', life: 650, x: wx(BC_TREE) + 10 + 14 * n, y: ground - 8 - 6 * kit.random(), vx: -30 + 60 * kit.random(), vy: -24 - 20 * kit.random(), drag: 2.5, scale0: 3.4, scale1: 5.6 });
     }
 
     // The mask: it drops out of the sky onto its head; the crash knocks it crooked.
@@ -1239,7 +1283,9 @@ const twinBladeTuskCharge: SuperpowerDef = {
     const maskX = 4 * knock;
     const maskY = -84 * fall - 3 * knock;
     const maskRot = 50 * fall + 24 * knock + 4 * Math.sin(e / 170) * dizzy;
-    kit.front('p03Mask', maskX, maskY, maskRot + kit.body.rot, 1, smoothstep(bc(0.08), bc(0.14), q));
+    // At the end the mask is pulled off upward, shrinking as it goes.
+    const unmask = clamp((q - BC_HOME) / bc(0.25), 0, 1);
+    if (unmask < 0.99) kit.front('p03Mask', maskX, maskY - 70 * unmask * unmask, maskRot + kit.body.rot - 40 * unmask, 1 - 0.6 * unmask, smoothstep(bc(0.08), bc(0.14), q) * (1 - smoothstep(0.55, 1, unmask)));
     if (kit.once('whistle', bc(0.12))) kit.shout('ヒュ～', 26, -40, 10, 'paper', 1, 600);
     if (kit.once('plop', BC_LAND)) {
       kit.jolt(2);
@@ -1257,7 +1303,7 @@ const twinBladeTuskCharge: SuperpowerDef = {
 
     // Two chipped swords: flung out wide when they spring out, up like horns in the crouch,
     // forward like tusks in the run, drooping when dizzy.
-    const out = smoothstep(BC_DRAW - bc(0.04), BC_DRAW + bc(0.06), q);
+    const out = smoothstep(BC_DRAW - bc(0.04), BC_DRAW + bc(0.06), q) * (1 - smoothstep(BC_HOME - bc(0.05), BC_HOME + bc(0.25), q));
     if (out > 0.01) {
       const pop = 1 + 0.3 * bell(q, BC_DRAW, BC_DRAW + bc(0.05), BC_DRAW + bc(0.08), BC_DRAW + bc(0.25));
       const tusks = run || held ? 1 : q >= BC_HOLD ? 1 - smoothstep(BC_HOLD, BC_HOLD + bc(0.15), q) : 0;
@@ -1307,7 +1353,7 @@ const twinBladeTuskCharge: SuperpowerDef = {
         kit.spawn({ kind: 'dust', life: 650, x: -18, y: ground - 3, vx: -speed, vy: -20 - 20 * kit.random(), scale0: 1.6, scale1: 3.6 });
         kit.spawn({ kind: 'dashLine', life: 220, x: -30 - 20 * kit.random(), y: -26 + 46 * kit.random(), vx: -1.4 * speed, scale0: 1.3, scale1: 0.8 });
       }
-      if (kit.every(90)) kit.spawn({ kind: 'pebble', life: 900, x: -10, y: ground - 2, vx: -speed * 0.8, vy: -90 - 60 * kit.random(), gravity: 600, scale0: 0.9, scale1: 0.7, spin: 300 });
+      if (kit.every(90)) kit.spawn({ kind: 'pebble', life: 900, x: -10, y: ground - 2, vx: -speed * 0.8, vy: -90 - 60 * kit.random(), gravity: 600, floor: ground, bounce: 0.3, scale0: 0.9, scale1: 0.7, spin: 300 });
     }
 
     // Into the trunk: an impact frame, everything still for a moment, then the blow lands.
@@ -1329,6 +1375,8 @@ const twinBladeTuskCharge: SuperpowerDef = {
           vx: -20 + 40 * kit.random(),
           vy: 10 + 30 * kit.random(),
           gravity: 40,
+          floor: ground,
+          bounce: 0,
           wobble: 10,
           wobbleRate: 3 + 2 * kit.random(),
           scale0: 1.6,

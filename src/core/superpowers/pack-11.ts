@@ -24,6 +24,8 @@ import type { SuperKit, SuperpowerDef } from '../superpower-kit';
 const GROUND = 26;
 /** 0..1 between two times in milliseconds, unshaped. */
 const span = (e: number, from: number, to: number): number => clamp((e - from) / (to - from), 0, 1);
+/** Between two zooms by `t`, evenly in log space, so a push in and a pull out feel the same speed. */
+const zlerp = (a: number, b: number, t: number): number => a * Math.pow(b / a, t);
 
 /**
  * Repeating effects on their own clocks: `kit.every` is one shared clock, so
@@ -84,7 +86,7 @@ const SS_HOME = 6_950;
 /** Where the dash ends, in the world. */
 const SS_HIT_X = 55;
 /** The boulder's flight once flung, spun so that it comes to rest the right way up after two turns. */
-const SS_TOSS_BASE = { x: SS_ROCK_X + 5, y: SS_ROCK_Y, vx: 240, vy: -290, gravity: 760, floor: SS_ROCK_Y, bounce: 0.3, grip: 0.5, spin: 1 };
+const SS_TOSS_BASE = { x: SS_ROCK_X + 5, y: SS_ROCK_Y, vx: 85, vy: -340, gravity: 760, floor: SS_ROCK_Y, bounce: 0.3, grip: 0.5, spin: 1 };
 const SS_TOSS = { ...SS_TOSS_BASE, spin: 720 / tossAt(20, SS_TOSS_BASE).rot };
 /** Scratch: the boulder in flight, how many times it has landed, the copy's hands. */
 const SS_FLIGHT = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
@@ -100,7 +102,7 @@ function ssBodyX(e: number): number {
   x = lerp(x, SS_HIT_X, d * d);
   // Boring into the rock, then thrown back by the burst and settling.
   x += 8 * smoothstep(SS_STOP, SS_FLING, e);
-  if (e > SS_FLING) x -= 20 * (1 - springAt((e - SS_FLING) / 1_000, 1.4, 4.5));
+  if (e > SS_FLING) x -= 10 * (1 - springAt((e - SS_FLING) / 1_000, 1.4, 4.5));
   return lerp(x, 0, smoothstep(SS_HOME, SS_HOME + 1_050, e));
 }
 
@@ -110,14 +112,25 @@ function churnTurn(e: number): number {
   return 7 * t + 5 * t * t;
 }
 
-/** The camera: medium, then close on the palm, wide for the held beat and the dash, in on the grind, following the boulder, back on it. */
+/** Where the wide shot of the boulder's flight centres: the mascot at the left, the landing at the right. */
+const SS_FLIGHT_CAM = 135;
+
+/**
+ * The camera: a slow push in on the palm, a slow pull out to the wide for the
+ * held beat and the dash, a cut in on the grind (behind the white frame), a
+ * cut out for the boulder's flight (behind the burst's flash), and a slow push
+ * back in on it reeling.
+ */
 function ssCamera(kit: SuperKit, e: number): void {
-  if (e < 750) kit.camera(1.04, -26, -6);
-  else if (e < SS_WIDE) kit.camera(lerp(1.22, 1.42, smoothstep(750, SS_FORMED, e)), -26, -12);
-  else if (e < SS_HIT) kit.camera(0.5, 37, -26, 3 * smoothstep(SS_WIDE, SS_DASH, e));
-  else if (e < SS_FLING) kit.camera(lerp(1, 1.08, span(e, SS_STOP, SS_FLING)), 100, -8, -4);
-  else if (e < SS_AFTER) kit.camera(0.47, lerp(120, 222, smoothstep(SS_FLING, SS_FLING + 850, e)), -36);
-  else kit.camera(1.1, kit.body.x, -6);
+  if (e < SS_HIT) {
+    const inT = smoothstep(300, 1_400, e);
+    const outT = span(e, 2_800, 3_750);
+    kit.camera(zlerp(zlerp(1.04, 1.3, inT), 0.52, outT), lerp(-26, 37, smoothstep(0, 1, outT)), 0, 3 * smoothstep(SS_WIDE, SS_DASH, e));
+  } else if (e < SS_FLING) kit.camera(lerp(0.9, 0.97, span(e, SS_STOP, SS_FLING)), 88, 0, -4);
+  else {
+    const back = smoothstep(SS_AFTER, SS_AFTER + 1_100, e);
+    kit.camera(zlerp(0.47, 1.1, back), lerp(SS_FLIGHT_CAM, kit.body.x, back));
+  }
 }
 
 /**
@@ -300,6 +313,7 @@ const cloneBuiltWindSphere: SuperpowerDef = {
     if (e >= SS_HIT && e < SS_HIT + 45) kit.front('veilWhite', sx, sy, 0, 3.4, 1);
     kit.flash(bell(e, SS_HIT - 10, SS_HIT, SS_STOP - 30, SS_STOP + 30));
     if (kit.once('hit', ssQ(SS_HIT))) {
+      kit.cut();
       kit.jolt(4);
       kit.shout('ドッ!!', sx - 4, sy - 36, -8, 'fxBlue', 1.7, 700);
     }
@@ -321,6 +335,7 @@ const cloneBuiltWindSphere: SuperpowerDef = {
     // ── the burst: the sphere lets go and flings the rock away ──
     kit.flash(bell(e, SS_FLING - 10, SS_FLING, SS_FLING + 40, SS_FLING + 100));
     if (kit.once('fling', ssQ(SS_FLING))) {
+      kit.cut();
       kit.jolt(7);
       kit.spawn({ kind: 'shockRing', life: 450, x: sx, y: sy, scale0: 0.5, scale1: 2.2 });
       kit.spawn({ kind: 'p11WindBurst', life: 520, x: sx, y: sy, scale0: 0.5, scale1: 2.4, spin: -720 });
@@ -454,12 +469,10 @@ const crowdOfCopies: SuperpowerDef = {
     const hop = scHop(e);
     const on = smoothstep(0, 300, e) * (1 - smoothstep(7_450, 7_750, e));
 
-    // The shot: close on the sign, wide on the crowd, medium for the poke, wide for the pops.
-    if (e < SC_BURST) kit.camera(lerp(1.45, 1.65, smoothstep(300, SC_BURST, e)), 0, 6);
-    else if (e < SC_POKE) kit.camera(lerp(0.6, 0.66, smoothstep(SC_LAND, SC_POKE, e)), 0, -14);
-    else if (e < SC_CHAIN - 50) kit.camera(0.95, 22, -6);
-    else if (e < SC_ALONE + 400) kit.camera(0.6, 0, -14);
-    else kit.camera(lerp(0.6, 1, smoothstep(SC_ALONE + 400, 7_000, e)), 0, lerp(-14, -6, smoothstep(SC_ALONE + 400, 7_000, e)));
+    // The shot: close on the sign until the burst, a cut behind its flash to
+    // one medium shot of the row, held, and a slow push back in at the end.
+    if (e < SC_BURST) kit.camera(zlerp(1.3, 1.5, smoothstep(300, SC_BURST, e)), 0);
+    else kit.camera(zlerp(0.68, 1, smoothstep(SC_ALONE + 400, 7_100, e)), 6 * (1 - smoothstep(SC_ALONE + 400, 7_100, e)));
 
     // The sign at its chest; again with everyone at the landing.
     const seal = bell(e, 300, 520, SC_BURST + 60, SC_BURST + 200);
@@ -469,7 +482,7 @@ const crowdOfCopies: SuperpowerDef = {
     // Gathering itself: focus lines, a flicker of blue round it, the ground trembling.
     const gather = bell(e, 900, 1_050, SC_BURST, SC_BURST + 100);
     if (gather > 0.01) {
-      kit.back(Math.floor(e / 70) % 2 === 0 ? 'focusA' : 'focusB', 0, 0, 0, 1.3, 0.8 * gather);
+      kit.back(Math.floor(e / 70) % 2 === 0 ? 'p11FocusSoftA' : 'p11FocusSoftB', 0, 0, 0, 1.3, 0.85 * gather);
       kit.back('p11Chakra', 0, 0, 0, 1 + 0.06 * Math.sin(e / 40), 0.7 * gather * span(e, 900, SC_BURST));
     }
     kit.shake(0.8 * gather);
@@ -493,10 +506,8 @@ const crowdOfCopies: SuperpowerDef = {
       const squish = poked ? bell(e, SC_JAB - 60, SC_JAB - 20, SC_JAB, SC_JAB + 10) : 0;
       if (c.back) kit.back(kind, x, y, 0, s, on);
       else kit.front(kind, x + 2 * squish, y, -6 * squish, s, on, 1 - 0.12 * squish);
-      if (together > 0.01) {
-        if (c.back) kit.back('p11CrossSeal', x, y + (20 + 6 * (1 - together)) * s, 0, 1.25 * s, together * on);
-        else kit.front('p11CrossSeal', x, y + (20 + 6 * (1 - together)) * s, 0, 1.25 * s, together * on);
-      }
+      // Only the front row's hands show: the back row's would crowd the foot of the line.
+      if (together > 0.01 && !c.back) kit.front('p11CrossSeal', x, y + (18 + 6 * (1 - together)) * s, 0, 1.1 * s, together * on);
     }
 
     // Smoke: every copy arrives in a puff at once; each goes in a puff of its own.
@@ -511,6 +522,7 @@ const crowdOfCopies: SuperpowerDef = {
       if (letter && i % 3 === 0 && kit.once(letter, scQ(c.pop))) kit.shout('ボン', c.x - bx + 6, cy - 30 - by, 10 * Math.sign(c.x - 1), 'paper', 1.6, 700);
     }
     if (kit.once('burst', scQ(SC_BURST))) {
+      kit.cut();
       kit.jolt(3);
       kit.shout('はあっ!!', -24, -62, -8, 'fxOrange', 2.2, 1_000);
       kit.shout('ボボボボンッ', 30, -36, 6, 'paper', 1.8, 1_000);
@@ -547,10 +559,10 @@ const crowdOfCopies: SuperpowerDef = {
 const LP_MS = 8_000;
 const lpQ = (ms: number): number => ms / LP_MS;
 /** Where it crouches, far to the left, and where the sprint ends, in the world. */
-const LP_START = -70;
-const LP_END = 50;
-/** The boulder, big, far to the right. */
-const LP_ROCK_X = 110;
+const LP_START = -50;
+const LP_END = 30;
+/** The boulder, big, off to the right. */
+const LP_ROCK_X = 90;
 const LP_ROCK_S = 1.7;
 const LP_ROCK_Y = GROUND - 16.4 * LP_ROCK_S;
 /** The beats. */
@@ -614,13 +626,30 @@ function lpHands(e: number): void {
   LP.gy = lerp(gy, 12, home);
 }
 
+/** Where the wide shot centres: the crouch at the left, the boulder at the right. */
+const LP_WIDE_CAM = 22;
+/** Where the shot of the hit centres: between where the run ends and the boulder. */
+const LP_HIT_CAM = 62;
+
+/**
+ * The camera: following it into the crouch and pushing slowly in on it as the
+ * lightning builds, held close for the stare, then a slow pull back to the
+ * wide that shows the boulder before it goes; a cut in on the hit (behind the
+ * white frame) and a slow drift back to it at the end.
+ */
 function lpCamera(kit: SuperKit, e: number): void {
-  if (e < LP_CROUCH + 150) kit.camera(1.05, lerp(0, -46, smoothstep(0, LP_CROUCH, e)), -4);
-  else if (e < LP_EYES) kit.camera(lerp(1.35, 1.55, smoothstep(LP_LIGHT, LP_EYES, e)), LP_START + 6, 2);
-  else if (e < LP_WIDE) kit.camera(2.05, LP_START - 2, 0, -4);
-  else if (e < LP_HIT) kit.camera(0.48, 20, -26, 2);
-  else if (e < LP_HOME) kit.camera(lerp(0.95, 0.88, smoothstep(LP_SPLIT, LP_HOME, e)), 76, -8, -3 * (1 - smoothstep(LP_SPLIT, LP_SPLIT + 400, e)));
-  else kit.camera(1.1, kit.body.x, -6);
+  if (e < LP_HIT) {
+    const inT = smoothstep(0, LP_LIGHT + 300, e);
+    const push = smoothstep(LP_LIGHT, LP_EYES + 150, e);
+    const outT = span(e, LP_EYES + 100, LP_RUN + 120);
+    const z = zlerp(zlerp(zlerp(1.05, 1.25, inT), 1.4, push), 0.56, outT);
+    const x = lerp(lerp(0, LP_START + 4, inT), LP_WIDE_CAM, smoothstep(0, 1, outT));
+    kit.camera(z, x, 0, -4 * bell(e, LP_EYES - 100, LP_EYES + 100, LP_WIDE, LP_RUN) + 2 * outT);
+  } else {
+    const home = smoothstep(LP_HOME, LP_HOME + 900, e);
+    const z = lerp(0.9, 0.84, smoothstep(LP_SPLIT, LP_HOME, e));
+    kit.camera(zlerp(z, 1.1, home), lerp(LP_HIT_CAM, kit.body.x, home), 0, -3 * (1 - smoothstep(LP_SPLIT, LP_SPLIT + 400, e)));
+  }
 }
 
 /**
@@ -729,7 +758,7 @@ const handHeldLightningRush: SuperpowerDef = {
     if (charge > 0.01) {
       const running = smoothstep(LP_RUN - 40, LP_RUN + 30, e) * (1 - smoothstep(LP_HIT - 40, LP_HIT, e));
       // It pours down at the ground, streams back on the run, forward into the stone.
-      const rot = lerp(lerp(flick ? 0 : 12, 80, running), -90, smoothstep(LP_HIT - 40, LP_HIT, e));
+      const rot = lerp(lerp(flick ? 0 : 12, 80, running), -54, smoothstep(LP_HIT - 40, LP_HIT, e));
       const big = (0.5 + 0.6 * smoothstep(LP_LIGHT, LP_EYES, e)) * (1 - 0.35 * bell(e, LP_EYES - 100, LP_EYES, LP_WIDE, LP_RUN)) + 0.3 * bell(e, LP_HIT, LP_STOP, LP_SPLIT, LP_FIZZLE) + 0.06 * Math.sin(e / 23);
       kit.front(flick ? 'p11ChirpA' : 'p11ChirpB', LP.lx, LP.ly, rot, big, charge * on);
       kit.tint('fxCyan', 0.16 * charge);
@@ -774,7 +803,10 @@ const handHeldLightningRush: SuperpowerDef = {
     kit.flash(bell(e, LP_HIT - 10, LP_HIT, LP_STOP - 30, LP_STOP + 30));
     const pierce = bell(e, LP_STOP, LP_STOP + 40, LP_SPLIT - 150, LP_SPLIT);
     if (pierce > 0.01) kit.back('p11Pierce', LP_ROCK_X + 17.6 * LP_ROCK_S - bx, LP_ROCK_Y - 3 - by, flick ? -4 : 4, 1.2 + 0.15 * Math.sin(e / 20), pierce * on, flick ? 1 : 1.12);
-    if (kit.once('hit', lpQ(LP_HIT))) kit.jolt(4);
+    if (kit.once('hit', lpQ(LP_HIT))) {
+      kit.cut();
+      kit.jolt(4);
+    }
     if (kit.once('through', lpQ(LP_STOP))) {
       kit.jolt(6);
       kit.shout('ズガンッ!!', LP_ROCK_X - bx - 10, LP_ROCK_Y - by - 62, -6, 'fxCyan', 2.2, 1_100);
@@ -872,14 +904,24 @@ function ballAt(e: number): void {
   BALL.rot = 900 + f.rot;
 }
 
+/**
+ * The camera, one continuous path of glides: pulled back to see the ball come,
+ * pushed in on the cool face for the hit, settled on the smoke, pulled back
+ * to find it far off, in on the smirk, back to see the log go, and home.
+ */
 function lsCamera(kit: SuperKit, e: number): void {
-  if (e < LS_GLINT + 150) kit.camera(1.05, 0, -6);
-  else if (e < LS_CLOSE) kit.camera(0.5, -96, -22);
-  else if (e < LS_POOF) kit.camera(lerp(1.3, 1.42, span(e, LS_CLOSE, LS_HIT)), -14, -6);
-  else if (e < LS_REVEAL) kit.camera(1.05, -12, -10);
-  else if (e < LS_SMUG) kit.camera(lerp(1.05, 0.6, smoothstep(LS_REVEAL, LS_REVEAL + 450, e)), lerp(-12, 54, smoothstep(LS_REVEAL, LS_REVEAL + 450, e)), -14);
-  else if (e < LS_LOG_OFF) kit.camera(lerp(0.6, 1.2, smoothstep(LS_SMUG, LS_SMUG + 500, e)), lerp(54, LS_SIDE, smoothstep(LS_SMUG, LS_SMUG + 500, e)), -8);
-  else kit.camera(lerp(0.62, 1, smoothstep(LS_WALK + 400, LS_WALK + 1_500, e)), lerp(54, kit.body.x, smoothstep(LS_WALK, LS_WALK + 1_500, e)), -10);
+  const wide = span(e, LS_GLINT - 50, LS_THROW + 300);
+  const close = span(e, LS_THROW + 300, LS_HIT);
+  const settle = smoothstep(LS_POOF, LS_POOF + 500, e);
+  const reveal = smoothstep(LS_REVEAL, LS_REVEAL + 550, e);
+  const smirk = smoothstep(LS_SMUG, LS_SMUG + 650, e);
+  const back = smoothstep(LS_LOG_OFF - 550, LS_LOG_OFF + 150, e);
+  const home = smoothstep(LS_WALK + 400, LS_WALK + 1_500, e);
+  let z = zlerp(zlerp(1, 0.56, wide), 1.1, close);
+  let x = lerp(lerp(0, -84, smoothstep(0, 1, wide)), -14, smoothstep(0, 1, close));
+  z = zlerp(zlerp(zlerp(zlerp(zlerp(z, 1.05, settle), 0.6, reveal), 1.15, smirk), 0.64, back), 1, home);
+  x = lerp(lerp(lerp(lerp(x, -12, settle), 54, reveal), LS_SIDE, smirk), 54, back);
+  kit.camera(z, lerp(x, kit.body.x, smoothstep(LS_WALK, LS_WALK + 1_500, e)));
 }
 
 /**
@@ -1043,11 +1085,31 @@ function arBodyX(e: number): number {
   return e < AR_STOP ? x : 7 * Math.sin(Math.PI * span(e, AR_STOP, AR_STOP + 260)) * (1 - span(e, AR_STOP, AR_STOP + 260));
 }
 
+/** A short arm drawn behind the body from the shoulder (sx, sy) to the hand (hx, hy). */
+function limb(kit: SuperKit, sx: number, sy: number, hx: number, hy: number, amount: number): void {
+  const dx = hx - sx;
+  const dy = hy - sy;
+  const len = Math.hypot(dx, dy);
+  if (len < 14 || amount < 0.3) return;
+  kit.back('p11Arm', sx, sy, (Math.atan2(dy, dx) * 180) / Math.PI, 1, smoothstep(0.3, 0.6, amount), len / 14);
+}
+
+/**
+ * The camera: a slow push in on the lean; a cut to the tracking shot and a
+ * cut back to the empty ledge (each a change of scene); an eased push in on
+ * the held pose after the skid, and back out as it stands.
+ */
 function arCamera(kit: SuperKit, e: number): void {
-  if (e < AR_TRACK) kit.camera(lerp(1.05, 1.25, smoothstep(AR_LEAN, AR_GO, e)), 4, -4);
-  else if (e < AR_TRACK_END + 80) kit.camera(0.78, kit.body.x + 22, -24, 3);
-  else if (e < AR_STOP + 300) kit.camera(1, 0, -6);
-  else kit.camera(lerp(1, 1.6, smoothstep(AR_STOP + 300, AR_STOP + 700, e)) - 0.5 * smoothstep(AR_STAND, AR_STAND + 600, e), lerp(0, 4, smoothstep(AR_STOP, AR_STOP + 700, e)), -6);
+  if (e < AR_TRACK) kit.camera(zlerp(1.05, 1.25, smoothstep(AR_LEAN, AR_GO, e)), 4);
+  else if (e < AR_TRACK_END + 80) kit.camera(0.78, kit.body.x + 22, 0, 3);
+  else {
+    const push = smoothstep(AR_STOP + 200, AR_STOP + 1_000, e);
+    const pull = smoothstep(AR_STAND, AR_STAND + 700, e);
+    // (Not exactly 1: a cut to the plain framing would leave no camera to mark the cut on.)
+    kit.camera(zlerp(zlerp(0.98, 1.4, push), 1.05, pull), -8 * push * (1 - pull));
+  }
+  if (e >= AR_TRACK && kit.once('trackCut', arQ(AR_TRACK))) kit.cut();
+  if (e >= AR_TRACK_END + 80 && kit.once('emptyCut', arQ(AR_TRACK_END + 80))) kit.cut();
 }
 
 /**
@@ -1118,8 +1180,15 @@ const armsBackSprint: SuperpowerDef = {
       // Arms flung straight back, fluttering in the wind of it.
       if (lean > 0.01) {
         const flutter = legs * Math.sin(e / 30);
-        kit.hand(lerp(-23, -38, lean), lerp(12, -2 + flutter, lean));
-        kit.hand(lerp(23, -35, lean), lerp(12, 7 - flutter, lean));
+        const ax = lerp(-23, -37, lean);
+        const ay = lerp(12, -2 + flutter, lean);
+        const bx2 = lerp(23, -34, lean);
+        const by2 = lerp(12, 8 - flutter, lean);
+        // Stubby arms from the shoulders behind it to the hands, so they read as limbs.
+        limb(kit, -14, -3, ax, ay, lean);
+        limb(kit, -12, 7, bx2, by2, lean);
+        kit.hand(ax, ay);
+        kit.hand(bx2, by2);
       } else if (e > AR_STAND) {
         kit.hand(-24, 12);
         kit.hand(24, 12);
@@ -1219,12 +1288,22 @@ function commaTurn(e: number): number {
   return 120 * t + 720 * (1 - Math.exp(-t / 0.3));
 }
 
+/**
+ * The camera: a slow push all the way in on one eye while it is shut, landing
+ * as it opens red; a cut out to the wide behind a white flash; a slow push in
+ * on the rival's gape, and a slow pan home.
+ */
 function seCamera(kit: SuperKit, e: number): void {
-  if (e < SE_OPEN - 60) kit.camera(lerp(1, 1.5, smoothstep(SE_SHUT, SE_OPEN, e)), 0, -4);
-  else if (e < SE_WIDE) kit.camera(lerp(2.7, 2.9, span(e, SE_OPEN, SE_WIDE)), kit.body.eyes[0].x + 2, kit.body.eyes[0].y);
-  else if (e < SE_GAPE) kit.camera(lerp(0.66, 0.76, smoothstep(SE_DUEL, SE_DUEL_END, e)), -48, -16);
-  else if (e < SE_RED_OFF) kit.camera(1.5, RIVAL_X + 4, -14);
-  else kit.camera(1.15, 0, -6);
+  if (e < SE_WIDE) {
+    const push = smoothstep(SE_SHUT, SE_OPEN + 250, e);
+    kit.camera(zlerp(1, 2.6, push), lerp(0, kit.body.eyes[0].x + 2, push));
+  } else {
+    const gape = span(e, SE_GAPE - 150, SE_GAPE + 450);
+    const home = smoothstep(SE_RED_OFF, SE_RED_OFF + 800, e);
+    const z = zlerp(zlerp(lerp(0.66, 0.76, smoothstep(SE_DUEL, SE_DUEL_END, e)), 1.3, gape), 1.15, home);
+    kit.camera(z, lerp(lerp(-48, RIVAL_X + 4, smoothstep(0, 1, gape)), 0, home));
+  }
+  if (kit.once('wideCut', seQ(SE_WIDE))) kit.cut();
 }
 
 /**
@@ -1293,6 +1372,10 @@ const mirrorSightEyes: SuperpowerDef = {
       kit.shout('ギンッ', 6, -14, 8, 'fxRed', 0.8, 900);
     }
     if (kit.once('focus', seQ(SE_SHUT + 200))) kit.letter('スゥ…', 22, -38, 8);
+    // The white flash that hides the cut out to the wide: a frame of white, then it shrinks away.
+    const white = e >= SE_WIDE && e < SE_WIDE + 130 ? (e < SE_WIDE + 50 ? 1 : 1 - span(e, SE_WIDE + 50, SE_WIDE + 130)) : 0;
+    if (white > 0.01) kit.front('veilWhite', -48 - bx, -30 - by, 0, 1.8 * white, 1);
+    kit.flash(bell(e, SE_WIDE - 10, SE_WIDE, SE_WIDE + 40, SE_WIDE + 100));
 
     // The leaves: falling, then hanging almost still, then falling again.
     const tw = slowTime(e);
@@ -1307,13 +1390,15 @@ const mirrorSightEyes: SuperpowerDef = {
     const rx = RIVAL_X - bx;
     const ry = GROUND - by;
     const gasp = bell(e, SE_GAPE - 100, SE_GAPE, 7_200, 7_500);
-    kit.front(gasp > 0.5 ? 'p11RivalGasp' : 'p11Rival', rx, ry - 3 * gasp, 0, RIVAL_S, on, -1);
+    // The rival goes once the camera has panned off it, so it never lingers by the mascot.
+    const rivalOn = on * (1 - smoothstep(SE_RED_OFF + 550, SE_RED_OFF + 850, e));
+    kit.front(gasp > 0.5 ? 'p11RivalGasp' : 'p11Rival', rx, ry - 3 * gasp, 0, RIVAL_S * (0.5 + 0.5 * rivalOn), rivalOn, -1);
     const theirs = rivalSign(e);
     if (theirs >= 0) {
-      kit.front(SIGNS_O[theirs] ?? 'p11SignTigerO', rx + 3, ry - 5, 0, 0.95, on, -1);
-    } else {
-      kit.front('p11RivalHand', rx - 16, ry - 14 - 6 * gasp, 0, 1, on);
-      kit.front('p11RivalHand', rx + 16, ry - 14 - 6 * gasp, 0, 1, on);
+      kit.front(SIGNS_O[theirs] ?? 'p11SignTigerO', rx + 3, ry - 5, 0, 0.95, rivalOn, -1);
+    } else if (rivalOn > 0.01) {
+      kit.front('p11RivalHand', rx - 16, ry - 14 - 6 * gasp, 0, 1, rivalOn);
+      kit.front('p11RivalHand', rx + 16, ry - 14 - 6 * gasp, 0, 1, rivalOn);
     }
     for (let i = 0; i < 3; i++) {
       if (kit.once(SHOW_NAMES[i] ?? 'show', seQ(SE_SHOW + i * SE_SHOW_STEP))) kit.letter('ッ', rx + 14, ry - 52, 8);

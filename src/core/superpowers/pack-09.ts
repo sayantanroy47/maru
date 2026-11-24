@@ -243,16 +243,15 @@ function rideCamera(kit: SuperKit, q: number): void {
     const t = smoothstep(0.27, 0.34, q);
     kit.camera(0.5, lerp(85, 30, t), lerp(-45, -62, t));
   } else if (q < STAFF_OUT) {
-    // In to a medium shot as it hovers and draws the staff, pushing in on the yell.
-    const t = smoothstep(RIDE_END, 0.635, q);
-    const push = smoothstep(0.645, 0.668, q);
-    kit.camera(lerp(0.5, 0.9, t) + 0.16 * push, lerp(30, -18, t) - 6 * push, lerp(-62, -30, t));
+    // One slow push in to a medium shot as it hovers, draws the staff and yells.
+    const t = smoothstep(RIDE_END, 0.668, q);
+    kit.camera(lerp(0.5, 0.96, t), lerp(30, -24, t), lerp(-62, -30, t));
   } else if (q < RIDE_OFF) {
-    // Cut wide: the staff shoots right across to the spire.
+    // Cut wide on the flash of the release: the staff shoots right across to the spire.
     kit.camera(0.5, 65, -30);
   } else {
     // Medium for the landing and the goodbye, room on the right for the cloud to leave.
-    const t = smoothstep(RIDE_OFF, RIDE_LAND, q);
+    const t = smoothstep(RIDE_OFF, 0.85, q);
     kit.camera(lerp(0.5, 0.86, t), lerp(65, 16, t), lerp(-30, -18, t));
   }
 }
@@ -339,6 +338,10 @@ const goldenCloudRide: SuperpowerDef = {
     const { q, e } = kit;
     ride(q);
     rideCamera(kit, q);
+    // Hard cuts: out to the far sky as the glint appears, and wide on the flash of the staff's release.
+    if (kit.once('cutSky', 0.155)) kit.cut();
+    if (kit.once('cutStaff', STAFF_OUT)) kit.cut();
+    kit.flash(0.55 * blip(q, STAFF_OUT, 0.002, 0.008));
     const bx = kit.body.x;
     const by = kit.body.y;
     const turn = kit.body.rot * DEG;
@@ -390,7 +393,7 @@ const goldenCloudRide: SuperpowerDef = {
       const stopT = Math.max(0, (q - RIDE_STOP) * (RIDE_MS / 1000));
       const squash = q > RIDE_STOP ? 0.22 * springAt(stopT, 3.2, 7) : 0.25 * moving;
       if (moving > 0.01) {
-        kit.back('p09CloudTrail', SWOOP.x - bx - 16 * Math.cos(SWOOP.heading * DEG), SWOOP.y - by - 16 * Math.sin(SWOOP.heading * DEG), SWOOP.heading, 1.2, moving, 1.2 + 1.4 * moving);
+        kit.back('p09CloudTrail', SWOOP.x - bx - 16 * Math.cos(SWOOP.heading * DEG), SWOOP.y - by - 16 * Math.sin(SWOOP.heading * DEG), SWOOP.heading, 1, moving, 0.7 + 0.3 * moving);
       }
       kit.front('p09Cloud', SWOOP.x - bx, SWOOP.y - by, 0, 1, 1, -(1 + squash));
       if (u < 0.95 && kit.every(45)) {
@@ -413,7 +416,7 @@ const goldenCloudRide: SuperpowerDef = {
       const cy = TURN.y;
       if (RIDE.speed > 0.05) {
         const h = RIDE.heading * DEG;
-        kit.back('p09CloudTrail', cx - 18 * Math.cos(h), cy - 18 * Math.sin(h), RIDE.heading, 1, RIDE.speed, 1 + 1.4 * RIDE.speed);
+        kit.back('p09CloudTrail', cx - 18 * Math.cos(h), cy - 18 * Math.sin(h), RIDE.heading, 1, RIDE.speed, 0.55 + 0.45 * RIDE.speed);
         if (kit.every(55)) kit.spawn({ kind: 'puff', life: 600, x: cx - 26 * Math.cos(h), y: cy - 26 * Math.sin(h), scale0: 1.1, scale1: 2 });
       }
       turned(-8, 23, turn);
@@ -434,7 +437,7 @@ const goldenCloudRide: SuperpowerDef = {
       const wx = lerp(CLOUD_STOP_X, 86, ease);
       const wy = lerp(CLOUD_STOP_Y, -80, ease) - 18 * Math.sin(Math.PI * ease);
       const far = lerp(1, 0.12, ease);
-      if (go > 0.02) kit.back('p09CloudTrail', wx - bx - 7 * far, wy - by + 12 * far, -62, far, 1 - go * 0.6, 0.2 + 2.4 * go * (1 - go));
+      if (go > 0.02) kit.back('p09CloudTrail', wx - bx - 7 * far, wy - by + 12 * far, -62, far, (1 - go) * smoothstep(0.02, 0.12, go), 0.4 + 0.8 * go * (1 - go));
       kit.front('p09Cloud', wx - bx, wy - by, -10 * go, far, 1, 1);
     }
     if (kit.once('twinkle', 0.913)) {
@@ -585,7 +588,7 @@ function craterCamera(kit: SuperKit, q: number): void {
     kit.camera(0.85, 34, -6);
   } else if (q < 0.205) {
     // Cut: close on the sprout as its eyes snap open.
-    kit.camera(2.1, SPROUT_X, GROUND - 10);
+    kit.camera(1.5, SPROUT_X, GROUND - 10);
   } else if (q < CRATER_BOOM) {
     // Back out for the leap, then a slow push in on the struggle as the glow builds.
     const leap = smoothstep(0.215, 0.255, q);
@@ -643,7 +646,7 @@ const sproutBurstCrater: SuperpowerDef = {
     p.gazeY = lerp(p.gazeY, -0.7, grab * (1 - glow) * k);
     // Down: on its side, head to the left, knees drawn up to the right, sunk into the crater, out cold.
     p.rot -= 92 * down * k;
-    p.y += 9 * down * k;
+    p.y += 1 * down * k;
     p.x -= 2 * down * k;
     p.stretch += 0.03 * down * k;
     blend(p, asleep, down * k);
@@ -662,6 +665,10 @@ const sproutBurstCrater: SuperpowerDef = {
   stage(kit) {
     const { q, e } = kit;
     craterCamera(kit, q);
+    // Hard cuts: to the sprout, back out as it springs up, and wide on the white-out.
+    if (kit.once('cutSprout', 0.17)) kit.cut();
+    if (kit.once('cutBack', 0.205)) kit.cut();
+    if (kit.once('cutBoom', CRATER_BOOM)) kit.cut();
     const proud = craterProud(q);
     const grab = craterGrab(q);
     const glow = craterGlow(q);
@@ -738,10 +745,10 @@ const sproutBurstCrater: SuperpowerDef = {
     if (hole > 0.01) kit.front('p09CraterLip', 0 - bx, GROUND - by, 0, 1, hole);
     if (down > 0.5 && shown > 0.01) {
       // Knees drawn up to the right, one hand tucked under its head at the left, the other flopped over the top.
-      kit.front('foot', 27 - bx, GROUND - 16 - by, -75, 1.25, shown);
-      kit.front('foot', 22 - bx, GROUND - 6 - by, -35, 1.25, shown);
-      kit.front('hand', -27 - bx, GROUND - 2 - by, 0, 1.1, shown);
-      kit.front('hand', -40 - bx, GROUND + 7 - by + 1.5 * craterTwitch(q), 0, 1.1, shown);
+      kit.front('foot', 27 - bx, GROUND - 24 - by, -75, 1.25, shown);
+      kit.front('foot', 23 - bx, GROUND - 14 - by, -35, 1.25, shown);
+      kit.front('hand', -26 - bx, GROUND - 12 - by, 0, 1.1, shown);
+      kit.front('hand', -38 - bx, GROUND - 7 - by - 1.5 * craterTwitch(q), 0, 1.1, shown);
     }
     if (soot > 0.01) kit.front('p09Soot', 0, 0, kit.body.rot, 1, soot * shown);
 
@@ -865,12 +872,16 @@ const VOLLEY_BANK: readonly (readonly [number, number, number])[] = [
   [-36, -104, 1.1],
 ];
 
+/** The hard cuts: wide on the first shot's flash, close on the last blast's impact, close on the shock. */
+const VOLLEY_CUT = VOLLEY_LAST + 0.032;
+const VOLLEY_SHOCK = 0.8;
+
 /** The camera for each shot of the volley. */
 function volleyCamera(kit: SuperKit, q: number): void {
-  if (q < 0.125) {
+  if (q < VOLLEY_FIRE) {
     // Close: the glare, and the stance.
     kit.camera(1.15, 14, -8);
-  } else if (q < 0.53) {
+  } else if (q < VOLLEY_CUT) {
     // Wide: the shots streak right across to the boulder, the picture juddering more and more, leaning in.
     const build = smoothstep(VOLLEY_FIRE, VOLLEY_LAST, q);
     kit.camera(0.5 + 0.05 * build, 76 + 8 * build, -30, 4 * build);
@@ -878,12 +889,13 @@ function volleyCamera(kit: SuperKit, q: number): void {
   } else if (q < 0.7) {
     // Close on it: panting, then the smirk.
     kit.camera(1.2, 4, -4);
-  } else if (q < 0.8) {
-    // Cut to the boulder as the wind takes the smoke.
-    kit.camera(0.72, ROCK_X - 10, -20);
+  } else if (q < VOLLEY_SHOCK) {
+    // A slow pan across to the boulder as the wind takes the smoke.
+    const t = smoothstep(0.7, 0.765, q);
+    kit.camera(lerp(1.2, 0.72, t), lerp(4, ROCK_X - 10, t), -20);
   } else {
-    // Close-up: its face falls.
-    kit.camera(1.55, 2, -6);
+    // Cut back to a close-up: its face falls.
+    kit.camera(1.45, 2, -6);
   }
 }
 
@@ -944,6 +956,11 @@ const goldenBlastVolley: SuperpowerDef = {
   stage(kit) {
     const { q, e } = kit;
     volleyCamera(kit, q);
+    // Each cut sits under a flash: the first shot's muzzle flash, the last blast's impact, the shock.
+    if (kit.once('cutWide', VOLLEY_FIRE)) kit.cut();
+    if (kit.once('cutClose', VOLLEY_CUT)) kit.cut();
+    if (kit.once('cutShock', VOLLEY_SHOCK)) kit.cut();
+    kit.flash(Math.max(0.5 * blip(q, VOLLEY_FIRE, 0.002, 0.006), 0.7 * blip(q, VOLLEY_CUT, 0.002, 0.008), 0.6 * blip(q, VOLLEY_SHOCK, 0.002, 0.008)));
     const stance = volleyStance(q);
     const fire = volleyFire(q);
     const pant = volleyPant(q);
@@ -1196,9 +1213,10 @@ const squadMain = (q: number): number => struck(q, SQUAD_MAIN_LAND) * (1 - smoot
 function squadCamera(kit: SuperKit, q: number): void {
   let lean = 0;
   for (const m of SQUAD) lean += m.x * 0.18 * bell(q, m.land - 0.04, m.land, m.land + 0.04, m.land + 0.08);
-  const push = smoothstep(SQUAD_MAIN_LAND, 0.78, q);
+  // From the centre's leap, drift a little wider so the whole line, arms flung out and all, stays in.
+  const hold = smoothstep(SQUAD_MAIN_LEAP, SQUAD_MAIN_LAND + 0.03, q);
   const after = smoothstep(0.9, 0.95, q);
-  kit.camera(lerp(0.62 + 0.06 * push, 0.9, after), lean * (1 - push), lerp(-26, -10, after));
+  kit.camera(lerp(0.62 - 0.12 * hold, 0.9, after), lerp(lean * (1 - hold), 0, after), lerp(-26, -10, after));
 }
 
 /**
@@ -1219,7 +1237,7 @@ const fourCloneSquadPose: SuperpowerDef = {
   ms: SQUAD_MS,
   pose(p, { q, e, k }) {
     const main = squadMain(q);
-    const fall = toppled(q, SQUAD_MAIN_TOPPLE) * (1 - smoothstep(0.93, 0.97, q));
+    const fall = toppled(q, SQUAD_MAIN_TOPPLE) * (1 - smoothstep(0.915, 0.945, q));
     const hop = clamp((q - SQUAD_MAIN_LEAP) / (SQUAD_MAIN_LAND - SQUAD_MAIN_LEAP), 0, 1);
     const hopping = q > SQUAD_MAIN_LEAP && q < SQUAD_MAIN_LAND ? Math.sin(Math.PI * hop) : 0;
     // Watching each one land, gravely, arms folded.
@@ -1251,9 +1269,9 @@ const fourCloneSquadPose: SuperpowerDef = {
     p.y += 8 * fall * k;
     blend(p, squeeze, fall * k);
     // Picking itself up, dazed.
-    const dazed = bell(q, 0.93, 0.95, 0.975, 0.998);
+    const dazed = bell(q, 0.935, 0.95, 0.97, 0.99);
     blend(p, round, dazed * k);
-    p.rot += 5 * Math.sin(e / 160) * dazed * k;
+    p.rot += 2.5 * Math.sin(e / 160) * dazed * k;
     p.blush *= 1 - main * k;
   },
   stage(kit) {
@@ -1267,7 +1285,7 @@ const fourCloneSquadPose: SuperpowerDef = {
     const by = kit.body.y;
 
     // The sunburst behind the tableau, and the ground they stand on.
-    if (hold > 0.01) kit.back('p09Burst', 0 - bx, -14 - by, e / 50, 1 + 0.08 * smoothstep(0.53, 0.6, q), hold);
+    if (hold > 0.01) kit.back('p09Burst', 0 - bx, -14 - by, 3 * Math.sin(e / 600), 1 + 0.08 * smoothstep(0.53, 0.6, q), hold);
     kit.back('p09Ground', 0 - bx, GROUND - by, 0, 1, 1, 1.3);
 
     for (let i = 0; i < SQUAD.length; i++) {
@@ -1343,10 +1361,10 @@ const fourCloneSquadPose: SuperpowerDef = {
     // The copies vanish in puffs.
     if (kit.once('poof', 0.925)) {
       for (const m of SQUAD) {
-        kit.spawn({ kind: 'puff', life: 600, x: m.x + m.fall * 26 * m.size - bx, y: GROUND - 12 - by, vy: -10, scale0: 3 * m.size + 0.6, scale1: 5 * m.size + 0.8 });
+        kit.spawn({ kind: 'puff', life: 480, x: m.x + m.fall * 10 * m.size - bx, y: GROUND - 10 - by, vy: -8, scale0: 1.4 * m.size + 0.4, scale1: 2.2 * m.size + 0.5 });
       }
     }
-    const dazed = bell(q, 0.93, 0.95, 0.975, 0.998);
+    const dazed = bell(q, 0.935, 0.95, 0.97, 0.99);
     if (dazed > 0.01) {
       for (let i = 0; i < 3; i++) {
         const a = e / 240 + (i * Math.PI * 2) / 3;
@@ -1393,10 +1411,12 @@ const SEAL_ARRIVE = 0.616;
 const SEAL_SLAM = 0.645;
 const SEAL_TAG = 0.668;
 const SEAL_RATTLE = 0.835;
-const SEAL_HOP = 0.868;
-const SEAL_SAT = 0.893;
-const SEAL_HOME = 0.952;
-const SEAL_BACK = 0.985;
+const SEAL_HOP = 0.856;
+const SEAL_SAT = 0.876;
+/** The lid tries once more, weakly, under its weight. */
+const SEAL_RATTLE2 = 0.896;
+const SEAL_HOME = 0.912;
+const SEAL_BACK = 0.942;
 
 const sealSet = (q: number): number => bell(q, 0.03, 0.09, SEAL_IN, SEAL_IN + 0.02);
 const sealDraw = (q: number): number => bell(q, SEAL_DRAW, 0.175, SEAL_THRUST - 0.004, SEAL_THRUST + 0.006);
@@ -1461,34 +1481,34 @@ function lidAt(q: number, e: number): void {
   LID.y = lerp(lerp(LID_Y, MOUTH_Y - 34, lift), MOUTH_Y, slam) - 20 * Math.sin(Math.PI * lift) * (1 - slam);
   LID.rot = lerp(68, -10, lift) * (1 - slam);
   // The rattle: it jumps once, and again weakly under its weight.
-  const jump = blip(q, SEAL_RATTLE, 0.006, 0.016) + 0.4 * blip(q, 0.925, 0.005, 0.014);
+  const jump = blip(q, SEAL_RATTLE, 0.006, 0.016) + 0.4 * blip(q, SEAL_RATTLE2, 0.005, 0.014);
   LID.y -= 6 * jump;
   LID.rot += 9 * Math.sin(e / 14) * jump;
 }
 
 /** The camera for each shot. */
 function sealCamera(kit: SuperKit, q: number): void {
-  if (q < SEAL_DRAW) {
-    // Wide: it faces the cooker across the ground, the demon puff sneering over it.
-    kit.camera(0.62, 60, -30);
-  } else if (q < SEAL_THRUST) {
-    // Close: the wind-up, pushing in.
-    kit.camera(1.2 + 0.15 * smoothstep(SEAL_DRAW, SEAL_THRUST, q), 6, -6);
-  } else if (q < 0.575) {
-    // Cut wide on the thrust: the wave pours across, the whirlwind stands over the cooker.
-    kit.camera(0.54, 62, -36, 2 * smoothstep(SEAL_PULL, SEAL_IN, q));
-  } else if (q < SEAL_DASH) {
-    // In on the cooker as it swallows the last of it.
-    kit.camera(lerp(0.54, 0.95, smoothstep(0.575, 0.598, q)), lerp(62, COOKER_X - 26, smoothstep(0.575, 0.598, q)), lerp(-36, -8, smoothstep(0.575, 0.598, q)));
+  if (q < SEAL_THRUST) {
+    // Wide: it faces the cooker across the ground, the demon puff sneering over it; then one slow push in on the wind-up.
+    const t = smoothstep(0.075, 0.195, q);
+    kit.camera(lerp(0.62, 1.22, t), lerp(60, 6, t), -6);
+  } else if (q < SEAL_IN + 0.02) {
+    // Cut wide on the flash of the thrust: the wave pours across, the whirlwind stands over the cooker.
+    kit.camera(0.54, 62, -36, 2 * smoothstep(SEAL_PULL, SEAL_IN, q) * (1 - smoothstep(SEAL_IN - 0.01, SEAL_IN + 0.02, q)));
+  } else if (q < SEAL_SLAM) {
+    // Easing in and over as it dashes across and snatches up the lid.
+    const t = smoothstep(SEAL_IN + 0.02, SEAL_ARRIVE + 0.01, q);
+    kit.camera(lerp(0.54, 0.72, t), lerp(62, COOKER_X - 24, t), -20);
   } else if (q < 0.69) {
-    // Close on the cooker: the lid, the seal.
-    kit.camera(lerp(0.95, 1.22, smoothstep(SEAL_ARRIVE, SEAL_SLAM, q)), COOKER_X - 22, -10);
+    // Cut close on the flash of the slam: the lid, the seal.
+    kit.camera(1.22, COOKER_X - 22, -10);
   } else if (q < SEAL_HOME) {
     // Medium: spent beside it; the rattle; it sits on it.
     kit.camera(0.92, COOKER_X - 30, -16);
   } else {
-    // Back home.
-    kit.camera(lerp(0.92, 1, smoothstep(SEAL_HOME, SEAL_BACK, q)), lerp(COOKER_X - 30, 0, smoothstep(SEAL_HOME, SEAL_BACK, q)), lerp(-16, 0, smoothstep(SEAL_HOME, SEAL_BACK, q)));
+    // Back home, following it on the same curve as its hop.
+    const t = smoothstep(SEAL_HOME, SEAL_BACK, q);
+    kit.camera(lerp(0.92, 1, t), lerp(COOKER_X - 30, 0, t), lerp(-16, 0, t));
   }
 }
 
@@ -1565,7 +1585,7 @@ const cloudSealingWhirlwind: SuperpowerDef = {
     // Sitting on the lid, arms folded, not budging; it bounces once when the lid tries again.
     const landed = bell(q, SEAL_SAT - 0.004, SEAL_SAT + 0.002, SEAL_SAT + 0.008, SEAL_SAT + 0.022);
     p.stretch -= (0.06 * sit + 0.12 * landed) * k;
-    p.y -= 3 * blip(q, 0.925, 0.005, 0.014) * k;
+    p.y -= 3 * blip(q, SEAL_RATTLE2, 0.005, 0.014) * k;
     blend(p, halfLid, sit * k);
     blend(p, fierce, 0.4 * sit * k);
     p.gazeX = lerp(p.gazeX, -0.5, sit * k);
@@ -1577,6 +1597,9 @@ const cloudSealingWhirlwind: SuperpowerDef = {
   stage(kit) {
     const { q, e } = kit;
     sealCamera(kit, q);
+    // Hard cuts under flashes: wide on the thrust, close on the slam.
+    if (kit.once('cutThrust', SEAL_THRUST)) kit.cut();
+    if (kit.once('cutSlam', SEAL_SLAM)) kit.cut();
     const set = sealSet(q);
     const draw = sealDraw(q);
     const wave = sealWave(q);
@@ -1592,13 +1615,13 @@ const cloudSealingWhirlwind: SuperpowerDef = {
     // The ground, a pool of green light under the whirlwind, the sky dimmed while it roars.
     kit.back('p09Ground', 60 - bx, GROUND - by, 0, 1, 1, 2);
     if (funnel > 0.01) {
-      kit.back('veilDark', DEMON_X - bx, -40 - by, 0, 1.3, 0.28 * funnel);
+      kit.back('p09GreenVeil', DEMON_X - bx, -40 - by, 0, 1, 0.5 * funnel);
       kit.back('p09GreenPool', COOKER_X - bx, GROUND - by, 0, 1 + 0.06 * Math.sin(e / 60), funnel);
     }
     if (wave > 0.01) kit.tint('fxGreen', 0.08 * wave);
 
     // The cooker; its open mouth while the lid is off; a green glow in it as the cloud goes in.
-    const shake = 1.2 * Math.sin(e / 13) * (blip(q, SEAL_RATTLE, 0.006, 0.016) + 0.4 * blip(q, 0.925, 0.005, 0.014));
+    const shake = 1.2 * Math.sin(e / 13) * (blip(q, SEAL_RATTLE, 0.006, 0.016) + 0.4 * blip(q, SEAL_RATTLE2, 0.005, 0.014));
     const potX = COOKER_X + shake - bx;
     kit.front('p09CookerPot', potX, GROUND - by, 0, COOKER_SCALE);
     const lidOn = q >= SEAL_SLAM;
@@ -1717,7 +1740,7 @@ const cloudSealingWhirlwind: SuperpowerDef = {
       kit.spawn({ kind: 'dust', life: 460, x: COOKER_X - 26 - bx, y: GROUND - 2 - by, vx: -40, scale0: 1.2, scale1: 2.4 });
       kit.spawn({ kind: 'dust', life: 460, x: COOKER_X + 26 - bx, y: GROUND - 2 - by, vx: 40, scale0: 1.2, scale1: 2.4 });
     }
-    kit.flash(0.35 * bell(q, SEAL_SLAM, SEAL_SLAM + 0.002, SEAL_SLAM + 0.005, SEAL_SLAM + 0.01));
+    kit.flash(Math.max(0.6 * bell(q, SEAL_SLAM, SEAL_SLAM + 0.002, SEAL_SLAM + 0.005, SEAL_SLAM + 0.01), 0.55 * blip(q, SEAL_THRUST, 0.002, 0.008)));
     const tag = smoothstep(SEAL_TAG - 0.004, SEAL_TAG, q);
     if (tag > 0.01) {
       const flutter = 6 * Math.sin(e / 16) * blip(q, SEAL_RATTLE, 0.006, 0.02);
@@ -1742,7 +1765,7 @@ const cloudSealingWhirlwind: SuperpowerDef = {
       kit.shout('カタッ', COOKER_X + 12 - bx, MOUTH_Y - 44 - by, 10, 'paper', 1.4, 700);
       kit.jolt(1.5);
     }
-    if (kit.once('rattle2', 0.925)) kit.shout('カタ…', COOKER_X + 30 - bx, MOUTH_Y - 30 - by, 10, 'paper', 1, 600);
+    if (kit.once('rattle2', SEAL_RATTLE2)) kit.shout('カタ…', COOKER_X + 30 - bx, MOUTH_Y - 30 - by, 10, 'paper', 1, 600);
     if (kit.once('sit', SEAL_SAT)) {
       kit.shout('ドスッ', -46, -30, -6, 'paper', 1.3, 800);
       kit.jolt(2);
@@ -1753,7 +1776,7 @@ const cloudSealingWhirlwind: SuperpowerDef = {
       kit.front('foot', -14, 25, 60, 1.05, sit);
       kit.front('foot', 14, 25, -60, 1.05, sit);
     }
-    if (kit.once('humph', 0.905)) kit.shout('フンッ', 28, -44, 8, 'paper', 1.1, 800);
+    if (kit.once('humph', 0.884)) kit.shout('フンッ', 28, -44, 8, 'paper', 1.1, 800);
 
     const panting = 0.5 + 0.5 * Math.sin(e / 95);
     const yell = bell(q, SEAL_THRUST - 0.004, SEAL_THRUST + 0.004, SEAL_THRUST + 0.06, SEAL_THRUST + 0.09);
@@ -1773,7 +1796,7 @@ const STEPS = [0.1, 0.25, 0.4] as const;
 const STEP_NAMES = ['step0', 'step1', 'step2'] as const;
 const STEP_TEXT = ['×2!', '×3!!', '×4!!!'] as const;
 /** The rock it punches, far off to the right, standing on the ground. */
-const RED_ROCK_X = 195;
+const RED_ROCK_X = 172;
 const RED_ROCK_SCALE = 2.4;
 const RED_ROCK_Y = GROUND - 16.4 * RED_ROCK_SCALE;
 /** Where it stops, fist in the rock. */
@@ -1842,12 +1865,13 @@ function redCamera(kit: SuperKit, q: number): void {
     // Further back, leaning, for the bigger blaze; creeping in on the strain.
     kit.camera(0.82 + 0.16 * smoothstep(STEPS[1] + 0.02, STEPS[2], q), 0, -18, 3);
   } else if (q < RED_WIND) {
-    // Times four: pushed right in on its eyes.
-    kit.camera(lerp(1.15, 1.6, smoothstep(STEPS[2], STEPS[2] + 0.03, q)), 0, -6);
+    // Times four: pushed in on its eyes, the blaze still round it.
+    kit.camera(lerp(0.98, 1.42, smoothstep(STEPS[2], STEPS[2] + 0.04, q)), -4, -6);
   } else if (q < RED_OUT + 0.03) {
-    // Cut wide: the rock far off; the dash; the burst. Then creeping in on it, fist still in.
+    // Cut wide on a flash: the rock far off, the aura still in the left of the picture; the dash; the burst.
+    // Then creeping in on it, fist still in.
     const t = smoothstep(RED_BREAK + 0.02, RED_OUT + 0.03, q);
-    kit.camera(lerp(0.5, 0.68, t), lerp(100, RED_STAND + 20, t), lerp(-30, -22, t));
+    kit.camera(lerp(0.42, 0.68, t), lerp(80, RED_STAND + 20, t), lerp(-30, -22, t));
   } else {
     // Medium, following it home.
     kit.camera(1, x + 12 * (1 - smoothstep(0.76, 0.96, q)), -8);
@@ -1922,6 +1946,8 @@ const crimsonPowerUpRush: SuperpowerDef = {
   stage(kit) {
     const { q, e } = kit;
     redCamera(kit, q);
+    // A hard cut from the close-up on its eyes to the wide shot of the rock, under a red-white flash.
+    if (kit.once('cutWide', RED_WIND)) kit.cut();
     const gather = redGather(q);
     const on = redOn(q);
     const level = redLevel(q);
@@ -1959,10 +1985,11 @@ const crimsonPowerUpRush: SuperpowerDef = {
       const size = (0.88 + 0.2 * level + 0.15 * surge) * (1 + 0.03 * Math.sin(e / 55));
       // While it dashes the flames stream out behind it.
       const dash = bell(q, RED_DASH, RED_DASH + 0.003, RED_HIT, RED_BREAK);
-      kit.back(flick ? 'p09RedAuraA' : 'p09RedAuraB', -14 * dash, 0, -8 * dash + 4 * wind, size, on * gutter, (flick ? 1 : -1) * (1 + 0.5 * dash));
+      // Its base stands on the ground, however big it grows.
+      kit.back(flick ? 'p09RedAuraA' : 'p09RedAuraB', -14 * dash, GROUND - by - 27 * size, -8 * dash + 4 * wind, size, on * gutter, (flick ? 1 : -1) * (1 + 0.5 * dash));
       kit.back('p09RedPool', 0, GROUND - by, 0, 0.7 + 0.25 * level, 0.9 * on * gutter);
       kit.tint('fxRed', on * gutter * (0.55 + 0.06 * level + 0.08 * surge));
-      if (level > 2.5) kit.back('veilDark', 0, -20, 0, 1.4, 0.32 * on * (wide ? 0.4 : 1));
+      if (level > 2.5) kit.back('p09RedVeil', 0, -20, 0, 1, 0.55 * on * (wide ? 0.4 : 1));
       if (q < RED_DASH && kit.every(level > 2.5 ? 110 : level > 1.5 ? 180 : 280, 'sparks')) {
         // The ground gives up pebbles to it; red sparks crackle over it.
         kit.spawn({ kind: 'pebble', life: 1_000, x: kit.flip() * (34 + 22 * kit.random()), y: 25, vy: -30 - 20 * level * kit.random(), scale0: 0.9 + 0.3 * level, scale1: 0.6, spin: 160 * kit.flip() });
@@ -1984,8 +2011,8 @@ const crimsonPowerUpRush: SuperpowerDef = {
       const at = STEPS[i];
       if (name && at !== undefined && kit.once(name, at)) {
         kit.shout(STEP_TEXT[i] ?? '', 30 + 4 * i, -50 - 8 * i, 8, 'fxRed', 1.9 + 0.4 * i, 1_300);
-        kit.spawn({ kind: 'shockRing', life: 460, scale0: 0.7 + 0.1 * i, scale1: 2.4 + 0.5 * i });
-        kit.spawn({ kind: 'p09DustRing', life: 600, y: GROUND - 2, scale0: 0.8, scale1: 2.2 + 0.6 * i });
+        kit.spawn({ kind: 'shockRing', life: 420, scale0: 0.6 + 0.1 * i, scale1: 1.5 + 0.2 * i });
+        kit.spawn({ kind: 'p09RedDustRing', life: 600, y: GROUND - 2, scale0: 0.8, scale1: 2 + 0.4 * i });
         kit.jolt(3 + 2 * i);
         if (i === 0) kit.shout('ボウッ!', -58, -36, -8, 'fxOrange', 1.3, 900);
         if (i === 2) kit.shout('ゴゴゴゴ', -66, -20, -8, 'paper', 1.3, 1_600);
@@ -1993,7 +2020,7 @@ const crimsonPowerUpRush: SuperpowerDef = {
     }
     let white = 0;
     for (const t of STEPS) white = Math.max(white, bell(q, t, t + 0.003, t + 0.006, t + 0.012));
-    kit.flash(0.6 * white);
+    kit.flash(Math.max(0.6 * white, 0.6 * blip(q, RED_WIND, 0.002, 0.008)));
     if (kit.once('gather', 0.03)) kit.shout('はぁぁぁ…', -46, -40, -6, 'paper', 1.1, 1_100);
     if (kit.once('sweat0', 0.3)) kit.sweat();
     if (kit.once('sweat1', 0.36)) kit.sweat();

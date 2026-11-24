@@ -150,12 +150,15 @@ const nightMotorbikeSlide: SuperpowerDef = {
 
     // The shots: close on the crouch; wide on the night road, tracking the bike, leaning with the skid;
     // the stop held wide with the smoke behind it; close on the cool look; medium for the hot foot.
-    if (ms < B_GONE) kit.camera(1.1, 8, -6);
-    else if (ms < B_STOP + 60) kit.camera(0.56, bikeCamX(ms), -22, -3.5 * smoothstep(B_BRAKE, B_BRAKE + 200, ms));
-    else if (ms < B_CLOSE) kit.camera(0.62, 44, -20, -2);
-    else if (ms < B_OUCH) kit.camera(1.25, -4, -16);
-    else if (ms < B_OFF) kit.camera(1, 0, -10);
-    else kit.camera(lerp(1, 1.06, smoothstep(B_OFF, B_OFF + 600, ms)), 0, -6);
+    // The pull back out to the road follows the dash off to the right; the push in for the look is slow.
+    if (ms < B_STOP + 60) {
+      const out = smoothstep(B_ZIP - 200, B_ENTER + 100, ms);
+      kit.camera(lerp(1.1, 0.56, out), lerp(8, bikeCamX(ms), smoothstep(B_ZIP, B_ENTER, ms)), 0, -3.5 * smoothstep(B_BRAKE, B_BRAKE + 200, ms));
+    } else if (ms < B_OUCH) {
+      const t = smoothstep(B_STOP + 250, B_CLOSE + 350, ms);
+      kit.camera(lerp(0.62, 1.1, t), lerp(44, -8, t), 0, -2 * (1 - t));
+    } else if (ms < B_OFF) kit.camera(0.86, -10);
+    else kit.camera(lerp(0.86, 1, smoothstep(B_OFF, B_OFF + 700, ms)), lerp(-10, 0, smoothstep(B_OFF, B_OFF + 700, ms)));
 
     // Night falls over the road while it rides, and lifts at the end.
     const night = smoothstep(B_GONE - 100, B_ENTER, ms) * (1 - smoothstep(B_OFF + 300, BIKE_MS - 300, ms));
@@ -259,8 +262,10 @@ const nightMotorbikeSlide: SuperpowerDef = {
     if (kit.once('fuu', (B_OUCH + 900) / BIKE_MS)) kit.letter('フーフー', fx - 20, fy - 22, -6);
     // Off it hops; a puff, and the bike is gone.
     if (kit.once('hop', (B_OFF + 100) / BIKE_MS)) {
+      // Out to either side of where the bike was, so the smoke does not hide it.
       for (let n = 0; n < 6; n++) {
-        kit.spawn({ kind: 'steamPuff', life: 800, x: bx - 40 + 80 * (n / 5), y: groundY - 18 + 8 * kit.random(), vx: -14 + 28 * kit.random(), vy: -10, scale0: 1.1, scale1: 1.8 });
+        const out = n < 3 ? -1 : 1;
+        kit.spawn({ kind: 'steamPuff', life: 480, x: bx + out * (34 + 9 * (n % 3)), y: groundY - 12 + 6 * kit.random(), vx: out * (40 + 30 * kit.random()), vy: -10, drag: 2.5, scale0: 0.8, scale1: 1.3 });
       }
       kit.letter('ポンッ', 30, -36, 8);
     }
@@ -403,15 +408,21 @@ const rocketFistPunch: SuperpowerDef = {
     // The arm draws back, then punches out.
     const ax = -7 * smoothstep(F_WIND, F_THRUST - 200, ms) * (1 - smoothstep(F_THRUST, F_THRUST + 90, ms)) + 6 * bell(ms, F_THRUST, F_THRUST + 90, F_FIRE + 100, F_FIRE + 500);
 
-    // The shots: close on the wind-up, the punch and yell; wide as the fist flies and the rock bursts;
-    // close on the empty wrist; wide-ish to watch it come home; medium for the click.
-    if (ms < F_THRUST) kit.camera(lerp(1.28, 1.4, smoothstep(F_WIND, F_THRUST, ms)), 26, -6);
-    else if (ms < F_FIRE) kit.camera(1.18, 18, -8, 3);
-    else if (ms < F_STARE) kit.camera(0.44, 90, -26);
-    else if (ms < F_BACK) kit.camera(1.2, 22, -4);
-    else if (ms < F_CLICK) kit.camera(0.6, lerp(80, 36, smoothstep(F_BACK, F_CLICK, ms)), -26);
-    else kit.camera(1.05, 12, -4);
+    // The shots: close on the wind-up, the punch and yell; a cut, behind the launch's white frame, to a
+    // wide shot held through the flight, the burst and the long stare; drawn in a little while the fist
+    // hangs there; one slow push in as it comes home for the click.
+    if (ms < F_FIRE) kit.camera(lerp(1.28, 1.36, smoothstep(F_WIND, F_THRUST, ms)), lerp(26, 18, smoothstep(F_THRUST - 100, F_FIRE, ms)), 0, 3 * smoothstep(F_THRUST - 100, F_FIRE, ms));
+    else if (ms < F_BACK + 500) {
+      const t = smoothstep(F_STARE, F_STARE + 1_000, ms);
+      kit.camera(lerp(0.5, 0.62, t), lerp(90, 56, t));
+    } else {
+      const t = smoothstep(F_BACK + 500, F_CLICK, ms);
+      kit.camera(lerp(0.62, 1.02, t), lerp(56, 16, t));
+    }
     kit.shake(1.1 * smoothstep(F_WIND + 300, F_THRUST, ms) * wind);
+    // The launch: a white frame on the body, and the cut to the wide shot hidden in it.
+    kit.flash(bell(ms, F_FIRE - 20, F_FIRE, F_FIRE + 30, F_FIRE + 60));
+    if (kit.once('wide', F_FIRE / FIST_MS)) kit.cut();
 
     // The socket, and the fist on it whenever it is home.
     const flying = fistAt(ms, e);
@@ -467,7 +478,7 @@ const rocketFistPunch: SuperpowerDef = {
     if (ms > F_HIT + F_HOLD && blast < 1) kit.front('p18Blast', rockMid - 10, rockTop, 30 * blast, 0.7 + 1.3 * Math.sqrt(blast), 1 - blast * blast);
     if (kit.once('hit', (F_HIT + F_HOLD) / FIST_MS)) {
       kit.jolt(8);
-      kit.spawn({ kind: 'shockRing', life: 520, x: rockMid - 10, y: rockTop, scale0: 0.6, scale1: 3.2 });
+      kit.spawn({ kind: 'p18BlastRing', life: 520, x: rockMid - 10, y: rockTop, scale0: 0.6, scale1: 2.8 });
       kit.shout('ドゴォォン!!', rockMid - 20, rockTop - 70, -6, 'fxOrange', 2.4, 1_500);
       for (let n = 0; n < 10; n++) {
         const side = n % 2 === 0 ? 1 : -1;
@@ -479,11 +490,11 @@ const rocketFistPunch: SuperpowerDef = {
     }
 
     // The wind-up: an engine whine, the joint spitting steam.
-    if (kit.once('whine', 600 / FIST_MS)) kit.shout('キュイィィン…', -40, -46, -8, 'fxCyan', 1.15, 1_600);
+    if (kit.once('whine', 600 / FIST_MS)) kit.shout('キュイィィン…', -4, -74, -6, 'fxCyan', 1.1, 1_600);
     if (wind > 0.3 && kit.every(220)) kit.spawn({ kind: 'steamPuff', life: 700, x: CUFF_X - 8 + ax, y: CUFF_Y - 9, vx: -10, vy: -22, scale0: 0.25, scale1: 0.6 });
     if (kit.once('gleam', (F_THRUST - 250) / FIST_MS)) kit.spawn({ kind: 'glint', life: 420, x: CUFF_X + 30, y: CUFF_Y - 12, scale0: 1.8, scale1: 0.3, spin: 140 });
     // The yell and the launch.
-    if (kit.once('yell', F_THRUST / FIST_MS)) kit.shout('いっけぇーっ!!', -30, -50, -10, 'fxOrange', 1.7, 1_500);
+    if (kit.once('yell', F_THRUST / FIST_MS)) kit.shout('いっけぇーっ!!', 22, -50, -8, 'fxOrange', 1.6, 1_500);
     if (kit.once('fire', F_FIRE / FIST_MS)) {
       kit.jolt(3);
       kit.shout('ドシュッ!', CUFF_X + 20, -34, 8, 'fxWhite', 1.6, 900);
@@ -517,6 +528,8 @@ const J_IN = 650;
 const J_HOVER = 2_000;
 const J_LEGS = 2_050;
 const J_STAND = 2_850;
+/** It folds up into itself over this long before the clank. */
+const J_FOLD = J_STAND - 380;
 const J_PODS = 3_150;
 const J_SALVO = 3_600;
 const J_GAP = 75;
@@ -575,10 +588,12 @@ const jetFoldTransformation: SuperpowerDef = {
     // Gone: it rides inside the jet (unseen), so that it is already there when it stands up out of it.
     p.y -= 170 * easeIn((ms - J_LEAP) / (J_GONE - J_LEAP)) * away * (1 - smoothstep(J_GONE, J_IN, ms)) * k;
     p.stretch += 0.12 * bell(ms, J_LEAP, J_LEAP + 60, J_GONE, J_IN) * k;
+    // Folding up, it comes down onto the ledge on the same curve as the jet.
     if (ms > J_IN && ms < J_STAND) {
       const at = jetAt(ms);
-      p.x += at.x * k;
-      p.y += at.y * k;
+      const w = 1 - smoothstep(J_FOLD, J_STAND, ms);
+      p.x += at.x * w * k;
+      p.y += at.y * w * k;
     }
     // Stood up into itself: tall, fierce, eyes on the sky to the right.
     blend(p, fierce, (stood - cough) * k);
@@ -600,30 +615,38 @@ const jetFoldTransformation: SuperpowerDef = {
     const bodyX = kit.body.x;
     const bodyY = kit.body.y;
     const groundY = GROUND - bodyY;
-    // Gone while it is a jet, back as it stands.
-    const jet = smoothstep(J_GONE - 60, J_GONE, ms) * (1 - smoothstep(J_STAND - 30, J_STAND, ms));
-    kit.fade(1 - smoothstep(J_LEAP + 120, J_GONE, ms) * (1 - smoothstep(J_STAND - 30, J_STAND, ms)));
+    // Gone while it is a jet; as the jet folds up it shows through, small, and grows into itself.
+    const fold = smoothstep(J_FOLD, J_STAND, ms);
+    const jet = smoothstep(J_GONE - 60, J_GONE, ms) * (1 - smoothstep(J_STAND - 150, J_STAND + 20, ms));
+    kit.fade(1 - smoothstep(J_LEAP + 120, J_GONE, ms) * (1 - smoothstep(J_STAND - 260, J_STAND - 20, ms)));
+    if (ms > J_GONE && ms < J_STAND + 100) kit.grow(lerp(0.55, 1, smoothstep(J_STAND - 260, J_STAND + 40, ms)));
 
-    // The shots: medium on the leap; wide as the jet dives in; closer on the hover and the stand;
-    // very wide for the salvo; medium for the cough.
-    if (ms < J_IN) kit.camera(1, 0, -14);
-    else if (ms < J_LEGS) {
-      const t = smoothstep(J_IN, J_HOVER, ms);
-      kit.camera(lerp(0.52, 0.72, t), lerp(-110, 0, t), lerp(-60, -20, t));
-    } else if (ms < J_STAND) kit.camera(0.86, 0, -16);
-    else if (ms < J_SALVO - 50) kit.camera(1.12, 0, -16);
-    else if (ms < J_SMOKE) kit.camera(0.44, 100, -64);
-    else kit.camera(lerp(0.8, 0.95, smoothstep(J_SMOKE, JET_MS, ms)), 6, -24);
+    // The shots: the camera pulls back as it leaps, panning left to meet the jet; drawn in as the jet
+    // slows to a hover; medium for the stand; a cut, hidden in the launch's white frame, to the whole
+    // sky for the salvo; slowly back in for the cough.
+    if (ms < J_LEGS) {
+      const t0 = smoothstep(J_LEAP - 100, J_IN + 350, ms);
+      const t1 = smoothstep(J_IN + 350, J_HOVER, ms);
+      kit.camera(lerp(lerp(1, 0.52, t0), 0.74, t1), lerp(lerp(0, -110, t0), 0, t1));
+    } else if (ms < J_STAND) kit.camera(0.86, 0);
+    else if (ms < J_SALVO) kit.camera(1, 0);
+    else if (ms < J_SMOKE) kit.camera(0.5, 64);
+    else {
+      const t = smoothstep(J_SMOKE, J_SMOKE + 900, ms);
+      kit.camera(lerp(0.5, 0.92, t), lerp(64, 6, t));
+    }
+    kit.flash(0.8 * bell(ms, J_SALVO - 20, J_SALVO, J_SALVO + 30, J_SALVO + 60));
+    if (kit.once('sky', J_SALVO / JET_MS)) kit.cut();
 
     if (jet > 0.01 && ms > J_IN - 50) {
       const at = jetAt(ms);
       // Hovering: the nose lifts, it bobs on its thrust, and folds up into itself.
       const half = smoothstep(J_LEGS, J_LEGS + 220, ms);
-      const fold = smoothstep(J_STAND - 220, J_STAND, ms);
-      const bob = 1.8 * Math.sin(e / 130) * smoothstep(J_HOVER, J_HOVER + 200, ms);
-      const jx = at.x - bodyX;
-      const jy = at.y + bob - bodyY;
-      const pitch = at.rot - 12 * half - 50 * fold;
+      const bob = 1.8 * Math.sin(e / 130) * smoothstep(J_HOVER, J_HOVER + 200, ms) * (1 - fold);
+      const jx = at.x * (1 - fold) - bodyX;
+      const jy = at.y * (1 - fold) + bob - bodyY;
+      // Folding: the nose swings up, the fuselage shortens and shrinks round the body coming through it.
+      const pitch = at.rot - 12 * half - 78 * fold;
       const a = pitch / DEG;
       // Vapour off the wingtips while it dives.
       const vapour = 1 - smoothstep(J_HOVER - 400, J_HOVER, ms);
@@ -632,14 +655,14 @@ const jetFoldTransformation: SuperpowerDef = {
         kit.front('p18Contrail', jx - 36 * Math.cos(a) + 22 * Math.sin(a), jy - 36 * Math.sin(a) - 22 * Math.cos(a), pitch, 0.8, 0.6 * vapour, 1.2);
       }
       if (half > 0.01) {
-        kit.front('p18Legs', jx - 6, jy + 6, 90 * (1 - half), 1.15, 1);
+        kit.front('p18Legs', jx - 6 * (1 - fold), jy + 6 + 4 * fold, 90 * (1 - half), 1.15 - 0.35 * fold, jet);
         kit.front('p18FootJets', jx - 6, jy + 30, 0, 0.9 + 0.12 * Math.sin(e / 30), half * (1 - fold));
       }
       // The engine flame, long while it dives, short as it hovers.
       const thrust = 1 - 0.6 * smoothstep(J_HOVER - 300, J_HOVER, ms);
       const flick = Math.floor(e / 45) % 2 === 0;
       kit.front(flick ? 'p18Flame' : 'p18FlameB', jx - 43 * Math.cos(a), jy - 43 * Math.sin(a), pitch, 0.75 * thrust + 0.06 * Math.sin(e / 25), 0.95 * (1 - fold));
-      kit.front('p18Jet', jx, jy, pitch, 1.1, 1, 1 - 0.45 * fold);
+      kit.front('p18Jet', jx, jy, pitch, 1.1 - 0.3 * fold, jet, 1 - 0.5 * fold);
       if (ms < J_HOVER - 200 && kit.every(50)) kit.spawn({ kind: 'streak', life: 220, x: jx - 50 + 30 * kit.random(), y: jy - 18 + 36 * kit.random(), rot0: 90 + pitch, scale0: 1.2, scale1: 0.6 });
       // Hovering on its feet's thrust: dust blown off the ledge.
       if (half > 0.5 && fold < 0.5 && kit.every(140)) {
@@ -650,19 +673,20 @@ const jetFoldTransformation: SuperpowerDef = {
     if (kit.once('roar', (J_IN + 150) / JET_MS)) kit.shout('ゴォォォッ', -150, -110, -8, 'fxCyan', 1.8, 1_200);
     if (kit.once('legs', J_LEGS / JET_MS)) kit.shout('ガシャン', 34, -30, 8, 'paper', 1.2, 900);
     // Standing up into itself: a clank hidden in a burst of white.
-    kit.flash(bell(ms, J_STAND - 30, J_STAND, J_STAND + 30, J_STAND + 80));
+    kit.flash(0.55 * bell(ms, J_STAND - 30, J_STAND, J_STAND + 30, J_STAND + 80));
     if (kit.once('stand', J_STAND / JET_MS)) {
       kit.jolt(3);
-      kit.shout('ガキィン!', -40, -50, -8, 'fxWhite', 1.5, 1_100);
+      kit.shout('ガキィン!', -40, -50, -8, 'fxWhite', 1.5, 700);
       for (let n = 0; n < 6; n++) {
-        const angle = (n / 6) * Math.PI * 2 + 0.5;
+        // Out to the sides and up, never down through the ledge.
+        const angle = Math.PI * (1 + n / 5);
         kit.spawn({ kind: 'steamPuff', life: 420, x: 24 * Math.cos(angle), y: 22 * Math.sin(angle), vx: 150 * Math.cos(angle), vy: 130 * Math.sin(angle), drag: 3, scale0: 0.5, scale1: 0.9 });
       }
     }
 
     // Wings folded on its back, pods on its shoulders.
-    const stood = smoothstep(J_STAND, J_STAND + 100, ms) * (1 - smoothstep(JET_MS - 700, JET_MS - 300, ms));
-    if (stood > 0.01) kit.back('p18Wings', 0, 0, 0, 0.4 + 0.6 * stood, 1);
+    const stood = smoothstep(J_STAND - 220, J_STAND + 80, ms) * (1 - smoothstep(JET_MS - 700, JET_MS - 300, ms));
+    if (stood > 0.01) kit.back('p18Wings', 0, 0, 0, 0.4 + 0.6 * stood, stood);
     const pods = smoothstep(J_PODS, J_PODS + 200, ms) * (1 - smoothstep(JET_MS - 900, JET_MS - 500, ms));
     if (pods > 0.01) {
       kit.put('p18Pod', -22, -17, -14, 0.9 * pods);
@@ -721,8 +745,8 @@ const jetFoldTransformation: SuperpowerDef = {
         }
       }
     }
-    if (kit.once('salvo', (J_SALVO + 30) / JET_MS)) kit.shout('シュババババッ!', -70, -120, -8, 'fxWhite', 2.2, 1_600);
-    if (kit.once('bangs', (DRONE_DOWN[0]! - 500) / JET_MS)) kit.shout('ドドドドォン!!', 120 - bodyX, -190 - bodyY, 6, 'fxOrange', 2.2, 1_400);
+    if (kit.once('salvo', (J_SALVO + 30) / JET_MS)) kit.shout('シュババババッ!', 34, -150, -8, 'fxWhite', 2, 1_600);
+    if (kit.once('bangs', (DRONE_DOWN[0]! - 500) / JET_MS)) kit.shout('ドドドドォン!!', 96 - bodyX, -170 - bodyY, 6, 'fxOrange', 2.2, 1_400);
 
     // The smoke drifts back down over it; it coughs and waves it off.
     if (ms > J_SMOKE && ms < J_COUGH + 900 && kit.every(110)) {
@@ -761,10 +785,10 @@ const L_OFF = 6_550;
 const L_STOW = 6_750;
 const L_VENT = 7_150;
 /** The post it cuts, on the ground to the right, and how big it is drawn. */
-const POST_X = 100;
+const POST_X = 72;
 const POST_SCALE = 1.7;
 /** Where it stands to make the cut. */
-const LUNGE_X = 50;
+const LUNGE_X = 18;
 
 /** Getting up the way a machine does: in short pushes, each one pausing. */
 const steps = (t: number, n: number): number => {
@@ -796,14 +820,14 @@ function holdAt(ms: number): typeof HOLD {
     // One cut, down and across, and held low at the finish.
     const t = easeOut((ms - L_CUT) / (L_CUT_END - L_CUT));
     HOLD.x = lerp(12, 32, t);
-    HOLD.y = lerp(-32, 10, t);
-    HOLD.rot = lerp(-110, 30, t);
+    HOLD.y = lerp(-32, 4, t);
+    HOLD.rot = lerp(-110, 14, t);
   } else {
     // Back over the shoulder.
     const t = smoothstep(L_STOW, L_STOW + 320, ms);
     HOLD.x = lerp(32, 15, t);
-    HOLD.y = lerp(10, -31, t);
-    HOLD.rot = lerp(30, 115, t);
+    HOLD.y = lerp(4, -31, t);
+    HOLD.rot = lerp(14, 115, t);
   }
   return HOLD;
 }
@@ -861,21 +885,24 @@ const mechAwakeningLightBlade: SuperpowerDef = {
     const lifted = smoothstep(L_UP, L_UP + 300, ms);
     const awake = smoothstep(L_EYES, L_EYES + 30, ms) * (1 - smoothstep(L_VENT, L_VENT + 40, ms));
 
-    // The shots: close on the face in the dark; closer as the eyes come on; wide and low as it gets up;
-    // medium on the draw and the blade; wide for the cut; medium for the end.
-    if (ms < L_EYES) kit.camera(lerp(1.35, 1.5, smoothstep(0, L_EYES, ms)), -2, 0);
-    else if (ms < L_RISE) kit.camera(1.75, -2, 0, -4);
-    else if (ms < L_REACH) kit.camera(0.78, 0, -26, 3);
-    else if (ms < L_RAISE) kit.camera(1.15, 12, -22);
-    else if (ms < L_OFF) kit.camera(0.66, 58, -24);
-    else kit.camera(lerp(0.9, 1, smoothstep(L_OFF, BLADE_MS, ms)), lerp(36, 8, smoothstep(L_STOW, L_VENT, ms)), -10);
+    // The shots: close on the face in the dark, creeping closer as the eyes come on; a slow pull back as
+    // it gets up, in its short pushes; held, eased over to keep it and the post side by side, through the
+    // draw, the raise and the cut; a gentle drift back in for the end.
+    if (ms < L_RISE) kit.camera(lerp(1.35, 1.6, smoothstep(0, L_RISE, ms)), -2, 0, -4 * smoothstep(L_EYES, L_EYES + 300, ms));
+    else if (ms < L_OFF) {
+      const t = smoothstep(L_RISE, L_RISE + 1_000, ms);
+      kit.camera(lerp(1.6, 0.9, t), lerp(-2, 2, t) + 34 * smoothstep(L_UP, L_RAISE, ms), 0, -4 + 4 * t);
+    } else {
+      const t = smoothstep(L_OFF, L_VENT + 300, ms);
+      kit.camera(lerp(0.9, 1, t), lerp(36, 8, t));
+    }
 
     // A dark hangar, lit a little once it is up; a searchlight sweeping across the back of it.
     const lights = smoothstep(0, 300, ms) * (1 - smoothstep(L_VENT + 300, BLADE_MS - 300, ms));
-    kit.back('veilDark', -bodyX, -20 - bodyY, 0, 1.9, 0.9 * lights * (1 - 0.3 * lifted));
+    kit.back('veilDark', 20 - bodyX, -80 - bodyY, 0, 1.4, 0.8 * lights * (1 - 0.35 * lifted));
     kit.tint('fxBlack', 0.4 * lights * (1 - 0.6 * lifted));
-    const sweep = -30 * Math.cos((ms / 2_600) * Math.PI);
-    kit.back('p18Searchlight', -70 - bodyX, -170 - bodyY, sweep, 1, 0.6 * lights);
+    const sweep = -26 * Math.cos((ms / 2_600) * Math.PI);
+    kit.back('p18Searchlight', -50 - bodyX, -150 - bodyY, sweep, 0.85, 0.3 * lights);
     // The flatbed it lies on, gone once it is up.
     const bed = smoothstep(0, 300, ms) * (1 - smoothstep(L_UP, L_UP + 400, ms));
     if (bed > 0.01) kit.back('p18Trailer', -bodyX, BED_Y - bodyY, 0, 1, bed);
@@ -978,7 +1005,7 @@ const mechAwakeningLightBlade: SuperpowerDef = {
 
 const RED_MS = 6_800;
 /** Beats, in milliseconds. */
-const R_WIDE = 1_300;
+const R_WIDE = 1_450;
 const R_RUN = 1_600;
 const R_RUN_END = 4_600;
 const R_LOOK = 5_000;
@@ -1043,9 +1070,15 @@ const tripleSpeedDash: SuperpowerDef = {
     const red = smoothstep(150, 800, ms) * (1 - smoothstep(RED_MS - 900, RED_MS - 350, ms));
 
     // The shots: close as it turns red; wide for the laps; medium on the two of them after.
-    if (ms < R_WIDE) kit.camera(lerp(1.25, 1.4, smoothstep(0, R_WIDE, ms)), 0, -14);
-    else if (ms < R_RUN_END + 200) kit.camera(0.56, 0, -18);
-    else kit.camera(1, -36, -10);
+    // The pull back out starts on the glint and is done as the laps begin; the move in on the two of them
+    // waits until the red one is back in the middle.
+    if (ms < R_RUN_END) {
+      const t = smoothstep(800, R_RUN + 200, ms);
+      kit.camera(lerp(lerp(1.2, 1.3, smoothstep(0, 850, ms)), 0.5, t), 0);
+    } else {
+      const t = smoothstep(R_RUN_END + 250, R_RUN_END + 950, ms);
+      kit.camera(lerp(0.5, 0.86, t), lerp(0, -38, t));
+    }
 
     kit.tint('fxRed', 0.8 * red);
     if (red > 0.5) kit.eyes('fxPink');
@@ -1102,8 +1135,8 @@ const tripleSpeedDash: SuperpowerDef = {
 // ── the desk in the dark ────────────────────────────────────────────────────
 
 const DESK_MS = 7_200;
-/** The desk's near top edge, in the world. */
-const DESK_Y = 21;
+/** How far it sits up off the ground, in the chair behind the desk, so its elbows reach the desk top. */
+const SEAT_UP = 19.5;
 /** Beats, in milliseconds. */
 const S_SIT = 600;
 const S_CLASP = 1_150;
@@ -1114,22 +1147,26 @@ const S_UP = 6_300;
 /** When a glint runs across the lenses. */
 const GLINTS = [2_100, 3_500, 4_550] as const;
 
+/** Sitting at the desk: from the clasp until the lights come up. */
+const seated = (ms: number): number => smoothstep(S_SIT, S_CLASP, ms) * (1 - smoothstep(S_UP, S_UP + 350, ms));
+
 /**
  * The commander at the desk. The room goes dark but for a hard orange light
- * behind; a desk rises in front of it; it leans in, elbows on the desk,
- * white-gloved hands laced in front of its mouth, and tinted glasses hide its
- * eyes. Then it says nothing. For a long time. The view creeps in on it; a
- * glint runs across the lenses now and then; the closest view of all is the
- * glasses alone, blank with light. A tiny smirk shows at the edge of its
- * hands. Then the lights come up.
+ * behind; a dark desk stands up out of the floor in front of it; it takes its
+ * seat behind it, elbows on the desk, white-gloved hands laced in front of its
+ * mouth, and tinted glasses hide its eyes. Then it says nothing. For a long
+ * time. The view creeps in on it; a glint runs across the lenses now and
+ * then; the closest view of all is the glasses, blank with light. A tiny
+ * smirk shows at the edge of its hands. Then the lights come up.
  */
 const steepledHandsAtDesk: SuperpowerDef = {
   title: 'Steepled Hands at Desk',
   ms: DESK_MS,
   pose(p, { q, e, k }) {
     const ms = q * DESK_MS;
-    const sat = smoothstep(S_SIT, S_CLASP, ms) * (1 - smoothstep(S_UP, S_UP + 350, ms));
-    // Leaning in over the desk, utterly still but for breathing.
+    const sat = seated(ms);
+    // Up into the chair behind the desk, leaning in over it, utterly still but for breathing.
+    p.y -= SEAT_UP * sat * k;
     p.y += (2 + 0.4 * Math.sin(e / 700)) * sat * k;
     p.stretch -= 0.03 * sat * k;
     blend(p, halfLid, sat * k);
@@ -1144,27 +1181,27 @@ const steepledHandsAtDesk: SuperpowerDef = {
     const ms = q * DESK_MS;
     const bodyY = kit.body.y;
     const dark = smoothstep(0, S_SIT, ms) * (1 - smoothstep(S_UP, DESK_MS - 400, ms));
-    const sat = smoothstep(S_SIT, S_CLASP, ms) * (1 - smoothstep(S_UP, S_UP + 350, ms));
+    const sat = seated(ms);
 
-    // The shots: medium as the room goes dark; a slow creep in on it through the silence; a cut to
-    // the glasses alone, blank with light; back to the hands for the smirk; then the lights come up.
+    // The shots: medium as the room goes dark; a slow creep in on it through the silence; a slower push
+    // closer still on the glasses, blank with light; eased back a touch for the smirk; then the lights come up.
     if (ms < S_CLASP) kit.camera(1, 0, -4);
-    else if (ms < S_CLOSE) kit.camera(lerp(1.05, 1.5, smoothstep(S_CLASP, S_CLOSE, ms)), 0, -2);
-    else if (ms < S_BACK) kit.camera(lerp(2.3, 2.45, smoothstep(S_CLOSE, S_BACK, ms)), 0, -4);
-    else if (ms < S_UP) kit.camera(1.55, 4, 4);
-    else kit.camera(lerp(1.3, 1, smoothstep(S_UP, DESK_MS, ms)), 0, -2);
+    else if (ms < S_CLOSE) kit.camera(lerp(1.05, 1.45, smoothstep(S_CLASP, S_CLOSE, ms)), 0, -2);
+    else if (ms < S_BACK + 150) kit.camera(lerp(1.45, 1.75, smoothstep(S_CLOSE, S_CLOSE + 700, ms)), 0, -4);
+    else if (ms < S_UP) kit.camera(lerp(1.75, 1.5, smoothstep(S_BACK + 150, S_SMIRK + 400, ms)), 4, 4);
+    else kit.camera(lerp(1.5, 1, smoothstep(S_UP, DESK_MS - 200, ms)), 0, -2);
 
     // A dark room, a hard orange light behind, the body dim in front of it.
-    kit.back('veilDark', 0, -10, 0, 1.5, 0.95 * dark);
+    kit.back('veilDark', 0, -24, 0, 1.4, 0.95 * dark);
     kit.back('p18Backlight', 0, -6, 0, 1 + 0.02 * Math.sin(e / 400), dark);
     kit.tint('fxBlack', 0.4 * dark);
 
-    // The desk rises in front of it, and sinks away at the end.
-    const desk = smoothstep(80, S_SIT + 100, ms) * (1 - smoothstep(S_UP + 100, DESK_MS - 250, ms));
-    if (desk > 0.01) kit.front('p18Desk', -kit.body.x, DESK_Y + 60 * (1 - desk) - bodyY, 0, 1, 1);
+    // The desk stands up out of the floor in front of it, on the ground, and sinks away at the end.
+    const desk = smoothstep(80, S_SIT + 100, ms) * (1 - smoothstep(S_UP + 100, DESK_MS - 400, ms));
+    if (desk > 0.01) kit.front('p18Desk', -kit.body.x, GROUND - bodyY, 0, 0.7 + 0.3 * desk, desk);
 
-    // Gloved hands laced before its mouth, forearms on the desk.
-    if (sat > 0.01) kit.front('p18Clasp', 0, 11.5 + 30 * (1 - sat), 0, 1.12, 1);
+    // Gloved hands laced before its mouth, forearms down to the elbows on the desk.
+    if (sat > 0.01) kit.front('p18Clasp', 0, 11.5 + 8 * (1 - sat), 0, 1.12, sat);
 
     // A glint across the lenses, now and then: a bar of light sliding over them, and the lenses going white.
     let glare = 0;

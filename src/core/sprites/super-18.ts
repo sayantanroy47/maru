@@ -55,9 +55,9 @@ const LOG_BASE = 'M-9 -30L9 -16V0H-9Z';
 // ── the missile salvo: each missile's path, shared with the move so its smoke can be drawn in full ──
 /** The three target drones, in the world (from where the body stands at rest). */
 export const P18_DRONES = [
-  [186, -124],
-  [206, -82],
-  [160, -98],
+  [138, -124],
+  [156, -84],
+  [112, -100],
 ] as const;
 /** How many missiles, and how many steps each one's smoke trail is drawn in. */
 export const P18_MISSILES = 12;
@@ -90,7 +90,7 @@ export const P18_SALVO: readonly P18Missile[] = Array.from({ length: P18_MISSILE
   return {
     x0,
     y0,
-    c1x: x0 + side * (34 + 16 * j),
+    c1x: x0 + side * (28 + 11 * j),
     c1y: -110 - 16 * (j % 3),
     c2x: 40 + 26 * j - side * 30,
     c2y: -190 + 34 * (j % 2) + 8 * j,
@@ -142,8 +142,10 @@ const TRAILS = {} as Record<`p18Trail${number}`, readonly Shape[]>;
       }
       TRAILS[`p18Trail${i * P18_TRAIL_STEPS + n - 1}`] = [
         { d: old, stroke: 'fxGrey', width: 8, opacity: 0.22 },
-        { d, stroke: 'fxGrey', width: 4.8, opacity: 0.5 },
-        { d, stroke: 'fxWhite', width: 2.8 },
+        { d, stroke: 'fxGrey', width: 5.2, opacity: 0.55 },
+        // A thin dark edge, so the white line still shows on a pale page.
+        { d, stroke: 'outline', width: 4, opacity: 0.4 },
+        { d, stroke: 'fxWhite', width: 2.6 },
       ];
     }
   }
@@ -249,6 +251,12 @@ const sprites = {
     { d: star(8, 17, 8, -70), fill: 'fxGold' },
     { d: circle(0, 0, 11), fill: 'glowWhite' },
   ],
+  /** The ring of air the blast throws out: orange and dusty, not a hard white line. */
+  p18BlastRing: [
+    { d: circle(0, 0, 28), stroke: 'fxOrange', width: 7, opacity: 0.22 },
+    { d: circle(0, 0, 28), stroke: 'fxGold', width: 2.2, opacity: 0.7 },
+    { d: circle(0, 0, 25), stroke: 'fxBrown', width: 1, opacity: 0.45 },
+  ],
   /** A small jet of steering air off the knuckles. */
   p18Jetlet: [
     { d: circle(0, 0, 5), fill: 'softCyan' },
@@ -336,6 +344,7 @@ const sprites = {
   /** A length of missile smoke, 10 long from the origin to the right: the bit just behind each missile. */
   p18Smoke: [
     { d: 'M-0.6 -2.3H10.6V2.3H-0.6Z', fill: 'fxGrey', opacity: 0.45 },
+    { d: 'M-0.6 -2H10.6V2H-0.6Z', fill: 'outline', opacity: 0.4 },
     { d: 'M-0.6 -1.3H10.6V1.3H-0.6Z', fill: 'fxWhite' },
   ],
   /** A round target drone, harmless, a red ring painted on it. */
@@ -494,20 +503,36 @@ const sprites = {
     { d: circle(0, 0, 62), fill: 'softOrange' },
     { d: circle(0, 0, 36), fill: 'glowOrange', opacity: 0.55 },
   ],
-  /** A wide dark desk seen from the front and a little above, its near top edge at the origin. */
+  /**
+   * A long dark desk seen from the front and a little above, standing on the ground at the origin: a thick
+   * overhanging top lit orange along its back edge by the light behind, two pedestals of drawers with brass
+   * pulls, and a shadowed gap between them.
+   */
   p18Desk: [
-    { d: 'M-66 -7H66L72 0H-72Z', fill: 'wood', stroke: 'outline', width: 1.4 },
-    { d: 'M-64 -6.4H64', stroke: 'fxOrange', width: 1.4, opacity: 0.85 },
-    { d: 'M-72 0H72V48H-72Z', fill: 'fxBrown', stroke: 'outline', width: O },
-    { d: 'M-72 0H72V3H-72Z', fill: 'woodLight', opacity: 0.5 },
-    { d: 'M-62 9H-6V48H-62ZM6 9H62V48H6Z', fill: 'fxBlack', opacity: 0.25 },
-    { d: 'M-62 9H-6M6 9H62', stroke: 'fxOrange', width: 1, opacity: 0.4 },
-    { d: 'M0 3V48', stroke: 'outline', width: 1.2, opacity: 0.6 },
+    { d: ellipse(0, 0, 84, 3), fill: 'softBlack', opacity: 0.55 },
+    // The gap between the pedestals, deep in shadow, and the panel across its back.
+    { d: 'M-34 -12.5H34V0H-34Z', fill: 'outline', opacity: 0.55 },
+    { d: 'M-34 -12.5H34V-6H-34Z', fill: 'fxBrown', stroke: 'outline', width: 1.2 },
+    { d: 'M-34 -7.4H34V-6H-34Z', fill: 'outline', opacity: 0.35 },
+    // The two pedestals, their outer faces turning into shadow.
+    { d: 'M-76 -12.5H-34V0H-76ZM34 -12.5H76V0H34Z', fill: 'fxBrown', stroke: 'outline', width: O },
+    { d: 'M-76 -12.5H-70V0H-76ZM70 -12.5H76V0H70ZM-40 -12.5H-34V0H-40ZM34 -12.5H40V0H34Z', fill: 'outline', opacity: 0.3 },
+    // Drawer fronts and their brass pulls.
+    { d: 'M-68 -10.6H-42V-6.8H-68ZM-68 -5.4H-42V-1.6H-68ZM42 -10.6H68V-6.8H42ZM42 -5.4H68V-1.6H42Z', fill: 'wood', stroke: 'outline', width: 0.9 },
+    { d: 'M-58 -8.7H-52M-58 -3.5H-52M52 -8.7H58M52 -3.5H58', stroke: 'fxGold', width: 1.4 },
+    // The thick top, overhanging: its front edge, then the surface seen from a little above.
+    { d: 'M-82 -16.6H82V-12.5H-82Z', fill: 'wood', stroke: 'outline', width: O },
+    { d: 'M-82 -14H82V-12.5H-82Z', fill: 'outline', opacity: 0.3 },
+    { d: 'M-74 -21H74L82 -16.6H-82Z', fill: 'woodLight', stroke: 'outline', width: 1.3 },
+    { d: 'M-74 -21H74L76 -19.9H-76Z', fill: 'fxOrange', opacity: 0.75 },
+    // A gleam along the polished front edge, and grain in the surface.
+    { d: 'M-80 -15.8H80', stroke: 'fxWhite', width: 0.9, opacity: 0.45 },
+    { d: 'M-60 -18.6H-20M8 -19.2H50M-34 -17.6H-4', stroke: 'wood', width: 0.9, opacity: 0.8 },
   ],
-  /** White-gloved hands, fingers laced in front of its mouth, dark sleeves down to the elbows on the desk. */
+  /** White-gloved hands, fingers laced in front of its mouth, dark sleeves down to the elbows on the desk top. */
   p18Clasp: [
-    { d: 'M-32 24L-16 4L-7 10L-20 24ZM32 24L16 4L7 10L20 24Z', fill: 'fxBlack', stroke: 'fxGrey', width: 1.3 },
-    { d: 'M-29 23L-15 6M29 23L15 6', stroke: 'fxGrey', width: 1, opacity: 0.6 },
+    { d: 'M-31 14.5L-16 4L-7 10L-19 14.5ZM31 14.5L16 4L7 10L19 14.5Z', fill: 'fxBlack', stroke: 'fxGrey', width: 1.3 },
+    { d: 'M-28 13.6L-15 6M28 13.6L15 6', stroke: 'fxGrey', width: 1, opacity: 0.6 },
     { d: 'M-17 2.6L-8.6 11M17 2.6L8.6 11', stroke: 'fxWhite', width: 4.2 },
     { d: 'M-17 2.6L-8.6 11M17 2.6L8.6 11', stroke: 'fxGrey', width: 1, opacity: 0.7 },
     {

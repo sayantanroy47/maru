@@ -32,45 +32,51 @@ const clack = (e: number, ms: number): number => (Math.floor(e / ms) % 2 === 0 ?
 
 // ── the cloak and the fall ───────────────────────────────────────────────────
 
-/** The roof's edge, just to its right: beyond it there is nothing but the lit city far below. */
+/** The roof's edge, just to its right: beyond it there is nothing but the glow of the city far below. */
 const EDGE = 34;
-/** Where the city's streets are, far below the roof. */
-const STREETS = 330;
+/**
+ * The same tower seen from across the street, for the fall: where its roof's
+ * corner is along the ground, how big it is drawn, and how high its roof is.
+ */
+const TOWER_X = 40;
+const TOWER_S = 1.3;
+const ROOF_Y = GROUND - 150 * TOWER_S;
 /** The beats, in ms. */
 const SHIMMER = 1_700;
 const SPREAD = 3_000;
 const OVER = 3_650;
 const LOST = 4_950;
-const CUT = 5_050;
 const SLAP = 5_450;
 const HAUL = 6_000;
-const HOME = 6_520;
-/** Where the copy of it that falls, and later climbs, is: scratch, rewritten every frame. */
+const BACK = 6_400;
+const HOME = 6_700;
+const GC_MS = 7_600;
+/** Where the copy of it that falls, and later climbs, is, in the world: scratch, rewritten every frame. */
 const FALLER = { x: 0, y: 0, rot: 0 };
 
 /**
- * The body cannot leave its ledge, so a copy of it does the falling and the
- * climbing: tipped back off the edge, dropping slowly past the tower's face
- * into the lights; later leaping up to grab the edge, dangling, and hauling
- * itself back onto the roof.
+ * Seen from across the street, a copy of it does the falling and the
+ * climbing: tipped back off the roof's corner, dropping slowly down past the
+ * tower's face towards the lights, thinning out long before the street; later
+ * jumping up out of nowhere to grab the edge, dangling, and hauling itself
+ * back onto the roof.
  */
 function fallerAt(e: number): void {
-  if (e < CUT) {
+  if (e < SLAP - 260) {
     const t = Math.max(0, e - OVER) / 1_000;
-    FALLER.x = 8 + 48 * t;
-    FALLER.y = -2 + 26 * t + 132 * t * t;
+    FALLER.x = TOWER_X - 12 + 40 * t;
+    FALLER.y = ROOF_Y - 26 + 15 * t + 104 * t * t;
     FALLER.rot = 26 + 96 * t;
     return;
   }
   // Up from below to grab the edge, then dangling under it.
   const dangle = bell(e, SLAP, SLAP + 100, HAUL - 150, HAUL);
   const leap = smoothstep(SLAP - 260, SLAP, e);
-  const hangX = EDGE + 15 + 3 * Math.sin((e - SLAP) / 130) * dangle;
-  // Hauled up onto the roof, then a hop back to its place.
+  const hangX = TOWER_X + 8 + 3 * Math.sin((e - SLAP) / 130) * dangle;
+  // Hauled up over the edge onto the roof.
   const haul = smoothstep(HAUL, HAUL + 330, e);
-  const home = smoothstep(HAUL + 330, HOME, e);
-  FALLER.x = lerp(lerp(hangX, EDGE - 8, haul), 0, home);
-  FALLER.y = lerp(lerp(190, 60, leap), -4, haul) + 4 * home - 6 * Math.sin(Math.PI * home);
+  FALLER.x = lerp(hangX, TOWER_X - 16, haul);
+  FALLER.y = lerp(lerp(ROOF_Y + 110, ROOF_Y + 30, leap), ROOF_Y - 24, haul) - 10 * Math.sin(Math.PI * haul);
   FALLER.rot = 8 * Math.sin((e - SLAP) / 160) * dangle - 14 * bell(e, HAUL, HAUL + 150, HAUL + 250, HAUL + 400);
 }
 
@@ -79,15 +85,16 @@ function fallerAt(e: number): void {
  * It stands at the very edge, calm and half-lidded, looking down at the lights
  * far below. A hum: a shimmer runs over it, and it turns to glass in rippling
  * bands until only a bent outline is left and the city shows through it. It
- * spreads its arms, tips back off the edge and drops, slowly, down the face of
- * the tower, its outline thinning into the lights until it is gone. Back on
- * the empty roof: a beat. Then it leaps up and grabs the edge, dangles,
- * kicking, hauls itself back over and hops to its place, as cool as before, a
- * little pink, a bead of sweat.
+ * spreads its arms and tips back off the edge. From across the street: the
+ * outline drops, slowly, down the tower's face, thinning into the lights until
+ * it is gone. A beat on the empty tower. Then it jumps up out of nowhere, the
+ * cloak failing as it grabs the edge, dangles, kicking, and hauls itself back
+ * over. Back on the roof it hops to its place, as cool as before, a little
+ * pink, a bead of sweat.
  */
 const glassCloakFade: SuperpowerDef = {
   title: 'Glass Cloak Fade',
-  ms: 7_600,
+  ms: GC_MS,
   pose(p, { e, k }) {
     const look = bell(e, 0, 400, OVER - 250, OVER);
     const tip = bell(e, SPREAD, OVER - 100, OVER + 200, OVER + 300);
@@ -102,8 +109,16 @@ const glassCloakFade: SuperpowerDef = {
     p.x += 8 * tip * k;
     p.gazeY = lerp(p.gazeY, -0.8, tip * k);
     p.gazeX = lerp(p.gazeX, -0.3, tip * k);
-    // Back on the roof as if nothing happened: a landing squash, then cool.
+    // Back over the edge and a hop to its place from a crouch, then a landing squash.
+    if (e >= BACK) {
+      const hop = smoothstep(BACK + 80, HOME, e);
+      p.x += lerp(EDGE - 8, 0, hop) * k;
+      p.y -= 9 * Math.sin(Math.PI * hop) * k;
+      p.stretch -= 0.1 * (1 - smoothstep(BACK, BACK + 120, e)) * k;
+      p.rot -= 10 * (1 - hop) * k;
+    }
     p.stretch -= 0.14 * bell(e, HOME, HOME + 30, HOME + 110, HOME + 260) * k;
+    // As if nothing happened: cool.
     blend(p, halfLid, cool * k);
     p.gazeX = lerp(p.gazeX, 0.6, cool * k);
     p.gazeY = lerp(p.gazeY, 0.35, cool * k);
@@ -112,55 +127,62 @@ const glassCloakFade: SuperpowerDef = {
   },
   stage(kit) {
     const { e, body } = kit;
-    const scene = bell(e, 0, 350, 7_150, 7_550);
+    const scene = bell(e, 0, 350, 6_950, 7_350);
     const wx = -body.x;
     const wy = -body.y;
     fallerAt(e);
+    // On the roof, or across the street looking at the tower for the fall and the climb.
+    const street = e >= OVER && e < BACK;
 
-    // The shots: wide on the edge and the drop; close on its face as it turns
-    // to glass; medium as it tips; following it down the tower; back on the roof.
-    const settle = smoothstep(HOME + 300, HOME + 800, e);
-    if (e < SHIMMER) kit.camera(0.5 + 0.03 * smoothstep(0, SHIMMER, e), 46, 42);
-    else if (e < SPREAD) kit.camera(1.45 + 0.15 * smoothstep(SHIMMER, SPREAD, e), 4, -3);
-    else if (e < OVER) kit.camera(0.84, 22, -4, 3);
-    else if (e < CUT) kit.camera(0.62, 46 + 0.5 * FALLER.x, 30 + 0.88 * Math.min(FALLER.y, 250), -4 * smoothstep(OVER, LOST, e));
-    else kit.camera(lerp(0.86, 0.92, settle), lerp(40, 6, settle), lerp(42, 2, settle));
+    // The shots: wide on the edge; a slow push in on its face as it turns to
+    // glass; medium as it tips; a cut across the street, wide on the whole
+    // tower for the fall and the climb; a cut back to the roof.
+    if (e < OVER) {
+      const push = smoothstep(1_500, 2_500, e);
+      const pull = smoothstep(3_000, 3_500, e);
+      kit.camera(lerp(lerp(0.62, 1.3, push), 0.84, pull), lerp(lerp(30, 4, push), 22, pull), 0, 3 * pull);
+    } else if (street) kit.camera(lerp(0.52, 0.6, smoothstep(SLAP - 700, SLAP, e)), 46, 0, -3 * (1 - smoothstep(LOST, SLAP, e)));
+    else kit.camera(lerp(0.86, 0.92, smoothstep(HOME, HOME + 500, e)), lerp(16, 6, smoothstep(HOME, HOME + 500, e)));
+    if (kit.once('streetCut', OVER / GC_MS)) kit.cut();
+    if (kit.once('roofCut', BACK / GC_MS)) kit.cut();
 
-    // Night, the far city, the city below, and the tower it stands on.
-    kit.back('veilDark', 70 + wx, 120 + wy, 0, 3, 0.95 * scene);
-    kit.back('p20CityFar', wx, STREETS + wy, 0, 1, scene);
-    kit.back('p20CityLow', EDGE + 30 + wx, STREETS + wy, 0, 1, scene);
-    kit.back('p20Tower', EDGE + wx, GROUND + wy, 0, 1, scene);
-    // As it falls, a stretch of the tower face travels down with the camera,
-    // its windows still fixed in the world, so they stream up past it.
-    const falling = e >= OVER && e < CUT;
-    if (falling) {
-      const drop = Math.max(0, 30 + 0.88 * Math.min(FALLER.y, 250) - GROUND);
-      const storey = Math.floor(drop / 46);
-      const step = drop / 46 - storey;
-      const shown = smoothstep(OVER, OVER + 250, e) * scene;
-      kit.back('p20TowerBand', EDGE + wx, GROUND + 46 * storey + wy, 0, 1, shown * Math.min(1, 1.4 * (1 - step)));
-      kit.back('p20TowerBand', EDGE + wx, GROUND + 46 * (storey + 1) + wy, 0, 1, shown * Math.min(1, 1.4 * step));
-    }
-    if (scene > 0.5 && kit.every(260)) {
-      kit.spawn({ kind: 'glint', life: 700, x: EDGE + 20 + 280 * kit.random() + wx, y: STREETS - 20 - 140 * kit.random() + wy, scale0: 0.2, scale1: 0.6, spin: 90 });
+    // Night and the far city, standing beyond everything.
+    kit.back('veilDark', 40 + wx, -70 + wy, 0, 2.6, 0.95 * scene);
+    // Far off and low from the roof; tall from the street.
+    kit.back('p20CityFar', wx, GROUND + wy, 0, street ? 1 : 0.5, street ? scene : 0.8 * scene);
+    if (street) {
+      // The lit city round the tower's foot, and the tower itself.
+      kit.back('p20CityLow', TOWER_X + 16 + wx, GROUND + wy, 0, 0.8, scene);
+      kit.back('p20Tower', TOWER_X + wx, ROOF_Y + wy, 0, TOWER_S, scene);
+      if (kit.every(260)) {
+        kit.spawn({ kind: 'glint', life: 700, x: TOWER_X + 20 + 200 * kit.random() + wx, y: GROUND - 14 - 120 * kit.random() + wy, scale0: 0.3, scale1: 0.8, spin: 90 });
+      }
+    } else {
+      // The roof it stands on, and the glow of the city coming up past the edge.
+      kit.back('p20RoofLip', EDGE + wx, GROUND + wy, 0, 1, scene);
+      kit.back('p20EdgeGlow', EDGE + wx, GROUND + wy, 0, 1, scene * (0.85 + 0.15 * Math.sin(e / 600)));
+      if (scene > 0.5 && e < 6_700 && kit.every(320)) {
+        kit.spawn({ kind: 'glint', life: 700, x: EDGE + 10 + 140 * kit.random() + wx, y: GROUND - 10 - 70 * kit.random() + wy, scale0: 0.2, scale1: 0.5, spin: 90 });
+      }
     }
 
     // The cloak: bands of glass rippling over it, then all but gone.
     const glass = smoothstep(SHIMMER + 150, SPREAD - 100, e);
     const patchy = 0.18 * Math.sin(e / 50) * Math.sin(e / 130) * bell(e, SHIMMER, SHIMMER + 300, SPREAD - 300, SPREAD);
     const there = clamp(lerp(1, 0.17, glass) + patchy, 0, 1);
-    kit.fade(e < OVER ? there : e < HOME ? 0 : 1);
+    kit.fade(e < OVER ? there : street ? 0 : 1);
     if (e < OVER) kit.tint('fxCyan', 0.25 * glass);
-    if (kit.once('hum', (SHIMMER + 80) / 7_600)) kit.shout('ヴゥン…', -44, -34, -8, 'fxCyan', 0.95, 1_200);
+    if (kit.once('hum', (SHIMMER + 80) / GC_MS)) kit.shout('ヴゥン…', -44, -34, -8, 'fxCyan', 0.95, 1_200);
 
-    // Over the edge, a copy of it does the falling, and later the climbing.
+    // Across the street, a copy of it does the falling, and later the climbing.
     const dropping = e >= OVER && e < LOST;
     const fall = clamp((e - OVER) / (LOST - OVER), 0, 1);
     const fx = FALLER.x + wx;
     const fy = FALLER.y + wy;
     if (dropping) kit.front('buddy', fx, fy, FALLER.rot, 1, 0.22 * (1 - fall));
-    if (e >= SLAP - 260 && e < HOME) kit.front(e < HAUL + 300 ? 'buddyShut' : 'buddy', fx, fy, FALLER.rot, 1, 1);
+    const climbing = e >= SLAP - 260 && e < BACK;
+    const reveal = smoothstep(SLAP - 260, SLAP - 40, e);
+    if (climbing) kit.front(e < HAUL + 300 ? 'buddyShut' : 'buddy', fx, fy, FALLER.rot, 1, reveal);
 
     // The shimmer: the bent outline and the bands sliding down it, dropping with it.
     const edge = glass * (e < OVER ? 1 : dropping ? 1 - fall * fall * fall : 0);
@@ -176,9 +198,12 @@ const glassCloakFade: SuperpowerDef = {
         kit.front('p20Ripple', ox + Math.sin(e / 90 + i) * 1.5, oy + 24 * t, orot, 0.85, 0.7 * wave * (1 - Math.abs(t) * 0.6), sx);
       }
     }
-    // Light rushing up past it as it drops.
-    if (dropping && fall < 0.85 && kit.every(70)) {
-      kit.spawn({ kind: 'p20Rush', life: 420, x: fx - 70 + 140 * kit.random(), y: fy + 40 + 60 * kit.random(), vy: -320, scale0: 1.4, scale1: 1.4 });
+    // The cloak failing as it jumps up and grabs: the outline flickers off it.
+    const failing = climbing ? (1 - reveal) * smoothstep(SLAP - 260, SLAP - 200, e) : 0;
+    if (failing > 0.01) kit.front('p20CloakEdge', fx, fy, FALLER.rot, 1, failing * (Math.floor(e / 40) % 2 === 0 ? 1 : 0.5));
+    // Lines of light trailing it as it drops.
+    if (dropping && fall < 0.8 && kit.every(70)) {
+      kit.spawn({ kind: 'p20Rush', life: 320, x: fx - 18 + 36 * kit.random(), y: fy - 30 - 20 * kit.random(), vy: 90, scale0: 1.2, scale1: 1.2 });
     }
 
     // Hands: at its sides, spread wide as it tips back, then dropping with it, fading.
@@ -194,23 +219,23 @@ const glassCloakFade: SuperpowerDef = {
       }
     }
 
-    // It leaps up and grabs the edge; dangles; hauls itself back over.
-    const grip = bell(e, SLAP - 20, SLAP, HAUL + 250, HAUL + 330);
+    // It jumps up and grabs the edge; dangles; hauls itself back over.
+    const grip = climbing ? bell(e, SLAP - 20, SLAP, HAUL + 250, HAUL + 330) : 0;
     if (grip > 0.01) {
       const tremble = 0.8 * Math.sin(e / 22) * bell(e, HAUL - 200, HAUL - 100, HAUL + 200, HAUL + 300);
-      kit.front('hand', EDGE - 13 + tremble + wx, GROUND - 1 + wy, 0, 1, grip);
-      kit.front('hand', EDGE - 2 - tremble + wx, GROUND - 1 + wy, 0, 1, grip);
+      kit.front('hand', TOWER_X - 12 + tremble + wx, ROOF_Y - 1 + wy, 0, 1, grip);
+      kit.front('hand', TOWER_X - 1 - tremble + wx, ROOF_Y - 1 + wy, 0, 1, grip);
     }
-    if (e > HAUL + 250 && e < HOME) {
+    if (climbing && e > HAUL + 250) {
       kit.front('hand', fx - 22, fy + 10, 0, 1, 1);
       kit.front('hand', fx + 22, fy + 10, 0, 1, 1);
     }
-    if (kit.once('grip', SLAP / 7_600)) {
+    if (kit.once('grip', SLAP / GC_MS)) {
       kit.jolt(2);
-      kit.shout('ガシッ', EDGE + 16 + wx, GROUND - 22 + wy, 8, 'paper', 1.1, 700);
+      kit.shout('ガシッ', TOWER_X + 30 + wx, ROOF_Y - 26 + wy, 8, 'paper', 1.7, 700);
     }
-    if (kit.once('up', HAUL / 7_600)) kit.shout('よいしょ', EDGE - 60 + wx, -30 + wy, -8, 'paper', 0.9, 800);
-    if (kit.once('sweat', (HOME + 400) / 7_600)) kit.sweat();
+    if (kit.once('up', HAUL / GC_MS)) kit.shout('よいしょ', TOWER_X - 80 + wx, ROOF_Y - 60 + wy, -8, 'paper', 1.5, 800);
+    if (kit.once('sweat', (HOME + 400) / GC_MS)) kit.sweat();
 
     return { mouth: e > SLAP && e < HAUL + 300 ? [0.25, 0] : null, head: null };
   },
@@ -302,7 +327,7 @@ const wireframeScan: SuperpowerDef = {
     else kit.camera(0.95, 0, -14);
 
     // The world goes black, with a green grid floor running off into it.
-    kit.back('veilDark', -body.x, -body.y, 0, 1.9, dark);
+    kit.back('veilDark', -body.x, -50 - body.y, 0, 1.9, dark);
     kit.back('p20GridFloor', -body.x, GROUND - body.y, 0, 1, smoothstep(1_450, 1_800, e) * (1 - smoothstep(5_400, 6_200, e)));
 
     // Columns of code pouring down the dark either side.
@@ -310,8 +335,9 @@ const wireframeScan: SuperpowerDef = {
       for (let i = 0; i < CODE_COLUMNS.length; i++) {
         const c = CODE_COLUMNS[i]!;
         if (e < c.at) continue;
-        const y = -170 + ((((e - c.at) * c.v) / 1_000 + c.o) % 440);
-        const on = smoothstep(c.at, c.at + 200, e) * rain;
+        // Each head runs down to the ground and fades there, then starts again high up.
+        const y = -230 + ((((e - c.at) * c.v) / 1_000 + c.o) % 250);
+        const on = smoothstep(c.at, c.at + 200, e) * rain * (1 - smoothstep(GROUND - 50, GROUND - 6, y));
         kit.front(i % 2 === 0 ? 'p20CodeA' : 'p20CodeB', c.x - body.x, y - body.y, 0, 2, on);
       }
     }
@@ -321,7 +347,7 @@ const wireframeScan: SuperpowerDef = {
     kit.tint('fxGreen', 0.3 * ghost * (1 - filled));
     const green = bell(e, BOOT, BOOT + 40, 5_700, 6_000);
     if (green > 0.3) kit.eyes('fxGreen');
-    if (green > 0.01) kit.front('p20EyeGlow', 0, 0, 0, 1, 0.8 * green * (0.85 + 0.15 * Math.sin(e / 40)));
+    if (green > 0.01) kit.front('p20EyeGlow', 0, 0, 0, 1, 0.4 * green * (0.85 + 0.15 * Math.sin(e / 40)));
 
     // The cables, behind its head.
     if (plugY > -218) kit.back('p20Cables', 0, plugY, 0, 1, 1);
@@ -347,14 +373,14 @@ const wireframeScan: SuperpowerDef = {
       }
     }
     const sights = bell(e, 1_600, 1_700, 4_400, 4_600);
-    if (sights > 0.01) kit.front('p20Brackets', 0, 0, 0, 1 + 0.25 * (1 - smoothstep(1_600, 1_800, e)), sights * (e < 1_800 ? flick : 1));
+    if (sights > 0.01) kit.front('p20Brackets', 0, -10, 0, 0.92 + 0.25 * (1 - smoothstep(1_600, 1_800, e)), sights * (e < 1_800 ? flick : 1));
 
     // The scan line sweeps top to bottom, shedding glyphs.
     if (scanning > 0.01) {
       const y = lerp(-32, 30, scan);
       kit.front('p20ScanLine', 0, y, 0, 1, scanning);
       if (kit.every(90)) {
-        kit.spawn({ kind: 'p20Glyph', life: 500, x: -30 + 60 * kit.random(), y: y + 2, vy: 30, vx: 20 * kit.flip(), scale0: 0.8, scale1: 0.3 });
+        kit.spawn({ kind: 'p20Glyph', life: 500, x: -30 + 60 * kit.random(), y: Math.min(y, GROUND - 8) - 2, vy: -24, vx: 20 * kit.flip(), scale0: 0.8, scale1: 0.3 });
       }
     }
     if (kit.once('beep', (SCAN_FROM + 50) / 7_400)) kit.shout('ピピピ', -50, -42, -6, 'fxGreen', 1, 1_300);
@@ -370,7 +396,7 @@ const wireframeScan: SuperpowerDef = {
     // One stray glyph left behind, dropping on its head.
     if (kit.once('stray', 5_980 / 7_400)) kit.spawn({ kind: 'p20Glyph', life: 470, x: 2, y: -96, vy: 40, gravity: 600, scale0: 1.2, scale1: 1.2 });
     if (kit.once('bonk', 6_450 / 7_400)) {
-      kit.spawn({ kind: 'p20Glyph', life: 700, x: 2, y: -28, vx: 50, vy: -90, gravity: 420, floor: GROUND - 2, bounce: 0.4, scale0: 1.2, scale1: 0.8, spin: 300 });
+      kit.spawn({ kind: 'p20Glyph', life: 560, x: 2, y: -28, vx: 50, vy: -90, gravity: 420, floor: GROUND - 2, bounce: 0.4, scale0: 1.2, scale1: 0.8, spin: 300 });
       kit.shout('ピ', -22, -40, -8, 'fxGreen', 0.8, 500);
     }
 
@@ -387,9 +413,9 @@ const AT_FOOT = FIRST_STEP + 4 * STEP_MS;
 const RAISE = 3_550;
 const BANG = 4_450;
 const SLUMP = 5_250;
-const SKY = 5_800;
-const STAR_OUT = 6_900;
-const DOWN = 7_450;
+const SKY = 5_700;
+const STAR_OUT = 6_550;
+const DOWN = 7_050;
 /** Where the star hangs, framed in the window's top arch, in the world. */
 const STAR = { x: -27, y: -192 };
 /** Where the window stands: its sill, in the world. */
@@ -460,6 +486,8 @@ const fingerGunFarewell: SuperpowerDef = {
     p.rot += 82 * over * k;
     p.x += 6 * over * k;
     p.stretch -= 0.12 * over * k;
+    // Lying there: a slow breath, so it is plainly only resting.
+    p.stretch += 0.035 * Math.sin((e - SLUMP) / 420) * bell(e, SLUMP + 650, SLUMP + 850, DOWN + 250, DOWN + 450) * k;
     // One eye opens and looks about.
     p.wink = lerp(p.wink, 1, peek * k);
     p.open = lerp(p.open, 0.8, peek * k);
@@ -475,7 +503,7 @@ const fingerGunFarewell: SuperpowerDef = {
     stairsAt(e);
     const wx = -body.x;
     const wy = -body.y;
-    const scene = bell(e, 0, 350, 8_150, 8_550);
+    const scene = bell(e, 0, 350, 7_950, 8_350);
     const walk = bell(e, 0, 200, AT_FOOT, AT_FOOT + 200);
     const lift = smoothstep(RAISE, RAISE + 750, e);
     const gun = bell(e, RAISE - 100, RAISE + 100, SLUMP + 250, SLUMP + 500);
@@ -483,16 +511,18 @@ const fingerGunFarewell: SuperpowerDef = {
 
     // The shots: wide on the staircase as it comes down; close on its face and
     // the gun; held as it tips over; rising to the star in the window; back down.
-    const sky = smoothstep(SKY, SKY + 600, e);
-    if (e < AT_FOOT) kit.camera(0.6, lerp(-92, -36, smoothstep(0, AT_FOOT, e)), -38);
-    else if (e < SLUMP) kit.camera(lerp(1.22, 1.34, smoothstep(AT_FOOT, BANG, e)), 14, -4);
-    else if (e < DOWN) kit.camera(lerp(1.05, 1.15, sky), lerp(8, STAR.x, sky), lerp(-2, STAR.y + 10, sky));
-    else kit.camera(1.0, 6, -6);
+    // Each change of framing is a slow push or pull, the position on the same curve.
+    const sky = smoothstep(SKY, SKY + 900, e);
+    const down = smoothstep(DOWN - 100, DOWN + 500, e);
+    if (e < SLUMP) {
+      const push = smoothstep(AT_FOOT - 500, AT_FOOT + 300, e);
+      kit.camera(lerp(0.6, lerp(1.22, 1.34, smoothstep(AT_FOOT, BANG, e)), push), lerp(lerp(-92, -36, smoothstep(0, AT_FOOT, e)), 14, push));
+    } else kit.camera(lerp(lerp(1.05, 0.62, sky), 1.0, down), lerp(lerp(8, -20, sky), 6, down));
 
     // Dim blue before dawn: the window and its light, the banister, the stairs.
     kit.back('veilDark', -30 + wx, -60 + wy, 0, 2.2, 0.8 * scene);
     kit.back('p20Window', WINDOW.x + wx, WINDOW.y + wy, 0, 1, scene);
-    kit.back('p20Shaft', WINDOW.x + 50 + wx, GROUND - 40 + wy, 28, 1, scene);
+    kit.back('p20Shaft', WINDOW.x + 50 + wx, GROUND - 48 + wy, 28, 1, scene);
     kit.back('p20Banister', wx, GROUND + wy, 0, 1, scene);
     kit.back('p20Stairs', wx, GROUND + wy, 0, 1, scene);
     kit.tint('fxBlue', 0.14 * scene);
@@ -529,7 +559,7 @@ const fingerGunFarewell: SuperpowerDef = {
     if (shine > 0.01) {
       const tw = 0.85 + 0.15 * Math.sin(e / 70) * Math.sin(e / 190);
       const out = 1 - smoothstep(STAR_OUT, STAR_OUT + 350, e);
-      kit.back('p20Star', STAR.x + wx, STAR.y + wy, 6 * Math.sin(e / 400), 0.9 * tw * (0.2 + 0.8 * out) + 0.3 * bell(e, STAR_OUT - 60, STAR_OUT - 20, STAR_OUT, STAR_OUT + 60), shine);
+      kit.back('p20Star', STAR.x + wx, STAR.y + wy, 6 * Math.sin(e / 400), 1.3 * tw * (0.2 + 0.8 * out) + 0.3 * bell(e, STAR_OUT - 60, STAR_OUT - 20, STAR_OUT, STAR_OUT + 60), shine);
     }
 
     // Down again: a dot of a thought, a look round.
@@ -614,18 +644,21 @@ const rainyBusStopUmbrella: SuperpowerDef = {
     const { e, body } = kit;
     const wx = -body.x;
     const wy = -body.y;
-    const scene = bell(e, 0, 450, 7_550, 7_950);
+    const scene = bell(e, 0, 450, 7_350, 7_750);
     const rain = scene * (1 - 0.6 * smoothstep(7_000, 7_600, e));
     const quake = 3 * Math.sin(e / 18) * bell(e, LAND, LAND + 20, LAND + 300, LAND + 600);
 
     // The shots: wide on the rainy stop; medium as the umbrella is handed over;
     // close on the umbrella and its eyes for the drops; wide for the jump and
     // the deluge; medium for the end.
-    if (e < 2_000) kit.camera(0.55, -20, -50);
-    else if (e < 3_500) kit.camera(lerp(0.9, 1, smoothstep(2_000, 3_500, e)), 16, -18);
-    else if (e < CROUCH) kit.camera(lerp(1.25, 1.35, smoothstep(3_500, CROUCH, e)), 4, -28);
-    else if (e < 7_000) kit.camera(0.55, -20, -58);
-    else kit.camera(0.82, -14, -26);
+    if (e < 2_000) kit.camera(0.55, -20);
+    else if (e < 3_500) kit.camera(lerp(0.9, 1, smoothstep(2_000, 3_500, e)), -4);
+    else if (e < 4_750) kit.camera(lerp(1.25, 1.35, smoothstep(3_500, 4_750, e)), 4);
+    else if (e < 7_000) {
+      // A slow pull right back for the jump, finished before it leaves the ground.
+      const pull = smoothstep(4_750, 5_650, e);
+      kit.camera(lerp(1.35, 0.58, pull), lerp(4, -20, pull));
+    } else kit.camera(0.82, -14);
 
     // Night, the trees and the lamp, the stop, the rain, the big friend.
     kit.back('veilDark', wx, -60 + wy, 0, 2.6, 0.9 * scene);
@@ -644,8 +677,8 @@ const rainyBusStopUmbrella: SuperpowerDef = {
     const giver = lerp(110, 42, smoothstep(2_000, 2_600, e)) + 80 * smoothstep(3_000, 3_450, e);
     const took = e > 2_950;
     if (e > 1_950 && e < 3_450) {
-      kit.front('p20Giver', giver, -4, 0, 1, 1);
-      if (!took) kit.front('p20UmbrellaShut', giver, -6, 0, 1, 1);
+      kit.front('p20Giver', giver, -4, -16, 1, 1);
+      if (!took) kit.front('p20UmbrellaShut', giver, -6, 24, 1, 1);
     }
     // Its own hand: reaching, taking, bringing it up, opening it over its head.
     const reach = smoothstep(2_550, 2_900, e);
@@ -656,10 +689,13 @@ const rainyBusStopUmbrella: SuperpowerDef = {
     if (took) {
       const open = e > OPEN;
       const pop = open ? popOut((e - OPEN) / 180) : 1;
-      kit.back(open ? 'p20Umbrella' : 'p20UmbrellaShut', hx, hy + bump, lerp(0, GRIP.rot, bring), open ? lerp(0.4, 1, pop) : 1, 1, open ? pop : 1);
+      kit.back(open ? 'p20Umbrella' : 'p20UmbrellaShut', hx, hy + bump, open ? GRIP.rot : lerp(24, GRIP.rot, bring), open ? lerp(0.4, 1, pop) : 1, 1 - smoothstep(7_200, 7_600, e), open ? pop : 1);
     }
-    kit.hand(hx, hy + bump);
-    kit.hand(-24, 12 - 10 * bell(e, POUR + 50, POUR + 150, 6_900, 7_100));
+    // Hands away once the umbrella has gone.
+    if (e < 7_650) {
+      kit.hand(hx, hy + bump);
+      kit.hand(-24, 12 - 10 * bell(e, POUR + 50, POUR + 150, 6_900, 7_100));
+    }
     if (kit.once('open', OPEN / 8_000)) kit.shout('バサッ', -40, -54, -8, 'paper', 1.1, 700);
 
     // Patter on the leaf, then on the umbrella.
@@ -716,14 +752,14 @@ const rainyBusStopUmbrella: SuperpowerDef = {
       kit.spawn({ kind: 'drop', life: 700, x: -190 + 300 * kit.random() + wx, y: -110 + wy, vy: 140, gravity: 600, scale0: 1.3 + 0.8 * kit.random(), scale1: 1.2 });
     }
     // Its friend, without an umbrella, drenched and dripping.
-    if (e > POUR + 300 && kit.every(260)) {
+    if (e > POUR + 300 && e < 7_000 && kit.every(260)) {
       kit.spawn({ kind: 'drop', life: 600, x: FRIEND_X - 40 + 100 * kit.random() + wx, y: -60 - 70 * kit.random() + wy, vy: 30, gravity: 400, scale0: 1, scale1: 1 });
     }
     if (kit.once('roar', (POUR + 100) / 8_000)) kit.shout('ウオオー!', -66, -46, -10, 'paper', 1.4, 1_200);
 
     return {
       mouth: e > POUR + 50 && e < 7_000 ? [0.9, 0.5] : e > HIT_2 ? [0.15, 0.95] : null,
-      head: e > 150 && e < 7_800 ? 'p20Leaf' : null,
+      head: e > 150 && e < 7_500 ? 'p20Leaf' : null,
     };
   },
 };
@@ -805,18 +841,18 @@ const growingSproutDance: SuperpowerDef = {
     const { e, body } = kit;
     const wx = -body.x;
     const wy = -body.y;
-    const scene = bell(e, 0, 400, SD_MS - 450, SD_MS - 50);
+    const scene = bell(e, 0, 400, SD_MS - 650, SD_MS - 250);
     const h = heaveAt(e);
     const up = Math.max(0, h);
     const down = Math.max(0, -h);
     const dream = smoothstep(DREAM, DREAM + 500, e);
-    const pullOut = smoothstep(RUSH, RUSH + 380, e) * (1 - smoothstep(DREAM + 100, DREAM + 700, e));
+    const pullOut = smoothstep(RUSH, RUSH + 800, e) * (1 - smoothstep(DREAM + 100, DREAM + 1_100, e));
 
     // The shots: medium on the dance, pushing in a little with each heave; a
-    // fast pull right back and up as the tree rushes out of the ground; held
-    // wide in awe; back to medium when it is gone.
-    const pushIn = 0.78 + 0.05 * (e > HEAVES[1] ? 1 : 0) + 0.05 * (e > HEAVES[2] ? 1 : 0) + 0.03 * up;
-    kit.camera(lerp(e > DREAM ? 0.92 : pushIn, 0.36 + 0.03 * smoothstep(RUSH + 400, DREAM, e), pullOut), lerp(e > DREAM ? 14 : 16, 0, pullOut), lerp(e > DREAM ? -20 : -40, -136, pullOut));
+    // pull right back, on the same curve as the tree rushing out of the
+    // ground; held wide in awe; a slow push back to medium when it is gone.
+    const pushIn = 0.78 + 0.05 * smoothstep(HEAVES[1], HEAVES[1] + 300, e) + 0.05 * smoothstep(HEAVES[2], HEAVES[2] + 300, e) + 0.03 * up;
+    kit.camera(lerp(e > DREAM ? 0.85 : pushIn, 0.37, pullOut), lerp(e > DREAM ? 14 : 16, 0, pullOut));
     kit.shake(1.6 * bell(e, RUSH, RUSH + 100, RUSH + 900, RUSH + 1_300));
 
     // Night: the moon, the far trees, the rows of earth.
@@ -824,27 +860,30 @@ const growingSproutDance: SuperpowerDef = {
     kit.back('p20Moon', MOON.x + wx, MOON.y + wy, 0, 1, scene);
     kit.back('p20Treeline', wx, 6 + wy, 0, 1, scene);
     kit.tint('fxBlue', 0.12 * scene);
-    if (scene > 0.5 && kit.every(500)) {
+    if (scene > 0.5 && e < SD_MS - 1_600 && kit.every(500)) {
       kit.spawn({ kind: 'glint', life: 900, x: -120 + 240 * kit.random() + wx, y: -150 - 100 * kit.random() + wy, scale0: 0.2, scale1: 0.5, spin: 60 });
     }
 
     // The enormous tree, rushing up out of the ground behind it in a welling light.
-    const grown = popOut((e - RUSH - 120) / 800);
-    const tree = smoothstep(RUSH + 100, RUSH + 300, e) * (1 - dream);
+    const grown = 0.85 * popOut((e - RUSH - 120) / 800);
+    const tree = smoothstep(RUSH + 50, RUSH + 400, e) * (1 - dream);
     if (tree > 0.01) {
       const sway = 1.2 * Math.sin(e / 500) * smoothstep(RUSH + 900, RUSH + 1_300, e);
       const bloom = bell(e, RUSH, RUSH + 250, RUSH + 900, RUSH + 1_600);
       kit.back('p20Bloom', wx, GROUND + wy, 0, lerp(0.3, 1.1, grown), 0.9 * bloom + 0.3 * tree);
       kit.back('p20TreeTrunk', wx, GROUND + wy, sway * 0.5, lerp(0.12, 1, grown), tree);
-      kit.back('p20TreeCrown', wx, GROUND + wy, sway, lerp(0.05, 1, popOut((e - RUSH - 300) / 800)), tree * smoothstep(RUSH + 300, RUSH + 500, e));
+      kit.back('p20TreeCrown', wx, GROUND + wy, sway, lerp(0.05, 0.85, popOut((e - RUSH - 350) / 900)), tree * smoothstep(RUSH + 350, RUSH + 550, e));
     }
-    kit.back('p20Garden', wx, GROUND + 2 + wy, 0, 1, scene);
+    kit.back('p20Garden', wx, GROUND + wy, 0, 1, scene);
 
     // The umbrella, held high in both hands, raised with each heave.
     const hy = -32 - 12 * up + 5 * down;
-    kit.back('p20Umbrella', 2, hy, 0, 1, 1);
-    kit.hand(2, hy - 3);
-    kit.hand(2, hy - 12);
+    // Held high to the end, then put away: it fades and the hands go.
+    kit.back('p20Umbrella', 2, hy, 0, 1, 1 - smoothstep(SD_MS - 900, SD_MS - 450, e));
+    if (e < SD_MS - 400) {
+      kit.hand(2, hy - 3);
+      kit.hand(2, hy - 12);
+    }
     // Feet on the ground, up on tiptoe as it heaves.
     kit.front('foot', -9, GROUND - 1 + wy, -18 * up, 1, scene);
     kit.front('foot', 9, GROUND - 1 + wy, 18 * up, 1, scene);
@@ -853,7 +892,7 @@ const growingSproutDance: SuperpowerDef = {
     if (kit.once('heave3', (HEAVES[2] + 400) / SD_MS)) kit.shout('んんんっ!', -54, -52, -8, 'paper', 1.3, 1_000);
 
     // The seedlings pop up at each heave, then surge up and twist into the trunk.
-    const rush = span(e, RUSH, RUSH + 420);
+    const rush = span(e, RUSH, RUSH + 500);
     for (let i = 0; i < SPROUTS.length; i++) {
       const s = SPROUTS[i]!;
       const t0 = (HEAVES[s.heave] as number) + 520 + 70 * (i % 2);
@@ -862,9 +901,11 @@ const growingSproutDance: SuperpowerDef = {
       const x = s.x + wx;
       const y = GROUND + wy;
       if (rush > 0 && rush < 1) {
-        kit.front('p20Shoot', x * (1 - 0.8 * rush), y, -Math.sign(s.x) * 30 * rush, 0.8 + 3.2 * rush, 1 - rush * rush);
+        // The near four surge up behind it and twist into the trunk; the far two shoot up where they stand and fade.
+        if (Math.abs(s.x) < 70) kit.back('p20Shoot', x * (1 - 0.8 * rush), y, -Math.sign(s.x) * 30 * rush, 0.8 + 3.2 * rush, 1 - rush * rush);
+        else kit.front('p20Shoot', x * (1 - 0.15 * rush), y, -Math.sign(s.x) * 14 * rush, 0.8 + 1.6 * rush, 1 - smoothstep(0, 0.6, rush));
       } else {
-        const fade = i === KEEPER ? (e < RUSH ? 1 : smoothstep(DREAM + 200, DREAM + 500, e)) : e < RUSH ? 1 : 0;
+        const fade = i === KEEPER ? (e < RUSH ? 1 : smoothstep(DREAM + 200, DREAM + 500, e) * (1 - smoothstep(SD_MS - 700, SD_MS - 350, e))) : e < RUSH ? 1 : 0;
         if (fade > 0.01) kit.front('p20Sprout', x, y, 0, 1.4 * (i === KEEPER && e > RUSH ? 1 : pop), fade);
       }
       if (kit.once(`pop${i}`, t0 / SD_MS)) {
@@ -876,7 +917,7 @@ const growingSproutDance: SuperpowerDef = {
     if (kit.once('pip', (HEAVES[0] + 560) / SD_MS)) kit.shout('ポン', 50, -24, 8, 'fxGreen', 0.8, 500);
     if (kit.once('rush', RUSH / SD_MS)) {
       kit.jolt(6);
-      kit.shout('ズモモモッ', 40, -150, 8, 'fxGreen', 2.4, 1_400);
+      kit.shout('ズモモモッ', 60, -130, 8, 'fxGreen', 2.4, 1_400);
       for (let i = 0; i < 10; i++) {
         kit.spawn({ kind: 'pebble', life: 2_200, x: -30 + 60 * kit.random(), y: GROUND - 4, vx: (kit.random() - 0.5) * 260, vy: -(140 + 160 * kit.random()), gravity: 520, floor: GROUND, bounce: 0.4, spin: 300 * kit.flip(), scale0: 1, scale1: 0.9 });
       }
@@ -886,15 +927,15 @@ const growingSproutDance: SuperpowerDef = {
       const a = Math.PI * (1.05 + 0.9 * kit.random());
       kit.spawn({ kind: 'leafBit', life: 1_100, x: 120 * Math.cos(a) + wx, y: -190 + 80 * Math.sin(a) + wy, vx: 140 * Math.cos(a), vy: 90 * Math.sin(a), drag: 2.5, spin: 300 * kit.flip(), scale0: 2, scale1: 1.6 });
     }
-    if (tree > 0.5 && e > RUSH + 1_000 && kit.every(150)) {
+    if (tree > 0.5 && e > RUSH + 1_000 && e < SD_MS - 2_500 && kit.every(150)) {
       kit.spawn({ kind: 'leafBit', life: 2_200, x: -130 + 260 * kit.random() + wx, y: -170 - 60 * kit.random() + wy, vx: 10 * kit.flip(), vy: 40, wobble: 14, wobbleRate: 2.5, spin: 120 * kit.flip(), scale0: 1.8, scale1: 1.6 });
     }
-    if (kit.once('rustle', (RUSH + 1_300) / SD_MS)) kit.shout('ザワザワ…', -110, -250, -8, 'fxGreen', 1.6, 1_400);
+    if (kit.once('rustle', (RUSH + 1_300) / SD_MS)) kit.shout('ザワザワ…', -100, -230, -8, 'fxGreen', 1.6, 1_400);
     // Gone like a dream: a few motes of green light where it stood.
     if (e > DREAM && e < DREAM + 500 && kit.every(60)) {
       kit.spawn({ kind: 'glint', life: 800, x: -100 + 200 * kit.random() + wx, y: -240 + 220 * kit.random() + wy, vy: -20, scale0: 0.6, scale1: 0.1, spin: 90 });
     }
-    if (kit.once('pleased', (DREAM + 1_000) / SD_MS)) kit.spawn({ kind: 'glint', life: 600, x: SPROUTS[KEEPER].x + wx + 4, y: GROUND - 16 + wy, scale0: 0.5, scale1: 1.2, spin: 120 });
+    if (kit.once('pleased', (DREAM + 800) / SD_MS)) kit.spawn({ kind: 'glint', life: 500, x: SPROUTS[KEEPER].x + wx + 4, y: GROUND - 16 + wy, scale0: 0.5, scale1: 1.2, spin: 120 });
 
     return { mouth: e > 4_600 && e < DREAM ? [0.5, 0.4] : e > DREAM + 600 ? [0.06, 0.8] : null, head: null };
   },
@@ -985,14 +1026,15 @@ const forestSpiritHeadRattle: SuperpowerDef = {
     const { e, body } = kit;
     const wx = -body.x;
     const wy = -body.y;
-    const scene = bell(e, 0, 400, HR_MS - 500, HR_MS - 100);
+    const scene = bell(e, 0, 400, HR_MS - 700, HR_MS - 300);
 
-    // The shots: wide as they appear; close as it tilts its head at the one
-    // beside it; wide as the answer runs through the forest; medium after.
-    if (e < TILT_AT - 100) kit.camera(0.68, 0, -8);
-    else if (e < 3_750) kit.camera(lerp(1.4, 1.5, smoothstep(TILT_AT, 3_750, e)), 16, -8);
-    else if (e < GONE + 250) kit.camera(0.68, 0, -8);
-    else kit.camera(1.05, 0, -16);
+    // The shots: wide as they appear; a push in on it and the one beside it as
+    // it tilts its head; an easy pull back out as the answer runs through the
+    // forest; a push to medium after. Each a slow move, the framing and the
+    // position on the same curve, so nobody slides out of the frame.
+    const closeIn = smoothstep(TILT_AT - 500, TILT_AT + 100, e) * (1 - smoothstep(3_450, 4_150, e));
+    const after = smoothstep(GONE + 100, GONE + 600, e);
+    kit.camera(lerp(lerp(0.68, 1.15, closeIn), 1.05, after), lerp(20 * closeIn, 0, after));
 
     // The old forest: mist and far trunks, two great mossy trunks, a shaft of light, the floor.
     kit.back('veilDark', wx, -80 + wy, 0, 2.6, 0.9 * scene);
@@ -1001,7 +1043,7 @@ const forestSpiritHeadRattle: SuperpowerDef = {
     kit.back('p20BigTrunk', -112 + wx, GROUND + wy, 0, 1, scene);
     kit.back('p20BigTrunk', 124 + wx, GROUND + wy, 0, 1.15, scene, -1);
     kit.back('p20ForestFloor', wx, GROUND + wy, 0, 1, scene);
-    if (scene > 0.5 && kit.every(300)) {
+    if (scene > 0.5 && e < HR_MS - 2_400 && kit.every(300)) {
       kit.spawn({ kind: 'glint', life: 1_600, x: -150 + 300 * kit.random() + wx, y: -20 - 120 * kit.random() + wy, vy: -8, wobble: 6, wobbleRate: 1.5, scale0: 0.25, scale1: 0.1, spin: 40 });
     }
 
@@ -1033,7 +1075,7 @@ const forestSpiritHeadRattle: SuperpowerDef = {
       }
       if (e > sp.turn && e < lateEnd + 60) kit.front('p20Rattle', x, y - 22 * s, 0, 0.9 * s, 1);
       // Gone: a mote of light rising where each stood.
-      if (kit.once(`gone${i}`, leave / HR_MS)) kit.spawn({ kind: 'glint', life: 900, x, y: y - 20 * sp.s, vy: -30, scale0: 0.7 * sp.s, scale1: 0.1, spin: 90 });
+      if (kit.once(`gone${i}`, leave / HR_MS)) kit.spawn({ kind: 'glint', life: 600, x, y: y - 20 * sp.s, vy: -30, scale0: 0.7 * sp.s, scale1: 0.1, spin: 90 });
     }
 
     // Its own rattle as its head goes round.
@@ -1052,7 +1094,7 @@ const forestSpiritHeadRattle: SuperpowerDef = {
       kit.front('p20SpiritBody', 4, -25, 0, 0.5 * Math.max(0, hat), 1);
       kit.front('p20SpiritHead', 4, -25 - 6.5 * hat, -hatTilt, 0.5 * Math.max(0, hat), 1);
     }
-    if (kit.once('hat', 6_420 / HR_MS)) kit.shout('カタ', 14, -52, 8, 'paper', 0.7, 450);
+    if (kit.once('hat', 6_380 / HR_MS)) kit.shout('カタ', 14, -52, 8, 'paper', 0.7, 220);
     if (kit.once('sweat', 6_200 / HR_MS)) kit.sweat();
 
     return { mouth: null, head: null };

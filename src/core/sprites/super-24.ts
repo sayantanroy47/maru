@@ -168,6 +168,8 @@ const BULB_SOCKET = 'M-3.4 3H3.4V7.4Q0 9 -3.4 7.4Z';
 // ── the taste ────────────────────────────────────────────────────────────────
 const WAVE =
   'M-58 30Q-56 0 -34 -22Q-12 -44 16 -46Q40 -46 48 -30Q52 -20 44 -14Q40 -24 30 -26Q18 -27 14 -18Q22 -20 26 -14Q16 -2 18 30Z';
+/** The rounded lip of the wave, from the rising face over the curl: the only hard line on it. */
+const WAVE_CREST = 'M-50 4Q-40 -18 -22 -32Q-2 -46 18 -46Q38 -46 47 -32Q51 -22 45 -15Q41 -22 33 -24';
 const WAVE_BAND = 'M-46 30Q-42 2 -24 -16Q-6 -32 14 -36Q30 -38 40 -30Q24 -32 10 -26Q-14 -14 -24 8Q-30 20 -30 30Z';
 const WAVE_FOAM =
   'M-36 -22Q-30 -30 -24 -24Q-18 -36 -10 -30Q-4 -42 6 -36Q12 -48 22 -42Q30 -50 38 -40Q46 -42 48 -32Q40 -36 34 -32Q26 -38 20 -32Q12 -38 6 -30Q-2 -34 -6 -24Q-14 -28 -18 -18Q-26 -24 -30 -14Z';
@@ -444,11 +446,15 @@ const sprites = {
   ],
   /** A great wave curling over to the right, foam on its crest. Origin at the middle of its base, lifted 30. */
   p24Wave: [
-    { d: WAVE, fill: 'fxBlue', stroke: 'outline', width: O },
-    { d: WAVE_BAND, fill: 'fxCyan', opacity: 0.7 },
-    { d: WAVE_FOAM, fill: 'fxWhite', stroke: 'outline', width: 1.1 },
-    { d: 'M-40 14Q-36 -2 -24 -14M-28 24Q-24 10 -14 0', stroke: 'fxWhite', width: 1.6, opacity: 0.7 },
-    { d: WAVE_SPRAY, fill: 'fxWhite', stroke: 'outline', width: 0.8 },
+    { d: ellipse(-4, -2, 66, 50), fill: 'softCyan', opacity: 0.45 },
+    { d: WAVE, fill: 'softBlue' },
+    { d: WAVE, fill: 'softBlue' },
+    { d: WAVE_BAND, fill: 'softCyan' },
+    { d: WAVE_CREST, stroke: 'fxBlue', width: 3, opacity: 0.9 },
+    { d: WAVE_CREST, stroke: 'fxWhite', width: 1.2, opacity: 0.8 },
+    { d: 'M-40 14Q-36 -2 -24 -14M-28 24Q-24 10 -14 0', stroke: 'fxWhite', width: 1.6, opacity: 0.45 },
+    { d: WAVE_FOAM, fill: 'fxWhite', stroke: 'fxBlue', width: 1 },
+    { d: WAVE_SPRAY, fill: 'fxWhite', stroke: 'fxBlue', width: 0.7 },
   ],
   /** A wing of light reaching up and out to the right from its origin. Flip it for the left. */
   p24Wing: [
@@ -497,6 +503,8 @@ const sprites = {
     { d: circle(-17, -21, 7.6) + circle(17, -21, 7.6), fill: 'fxBlack', stroke: 'fxGrey', width: 1.4 },
     { d: circle(-17.6, -22, 3.4) + circle(17.6, -22, 3.4), fill: 'fxGrey', opacity: 0.55 },
   ],
+  /** A firm dark ring round the panda's white body: its outline, drawn bolder than the body's own. */
+  p24PandaRim: [{ d: circle(0, 0, 25.6), stroke: 'outline', width: 2.6 }],
   /** A small black panda nose and mouth. */
   p24PandaNose: [
     { d: 'M-3 0Q0 -1.6 3 0Q2 2.6 0 2.8Q-2 2.6 -3 0Z', fill: 'fxBlack' },
