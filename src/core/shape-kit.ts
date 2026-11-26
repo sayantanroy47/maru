@@ -3,6 +3,17 @@
  * are plain path data in body units (the body is a circle of radius 26).
  */
 
+import type { Shape } from './shapes';
+
+/**
+ * A pack of sprites, typed by its names alone. Without this the type
+ * declarations carry every drawing's path data a second time, which is most
+ * of their size and of no use to anyone reading them.
+ */
+export function spritePack<K extends string>(sprites: Record<K, readonly Shape[]>): Record<K, readonly Shape[]> {
+  return sprites;
+}
+
 /** Outline weight for props and wearables: bold, like inked line art. */
 export const O = 1.7;
 

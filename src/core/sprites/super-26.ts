@@ -10,7 +10,7 @@
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, focus, noise, r2, star } from '../shape-kit';
+import { circle, ellipse, focus, noise, O, r2, spritePack, star } from '../shape-kit';
 
 type Pt = { x: number; y: number; cut?: boolean };
 
@@ -890,4 +890,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_26: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_26 = /* @__PURE__ */ spritePack(sprites);

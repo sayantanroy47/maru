@@ -1,0 +1,52 @@
+# Check: typecheck, tests, build and the bundle-size budget.
+#
+# This workflow runs only when someone starts it by hand. Nothing starts it
+# automatically: there is no push, pull_request or schedule trigger.
+#
+# To start it:
+#   - on GitHub, open the Actions tab, choose "check", then "Run workflow"; or
+#   - from a terminal: gh workflow run check.yml
+#
+# To run it automatically on pull requests later, replace the `on:` block below
+# with these lines:
+#
+#   on:
+#     pull_request:
+#     workflow_dispatch:
+
+name: check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: typecheck, test, build and size (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the checks
+        run: npm run check

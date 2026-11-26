@@ -10,7 +10,7 @@ A small companion for an AI agent's composer, drawn and animated in the language
 
 **It is a library**: a framework-free TypeScript core, a React component, and a settings panel, with colours, proportions, shading, behaviour and every emote configurable.
 
-Status: prototype. It runs in the playground and installs cleanly into another project; it has not yet been wired into a real harness.
+Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
 
 ## Try it
 
@@ -32,16 +32,43 @@ node tools/look.mjs "pastime=game&version=ragequit&feeling=angry&at=0.2,0.5,0.8,
 
 `tools/look.mjs` photographs the playground's `#look` page with a headless browser (the dev server has to be running). The page freezes each avatar on a clock of its own at exactly the moment asked for, so a drawing, a moment of a pastime (`at` is the fraction of its length; past 1 is the feeling after it), a feeling (`feeling=sulk&at=300,900,1500`) or a wearable (`wear=beanie,scope&state=working&hour=23`) can be judged from a picture in about two seconds. [playground/Look.tsx](playground/Look.tsx) lists every option.
 
-## Install it elsewhere
+## Distributing it
 
-```
-npm pack                                  # builds, then writes maru-buddy-0.1.0.tgz
-npm install ../maru-buddy/maru-buddy-0.1.0.tgz
-```
+The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready to publish. Nothing has been published yet. There are three routes, in this order; all three carry the same package, and the superpowers are inside it in every case. They are a separate chunk in `dist` that an app's bundler splits off and fetches only when superpowers are switched on, so nothing extra needs to be shipped or installed for them.
 
-`package.json` is marked `private` so it cannot be published to the public registry by accident. To publish to an internal registry, remove that flag and add `publishConfig.registry`.
+1. **The public npm registry.** In this repository:
 
-It needs React and React DOM 18 or later. It ships ES modules with type declarations, about 780 kB gzipped once minified, most of it the superpowers' drawings and staging (they load with the rest even while the setting is off), and has no other dependencies. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
+   ```
+   npm run check                             # typecheck, tests, build
+   # bump "version" in package.json
+   npm login
+   npm publish                               # prepack builds first, so what is published is current
+   ```
+
+   An app then installs it with `npm install maru-buddy`. The name must be free on the registry: `npm view maru-buddy` shows whether it is taken. If it is, use a scoped name (`"name": "@your-scope/maru-buddy"`) and publish with `npm publish --access public`; the app installs that name instead.
+
+2. **A private or company registry**, when a company does not allow packages from the public registry or wants its own copy. Publish the same package there by setting `publishConfig.registry` in `package.json` (and a scope in `name` if that registry needs one), then run the `npm publish` above. The app installs it from that registry as it would any other package.
+
+3. **A tarball**, when no registry is acceptable. In this repository:
+
+   ```
+   npm run check                             # typecheck, tests, build
+   npm pack                                  # builds, then writes maru-buddy-0.1.0.tgz
+   ```
+
+   In the app that uses it:
+
+   ```
+   npm install /path/to/maru-buddy-0.1.0.tgz
+   ```
+
+   This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 142 files, 1.1 MB packed, 4.1 MB unpacked.
+
+`npm run check` runs the typecheck, the tests, the build and the bundle-size budget (`npm run size`). The budget's limits are in `tools/size-budget.json`; the size check fails if a group grows past its limit, or if a file in `dist` matches no group. The repository has two GitHub workflows, `check` (the same checks) and `release` (publishing). Both run only when someone starts them by hand: from the Actions tab with "Run workflow", or with `gh workflow run check.yml` or `gh workflow run release.yml`. Nothing runs on push. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
+
+It has four entry points: `maru-buddy` (the React components and everything else), `maru-buddy/core` (the headless engine, with no React), `maru-buddy/dom` (the avatar mounted with `mount` on a page not written in React) and `maru-buddy/superpowers` (the special moves, for carrying them in your own bundle). It is ES modules only, with type declarations and no `require` build. React and React DOM 18 or later are optional peer dependencies: `maru-buddy` and `maru-buddy/dom` need them, and `maru-buddy/core` uses neither. `engines.node` is 18 or later.
+
+Sizes, as built (your bundler minifies further): an application loads 743 kB raw (199 kB gzipped) up front, in eight files: the core, the React layer, the `dom` entry and the shared chunks. The superpowers are a separate 2.66 MB chunk (722 kB gzipped), fetched only once superpowers are switched on. Before they were split out, everything was one 3.24 MB chunk (868 kB gzipped). The type declarations in `dist` total about 0.28 MB. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
 
 ## Use it
 
@@ -79,9 +106,36 @@ function Composer() {
 }
 ```
 
+### Without React in your app
+
+`maru-buddy/dom` draws the avatar inside any element of the page, and the application writes no React of its own:
+
+```ts
+import { mount } from 'maru-buddy/dom';
+
+const maru = mount(document.getElementById('avatar')!, { size: 'medium' });
+maru.send({ type: 'message_sent' });
+maru.say('Build passed');
+maru.update({ palette: 'mint' });
+maru.unmount();
+```
+
+`mount(container, options)` takes the component's props, except `engine`, and returns a handle:
+
+| Member | What it does |
+|---|---|
+| `engine` | The `AvatarEngine` behind it |
+| `send(event)` | The same as `engine.send(event)` |
+| `say(text, options?)` | Says something over its head. `options` is a length in ms, or `{ ms?, emotion? }`; see "Saying something" |
+| `hush()` | Takes away what it is saying |
+| `update(props)` | Changes some props. Those not named keep their value; `undefined` goes back to the default |
+| `unmount()` | Takes it off the page and stops its work. The engine is left as it is |
+
+The options also take `engine`, an engine of your own to share, or `engineOptions`, for the engine `mount` makes. It throws a `TypeError` if the container is not an element. `react` and `react-dom` (18 or later) must still be installed, because the drawing is done by the React component. `mount` stores nothing: the `persistKey` option of `useAvatarEngine` is not there. To keep the avatar's inner life across sessions, save `handle.engine.getLife()` yourself and pass it back on the next start as `engineOptions: { life }`. [API.md](API.md#maru-buddydom) lists the types.
+
 ## Wiring it into a harness
 
-**[API.md](API.md) documents every export**, both entry points, with its signature, defaults and what it is for. **[INTEGRATION.md](INTEGRATION.md) is the step-by-step procedure**, written so an agent can follow it: survey the harness, write the bridge, mount the component, verify, with a symptom-to-cause table and a definition of done. What follows here is the summary.
+**[API.md](API.md) documents every export**, all four entry points, with its signature, defaults and what it is for. **[INTEGRATION.md](INTEGRATION.md) is the step-by-step procedure**, written so an agent can follow it: survey the harness, write the bridge, mount the component, verify, with a symptom-to-cause table and a definition of done. What follows here is the summary.
 
 The avatar has one input, `avatar.send(event)`. Everything it shows follows from the events it is sent, so the integration is one function that listens to your harness and translates. [examples/bridge.ts](examples/bridge.ts) is a complete version, [examples/bridge.test.ts](examples/bridge.test.ts) tests it without a browser, and [examples/Composer.tsx](examples/Composer.tsx) mounts it; the mapping is:
 
@@ -104,6 +158,7 @@ The avatar has one input, `avatar.send(event)`. Everything it shows follows from
 | turns max-effort mode on / off | `power_up` / `power_down`, or the `powered` prop |
 | loses window focus | `sleep` |
 | starts a new session | `reset` |
+| has a short status worth a glance (a finished command, a count) | `say {text, ms?}`; `hush` takes it away |
 
 **Say what your tools are; nothing is guessed.** Declare each tool once, and the declaration is checked when it is made:
 
@@ -159,7 +214,7 @@ There are thirty feelings (`EMOTIONS` exports the list): `joy`, `laugh`, `love`,
 
 ## Standing on your UI
 
-Pass `perch` and the avatar renders in its own fixed layer on `document.body` and positions itself. Every frame it reads the rectangles of `home` (the composer), the direct children of `stack`, and any extra `ledges`, and stands on the topmost one under it.
+Pass `perch` and the avatar renders in its own fixed layer on `document.body` and positions itself. Every frame it reads the rectangles of `home` (the composer), the direct children of `stack`, and any extra `ledges`, and stands on the topmost one under it. Until it is mounted it is drawn in place, so a perched avatar is safe to server-render.
 
 - **A panel appears over it**: it crouches, hops up and lands with a squash and a puff of dust. A panel that grows from nothing is simply ridden up.
 - **The panel goes away**: it hangs for an instant, then falls to the next ledge.
@@ -176,14 +231,15 @@ The package knows nothing about the harness. `maru-buddy/core` is the framework-
 
 ## The action menu
 
-A right-click on the avatar (or the context-menu key, or Shift+F10, when it is focused) opens a small bubble just above its head, with a tail pointing down at it, like a notification. It is text only and deliberately plain: the page's own font, a quiet light or dark card that follows the page's `color-scheme`, a hairline border and a soft shadow. A choice, Escape, a click anywhere else, a scroll or a resize closes it.
+A right-click on the avatar (or the context-menu key, or Shift+F10, when it is focused) opens a small bubble just above its head, with a tail pointing down at it, like a notification. It is text only and deliberately plain: the page's own font, a quiet light or dark card that follows the page's `color-scheme`, a hairline border and a soft shadow. A choice, Escape, a click anywhere else or a window blur closes it. A scroll or a resize moves it along with the avatar, and it closes only when the avatar itself leaves the window. When it closes with focus inside it (Escape, a blur, or the avatar leaving the window), focus goes back to the avatar.
 
-It fills itself from what you gave it, in this order:
+The host configures it in four ways: `actions` adds choices of its own (a list goes after the built-in ones; a function is given the built-in ones and returns the whole menu, so it can reorder, drop or replace them), `actionMenu={false}` turns the bubble off, and `onOpenMenu` opens a menu of its own. Its built-in items, and when each one appears, are these, in this order:
 
 | Item | There when |
 |---|---|
+| Talk | you passed `conversation`; it reads "Talk" when idle, "Stop listening" while it listens and "Stop answer" while it thinks or speaks (see "Talking with it") |
 | Open side chat | you passed `onSideChat` |
-| Play a superpower | `behavior.superpowers` is on and it is not in calm mode |
+| Play a superpower | `interactive` is on, it is not in calm mode, and `behavior.superpowers` is on |
 | yours | you passed `actions` |
 | More… | you passed `onOpenMenu`; it is called with the click's position, for a native menu of your own |
 
@@ -199,11 +255,90 @@ It fills itself from what you gave it, in this order:
 />
 ```
 
-To reorder or drop the built-in items, pass a function instead of a list: `actions={(builtIn) => [...mine, ...builtIn.filter((a) => a.id !== 'chat')]}` (with a function, "More…" is yours to add too). It holds at most twelve. With only one item to show, a right-click simply does that one. `actionMenu={false}` turns it off: a right-click then goes to `onOpenMenu`, or asks for a superpower.
+To reorder or drop the built-in items, pass a function instead of a list: `actions={(builtIn) => [...mine, ...builtIn.filter((a) => a.id !== 'chat')]}` (with a function, "More…" is given last when `onOpenMenu` is given, and you can move or drop it). It holds at most twelve. With only one item to show, a right-click simply does that one. `actionMenu={false}` turns it off: a right-click then goes to `onOpenMenu`, or asks for a superpower.
 
 Its colours can be set from outside: `--maru-menu-bg`, `--maru-menu-fg`, `--maru-menu-muted` (disabled items), `--maru-menu-border`, `--maru-menu-hover` and `--maru-menu-focus` (the keyboard focus ring; the body colour by default).
 
 To the keyboard and screen readers it is a menu: the first item takes focus when it was opened from the keyboard, the arrow keys, Home and End move through it, Enter chooses, Escape closes it and gives focus back to the avatar, and Tab leaves it. It drops below the avatar when there is no room above.
+
+## Saying something
+
+The host can have the avatar say a few words over its head, in a small plain bubble just above it:
+
+```ts
+avatar.send({ type: 'say', text: 'Build passed' });
+avatar.send({ type: 'say', text: '3 files changed', ms: 6000 });
+avatar.send({ type: 'say', text: 'Tests passed', emotion: 'proud' });  // and act the feeling out as it speaks
+avatar.send({ type: 'hush' });                       // take it away early
+```
+
+It is for a result worth a glance: tests passed, a build number, "3 files changed", a reminder. It is not for long text, and not for anything that needs an answer; that is `needs_input`.
+
+- With `ms`, it stays that long (kept between 0.8 and 60 seconds). Without it, it stays as long as the text takes to read: 2.5 to 10 seconds, longer for more words.
+- With `emotion`, it acts that feeling out as it speaks (the same feelings `express` takes, including one a pack registered). Without it, the avatar perks up. An unknown feeling name makes the whole event invalid: it is ignored and reported through `onInvalid`.
+- The text is made one line and cut with an ellipsis past 140 characters (`MAX_SPEECH_CHARS`). A new one replaces the one before. Empty text is ignored.
+- It is not a state: whatever the agent is doing carries on underneath. It counts as attention, so it wakes a sleeping avatar.
+- A click on the bubble dismisses it. It hides while the action menu is open and while the avatar is out of view, and comes back when either ends, if the words are still there.
+- With `announce` on, it is read out to screen readers as "<label> says: <text>" as it changes.
+- The `speech` prop, or the "Shows messages" switch in the settings panel, turns the bubble off. The engine still carries the text.
+- Its colours are `--maru-say-bg`, `--maru-say-fg` and `--maru-say-border`. Each falls back to the action menu's variable of the same kind, so a themed menu gets a matching bubble. The muted text of a bubble (what is heard, placeholders) is `--maru-say-muted`.
+
+## Talking with it
+
+The avatar neither hears nor thinks. A host that wants people to talk to it supplies two async functions: `listen`, which turns speech into words, and `answer`, which turns words into an answer. `createConversation` does everything in between. It keeps the phases in order, shows what is happening over the avatar's head, and makes sure that nothing going wrong (a microphone refused, a model that never replies, a person who starts again mid-answer) leaves the avatar stuck or showing an answer to an earlier question.
+
+```ts
+import { createAvatarEngine, createConversation } from 'maru-buddy/core';
+import { answerFromEndpoint, listenWithSpeechRecognition } from './talk'; // examples/talk.ts
+
+const avatar = createAvatarEngine();
+const talk = createConversation(avatar, {
+  listen: listenWithSpeechRecognition({ lang: 'en-GB' }),
+  answer: answerFromEndpoint('/api/ask'),
+  onError: (error, during) => console.warn(`talk failed while ${during}`, error),
+});
+
+// A button of your own.
+button.onclick = () => talk.toggle();
+```
+
+In React, pass the conversation to `<Maru>`. The action menu then gains "Talk", and what is heard and answered shows over the avatar:
+
+```tsx
+<Maru engine={avatar} conversation={talk} />
+```
+
+[examples/talk.ts](examples/talk.ts) has the two hooks used above, written for the browser: `listenWithSpeechRecognition` uses the browser's speech recognition (it reports the words as they are recognised, and the loudness of the voice unless `level: false`), and `answerFromEndpoint` posts the question and the exchanges before it to an endpoint of yours and shows the reply as it streams in. Either can be replaced on its own: a recogniser running in a worker, or a model in the same process. Copy the file and change what does not fit.
+
+The two hooks are given these, and do these:
+
+| Hook | It is given | It does |
+|---|---|---|
+| `listen(io)` | `signal`, aborted when the exchange is called off; `finish`, aborted when the user has finished speaking; `heard(text)`, for the words so far; `level(0 to 1)`, for the loudness | Opens the microphone. On `signal`, stops at once and lets go of the microphone. On `finish`, stops recording and resolves with what was heard (empty when nothing was said). |
+| `answer(question, io)` | `signal`, aborted when the exchange is called off; `add(text)`, for more of the answer; `set(text)`, for the whole answer so far; `history`, the exchanges before this one | Sends the answer as it is generated, with `add` or `set`, or resolves with the whole text, or both. On `signal`, stops generating. It may also resolve with `{ text, emotion }`, to act a feeling out as the answer finishes. |
+
+Each phase is one the avatar shows:
+
+| Phase (`talk.phase`) | What the avatar is doing | What shows over its head |
+|---|---|---|
+| `listening` | Listening to the user | What has been heard so far, in a muted colour; "Listening…" until the first words |
+| `thinking` | Working out an answer | Three dots |
+| `speaking` | Giving the answer | The answer as it streams in. A finished answer stays as long as it takes to read (4 to 30 seconds), and a click on it takes it away |
+
+Its behaviour, in the cases that matter:
+
+- **Starting again.** `start()` (or `toggle()`) during an answer calls the old answer off. Its `signal` is aborted, and nothing of it is shown afterwards, even if the model sends more.
+- **Calling it off.** `cancel()` or `toggle()` while listening or answering stops the exchange and shows nothing more of it. A click on the bubble, or Escape, does the same; a finished answer is simply dismissed.
+- **Stopping for the answer.** `stop()` (or `toggle()` while listening) tells `listen` the user is done. The recogniser then has 8 seconds to hand its words over.
+- **Timeouts.** `maxListenMs` (30 seconds) takes what has been heard once that much time has passed; `maxAnswerMs` (60 seconds) gives up on an answer that does not arrive, or stops moving, and the avatar shows that something went wrong. The engine has its own, as a second line of defence: `listenTimeoutMs` (15 seconds, counted from the last word or loudness) and `answerTimeoutMs` (30 seconds). A recogniser that is only quiet is kept alive by the conversation, so the engine does not give up on it.
+- **Errors.** A hook that throws or rejects ends the exchange, the avatar shows that something went wrong, and `onError(error, during)` is told. `createConversation` never throws; a callback of yours that throws is logged and ignored.
+- **Nothing said.** An empty utterance, or an empty answer, ends the exchange quietly.
+- **History.** Finished exchanges are handed to `answer` as `history`, as many as `remember` keeps (8 by default; 0 keeps none). `talk.history` and `talk.forget()` read and clear them.
+- **Typed questions.** `talk.ask(text)` answers a question that was typed, with no microphone; its promise resolves when the answer is complete or called off. Without a `listen` function, only `ask` works.
+- **Long answers.** The bubble shows at most `MAX_ANSWER_CHARS` (600) characters. The host has the whole text: it is what `answer` resolved with, and `onTurn` is called with each finished exchange.
+- **For the host's own UI.** `talk.subscribe(listener)` is told when the phase or the history changes; `talk.phase` reads the phase. `talk.dispose()` calls off whatever is going on and stops for good.
+
+A host with its own pipeline can send the same events without `createConversation`: `listen_start`, `listen_level`, `heard`, `listen_end`, `answer_start`, `answer`, `answer_end` and `talk_end`, with one `id` on every event of an exchange (events that arrive late for an exchange that is over are ignored). The full list is in [API.md](API.md#talking-with-it).
 
 ## Props for your own tools
 
@@ -337,7 +472,9 @@ What they change:
 
 Pure entertainment, off by default. Switch on `behavior.superpowers` (the **Superpowers** switch in the settings panel) and a right-click or Alt+click makes it perform a special move: about eight seconds of full manga staging, with a long wind-up, a held beat, an impact frame, lettering and an aftermath. Each one is a homage to a kind of moment anyone who watches action anime will know, performed by a small round thing that takes it entirely seriously.
 
-There is nothing to earn and nothing to unlock. Asking plays one at random, and none comes round again until every one has played.
+There is nothing to earn and nothing to unlock. Asking plays one at random, and none comes round again until every one has played. Asking again while one is playing does not cut it off mid-frame: the one playing ends and fades out, about a fifth of a second, and then the one asked for begins, with the camera gliding from one framing to the next. Only the latest request is kept.
+
+**Loaded when wanted.** The moves and their drawings are not in the base library. The first time an avatar with `behavior.superpowers` on is drawn, they are fetched as a separate chunk, and a request made while they are on their way waits for them, for up to 15 seconds. To have them ready earlier, call `loadSuperpowers()` when the setting is switched on. To carry them in your own bundle from the start instead, import `SUPERPOWER_LIBRARY` from `maru-buddy/superpowers` and call `registerSuperpowers(SUPERPOWER_LIBRARY)`; a bundler that cannot split code, or an offline app, is the usual reason. Until they are loaded, `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty and `superpowerTitle(id)` returns the id.
 
 | Id | Title | What it does |
 |---|---|---|
@@ -550,7 +687,7 @@ There is nothing to earn and nothing to unlock. Asking plays one at random, and 
 | `tipsySwayingFist` | Tipsy Swaying Fist | The tipsy fighter. A haunted house: dark, purple mist on the floor, cold blue wisps drifting. It creeps along, trembling, red braid hanging behind. A ghost shoots up in its face and it leaps a foot in the air |
 | `lastBackpackLeap` | Last Backpack Leap | The last school backpack. A department store: on a stand in a spotlight, the very last of the limited backpacks, and round it a scrum of shoppers, a cloud of dust with arms and handbags flailing out of it. Its glasses flash |
 
-That is 208. `SUPERPOWER_NAMES` lists them. Each is a `SuperpowerDef` (see [src/core/superpower-kit.ts](src/core/superpower-kit.ts)) in a pack under [src/core/superpowers/](src/core/superpowers), with its drawings under [src/core/sprites/](src/core/sprites); [pack-00.ts](src/core/superpowers/pack-00.ts) is a worked example to copy. A move's length is its `ms`. To make one longer without redoing its beats, raise `ms`, give the old length as `scriptMs`, and list the fast beats (an impact, a dash) in `quick`: the slow parts stretch and the fast ones keep their speed.
+That is 208. `SUPERPOWER_NAMES` lists them once they are loaded. Each is a `SuperpowerDef` (see [src/core/superpower-kit.ts](src/core/superpower-kit.ts)) in a pack under [src/core/superpowers/](src/core/superpowers), with its drawings under [src/core/sprites/](src/core/sprites); [pack-00.ts](src/core/superpowers/pack-00.ts) is a worked example to copy. A move's length is its `ms`. To make one longer without redoing its beats, raise `ms`, give the old length as `scriptMs`, and list the fast beats (an impact, a dash) in `quick`: the slow parts stretch and the fast ones keep their speed.
 
 **Directing one.** A move is staged like a shot from a cartoon, and the kit has what that needs:
 
@@ -576,7 +713,7 @@ The playground has a page for them, `#super`: a stage with room round it, a butt
 
 ## The settings panel
 
-`<MaruSettings>` is a ready-made panel with every choice a person has, and a live preview that shows what each one does as it is changed. The everyday choices come first; a "Fine tuning" group folds away every other dial in the library, 69 of them: each colour, eye proportions, shading, which parts and emotes show, bounce and snap, the timings, and the size superpowers are framed for.
+`<MaruSettings>` is a ready-made panel with every choice a person has, and a live preview that shows what each one does as it is changed. The everyday choices come first; a "Fine tuning" group folds away every other dial in the library, 70 of them: each colour, eye proportions, shading, which parts and emotes show, bounce and snap, the timings, and the size superpowers are framed for.
 
 ```tsx
 import { Maru, MaruSettings, sanitizeSettings, settingsToEngineOptions, settingsToProps, useAvatarEngine } from 'maru-buddy';
@@ -593,9 +730,73 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 - **Nothing left out.** A test fails if the configuration gains an option that the panel has no control for. Fine-tuned values are kept only where the person changed something, each can be handed back on its own, and a temperament or colour set chosen later still shows through.
 - **Built from a table.** The settings object, its validation and the table of controls (`FINE_CONTROLS`) are in `maru-buddy/core` and need no React, so a panel in another toolkit can draw the same controls from the same table.
 - **A preview that answers.** Its own avatar on a little stage, with buttons to try each state (thinking, working, done, failed, needs you, asleep, a pastime, the power-up). Switching a pastime on plays it; letting go of the loudness slider shows "needs you" at that loudness.
+- **Keyboard.** Each set of choices (the colour swatches, the wardrobe and the segmented controls) is one Tab stop that the arrow keys, Home and End move through, as a native radio group would.
+- **Announcements.** The "Announces to screen readers" switch sets `announce`, which reads out important changes politely; it is on by default and still applies in calm mode.
+- **Messages.** The "Shows messages" switch sets `speech`, which shows what the host tells the avatar to say over its head; it is on by default and still applies in calm mode.
 - **Self-contained.** It carries its own styles, follows light and dark (`theme`: `auto`, `light`, `dark`), takes its accent from the colour chosen for the avatar, and is restyled with `--maru-panel-*` variables.
 
+- **A host's engine.** Pass `engine` to have the preview mirror your own engine instead of its own. The try-it buttons then wait while a real turn, tool call, subagent or request is open, the panel never sends `reset` to your engine, and it closes anything it started when it unmounts.
+
 [SETTINGS.md](SETTINGS.md) is the full specification: every control, the setting it changes, its range and default, and how the panel is laid out and behaves, written so the panel can be rebuilt in another toolkit.
+
+## Packs: adding your own
+
+A pack is content for the avatar that lives outside this library: things to wear, feelings it can act out, pastimes it plays by itself, drawings and superpowers. A pack is one plain value, a `MaruPack`, in which every part is optional except `name`. `registerPack` adds all of it at once. This is the smallest useful one, a single wearable, trimmed from [examples/pack-example.ts](examples/pack-example.ts), which has a feeling, a pastime and a drawing as well:
+
+```ts
+import { registerPack, type MaruPack } from 'maru-buddy';
+
+const examplePack: MaruPack = {
+  name: 'example',
+  wearables: {
+    'example.headband': {
+      title: 'Headband',
+      place: 'head',
+      sprite: [
+        { d: 'M-24.8 -12Q0 -19.6 24.8 -12L24.4 -6.6Q0 -14.2 -24.4 -6.6Z', fill: 'wear', stroke: 'outline', width: 1.4 },
+        { d: 'M-3.2 -12.6A3.2 3.2 0 1 0 3.2 -12.6A3.2 3.2 0 1 0 -3.2 -12.6Z', fill: 'wearAccent', stroke: 'outline', width: 1.1 },
+      ],
+    },
+  },
+};
+
+registerPack(examplePack);
+// Now `look={{ wearable: 'example.headband' }}` works, as does a built-in wearable.
+```
+
+| Part | What it adds | Where it is used |
+|---|---|---|
+| `wearables` | Things to wear, each a drawing in body units, with `place` (`top`, `face` or `head`) | `look.wearable`, the settings panel's wardrobe |
+| `feelings` | Feelings it can act out, each with `ms` and a `pose` | `express`, `say` and `answer_end` with `emotion`, and the ending of a pastime |
+| `pastimes` | Short stories it plays by itself, each with `versions` and a `stage` | The `pastime` event, the pastimes it picks by itself, `behavior.pastimeKinds` and the settings panel's pastime list |
+| `sprites` | Named drawings, for props and superpowers | The `stage` of a pastime, and the superpowers |
+| `superpowers` | Special moves, as the built-in ones are | The `superpower` event, while `behavior.superpowers` is on |
+
+**Registering.** Call `registerPack` once, at start-up. It may come before or after the avatar is mounted. Registration never throws, and it is safe at any time and any number of times: a second call with the same pack does nothing. A name that is already taken keeps what it has. Anything in a pack that cannot be used, or whose name is taken, is skipped, and the skipped items are reported in one `console.warn` naming the pack. Inside `registerPack` the order is drawings, feelings, wearables, pastimes, superpowers, so a pastime may end on a feeling in the same pack. `registerWearables`, `registerPastimes` and `registerFeelings` add one kind on its own, and `registeredPacks()` lists the packs registered so far.
+
+A wearable is a choice the configuration makes. Register the pack before the configuration that wears it is first applied, or apply that configuration again afterwards.
+
+**Names.** Every name a pack adds takes the form `prefix.name`: the prefix is lowercase letters, digits and hyphens, starting with a letter; the name after the dot is letters, digits and hyphens, starting with a letter; the whole is at most 64 characters. `acme.headband` is valid. `Acme.headband`, `headband` (no prefix) and `acme.head_band` (an underscore) are not, and are skipped with a warning. No built-in name has a dot, so a pack's names never clash with one. The pack's own `name` is a label of 1 to 100 characters, used in messages, and it need not follow the rule.
+
+Once registered, a pack's names work wherever a built-in name does. Events accept them (`{ type: 'express', emotion: 'example.salute' }`), and the settings panel lists them in the wardrobe and with the pastimes. Before the pack is registered, an event that names it is invalid and reported through `onInvalid`. Stored settings keep a pack's name even when that pack is not loaded: a stored wearable is worn as nothing until the pack is back, and a pastime switched off stays off.
+
+**Limits.** A registered feeling's marks and particles are fired once, as it begins, and it has no per-frame marks of its own. A pack wearable is a fixed drawing and has none of the moving parts that some built-in wearables have. The settings panel reads its lists when it renders, so registering does not by itself redraw it: register before the panel is shown, or render it again. Drawing styles cannot be registered.
+
+**Publishing a pack.** A pack is an npm package of its own. It lists `maru-buddy` as a peer dependency, so the host's copy is the one it registers with, imports only types and helpers from it, and exports the pack value. Registration happens in the host, not on import, so a bundler can leave the package out when it is not used:
+
+```ts
+// package.json: "peerDependencies": { "maru-buddy": ">=0.1.0" }
+import type { MaruPack } from 'maru-buddy';
+
+export const acmePack: MaruPack = { name: 'acme', wearables: { /* … */ } };
+
+// In the host, once at start-up:
+import { registerPack } from 'maru-buddy';
+import { acmePack } from 'maru-buddy-acme-pack';
+registerPack(acmePack);
+```
+
+The types and functions are in [API.md](API.md#packs).
 
 ## An engine that is hard to break
 
@@ -604,7 +805,7 @@ The engine is the one part that must never be wrong, so it is built defensively:
 - **Bad events are ignored and reported, never thrown.** No `type`, an unknown one, a tool call without an id, a feeling that does not exist: each is dropped and passed to `onInvalid(event, problem)`.
 - **Time never runs backwards, and never freezes.** A clock that returns nonsense is ignored. One that jumps back by more than a second (a suspended laptop, a corrected system clock) is taken up from where time had got to, instead of leaving the avatar stuck until the clock catches up. An event stamped more than a minute ahead of the clock (an epoch time handed to an engine that runs on `performance.now()`) is given the clock's time.
 - **Listeners cannot break it.** One that throws does not stop the others; events sent from inside a listener are handled in order after the current one; a listener that keeps sending cannot spin it for ever.
-- **What it tracks is bounded.** At most `maxTools` (64) tool calls, `maxSubagents` (32) and 64 requests waiting on the user at once; beyond that the oldest is dropped. Over a simulated eight-hour day every list, map and set it keeps ends the day the size it was after the first hour.
+- **What it tracks is bounded.** At most `maxTools` (64) tool calls, `maxSubagents` (32; each can be set up to 512) and 64 requests waiting on the user at once; beyond that the oldest is dropped. Over a simulated eight-hour day every list, map and set it keeps ends the day the size it was after the first hour.
 - **A bad number cannot reach the screen.** A configuration value that is `NaN` or a string (from storage, from a slider) falls back to its default; a pointer, caret or ledge position that is not a number is dropped. If the layer that draws props and marks ever throws, the body and eyes are still drawn and the error is reported once.
 - **Unusable options are refused.** A zero half-life or a negative timing is ignored instead of producing `NaN`.
 - **The same verdict twice counts once.** A repeated `turn_done` does not clap twice, and a `turn_done` with no turn behind it earns no credit.
@@ -615,8 +816,10 @@ engine.explain();
 // { state: 'thinking',
 //   why: 'a turn is open with nothing running: it stays that way until turn_done, turn_failed or turn_stopped is sent',
 //   turnOpenForMs: 734000, runningTools: [], runningSubagents: [], pendingRequests: [],
-//   lastEvent: 'tool_end', ignoredEvents: 0 }
+//   talk: null, lastEvent: 'tool_end', ignoredEvents: 0, gaveUp: 0 }
 ```
+
+- **It can give up on a turn that never ends.** `stuckAfterMs` (off by default) closes a turn, its tool calls and its subagents quietly once the harness has been silent for that long, and calls `onStuck` with what was still open. It never does so while waiting on the user or offline, and `explain().gaveUp` counts how often it happened. Use it for a harness that can go silent without ending a turn; see [INTEGRATION.md](INTEGRATION.md#symptoms-and-causes).
 
 The tests include ten thousand random events per seed, sensible and junk, in and out of order, with time jumping about, after which the engine must still be sane and must come home to idle. Every pastime, every version, every feeling and every wearable is also driven through the animator under six configurations (among them reduced motion, calm, everything off and everything turned up), and every number in every frame must be one that can be drawn.
 
@@ -634,11 +837,11 @@ It sits beside a text box all day, so it has to cost almost nothing. `npm run be
 | DOM attribute writes per busy frame | 41 |
 | Heap over eight simulated hours | 10.9 MB at the start, 12.9 MB at the end, level from about the tenth hour of a longer run |
 | Superpowers, while one plays (real browser, 44 px) | about 1.5 ms of main-thread time a frame against 0.55 idle; layout is most of the rise; up to about 1,000 SVG nodes |
-| Superpowers, memory | the moves' code and drawings add about 1.5 MB when loaded; the first time each is played adds about 8 MB more in a browser (compiled code and drawings). Played over and over (1,300 plays), the heap levels off: there is no leak |
+| Superpowers, memory | the moves' code and drawings are a separate 2.65 MB chunk (723 kB gzipped), fetched once when they are switched on; the first time each is played adds about 8 MB more in a browser (compiled code and drawings). Played over and over (1,300 plays), the heap levels off: there is no leak |
 
 - **It draws only as often as it needs to.** About 60 frames a second while anything moves, 30 at rest, on a timer between frames rather than waking on every refresh of a 144 Hz screen. Any event, pointer movement or hover brings it back to full rate on the next frame.
 - **It writes only what changed.** The painter remembers what it last wrote and skips any part that has not moved; hidden parts are not visited.
-- **Off screen or in a hidden window it nearly stops**: two repaints a second to keep its state honest, and none while the window is hidden.
+- **Off screen or in a hidden window it nearly stops**: two repaints a second to keep its state honest, and none while the window is hidden. A perched avatar rests the same way while the composer it stands on is scrolled out of view and it is standing still; while it walks, falls or is held it keeps its full rate.
 - **Frames are read-only.** Parts that did not change (an eye at rest) are the same objects from one frame to the next, so do not alter a frame you are handed.
 
 The browser figures were taken with other work running on the machine and on a 144 Hz screen; raster and compositing time, a 60 Hz screen, battery use and Electron itself were not measured.
@@ -663,6 +866,8 @@ The browser figures were taken with other work running on the machine and on a 1
 | `compact_start` / `compact_end`, `offline` / `online` | System states |
 | `celebrate` | A real success (tests passed, PR merged) |
 | `power_up` / `power_down` | Enter and leave the powered-up form, for example while a max-effort mode is on |
+| `say {text, ms?, emotion?}` / `hush` | Says a few words over its head, and takes them away. See "Saying something" |
+| `listen_start`, `listen_level`, `heard`, `listen_end`, `answer_start`, `answer`, `answer_end`, `talk_end` | Talking with it: listening, what is heard, thinking, the answer, and how the exchange ends. `createConversation` sends them for you. See "Talking with it" |
 | `sleep`, `reset` | Sleep now; clear everything |
 
 Send `activity`, `stream_delta` or `tool_progress` whenever something real happens. Motion and electron trails are driven by those events and decay without them, so a stalled agent looks stalled.
@@ -691,14 +896,17 @@ Send `activity`, `stream_delta` or `tool_progress` whenever something real happe
 | `onOpenMenu` | none | Your own menu: "More…" in the action menu, or the right-click itself with `actionMenu={false}` |
 | `actionMenu` | `true` | Right-click (or the context-menu key) opens a small text bubble over its head. See "The action menu" |
 | `actions` | none | Choices of your own for the menu: a list added to the built-in ones, or a function that returns the whole menu |
+| `conversation` | none | A conversation from `createConversation` (see "Talking with it"). Adds "Talk" to the action menu, and shows what is heard and answered over its head |
 | `label` | `'Maru'` | Name in the accessible label |
+| `announce` | `true` | Reads important changes out politely to screen readers: it needs your answer or approval, a turn fails or finishes, or it goes offline. Nothing else is read |
+| `speech` | `true` | Shows what the host tells it to say (the `say` event) in a bubble over its head. See "Saying something" |
 | `styleNonce` | none | A nonce for the stylesheet it injects, if your Content Security Policy blocks inline styles |
 
 To hide it, do not render it. Size, colour, personality and hiding are per-user choices for the harness to store.
 
 Everything in the playground's **Customize** panel is one of these props; the panel prints the exact JSX for whatever is dialled in. The only controls that are not props are the playground's own: its theme switch, the simulated agent heartbeat, and "sleeps after", which is the `sleepAfterMs` engine option.
 
-Engine options (`useAvatarEngine({...})`): `sleepAfterMs` (1 800 000, half an hour), `watchMs` (1 500), `minHoldMs` (300), `minToolMs` (450), `failedToolMs` (700), `energyHalfLifeMs` (3 000), `now`.
+Engine options (`useAvatarEngine({...})`): `sleepAfterMs` (1 800 000, half an hour), `watchMs` (1 500), `minHoldMs` (300), `minToolMs` (450), `failedToolMs` (700), `energyHalfLifeMs` (3 000), `typingHalfLifeMs` (500), `energyPerEvent` (0.6), `verdictDedupeMs` (800), `drowsyMs` (60 000), `pokesForDizzy` (4), `pokeWindowMs` (2 500), `maxTools` (64), `maxSubagents` (32), `reactionMs` (the length of each reaction), `stuckAfterMs` (0, never gives up), `listenTimeoutMs` (15 000: stops listening after this long with nothing heard), `answerTimeoutMs` (30 000: gives up on an answer that has not moved for this long), `now`. The ranges and the callbacks are in [API.md](API.md#engineoptions).
 
 ### `colors`
 
@@ -737,7 +945,8 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 | `eyeLean` | `7` | Degrees both eyes lean at rest |
 | `eyeReach` | `1` | How far the eyes travel when looking around |
 | `eyeStyle` | `'anime'` | `anime`: dark glossy eyes with white glints. `glow`: solid light eyes, like a screen |
-| `wearable` | `'none'` | `glasses`, `halfGlasses`, `bow`, `antenna`, `cap`, `beanie`, `headphones`, `visor`, `hardhat`, `propeller`, `dish`, `headband`, `catEars`, `sprout`, `scope`, `shades`, `monocle`, `goggles`, `crown`, `topHat`, `wizardHat`, `strawHat`, `chefHat`, `halo`, `flowerCrown`, `bunnyEars`, `earmuffs`, `headlamp`. `WEARABLES` exports the list. Some have a life of their own: the propeller spins faster the busier the agent is, the `scope`'s readout flickers while it works and overloads on power-up, the `shades` catch the light, the `headlamp` comes on when it works after dark |
+| `wearable` | `'none'` | `glasses`, `halfGlasses`, `bow`, `antenna`, `cap`, `beanie`, `headphones`, `visor`, `hardhat`, `propeller`, `dish`, `headband`, `catEars`, `sprout`, `scope`, `shades`, `monocle`, `goggles`, `crown`, `topHat`, `wizardHat`, `strawHat`, `chefHat`, `halo`, `flowerCrown`, `bunnyEars`, `earmuffs`, `headlamp`. `WEARABLES` exports the list. Some have a life of their own: the propeller spins faster the busier the agent is, the `scope`'s readout flickers while it works and overloads on power-up, the `shades` catch the light, the `headlamp` comes on when it works after dark. A pack can add more (see "Packs: adding your own") |
+| `trailing` | `'none'` | Something that trails behind it and swings as it moves: `none`, `scarf`, `cape`, `tail` or `ribbon`. It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later |
 | `propScale` | `1` | Size of held props. They are oversized on purpose |
 | `activityProps` | `true` | Acts out the running tool with a big prop: reads a book with both hands, peers through a magnifier with one huge eye, scribbles with a pencil, ratchets a wrench, holds up a globe with a paper plane circling; sweeps with a broom while compacting, holds an unplugged plug when offline |
 | `momentProps` | `true` | Party hat on celebrate, nightcap asleep, a bandage for a while after a failed turn |
@@ -749,6 +958,7 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 |---|---|---|
 | `motion` | `1` | Size of every movement, 0 to about 1.5 |
 | `bounce` | `1` | Springiness of the body, 0 (no overshoot) to 1.5 (rubbery) |
+| `jelly` | `1` | How soft the body is, 0 (a rigid ball) to 1.5 (a water balloon). The settings panel calls it Softness. Calm is 0.35, playful 1.3 |
 | `snap` | `0.35` | How fast the face moves between expressions. 0 eases over about half a second with no overshoot; 1 snaps like limited animation |
 | `fidgets` | `1` | How often it fidgets; 0 never |
 | `boredom` | `true` | Gets visibly bored when the agent is busy but nothing arrives for a long while |
@@ -794,6 +1004,10 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 
 **Play**: click pokes (ぷに; four quick pokes make it dizzy, with spiral eyes and stars), stroking pets it (hearts, then heart eyes), drag and throw. Wearing glasses, it now and then pushes them up and a lens flashes (キラーン).
 
+**A soft body.** Its body is soft by default (`behavior.jelly`, where 1 is the designed amount). It squashes when it lands, ripples out from a poke on the side it was poked, stretches along its way when it is dragged or thrown, and a sharp stop squashes it along the way it was going. It settles in about a second and a half. Reduced motion holds it rigid.
+
+**Trailing cloth.** `look.trailing` gives it a scarf, a cape, a tail or a ribbon. The cloth hangs from the body on a short chain, so it swings with every move and settles after each one. Reduced motion holds it still. Set `behavior.jelly` to `0` for a rigid body.
+
 **Lettering** is manga sound effects in katakana, used as drawing rather than speech: ゴゴゴゴ (rumbling), ドンッ (boom), やったー (did it!), ガーン (despair), イラッ (irritation), ピコーン (idea), ハッ (gasp), ぷに (squish), ぐるぐる (spinning), ドスン (thud), キラーン (glint). It needs a Japanese font, which Windows and macOS have; switch it off with `emotes.sfx`.
 
 **`<MaruSprite kind="cap" onBody />`** draws any single sprite in the avatar's colours, for a wardrobe picker or a legend. **Idle life**: winks, double takes, eye rolls, stretches, a skeptical look. **Boredom** during long quiet waits: sighs, yawns, a sideways look at you, whistling.
@@ -810,7 +1024,7 @@ What keeps it from popping between states:
 - **Hands travel.** Going from holding a book to a pencil to clapping is one continuous movement, and a hand with nothing to do draws back into the body.
 - **Props wait and linger.** A tool that finishes in under about 170 ms does not get its prop out; between two calls close together it keeps the prop in hand. A prop comes out from behind the body and goes back the same way.
 - **The thought bubble waits** 450 ms, so a blip of thinking between tools shows nothing.
-- **It costs little.** Attributes are only written when they change, the drawing is built once per avatar, and an avatar scrolled out of view does no work. Measured in the playground with 56 avatars on the page: a steady 144 frames per second through a whole scripted session, worst frame 14 ms.
+- **It costs little.** Attributes are only written when they change, the drawing is built once per avatar, and an avatar scrolled out of view does almost no work. Measured in the playground with 56 avatars on the page: a steady 144 frames per second through a whole scripted session, worst frame 14 ms.
 
 If transitions still feel abrupt in your harness, the usual cause is upstream: facts arriving late or in bursts. Send events as they happen and let the engine pace them.
 
@@ -835,16 +1049,16 @@ From the design interviews:
 
 From the research (web research by subagents; product details are from secondary sources and worth re-checking before quoting):
 
-- Comparable work converges on the same few states (idle, thinking, working, needs input, done, blocked): Codex pets, VS Code's experimental chat pet, Cursor's Grok Bot, Notion's agent face.
+- Comparable work converges on the same few states (idle, thinking, working, needs input, done, blocked): the companions shipped in other coding tools show the same set.
 - Speech bubbles and quirky status text are what people mute and complain about; silent state-driven characters draw the fewest complaints. The emotes here are symbols, not words, and each can be switched off.
-- Clippy's failure was behaviour, not art: it interrupted and did not learn. This avatar never interrupts.
-- People get attached. Claude Code's `/buddy` was removed without notice and the request to bring it back drew over a thousand reactions. Do not ship a companion you may take away, and always give a one-step hide.
+- An early office-assistant character failed on behaviour, not art: it interrupted and did not learn. This avatar never interrupts.
+- People get attached. When an assistant's companion was taken away without notice, its users asked for it back. Do not ship a companion you may take away, and always give a one-step hide.
 - A 2023 study found mascots shortened perceived waits in leisure apps but not utilitarian ones, which is one reason the status mirror comes first.
 - WCAG 2.2.2 wants a way to pause or hide motion that runs longer than five seconds; reduced motion alone may not satisfy it.
-- For riding a changing UI, the closest precedent is VS Code's experimental chat pet, which falls and re-lands when the chat panel changes. Tracking the host's rectangles every frame and animating the trip in the avatar's own loop was recommended over CSS anchor positioning, whose transitions are unreliable.
+- For riding a changing UI, the closest precedent is an experimental chat pet in a code editor, which falls and re-lands when the chat panel changes. Tracking the host's rectangles every frame and animating the trip in the avatar's own loop was recommended over CSS anchor positioning, whose transitions are unreliable.
 - Alert symbols in games and manga are hand-drawn shapes in a bubble with a pop and impact lines, not font glyphs; props read at small sizes when they are one simple silhouette, and nothing may cover the eyes.
 - The power-up is an original take on the generic anime transformation: it copies no existing character.
-- The stroke-eye and morphing techniques were studied from [bloub](https://github.com/jeremy-prt/bloub). That project recreates the x.ai bot avatar and its licence covers the code, not the design, so Maru keeps its own look and copies no code or measurements from it.
+- The stroke-eye and morphing techniques follow prior open-source work on animated avatars. Maru has its own design and contains no code or artwork copied from elsewhere.
 
 ## Not done yet
 
@@ -859,3 +1073,7 @@ From the research (web research by subagents; product details are from secondary
 - A CSS `zoom` on an ancestor of the page throws off the floating layer's position; browser or Electron zoom is fine.
 - The perch reads layout every frame for a handful of elements. That is cheap, but it has not been profiled inside a large real app.
 - The type declarations assume a bundler (`moduleResolution: "bundler"`), which suits Vite, webpack and Electron builds.
+
+## Licence
+
+Apache License 2.0. Copyright 2026 Sayantan Roy. See [LICENSE](LICENSE) and [NOTICE](NOTICE). A product that redistributes maru-buddy must keep those two files with it, as the licence requires. Changes from one version to the next are listed in [CHANGELOG](CHANGELOG.md).

@@ -17,16 +17,27 @@ export interface MaruAction {
   disabled?: boolean;
 }
 
+/** The avatar's box on screen. */
+type Anchor = { left: number; top: number; width: number; height: number };
+
 export interface ActionMenuProps {
   items: readonly MaruAction[];
   /** The avatar's box on screen when the menu opened. */
-  anchor: { left: number; top: number; width: number; height: number };
+  anchor: Anchor;
+  /**
+   * Reads the avatar's box again. Given, the menu moves with the avatar as the
+   * page scrolls and closes only once it is out of view; without it, any scroll
+   * or resize closes the menu.
+   */
+  getAnchor?: () => Anchor | null;
   /** Focus the first item: it was opened from the keyboard. */
   focusFirst: boolean;
   still: boolean;
   /** CSS variables carrying the avatar's colours (for the focus ring). */
   colorStyle: CSSProperties;
   styleNonce?: string;
+  /** Its accessible name: the avatar's label, so a host with several avatars can tell them apart. */
+  label?: string;
   onClose: (returnFocus: boolean) => void;
 }
 
@@ -35,23 +46,42 @@ const GAP = 10;
 /** Kept this far from the window's edges. */
 const EDGE = 8;
 
+/** Whether any part of the box is inside the window. */
+function inWindow(r: Anchor): boolean {
+  return r.left + r.width > 0 && r.top + r.height > 0 && r.left < window.innerWidth && r.top < window.innerHeight;
+}
+
+/** The same to within half a pixel: nearer than that is not worth laying the menu out again for. */
+function sameBox(a: Anchor, b: Anchor): boolean {
+  const near = (x: number, y: number): boolean => Math.abs(x - y) < 0.5;
+  return near(a.left, b.left) && near(a.top, b.top) && near(a.width, b.width) && near(a.height, b.height);
+}
+
 /**
  * A small notification-style bubble just above its head: plain text choices
  * in a quiet card with a tail pointing down at it, in the host's own font.
  * It lives in a layer of its own on the page so nothing around the avatar
- * clips it, closes on a choice, Escape, a click anywhere else, a scroll or a
- * resize, and is a proper menu to the keyboard and to screen readers.
+ * clips it, follows the avatar as the page scrolls, closes on a choice, Escape,
+ * a click anywhere else, a window blur, or once the avatar is out of view, and
+ * is a proper menu to the keyboard and to screen readers.
  */
-export function ActionMenu({ items, anchor, focusFirst, still, colorStyle, styleNonce, onClose }: ActionMenuProps) {
+export function ActionMenu({ items, anchor, getAnchor, focusFirst, still, colorStyle, styleNonce, label = 'Maru', onClose }: ActionMenuProps) {
   const box = useRef<HTMLDivElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
-  const cx = anchor.left + anchor.width / 2;
+  const anchorRef = useRef(getAnchor);
+  anchorRef.current = getAnchor;
+  // Where the avatar is now, when the menu follows it; until then, where it was when the menu opened.
+  const [tracked, setTracked] = useState<Anchor>(anchor);
+  const shown = getAnchor ? tracked : anchor;
+  const cx = shown.left + shown.width / 2;
   // The body sits low in its box; its head is about a sixth of the way down.
-  const head = anchor.top + anchor.height * 0.16;
-  const foot = anchor.top + anchor.height * 0.95;
+  const head = shown.top + shown.height * 0.16;
+  const foot = shown.top + shown.height * 0.95;
   const [place, setPlace] = useState<{ left: number; top: number; tail: number; below: boolean } | null>(null);
+  // Set once the first item has taken focus, so a move of the menu does not take focus back from the item the user reached.
+  const focusedFirst = useRef(false);
 
   // Measured once it is drawn, then placed: centred over the head, kept on screen,
   // and dropped below the avatar when there is no room above.
@@ -67,26 +97,50 @@ export function ActionMenu({ items, anchor, focusFirst, still, colorStyle, style
   }, [cx, head, foot, items.length]);
 
   useLayoutEffect(() => {
-    if (!focusFirst || !place) return;
+    if (!focusFirst || !place || focusedFirst.current) return;
+    focusedFirst.current = true;
     buttons.current.find((button) => button && !button.disabled)?.focus();
   }, [focusFirst, place]);
 
   useEffect(() => {
+    // Focus inside the menu when it closes for a reason other than a choice: it goes back to the avatar.
+    const holdsFocus = () => box.current?.contains(document.activeElement) ?? false;
     const away = (event: Event) => {
       if (box.current && event.target instanceof Node && box.current.contains(event.target)) return;
       closeRef.current(false);
     };
-    const gone = () => closeRef.current(false);
+    const gone = () => closeRef.current(holdsFocus());
+    // The avatar moves without the page scrolling too: it strolls, it is dragged, and after a
+    // scroll it catches up with its composer a frame or more later. So while the menu is open the
+    // avatar is read once a frame, and the menu moves with it or, once it is out of view, closes.
+    const follows = anchorRef.current !== undefined;
+    let frame = 0;
+    let closed = false;
+    const follow = () => {
+      frame = window.requestAnimationFrame(follow);
+      if (closed) return;
+      const next = anchorRef.current?.() ?? null;
+      if (next && inWindow(next)) setTracked((prev) => (sameBox(prev, next) ? prev : next));
+      else {
+        closed = true;
+        closeRef.current(holdsFocus());
+      }
+    };
     // Capture, so a click that the host stops still closes the menu.
     document.addEventListener('pointerdown', away, true);
-    window.addEventListener('resize', gone);
-    window.addEventListener('scroll', gone, true);
     window.addEventListener('blur', gone);
+    if (follows) frame = window.requestAnimationFrame(follow);
+    else {
+      // Nothing to follow: a menu left where the avatar was would be wrong, so it closes.
+      window.addEventListener('resize', gone);
+      window.addEventListener('scroll', gone, true);
+    }
     return () => {
       document.removeEventListener('pointerdown', away, true);
+      window.removeEventListener('blur', gone);
       window.removeEventListener('resize', gone);
       window.removeEventListener('scroll', gone, true);
-      window.removeEventListener('blur', gone);
+      window.cancelAnimationFrame(frame);
     };
   }, []);
 
@@ -132,7 +186,7 @@ export function ActionMenu({ items, anchor, focusFirst, still, colorStyle, style
       data-below={place?.below || undefined}
       role="menu"
       aria-orientation="vertical"
-      aria-label="Maru"
+      aria-label={label}
       style={{
         ...colorStyle,
         left: place?.left ?? -9999,
@@ -248,6 +302,6 @@ const MENU_CSS = `
 }
 .maru-menu[data-still] { animation: none; }
 @media (prefers-reduced-motion: reduce) {
-  .maru-menu { animation: none; }
+  .maru-menu, .maru-menu[data-below] { animation: none; }
 }
 `;

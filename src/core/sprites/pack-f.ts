@@ -13,7 +13,7 @@
  * stroke, so they read on a dark page and a light one alike.
  */
 import type { Shape } from '../shapes';
-import { circle, ellipse, star } from '../shape-kit';
+import { circle, ellipse, spritePack, star } from '../shape-kit';
 
 // A breath let out: a curl of air with a little tail.
 const SIGH = 'M-9 3.4C-6 -0.6 -1.6 5.4 2.6 1.4C5.6 -1.4 4 -5.8 0.6 -4.4C-1.6 -3.4 -0.6 -0.4 1.4 -1';
@@ -163,4 +163,4 @@ const sprites = {
   aweBeams: [{ d: BEAMS, fill: 'spark', opacity: 0.22 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_F: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_F = /* @__PURE__ */ spritePack(sprites);

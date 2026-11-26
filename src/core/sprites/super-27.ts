@@ -12,7 +12,7 @@
  * MAX_SPRITE_SHAPES (16) shapes each; put several sub-paths in one `d` when a
  * drawing needs more detail.
  */
-import { O, circle, ellipse, r2, star, tilted } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star, tilted } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 // ── the butterfly cloak and the needle blade ────────────────────────────────
@@ -487,4 +487,4 @@ const sprites = {
   p27Strip: [{ d: 'M-8 -2C-4 -5 0 1 4 -2C6 -3.4 8 -3 9 -2L9 2C7 1 6 1.4 4 2.4C0 5 -4 -1 -8 2Z', fill: 'paper', stroke: 'outline', width: 1 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_27: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_27 = /* @__PURE__ */ spritePack(sprites);

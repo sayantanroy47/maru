@@ -15,8 +15,10 @@ import {
   type MaruProps,
   type PaletteName,
   type PastimeMood,
+  TRAILING,
   type PastimeName,
   type SpriteKind,
+  type TrailingName,
   type WearableName,
 } from '../src';
 import { WORK_PROPS } from '../examples/props';
@@ -28,11 +30,19 @@ import { WORK_PROPS } from '../examples/props';
  *   #look?sprites=mug,cookie              drawings, large
  *   #look?sprites=beanie&onbody=1         drawings on the body
  *   #look?wear=beanie,cap&state=idle      the whole avatar wearing each
+ *   #look?trail=scarf,cape&state=idle     the whole avatar with each kind of cloth
+ *                                         (scarf, cape, tail, ribbon), in the state given
  *   #look?pastime=game&version=win&feeling=proud&at=0.1,0.4,0.7,0.95,1.08
  *                                         moments of a pastime; `at` is the fraction
  *                                         of its length, and past 1 is the feeling after it
  *   #look?feeling=cry&at=150,500,900,1400 moments of a feeling, in ms after it starts
  *   #look?event=turn_done&at=200,600,1200 moments after any event with no fields
+ *   #look?talk=listening&at=300,600,900   listening to a voice: attentive, with sound arcs at each side
+ *                                         that pulse with the voice; `at` is ms after it starts listening
+ *   #look?talk=thinking&at=300,900        working out an answer: eyes up and to one side
+ *   #look?talk=speaking&at=200,500,800,3000
+ *                                         speaking an answer as it arrives (the mouth follows the words),
+ *                                         then whole: a small smile; `at` is ms after it starts speaking
  *   #look?superpower=goldenTransformation&at=0.1,0.3,0.5,0.7,0.9
  *                                         moments of a superpower; `at` is the fraction of its length
  *
@@ -60,7 +70,7 @@ export function Look({ query }: { query: string }) {
   }, [theme]);
 
   const problems: string[] = [];
-  const cells: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; tall?: boolean }[] = [];
+  const cells: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; tall?: boolean; script?: TalkStep[] }[] = [];
 
   const sprites = list('sprites');
   for (const kind of sprites) if (!(kind in SPRITES)) problems.push(`no sprite called "${kind}"`);
@@ -99,6 +109,18 @@ export function Look({ query }: { query: string }) {
     }
   }
 
+  const talk = params.get('talk');
+  if (talk) {
+    if (talk !== 'listening' && talk !== 'thinking' && talk !== 'speaking') problems.push(`no talk called "${talk}": there are listening, thinking, speaking`);
+    else {
+      const moments = list('at').map(Number);
+      const defaults = talk === 'listening' ? [300, 600, 900] : talk === 'thinking' ? [300, 900] : [200, 500, 800, 3_000];
+      for (const ms of moments.length > 0 ? moments : defaults) {
+        cells.push({ label: `${talk} @ ${ms} ms`, setup: () => undefined, script: talkScript(talk), at: ms, look });
+      }
+    }
+  }
+
   const superpower = params.get('superpower');
   if (superpower) {
     const def = SUPERPOWERS[superpower];
@@ -121,6 +143,11 @@ export function Look({ query }: { query: string }) {
   }
 
   const state = params.get('state') ?? 'idle';
+  const setupState = (engine: AvatarEngine) => {
+    if (state === 'thinking') engine.send({ type: 'thinking_start' });
+    if (state === 'working') engine.send({ type: 'tool_start', id: 'look', kind: 'shell' });
+    if (state === 'sleeping') engine.send({ type: 'sleep' });
+  };
   for (const wearable of list('wear')) {
     if (!(WEARABLES as readonly string[]).includes(wearable)) {
       problems.push(`no wearable called "${wearable}"`);
@@ -128,13 +155,22 @@ export function Look({ query }: { query: string }) {
     }
     cells.push({
       label: `${wearable}, ${state}`,
-      setup: (engine) => {
-        if (state === 'thinking') engine.send({ type: 'thinking_start' });
-        if (state === 'working') engine.send({ type: 'tool_start', id: 'look', kind: 'shell' });
-        if (state === 'sleeping') engine.send({ type: 'sleep' });
-      },
+      setup: setupState,
       at: Number(list('at')[0]) || 1_500,
       look: { ...look, look: { ...look.look, wearable: wearable as WearableName } },
+    });
+  }
+  // trail=: the cloth the avatar wears, shown in the same states as wear=.
+  for (const trailing of list('trail')) {
+    if (trailing === 'none' || !(TRAILING as readonly string[]).includes(trailing)) {
+      problems.push(`no trail called "${trailing}": there are ${TRAILING.filter((name) => name !== 'none').join(', ')}`);
+      continue;
+    }
+    cells.push({
+      label: `trail ${trailing}, ${state}`,
+      setup: setupState,
+      at: Number(list('at')[0]) || 1_500,
+      look: { ...look, look: { ...look.look, trailing: trailing as TrailingName } },
     });
   }
 
@@ -181,8 +217,40 @@ const WARM_MS = 3_000;
 /** How far its clock moves each frame: just inside the animator's longest step, so springs keep up. */
 const STEP_MS = 48;
 
-/** One avatar on a clock of its own, run forward to a moment and stopped there. */
-function Moment({ label, setup, at, look, size, hour, tall }: { label: string; setup: (engine: AvatarEngine) => void; at: number; look: Partial<MaruProps>; size: number; hour: number; tall?: boolean }) {
+/** One event of a scripted exchange, due `at` milliseconds after it starts. */
+interface TalkStep {
+  at: number;
+  event: AvatarEvent;
+}
+
+/** A sentence for the voice to be heard saying, and the answer it gets. */
+const HEARD = 'what is the build status on the main branch';
+const ANSWER = 'Yes, the build passed on the main branch, and all three hundred and twelve tests are green now, so it is safe to merge.';
+
+/**
+ * The events of a small exchange, timed from its start, for the moments `talk=`
+ * photographs. Listening: the voice for four seconds, a level every 50 ms and the
+ * words heard so far. Thinking: the answer has begun. Speaking: the answer grows
+ * three characters every 60 ms, and is whole at 2.5 s.
+ */
+function talkScript(phase: 'listening' | 'thinking' | 'speaking'): TalkStep[] {
+  const steps: TalkStep[] = [{ at: 0, event: phase === 'listening' ? { type: 'listen_start' } : { type: 'answer_start' } }];
+  if (phase === 'listening') {
+    for (let at = 0; at <= 4_000; at += 50) {
+      // The voice rises and falls around 0.7, a little differently every 50 ms.
+      const level = 0.7 + 0.18 * Math.sin(at / 97) + 0.1 * Math.sin(at / 31 + 1);
+      steps.push({ at, event: { type: 'listen_level', level: Math.min(1, Math.max(0, level)) } });
+    }
+    for (let at = 120; at <= 4_000; at += 120) steps.push({ at, event: { type: 'heard', text: HEARD.slice(0, Math.floor(at / 60)) } });
+  } else if (phase === 'speaking') {
+    for (let at = 0; at <= 2_400; at += 60) steps.push({ at, event: { type: 'answer', text: ANSWER.slice(0, 3 * (at / 60 + 1)) } });
+    steps.push({ at: 2_500, event: { type: 'answer_end', text: ANSWER } });
+  }
+  return steps.sort((a, b) => a.at - b.at);
+}
+
+/** One avatar on a clock of its own, run forward to a moment and stopped there. A scripted one counts from the start of its script. */
+function Moment({ label, setup, script, at, look, size, hour, tall }: { label: string; setup: (engine: AvatarEngine) => void; script?: TalkStep[]; at: number; look: Partial<MaruProps>; size: number; hour: number; tall?: boolean }) {
   const clock = useRef(0);
   const [engine] = useState(
     () => new AvatarEngine({ now: () => clock.current, wallClock: () => new Date(2026, 0, 15, hour, 0), life: { greeted: '2026-01-15' }, sleepAfterMs: 36_000_000 }),
@@ -191,15 +259,22 @@ function Moment({ label, setup, at, look, size, hour, tall }: { label: string; s
   useEffect(() => {
     let frame = 0;
     let begun = false;
+    let origin = WARM_MS;
+    let next = 0;
     const loop = () => {
       if (clock.current < WARM_MS) clock.current += STEP_MS;
       else {
         if (!begun) {
           begun = true;
           setup(engine);
+          if (script) origin = clock.current;
         }
-        clock.current = Math.min(WARM_MS + at, clock.current + STEP_MS);
-        if (clock.current >= WARM_MS + at) setReached(true);
+        // The steps due by now, in order, sent at the moment they fall due.
+        if (script) {
+          for (; next < script.length && (script[next] as TalkStep).at <= clock.current - origin; next++) engine.send((script[next] as TalkStep).event);
+        }
+        clock.current = Math.min(origin + at, clock.current + STEP_MS);
+        if (clock.current >= origin + at) setReached(true);
       }
       // Whatever is running should not go quiet while we get there.
       const state = engine.getSnapshot().state;
@@ -213,7 +288,7 @@ function Moment({ label, setup, at, look, size, hour, tall }: { label: string; s
   return (
     <figure className="look-cell" data-reached={reached || undefined}>
       <div className="look-stage" style={tall ? { width: size * 2, height: size * 3.6, paddingTop: size * 2.2 } : { width: size * 2, height: size * 2.1 }}>
-        <Maru engine={engine} size={size} trackCursor={false} interactive={false} customProps={WORK_PROPS} {...look} />
+        <Maru engine={engine} size={size} trackCursor={false} interactive={false} announce={false} customProps={WORK_PROPS} {...look} />
       </div>
       <figcaption>{label}</figcaption>
     </figure>

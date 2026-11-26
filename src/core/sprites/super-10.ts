@@ -14,7 +14,7 @@
  * `soft…` and `beam…` paints, layered haze, body, white core.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, star } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star } from '../shape-kit';
 
 // ── the world: a great boulder and its stump ──
 const BIG_ROCK = 'M-38 0C-42 -14 -36 -34 -22 -46C-11 -56 8 -60 21 -52C34 -44 42 -27 40 -10L38 0Z';
@@ -625,4 +625,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_10: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_10 = /* @__PURE__ */ spritePack(sprites);

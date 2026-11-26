@@ -3,7 +3,7 @@ import { Animator, type Frame } from './animator';
 import { resolveConfig, type AvatarConfig, type AvatarLook } from './config';
 import { AvatarEngine } from './engine';
 import type { AvatarEvent } from './events';
-import { checkProp, type PropDef } from './props';
+import { DEFAULT_PROP_SIZE, checkProp, fitProp, type PropDef } from './props';
 import { WORK_PROPS } from '../../examples/props';
 
 /** A fixed time of day, and already greeted, so nothing here depends on when the tests run. */
@@ -233,5 +233,59 @@ describe('checking a prop', () => {
     expect(problems).toMatch(/viewBox/);
     expect(problems).toMatch(/hold "sideways"/);
     expect(problems).toMatch(/grip/);
+  });
+
+  it('reports every number that would break the drawing', () => {
+    const shapes = [{ d: 'M0 0L4 4', fill: 'ink' as const }];
+    const bad: PropDef[] = [
+      { shapes, size: Number.NaN, viewBox: [0, 0, 24, 24] },
+      { shapes, size: 0, viewBox: [0, 0, 24, 24] },
+      { shapes, size: Number.POSITIVE_INFINITY, viewBox: [0, 0, 24, 24] },
+      { shapes, scale: 0 },
+      { shapes, frames: [shapes], frameMs: Number.NaN },
+      { shapes, offset: { x: Number.NaN, y: 0 } },
+      { shapes, grip: [{ x: 0, y: Number.POSITIVE_INFINITY }] },
+      { shapes, viewBox: [Number.NaN, 0, 24, 24] },
+      { shapes: [{ d: 'M0 0L4 4', fill: 'ink', opacity: 1.5 }] },
+      { shapes: [{ d: 'M0 0L4 4', fill: 'ink', opacity: -0.1 }] },
+      { shapes: [{ d: 'M0 0L4 4', fill: 'ink', opacity: Number.NaN }] },
+      { shapes: [{ d: 'M0 0L4 4', stroke: 'ink', width: Number.NaN }] },
+      { shapes, emits: { kind: 'dot', at: { x: Number.NaN, y: 0 } } },
+      { shapes, emits: { kind: 'dot', everyMs: Number.POSITIVE_INFINITY } },
+    ];
+    for (const def of bad) {
+      expect(checkProp(def).length, JSON.stringify(def)).toBeGreaterThan(0);
+    }
+  });
+
+  it('leaves absent numbers alone', () => {
+    expect(checkProp({ shapes: [{ d: 'M0 0L4 4', fill: 'ink' }] })).toEqual([]);
+  });
+
+  it('keeps every fitted number finite, whatever the definition says', () => {
+    const shapes = [{ d: 'M0 0L4 4', fill: 'ink' as const }];
+    const odd: PropDef[] = [
+      { shapes, size: Number.NaN, viewBox: [0, 0, 24, 24] },
+      { shapes, size: 0, viewBox: [0, 0, 24, 24] },
+      { shapes, size: Number.POSITIVE_INFINITY, viewBox: [0, 0, 24, 24] },
+      { shapes, scale: 0 },
+      { shapes, scale: Number.NaN },
+      { shapes, viewBox: [Number.NaN, 0, 24, 24] },
+      { shapes, viewBox: [0, 0, Number.POSITIVE_INFINITY, 24] },
+    ];
+    for (const def of odd) {
+      const fit = fitProp(def);
+      for (const value of [fit.k, fit.ox, fit.oy, fit.left, fit.right, fit.top, fit.bottom]) {
+        expect(Number.isFinite(value), JSON.stringify(def)).toBe(true);
+      }
+    }
+    // A bad size or scale falls back to the defaults, not to nothing.
+    expect(fitProp({ shapes, size: 0, viewBox: [0, 0, 24, 24] }).k).toBeCloseTo(DEFAULT_PROP_SIZE / 24);
+    expect(fitProp({ shapes, scale: 0 }).k).toBe(1);
+  });
+
+  it('passes valid numbers at their edges', () => {
+    const shapes = [{ d: 'M0 0L4 4', fill: 'ink' as const, opacity: 0 }, { d: 'M0 0L4 4', stroke: 'ink', width: 0.5, opacity: 1 }];
+    expect(checkProp({ shapes, size: 12, scale: 0.5, frameMs: 1, viewBox: [-12, -12, 24, 24], offset: { x: -3, y: 0 } })).toEqual([]);
   });
 });

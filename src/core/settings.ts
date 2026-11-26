@@ -16,19 +16,23 @@ import {
   type DeepPartial,
   type PaletteName,
   type PersonalityName,
+  TRAILING,
+  type TrailingName,
 } from './config';
 import type { EngineOptions } from './engine';
-import { PASTIMES, type PastimeName } from './events';
-import { WEARABLES, type WearableName } from './shapes';
+import { PASTIMES, type PastimeId } from './events';
+import { isPackName } from './registry';
+import { WEARABLES, type WearableId } from './shapes';
 
 // ── the object ──────────────────────────────────────────────────────────────
 
 /** The parts of the look that fine tuning can change. */
-export type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wearable' | 'kindProps'>;
+export type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wearable' | 'trailing' | 'kindProps'>;
 /** The parts of the behaviour that fine tuning can change. */
 export type FineBehavior = Pick<
   AvatarBehavior,
   | 'bounce'
+  | 'jelly'
   | 'snap'
   | 'fidgets'
   | 'boredom'
@@ -59,6 +63,8 @@ export interface AvatarFineTuning {
 }
 
 export interface AvatarSettings {
+  /** The shape's version, written by `sanitizeSettings`; hosts store it with the rest and need not set it. */
+  version: number;
   /** Show it at all. */
   enabled: boolean;
   /** Body size in CSS pixels, 28 to 96. */
@@ -70,7 +76,13 @@ export interface AvatarSettings {
   eyeStyle: AvatarLook['eyeStyle'];
   /** How the body is shaded: two-tone, one flat colour, or a soft gradient. */
   shading: AvatarLook['shading'];
-  wearable: WearableName;
+  /**
+   * What it wears: one of `WEARABLES`, or one a pack registered. A pack's
+   * wearable is kept while that pack is not loaded, and worn as nothing until it is.
+   */
+  wearable: WearableId;
+  /** What trails behind it and swings as it moves: none, a scarf, a cape, a tail or a ribbon. */
+  trailing: TrailingName;
   /** How loud "needs you" is: 0.4 quiet, 1 loud, 1.5 theatrical. */
   loudness: number;
   /** How much it moves: 0.4 subtle to 1.4 lively. */
@@ -87,8 +99,8 @@ export interface AvatarSettings {
   life: boolean;
   /** It follows the time of day. */
   dayNight: boolean;
-  /** Pastimes switched off individually. */
-  pastimesOff: PastimeName[];
+  /** Pastimes switched off individually: built-in ones, then any from packs (kept while that pack is not loaded). */
+  pastimesOff: PastimeId[];
   /** Lettered sound effects. */
   lettering: boolean;
   /** Manga marks: sweat drops, anger veins, the big ! and ?. */
@@ -103,7 +115,11 @@ export interface AvatarSettings {
   followPointer: boolean;
   /** It can be poked, petted, dragged and flicked. */
   touchable: boolean;
-  /** Minutes of nothing before it falls asleep, 0.5 to 30. An engine option: see `settingsToEngineOptions`. */
+  /** Important changes are read out politely to screen readers. It applies in calm mode too: it is accessibility, not play. */
+  announce: boolean;
+  /** What the host tells it to say shows in a bubble over its head. It applies in calm mode too: a message from the host is information, not play. */
+  speech: boolean;
+  /** Minutes of nothing before it falls asleep, 1 to 120. An engine option: see `settingsToEngineOptions`. */
   sleepAfterMin: number;
   /** Everything else, changed one dial at a time. */
   fine: AvatarFineTuning;
@@ -111,7 +127,14 @@ export interface AvatarSettings {
   align: number;
 }
 
+/**
+ * The shape of the stored settings. It goes up when a stored object would
+ * otherwise be read wrongly, and `migrateSettings` brings older ones up to it.
+ */
+export const SETTINGS_VERSION = 1;
+
 export const DEFAULT_SETTINGS: AvatarSettings = {
+  version: SETTINGS_VERSION,
   enabled: true,
   size: 44,
   calm: false,
@@ -120,6 +143,7 @@ export const DEFAULT_SETTINGS: AvatarSettings = {
   eyeStyle: 'anime',
   shading: 'cel',
   wearable: 'none',
+  trailing: 'none',
   loudness: 1,
   motion: 1,
   wander: true,
@@ -136,6 +160,8 @@ export const DEFAULT_SETTINGS: AvatarSettings = {
   reducedMotion: 'auto',
   followPointer: true,
   touchable: true,
+  announce: true,
+  speech: true,
   sleepAfterMin: 30,
   fine: { colors: {}, look: {}, behavior: {}, emotes: {} },
   align: 0.08,
@@ -275,7 +301,7 @@ export const FINE_CONTROLS: readonly FineControl[] = [
   range('face', 'look', 'eyeY', 'Eye position', [-10, 6, 0.5], { hint: 'Higher numbers sit lower on the face' }),
   range('face', 'look', 'eyeLean', 'Eye lean', [-25, 25, 1], { unit: '°' }),
   range('face', 'look', 'eyeReach', 'Gaze travel', [0, 1.5, 0.05], { hint: 'How far the eyes move when it looks around' }),
-  range('face', 'behavior', 'blinkRate', 'Blinking', [0, 3, 0.05], { hint: '1 is natural, 0 never blinks' }),
+  range('face', 'behavior', 'blinkRate', 'Blinking', [0, 3, 0.05], { hint: '1 is natural, 0 hardly ever' }),
   toggle('face', 'look', 'blush', 'Blush'),
   toggle('face', 'look', 'mouth', 'Mouth'),
   toggle('face', 'behavior', 'saccades', 'Darting gaze'),
@@ -313,6 +339,7 @@ export const FINE_CONTROLS: readonly FineControl[] = [
     ],
   },
   range('motion', 'behavior', 'bounce', 'Bounce', [0, 1.5, 0.05], { hint: '0 settles flat, 1.5 is rubbery' }),
+  range('motion', 'behavior', 'jelly', 'Softness', [0, 1.5, 0.05], { hint: 'How much its body squashes and wobbles; 0 is a rigid ball' }),
   range('motion', 'behavior', 'snap', 'Snap', [0, 1, 0.05], { hint: '0 eases between faces, 1 snaps' }),
   range('motion', 'behavior', 'fidgets', 'Fidgets', [0, 3, 0.05], { hint: 'How often it fidgets when idle' }),
   range('motion', 'behavior', 'roam', 'Wandering range', [0, 3, 0.05], { hint: 'How much it strolls, when Wanders is on' }),
@@ -391,6 +418,21 @@ const within = (value: unknown, min: number, max: number, fallback: number): num
 const flag = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback);
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
   typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+/** How many of a stored list are looked at for packs' pastimes: enough for any real set of packs, and a bound on hostile input. */
+const MAX_PACK_PASTIMES_OFF = 500;
+/**
+ * The pastimes switched off: the built-in ones in `PASTIMES` order, then any
+ * from packs in the order stored. A pack's name is kept whether or not that
+ * pack is loaded now, so a session without it does not forget the choice; it
+ * is known by its form (see `PACK_NAME_PATTERN`), and anything else is dropped.
+ */
+function pastimesOff(stored: readonly unknown[]): PastimeId[] {
+  const off: PastimeId[] = PASTIMES.filter((name) => stored.includes(name));
+  for (const name of stored.slice(0, MAX_PACK_PASTIMES_OFF)) {
+    if (isPackName(name) && !off.includes(name)) off.push(name);
+  }
+  return off;
+}
 const record = (value: unknown): Record<string, unknown> =>
   value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 
@@ -422,23 +464,43 @@ function sanitizeFine(value: unknown): AvatarFineTuning {
 }
 
 /**
+ * Brings a stored object up to the current shape, one version at a time. A
+ * stored object with no version, or one whose version is not a finite number,
+ * is version 0: the shape from before versions existed. A version newer than
+ * this build is passed through untouched, since nothing here knows what
+ * changed in it; its known keys are read as usual and the rest are dropped.
+ */
+function migrateSettings(from: Record<string, unknown>, fromVersion: number): Record<string, unknown> {
+  const out = { ...from };
+  if (fromVersion < 1) {
+    // It was a fine-tuning control for a while: honour a value saved there, unless a top-level one is set.
+    if (out.shading == null) out.shading = record(record(out.fine).look).shading;
+  }
+  return out;
+}
+
+/**
  * Settings as they come back from storage, made whole: anything missing or
  * left over from another version falls back to the default, a number out of
- * range is brought within it, and anything unknown is dropped.
+ * range is brought within it, and anything unknown is dropped. The result is
+ * always the current version.
  */
 export function sanitizeSettings(value: unknown): AvatarSettings {
-  const from = record(value) as Partial<Record<keyof AvatarSettings, unknown>>;
+  const stored = record(value);
+  const version = typeof stored.version === 'number' && Number.isFinite(stored.version) ? stored.version : 0;
+  const from = migrateSettings(stored, version) as Partial<Record<keyof AvatarSettings, unknown>>;
   const d = DEFAULT_SETTINGS;
   return {
+    version: SETTINGS_VERSION,
     enabled: flag(from.enabled, d.enabled),
     size: Math.round(within(from.size, 28, 96, d.size)),
     calm: flag(from.calm, d.calm),
     palette: oneOf(from.palette, Object.keys(PALETTES) as PaletteName[], d.palette),
     personality: oneOf(from.personality, PERSONALITY_NAMES, d.personality),
     eyeStyle: oneOf(from.eyeStyle, EYE_STYLES, d.eyeStyle),
-    // It was a fine-tuning control for a while: honour a value saved there.
-    shading: oneOf(from.shading ?? record(record(from.fine).look).shading, SHADINGS, d.shading),
-    wearable: oneOf(from.wearable, WEARABLES, d.wearable),
+    shading: oneOf(from.shading, SHADINGS, d.shading),
+    wearable: isPackName(from.wearable) ? from.wearable : oneOf(from.wearable, WEARABLES, d.wearable),
+    trailing: oneOf(from.trailing, TRAILING, d.trailing),
     loudness: within(from.loudness, 0.4, 1.5, d.loudness),
     motion: within(from.motion, 0.4, 1.4, d.motion),
     wander: flag(from.wander, d.wander),
@@ -447,9 +509,7 @@ export function sanitizeSettings(value: unknown): AvatarSettings {
     stories: flag(from.stories, d.stories),
     life: flag(from.life, d.life),
     dayNight: flag(from.dayNight, d.dayNight),
-    pastimesOff: Array.isArray(from.pastimesOff)
-      ? PASTIMES.filter((name) => (from.pastimesOff as unknown[]).includes(name))
-      : [],
+    pastimesOff: Array.isArray(from.pastimesOff) ? pastimesOff(from.pastimesOff) : [],
     lettering: flag(from.lettering, d.lettering),
     marks: flag(from.marks, d.marks),
     powerUp: flag(from.powerUp, d.powerUp),
@@ -457,7 +517,9 @@ export function sanitizeSettings(value: unknown): AvatarSettings {
     reducedMotion: oneOf(from.reducedMotion, REDUCED, d.reducedMotion),
     followPointer: flag(from.followPointer, d.followPointer),
     touchable: flag(from.touchable, d.touchable),
-    sleepAfterMin: within(from.sleepAfterMin, 1, 120, d.sleepAfterMin),
+    announce: flag(from.announce, d.announce),
+    speech: flag(from.speech, d.speech),
+    sleepAfterMin: Math.round(within(from.sleepAfterMin, 1, 120, d.sleepAfterMin)),
     fine: sanitizeFine(from.fine),
     align: within(from.align, 0, 1, d.align),
   };
@@ -477,12 +539,25 @@ export interface SettingsProps {
   reducedMotion: boolean | 'auto';
   trackCursor: boolean;
   interactive: boolean;
+  announce: boolean;
+  speech: boolean;
 }
 
-/** The avatar's props for these settings. Spread the result onto the component. */
+/**
+ * The avatar's props for these settings. Spread the result onto the component.
+ * While calm mode is off, the dials (`loudness`, `motion`, `lettering`, `marks`, `pastimeEveryMin`)
+ * are always sent, so setting `personality` alone on a stored settings object does not move them;
+ * `withPersonality` is the way to switch temperament, since it sets the dial values too.
+ */
 export function settingsToProps(settings: AvatarSettings): SettingsProps {
   const { fine } = settings;
-  const look: Partial<AvatarLook> = { ...fine.look, eyeStyle: settings.eyeStyle, shading: settings.shading, wearable: settings.wearable };
+  const look: Partial<AvatarLook> = {
+    ...fine.look,
+    eyeStyle: settings.eyeStyle,
+    shading: settings.shading,
+    wearable: settings.wearable,
+    trailing: settings.trailing,
+  };
   // Calm mode is the calm temperament and nothing on top of it: the person's
   // dials are kept, and come back when calm mode is switched off.
   let behavior: DeepPartial<AvatarBehavior> = { powerUp: settings.powerUp };
@@ -517,6 +592,9 @@ export function settingsToProps(settings: AvatarSettings): SettingsProps {
     reducedMotion: settings.reducedMotion === 'auto' ? 'auto' : settings.reducedMotion === 'on',
     trackCursor: settings.followPointer,
     interactive: settings.touchable,
+    // Outside the calm branch: announcing important changes and showing what the host says are accessibility and information, so calm mode keeps them.
+    announce: settings.announce,
+    speech: settings.speech,
   };
 }
 

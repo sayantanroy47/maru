@@ -10,7 +10,7 @@
  * MAX_SPRITE_SHAPES (16) shapes each.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, star } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star } from '../shape-kit';
 
 /** An ellipse wound the other way round, so it cuts a hole in the shape it is part of. */
 const hole = (cx: number, cy: number, rx: number, ry: number): string =>
@@ -575,4 +575,4 @@ const sprites = {
   p18Smirk: [{ d: 'M0 0Q3.2 2.2 6.4 -1.6', stroke: 'outline', width: 1.8 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_18: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_18 = /* @__PURE__ */ spritePack(sprites);

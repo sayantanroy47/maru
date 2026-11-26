@@ -15,7 +15,7 @@
  * armour, hair and horns for the squad, and the burst of light behind them.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star, tilted } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star, tilted } from '../shape-kit';
 
 /** A lumpy round billow of smoke: `lumps` bulges round a circle, the same every run. */
 function billow(cx: number, cy: number, r: number, lumps: number, seed: number): string {
@@ -591,4 +591,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_09: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_09 = /* @__PURE__ */ spritePack(sprites);

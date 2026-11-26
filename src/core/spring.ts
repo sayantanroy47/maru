@@ -19,7 +19,7 @@ export class Spring {
     if (this.velocity === 0 && this.value === this.target) return this.value;
     // No time, negative time or no time at all: hold still rather than run backwards.
     if (!(dt > 0)) return this.value;
-    // At most a second of substeps: a huge step is a stall, not something to replay.
+    // At most a second of substeps: a longer step replays only its first second, so a stall cannot run the spring far ahead.
     const steps = Math.min(MAX_SUBSTEPS, Math.ceil(dt / SUBSTEP));
     const h = Math.min(dt, MAX_SUBSTEPS * SUBSTEP) / steps;
     const k = this.stiffness;

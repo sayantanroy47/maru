@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { Animator, type Frame } from './animator';
-import { resolveConfig, type AvatarConfig } from './config';
+import { Animator, CONFIG_RANGES, sanitizeConfig, type Frame } from './animator';
+import { DEFAULT_CONFIG, PERSONALITIES, resolveConfig, type AvatarConfig, type PersonalityName, type TrailingName } from './config';
 import { AvatarEngine } from './engine';
 import type { AvatarEvent } from './events';
+import { FINE_CONTROLS } from './settings';
 
 /** A fixed time of day, and already greeted, so nothing here depends on when the tests run. */
 const AFTERNOON = { wallClock: () => new Date(2026, 0, 15, 14, 0), life: { greeted: '2026-01-15' } };
@@ -519,5 +520,213 @@ describe('Animator', () => {
     scene.run(1_500, (frame) => {
       expect(frame.emotes.filter((emote) => emote.kind === 'heart')).toHaveLength(0);
     });
+  });
+
+  it('draws finite frames from a configuration with negative sizes and an absurd blink rate', () => {
+    const config = resolveConfig('balanced', {
+      look: { eyeWidth: -3, propScale: -1 },
+      behavior: { motion: -1, blinkRate: 1e9 },
+    });
+    const clean = sanitizeConfig(config);
+    expect(clean.look.eyeWidth).toBe(CONFIG_RANGES.look.eyeWidth[0]);
+    expect(clean.look.propScale).toBe(CONFIG_RANGES.look.propScale[0]);
+    expect(clean.behavior.motion).toBe(CONFIG_RANGES.behavior.motion[0]);
+    expect(clean.behavior.blinkRate).toBe(CONFIG_RANGES.behavior.blinkRate[1]);
+
+    const scene = setup(config);
+    scene.send({ type: 'tool_start', id: 'a', kind: 'read' });
+    scene.run(5_000, (frame) => {
+      assertDrawable(frame);
+      expect([frame.bodyX, frame.bodyY, frame.bodyRot, frame.bodySx, frame.bodySy].every(Number.isFinite)).toBe(true);
+      for (const eye of frame.eyes) expect(Number.isFinite(eye.width)).toBe(true);
+    });
+  });
+
+  it('keeps every slider in the settings panel inside the range the animator accepts', () => {
+    const groups: Record<string, Record<string, readonly [number, number]>> = CONFIG_RANGES;
+    let checked = 0;
+    for (const control of FINE_CONTROLS) {
+      const match = /^fine\.(look|behavior)\.(\w+)$/.exec(control.id);
+      if (control.kind !== 'range' || !match) continue;
+      const range = groups[match[1] ?? '']?.[match[2] ?? ''];
+      expect(range, control.id).toBeDefined();
+      if (!range) continue;
+      // The slider's limits are in the shown unit; the stored value is that times the scale.
+      expect(control.min * control.scale, control.id).toBeGreaterThanOrEqual(range[0]);
+      expect(control.max * control.scale, control.id).toBeLessThanOrEqual(range[1]);
+      checked++;
+    }
+    expect(checked).toBeGreaterThan(15);
+  });
+
+  it('passes the defaults and every personality through the sanitiser unchanged', () => {
+    expect(sanitizeConfig(DEFAULT_CONFIG)).toBe(DEFAULT_CONFIG);
+    for (const name of Object.keys(PERSONALITIES) as PersonalityName[]) {
+      const config = resolveConfig(name);
+      expect(sanitizeConfig(config), name).toBe(config);
+    }
+  });
+
+  it('falls back to the default for a shape, eye style or wearable it does not know', () => {
+    const clean = sanitizeConfig(
+      resolveConfig('balanced', {
+        look: { shading: 'neon' as never, eyeStyle: 'laser' as never, wearable: 'lasers' as never },
+      }),
+    );
+    expect(clean.look.shading).toBe(DEFAULT_CONFIG.look.shading);
+    expect(clean.look.eyeStyle).toBe(DEFAULT_CONFIG.look.eyeStyle);
+    expect(clean.look.wearable).toBe(DEFAULT_CONFIG.look.wearable);
+  });
+});
+
+describe('the soft body', () => {
+  /** Idle with no fidgets: the silhouette only changes when the jelly or a landing moves it. */
+  const quiet = (jelly: number) => resolveConfig('balanced', { behavior: { fidgets: 0, jelly } });
+
+  /**
+   * Two animators on the same clock and random source: one with the jelly as
+   * given, one with it off. The silhouette cache is the same in both, so once
+   * the jelly is at rest the two must draw the same outline.
+   */
+  function twins(jelly: number, still = false) {
+    return { soft: setup(quiet(jelly), still), hard: setup(quiet(0), still) };
+  }
+
+  it('flattens where it lands, wobbles back, and is at rest again on the normal outline', () => {
+    const { soft, hard } = twins(1);
+    soft.run(300);
+    hard.run(300);
+    soft.animator.land(1);
+    hard.animator.land(1);
+    let moved = false;
+    for (let k = 0; k < 6; k++) {
+      soft.run(16);
+      hard.run(16);
+      moved = moved || soft.frame().bodyPath !== hard.frame().bodyPath;
+    }
+    expect(moved).toBe(true);
+    soft.run(3_000);
+    hard.run(3_000);
+    expect(soft.frame().bodyPath).toBe(hard.frame().bodyPath);
+  });
+
+  it('is at rest after a landing once it has settled, and not straight after', () => {
+    const s = setup(quiet(1));
+    s.run(300);
+    s.animator.land(1);
+    s.run(16);
+    expect(s.animator.atRest).toBe(false);
+    let rested = false;
+    for (let k = 0; k < 220; k++) {
+      s.run(16);
+      rested = rested || s.animator.atRest;
+    }
+    expect(rested).toBe(true);
+  });
+
+  it('dents when poked, and draws the normal outline again once it has settled', () => {
+    const { soft, hard } = twins(1);
+    soft.run(300);
+    hard.run(300);
+    soft.send({ type: 'poke', dir: 1 });
+    hard.send({ type: 'poke', dir: 1 });
+    let dented = false;
+    for (let k = 0; k < 8; k++) {
+      soft.run(16);
+      hard.run(16);
+      dented = dented || soft.frame().bodyPath !== hard.frame().bodyPath;
+    }
+    expect(dented).toBe(true);
+    soft.run(3_000);
+    hard.run(3_000);
+    expect(soft.frame().bodyPath).toBe(hard.frame().bodyPath);
+  });
+
+  it('stretches while thrown, and settles once the throw is over', () => {
+    const { soft, hard } = twins(1);
+    soft.run(300);
+    hard.run(300);
+    const flying = { mode: 'airborne', vx: 800, vy: 0, facing: 1 } as const;
+    soft.animator.inputs.world = flying;
+    hard.animator.inputs.world = flying;
+    soft.run(400);
+    hard.run(400);
+    expect(soft.frame().bodyPath).not.toBe(hard.frame().bodyPath);
+    const perched = { mode: 'perched', vx: 0, vy: 0, facing: 1 } as const;
+    soft.animator.inputs.world = perched;
+    hard.animator.inputs.world = perched;
+    soft.run(3_000);
+    hard.run(3_000);
+    expect(soft.frame().bodyPath).toBe(hard.frame().bodyPath);
+  });
+
+  it('draws the silhouette, never the ring, with the jelly off or with reduced motion', () => {
+    for (const [jelly, still] of [
+      [0, false],
+      [1, true],
+    ] as const) {
+      const { soft, hard } = twins(jelly, still);
+      for (const s of [soft, hard]) {
+        s.animator.land(1);
+        s.send({ type: 'poke', dir: -1 });
+        s.send({ type: 'pet' });
+        s.send({ type: 'celebrate' });
+      }
+      soft.run(3_000, (frame) => {
+        assertDrawable(frame);
+        // Four curves is the silhouette; the ring draws sixteen.
+        expect(frame.bodyPath.split('C').length - 1).toBe(4);
+      });
+      hard.run(3_000);
+      expect(soft.frame().bodyPath).toBe(hard.frame().bodyPath);
+    }
+  });
+});
+
+describe('the cloth the look wears', () => {
+  /** Idle with no fidgets, wearing one kind of cloth. */
+  const wearing = (trailing: TrailingName, still = false) => setup(resolveConfig('balanced', { behavior: { fidgets: 0 }, look: { trailing } }), still);
+  const shown = (frame: Frame) => frame.trails.filter((trail) => trail.shown).map((trail) => trail.d);
+
+  it('draws nothing when the look wears no cloth', () => {
+    const s = setup();
+    expect(s.frame().trails).toHaveLength(0);
+    s.run(500);
+    expect(s.frame().trails).toHaveLength(0);
+  });
+
+  it('draws a scarf in front of the body, and it swings when the body lands', () => {
+    const s = wearing('scarf');
+    s.run(1_000);
+    const front = s.frame().trails.filter((trail) => trail.shown && trail.layer === 'front');
+    expect(front.length).toBeGreaterThan(0);
+    const before = shown(s.frame());
+    s.animator.land(1);
+    s.run(300);
+    expect(shown(s.frame())).not.toEqual(before);
+  });
+
+  it('with reduced motion, hangs at rest and never changes', () => {
+    const s = wearing('scarf', true);
+    s.run(200);
+    const rest = shown(s.frame());
+    expect(rest.length).toBeGreaterThan(0);
+    s.animator.land(1);
+    s.run(1_000);
+    expect(shown(s.frame())).toEqual(rest);
+  });
+
+  it('is at rest again once the cloth has settled after a landing', () => {
+    const s = wearing('tail');
+    s.run(300);
+    s.animator.land(1);
+    s.run(16);
+    expect(s.animator.atRest).toBe(false);
+    let rested = false;
+    for (let k = 0; k < 260; k++) {
+      s.run(16);
+      rested = rested || s.animator.atRest;
+    }
+    expect(rested).toBe(true);
   });
 });

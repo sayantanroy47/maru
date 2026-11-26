@@ -13,7 +13,7 @@
  * all but vanishes against a dark page.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, star } from '../shape-kit';
+import { circle, ellipse, O, spritePack, star } from '../shape-kit';
 
 // ── movie ────────────────────────────────────────────────────────────────────
 // A striped tub, wider at the top, about as big as the mug.
@@ -419,4 +419,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_A: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_A = /* @__PURE__ */ spritePack(sprites);

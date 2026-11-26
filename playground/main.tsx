@@ -1,5 +1,6 @@
 import { createRoot, type Root } from 'react-dom/client';
 import { useEffect, useState } from 'react';
+import { loadSuperpowers } from '../src';
 import { ArtBoard } from './ArtBoard';
 import { Look } from './Look';
 import { Playground } from './Playground';
@@ -23,4 +24,6 @@ function App() {
 // One root, kept across hot reloads of this file.
 const slot = globalThis as { __playgroundRoot?: Root };
 slot.__playgroundRoot ??= createRoot(document.getElementById('root')!);
-slot.__playgroundRoot.render(<App />);
+// The pages list every superpower, so they are fetched before the first draw:
+// the same fetch an avatar makes for itself the first time they are switched on.
+void loadSuperpowers().finally(() => slot.__playgroundRoot?.render(<App />));

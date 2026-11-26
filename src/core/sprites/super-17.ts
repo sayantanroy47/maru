@@ -8,7 +8,7 @@
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star } from '../shape-kit';
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 
@@ -820,4 +820,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_17: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_17 = /* @__PURE__ */ spritePack(sprites);

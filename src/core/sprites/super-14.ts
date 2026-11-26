@@ -14,7 +14,7 @@
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2 } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack } from '../shape-kit';
 
 // ── knives ────────────────────────────────────────────────────────────────
 /** A knife's outline (handle at the origin, blade along +x) turned by `deg`. */
@@ -543,4 +543,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_14: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_14 = /* @__PURE__ */ spritePack(sprites);

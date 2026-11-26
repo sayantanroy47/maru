@@ -1,19 +1,22 @@
 import {
   EMOTION_MS,
-  EMOTIONS,
-  PASTIMES,
+  MAX_ANSWER_CHARS,
+  MAX_SPEECH_CHARS,
   PASTIME_MOODS,
   type AvatarEvent,
   type AvatarSnapshot,
   type AvatarView,
   type BaseState,
   type Emotion,
+  type EmotionId,
   type NeedsReason,
+  type TalkPhase,
   type Tracked,
   type ReactionType,
   type ToolKind,
 } from './events';
 import { NEUTRAL_LIFE, afterPastime, copyLife, feel, lifeMood, passTime, sanitizeLife, type AvatarLife, type Rest } from './life';
+import { addedFeelingLift, addedFeelingMs, isFeeling, isPastime } from './registry';
 
 export interface EngineOptions {
   /** Clock in milliseconds. Defaults to `performance.now()`. */
@@ -32,9 +35,47 @@ export interface EngineOptions {
   failedToolMs?: number;
   /** Half-life of the activity energy. */
   energyHalfLifeMs?: number;
-  /** The most tool calls and subagents tracked at once; beyond that the oldest is dropped. */
+  /** The most tool calls and subagents tracked at once (512 at most); beyond that the oldest is dropped. */
   maxTools?: number;
   maxSubagents?: number;
+  /** Half-life of how hard the user is typing. */
+  typingHalfLifeMs?: number;
+  /** How much each sign of life from the agent adds to the activity energy, 0 to 1. */
+  energyPerEvent?: number;
+  /**
+   * A second verdict (`turn_done`, `turn_failed`, `turn_stopped`) this soon
+   * after a turn ended is the same one sent twice, and counts once. 0 counts
+   * every one.
+   */
+  verdictDedupeMs?: number;
+  /** How long it looks drowsy before it drops off: the last stretch of `sleepAfterMs`, at most 30% of it. */
+  drowsyMs?: number;
+  /** This many pokes within `pokeWindowMs` make it dizzy. */
+  pokesForDizzy?: number;
+  pokeWindowMs?: number;
+  /**
+   * Give up on a turn the harness never ended. With a turn, tool call or
+   * subagent still open and nothing at all heard from the agent for this
+   * long, everything open is closed quietly, as `turn_stopped` would, and
+   * `onStuck` is told. It never gives up while it is waiting on the user or
+   * offline. 0, the default, never gives up: set it to longer than the
+   * longest silence your harness can have while it is really working (a tool
+   * that runs for ten minutes without a `tool_progress`).
+   */
+  stuckAfterMs?: number;
+  /**
+   * How long each reaction plays, in milliseconds (100 to 10 000). Any left
+   * out keep their own. An `express` takes its length from the event.
+   */
+  reactionMs?: Partial<Record<Exclude<ReactionType, 'express'>, number>>;
+  /**
+   * Stop listening by itself when the microphone has been open this long with
+   * nothing heard and no level reported: a recogniser that died must not leave
+   * it listening for ever. 0 never stops.
+   */
+  listenTimeoutMs?: number;
+  /** Give up on an answer that has not moved for this long (while thinking, or part-way through). 0 never gives up. */
+  answerTimeoutMs?: number;
   /** Its inner life to start from: what `getLife()` returned last time. */
   life?: Partial<AvatarLife>;
   /**
@@ -43,10 +84,34 @@ export interface EngineOptions {
    * out about them.
    */
   onInvalid?: (event: unknown, problem: string) => void;
+  /**
+   * Called when it gave up on a turn that had gone quiet for `stuckAfterMs`,
+   * with what it believed was still open at that moment.
+   */
+  onStuck?: (diagnosis: EngineDiagnosis) => void;
 }
 
 type Timings = Required<
-  Pick<EngineOptions, 'sleepAfterMs' | 'watchMs' | 'minHoldMs' | 'minToolMs' | 'failedToolMs' | 'energyHalfLifeMs' | 'maxTools' | 'maxSubagents'>
+  Pick<
+    EngineOptions,
+    | 'sleepAfterMs'
+    | 'watchMs'
+    | 'minHoldMs'
+    | 'minToolMs'
+    | 'failedToolMs'
+    | 'energyHalfLifeMs'
+    | 'maxTools'
+    | 'maxSubagents'
+    | 'typingHalfLifeMs'
+    | 'energyPerEvent'
+    | 'verdictDedupeMs'
+    | 'drowsyMs'
+    | 'pokesForDizzy'
+    | 'pokeWindowMs'
+    | 'stuckAfterMs'
+    | 'listenTimeoutMs'
+    | 'answerTimeoutMs'
+  >
 >;
 
 const DEFAULTS: Timings = {
@@ -58,6 +123,15 @@ const DEFAULTS: Timings = {
   energyHalfLifeMs: 3_000,
   maxTools: 64,
   maxSubagents: 32,
+  typingHalfLifeMs: 500,
+  energyPerEvent: 0.6,
+  verdictDedupeMs: 800,
+  drowsyMs: 60_000,
+  pokesForDizzy: 4,
+  pokeWindowMs: 2_500,
+  stuckAfterMs: 0,
+  listenTimeoutMs: 15_000,
+  answerTimeoutMs: 30_000,
 };
 
 /** The smallest value each timing may take, so none can divide by zero. */
@@ -70,7 +144,29 @@ const FLOORS: Timings = {
   energyHalfLifeMs: 50,
   maxTools: 1,
   maxSubagents: 1,
+  typingHalfLifeMs: 50,
+  energyPerEvent: 0,
+  verdictDedupeMs: 0,
+  drowsyMs: 1,
+  pokesForDizzy: 2,
+  pokeWindowMs: 100,
+  stuckAfterMs: 0,
+  listenTimeoutMs: 0,
+  answerTimeoutMs: 0,
 };
+
+/** The largest value each may take, where one is needed to keep what it tracks bounded. */
+const CEILINGS: Partial<Timings> = {
+  maxTools: 512,
+  maxSubagents: 512,
+  energyPerEvent: 1,
+  verdictDedupeMs: 5_000,
+  pokesForDizzy: 50,
+};
+
+/** Anything shorter is a mistake: it would give up between two ordinary events. */
+const MIN_STUCK_MS = 1_000;
+const REACTION_MS_RANGE = [100, 10_000] as const;
 
 /** Higher wins. A higher state replaces a lower one immediately. */
 const PRIORITY: Record<BaseState, number> = {
@@ -97,6 +193,10 @@ const REACTION: Record<ReactionType, { ms: number; priority: number }> = {
   celebrate: { ms: 3_000, priority: 4 },
   failed: { ms: 1_900, priority: 5 },
 };
+
+const DEFAULT_REACTION_MS = Object.fromEntries(
+  (Object.keys(REACTION) as ReactionType[]).map((type) => [type, REACTION[type].ms]),
+) as Record<ReactionType, number>;
 
 const TOOL_KINDS: readonly ToolKind[] = ['read', 'search', 'edit', 'shell', 'web', 'other'];
 
@@ -131,6 +231,16 @@ const EVENT_TYPES: ReadonlySet<string> = new Set<AvatarEvent['type']>([
   'superpower',
   'pastime_end',
   'life',
+  'say',
+  'hush',
+  'listen_start',
+  'listen_level',
+  'heard',
+  'listen_end',
+  'answer_start',
+  'answer',
+  'answer_end',
+  'talk_end',
   'power_up',
   'power_down',
   'sleep',
@@ -143,8 +253,6 @@ const EVENT_TYPES: ReadonlySet<string> = new Set<AvatarEvent['type']>([
 const NEEDS_ID: ReadonlySet<string> = new Set(['tool_start', 'tool_end', 'subagent_start', 'subagent_end']);
 /** Bookkeeping events: they are not signs of anyone being there, so they wake nothing. */
 const PASSIVE: ReadonlySet<string> = new Set(['pastime_end', 'life']);
-/** How long it looks drowsy before it drops off: the last stretch of `sleepAfterMs`, at most this. */
-const DROWSY_MS = 60_000;
 
 /**
  * A reasonable guess at what kind of work a tool does, from its name. A
@@ -161,10 +269,6 @@ export function guessToolKind(name: string): ToolKind {
   return 'other';
 }
 
-const POKES_FOR_DIZZY = 4;
-const POKE_WINDOW_MS = 2_500;
-/** A second verdict this soon after a turn ended is the same one sent twice. */
-const DUPLICATE_VERDICT_MS = 800;
 /** How often the time of day is read. */
 const WALL_CLOCK_EVERY_MS = 20_000;
 /** A listener that keeps sending events cannot spin the engine for ever. */
@@ -201,6 +305,10 @@ export interface EngineDiagnosis {
   lastEvent: string | null;
   /** How many events it has ignored because it could not use them. */
   ignoredEvents: number;
+  /** How many times it gave up on a turn that had gone quiet for `stuckAfterMs`. */
+  gaveUp: number;
+  /** Where an exchange with the user has got to, and its id; null when there is none. */
+  talk: { phase: TalkPhase; id: string; forMs: number } | null;
 }
 
 /**
@@ -219,7 +327,10 @@ export class AvatarEngine {
   private readonly clock: () => number;
   private readonly wallClock: () => Date;
   private readonly onInvalid: EngineOptions['onInvalid'];
+  private readonly onStuck: EngineOptions['onStuck'];
   private readonly opts: Timings;
+  /** How long each reaction plays. */
+  private readonly reactionMs: Record<ReactionType, number>;
 
   private thinking = false;
   private streaming = false;
@@ -241,6 +352,9 @@ export class AvatarEngine {
   /** Added to the clock after it jumped back, so time keeps moving forward. */
   private clockOffset = 0;
   private lastActivityAt: number;
+  /** The last anything was heard from the agent: what `stuckAfterMs` is counted from. */
+  private agentAt: number;
+  private gaveUp = 0;
   /**
    * When it last woke itself for a pastime, or finished one: it is awake and
    * busy with its own life, though nobody is about. Keeps it awake like
@@ -256,7 +370,7 @@ export class AvatarEngine {
   private typingAt = 0;
   private powered = false;
   private poweredSince = -Infinity;
-  private emotion: Emotion | null = null;
+  private emotion: EmotionId | null = null;
 
   private life: AvatarLife;
   private lifeAt: number;
@@ -266,6 +380,16 @@ export class AvatarEngine {
 
   private shown: { state: BaseState; since: number };
   private reaction: { type: ReactionType; since: number; until: number } | null = null;
+  /** What it is saying over its head. */
+  private speech: { text: string; since: number; until: number } | null = null;
+  /** The exchange with the user that is going on. */
+  private talk: Talk | null = null;
+  /** Counts exchanges that were given no id, so each still has one of its own. */
+  private talks = 0;
+  /** The last few exchanges that ended, by id. */
+  private endedTalks: string[] = [];
+  /** The exchange as of the last update, to notice when one ends. */
+  private talkWas: string | null = null;
   private pokes: number[] = [];
   private pokeDir = 0;
 
@@ -281,7 +405,9 @@ export class AvatarEngine {
     this.clock = typeof options.now === 'function' ? options.now : defaultNow;
     this.wallClock = typeof options.wallClock === 'function' ? options.wallClock : () => new Date();
     this.onInvalid = typeof options.onInvalid === 'function' ? options.onInvalid : undefined;
+    this.onStuck = typeof options.onStuck === 'function' ? options.onStuck : undefined;
     this.opts = { ...DEFAULTS };
+    this.reactionMs = { ...DEFAULT_REACTION_MS };
     this.applyOptions(options);
     let first = Number.NaN;
     try {
@@ -292,6 +418,7 @@ export class AvatarEngine {
     const at = Number.isFinite(first) ? first : 0;
     this.lastAt = at;
     this.lastActivityAt = at;
+    this.agentAt = at;
     this.lifeAt = at;
     this.life = sanitizeLife(options.life, NEUTRAL_LIFE);
     this.shown = { state: 'idle', since: at };
@@ -304,7 +431,7 @@ export class AvatarEngine {
     return this.time(this.stamp(undefined), false);
   }
 
-  setOptions(options: Omit<EngineOptions, 'now' | 'wallClock' | 'life' | 'onInvalid'>): void {
+  setOptions(options: Omit<EngineOptions, 'now' | 'wallClock' | 'life' | 'onInvalid' | 'onStuck'>): void {
     if (options === null || typeof options !== 'object') return;
     this.applyOptions(options);
     this.tick();
@@ -359,11 +486,6 @@ export class AvatarEngine {
   }
 
   /**
-   * Advance time-driven changes: reactions expiring, held states releasing,
-   * finished tools leaving, falling asleep. Call it regularly (the renderer
-   * does so every frame).
-   */
-  /**
    * Wake from a nap of its own accord, to do something for itself (the
    * animator calls this when a pastime is due). Unlike an event it is not
    * activity: nobody is about, so `lastActivityAt` stays where it was and it
@@ -376,6 +498,11 @@ export class AvatarEngine {
     this.tick(at);
   }
 
+  /**
+   * Advance time-driven changes: reactions expiring, held states releasing,
+   * finished tools leaving, falling asleep. Call it regularly (the renderer
+   * does so every frame).
+   */
   tick(at?: number): void {
     if (this.dispatching) return;
     const when = this.stamp(at);
@@ -414,7 +541,15 @@ export class AvatarEngine {
       needsReason: snapshot.needsReason,
       powered: snapshot.powered,
       mood: snapshot.mood,
+      speech: snapshot.speech,
       now: when,
+      speechSince: this.speech?.since ?? 0,
+      speechUntil: this.speech?.until ?? 0,
+      talk: snapshot.talk,
+      talkText: snapshot.talkText,
+      talkSince: this.talk?.since ?? 0,
+      talkStreaming: snapshot.talkStreaming,
+      talkLevel: this.talk ? this.talk.level * 0.5 ** (Math.max(0, when - this.talk.levelAt) / LEVEL_HALF_LIFE_MS) : 0,
       stateSince: this.shown.since,
       reactionSince: this.reaction?.since ?? 0,
       reactionUntil: this.reaction?.until ?? 0,
@@ -476,6 +611,8 @@ export class AvatarEngine {
       pendingRequests,
       lastEvent: this.lastEvent,
       ignoredEvents: this.ignored,
+      gaveUp: this.gaveUp,
+      talk: this.talk ? { phase: this.talk.phase, id: this.talk.id, forMs: Math.max(0, when - this.talk.since) } : null,
     };
   }
 
@@ -485,7 +622,21 @@ export class AvatarEngine {
     for (const key of Object.keys(DEFAULTS) as (keyof Timings)[]) {
       const value = options[key];
       // Anything that is not a usable number is left as it was.
-      if (typeof value === 'number' && Number.isFinite(value)) this.opts[key] = Math.max(FLOORS[key], value);
+      if (typeof value === 'number' && Number.isFinite(value)) {
+        this.opts[key] = Math.min(CEILINGS[key] ?? Infinity, Math.max(FLOORS[key], value));
+      }
+    }
+    this.opts.pokesForDizzy = Math.round(this.opts.pokesForDizzy);
+    // Off at 0; on, never so short that it gives up between two ordinary events.
+    if (this.opts.stuckAfterMs > 0) this.opts.stuckAfterMs = Math.max(MIN_STUCK_MS, this.opts.stuckAfterMs);
+    const reactions: unknown = options.reactionMs;
+    if (reactions !== null && typeof reactions === 'object') {
+      for (const type of Object.keys(REACTION) as ReactionType[]) {
+        const ms = (reactions as Record<string, unknown>)[type];
+        if (type !== 'express' && typeof ms === 'number' && Number.isFinite(ms)) {
+          this.reactionMs[type] = clamp(ms, REACTION_MS_RANGE[0], REACTION_MS_RANGE[1]);
+        }
+      }
     }
   }
 
@@ -514,17 +665,25 @@ export class AvatarEngine {
     return at;
   }
 
-  /** The time for something given `at`, or happening now. Not yet checked against the last one. */
+  /**
+   * The time for something given `at`, or happening now. Not yet checked
+   * against the last one.
+   *
+   * A given `at` is on the engine's own time line: what `now()` and
+   * `view.now` return. It is taken as it is, so a time read from the engine
+   * and handed back means the same moment. (Until a clock is set back, that
+   * is also the clock's own time. After it, a time taken straight from the
+   * clock is behind the engine's, and counts as now.)
+   */
   private stamp(at: number | undefined): number {
     if (at === undefined) return this.clockNow();
     if (typeof at !== 'number' || !Number.isFinite(at)) return this.lastAt;
-    const when = at + this.clockOffset;
     // Far ahead of the clock is a time from some other clock.
-    if (when > this.lastAt + MAX_AHEAD_MS) {
+    if (at > this.lastAt + MAX_AHEAD_MS) {
       const now = this.clockNow();
-      if (when > now + MAX_AHEAD_MS) return now;
+      if (at > now + MAX_AHEAD_MS) return now;
     }
-    return when;
+    return at;
   }
 
   /** Handle one event, and if it throws, count it as unusable and carry on. */
@@ -603,7 +762,7 @@ export class AvatarEngine {
       case 'turn_stopped': {
         const open = this.turnOpen();
         // The same verdict sent twice counts once.
-        if (!open && at - this.lastVerdictAt < DUPLICATE_VERDICT_MS) break;
+        if (!open && at - this.lastVerdictAt < this.opts.verdictDedupeMs) break;
         this.endTurn(at);
         this.lastVerdictAt = at;
         if (event.type === 'turn_done') {
@@ -645,6 +804,7 @@ export class AvatarEngine {
         // so the escalation does not start over.
         if (this.needs) this.needs.reason = reason ?? this.needs.reason;
         else this.needs = { since: at, reason: reason ?? 'approval', pending: new Set() };
+        this.agentAt = at;
         if (event.id !== undefined && event.id !== null) {
           const pending = this.needs.pending;
           const id = String(event.id);
@@ -692,12 +852,95 @@ export class AvatarEngine {
         break;
       case 'express': {
         this.lastActivityAt = at;
-        const ms = typeof event.ms === 'number' && Number.isFinite(event.ms) ? clamp(event.ms, 200, 10_000) : EMOTION_MS[event.emotion];
-        if (this.react('express', at, ms)) {
-          this.emotion = event.emotion;
-          if (CHEERING.has(event.emotion)) feel(this.life, 'cheered');
-          else if (SADDENING.has(event.emotion)) feel(this.life, 'saddened');
+        const ms = typeof event.ms === 'number' && Number.isFinite(event.ms) ? clamp(event.ms, 200, 10_000) : undefined;
+        this.show(event.emotion, at, ms);
+        break;
+      }
+      case 'say': {
+        // Something to say is attention, like a feeling shown: it wakes it.
+        this.lastActivityAt = at;
+        const text = speechText(event.text);
+        const ms =
+          typeof event.ms === 'number' && Number.isFinite(event.ms) ? clamp(event.ms, SPEECH_MS[0], SPEECH_MS[1]) : readingTime(text);
+        this.speech = { text, since: at, until: at + ms };
+        // It acts the feeling it was given; with none, it perks up as it speaks. Either gives way to anything that matters more.
+        if (event.emotion === undefined || event.emotion === null) this.react('ack', at);
+        else this.show(event.emotion, at);
+        break;
+      }
+      case 'hush':
+        this.speech = null;
+        // An answer it has finished giving goes too; one still arriving is the exchange's to end.
+        if (this.talk && this.talk.phase === 'speaking' && this.talk.until !== null) this.talk = null;
+        break;
+
+      case 'listen_start':
+        // A new exchange, whatever came before: speaking over it is how a person interrupts.
+        this.lastActivityAt = at;
+        this.talk = newTalk(event.id ?? `talk-${++this.talks}`, 'listening', at);
+        break;
+      case 'listen_level': {
+        const talk = this.talkFor(event.id, 'listening', at);
+        if (!talk || talk.phase !== 'listening') break;
+        talk.level = typeof event.level === 'number' && Number.isFinite(event.level) ? clamp(event.level, 0, 1) : 0;
+        talk.levelAt = at;
+        talk.lastAt = at;
+        break;
+      }
+      case 'heard': {
+        const talk = this.talkFor(event.id, 'listening', at);
+        if (!talk || talk.phase !== 'listening') break;
+        talk.heard = talkText(event.text, MAX_SPEECH_CHARS);
+        talk.lastAt = at;
+        break;
+      }
+      case 'listen_end': {
+        const talk = this.talkFor(event.id, 'listening', at);
+        if (!talk || talk.phase !== 'listening') break;
+        if (typeof event.text === 'string') talk.heard = talkText(event.text, MAX_SPEECH_CHARS);
+        // Nothing was said: there is nothing to answer.
+        if (typeof event.text === 'string' && talk.heard === '') this.talk = null;
+        else this.talkPhase(talk, 'thinking', at);
+        break;
+      }
+      case 'answer_start': {
+        const talk = this.talkFor(event.id, 'thinking', at);
+        if (!talk) break;
+        if (talk.phase !== 'speaking') this.talkPhase(talk, 'thinking', at);
+        talk.lastAt = at;
+        break;
+      }
+      case 'answer': {
+        const talk = this.talkFor(event.id, 'thinking', at);
+        if (!talk) break;
+        if (talk.phase !== 'speaking') this.talkPhase(talk, 'speaking', at);
+        talk.reply = talkText(event.text, MAX_ANSWER_CHARS);
+        talk.until = null;
+        talk.lastAt = at;
+        break;
+      }
+      case 'answer_end': {
+        const talk = this.talkFor(event.id, 'thinking', at);
+        if (!talk) break;
+        if (typeof event.text === 'string') talk.reply = talkText(event.text, MAX_ANSWER_CHARS);
+        // An answer with nothing in it is no answer.
+        if (talk.reply === '') {
+          this.talk = null;
+          break;
         }
+        if (talk.phase !== 'speaking') this.talkPhase(talk, 'speaking', at);
+        talk.until = at + clamp(2_500 + talk.reply.length * 60, 4_000, 30_000);
+        talk.lastAt = at;
+        if (event.emotion !== undefined && event.emotion !== null) this.show(event.emotion, at);
+        break;
+      }
+      case 'talk_end': {
+        const talk = this.talk;
+        // Only the exchange that is going on can be ended; one that is over already stays over.
+        if (!talk || (typeof event.id === 'string' && event.id !== talk.id)) break;
+        this.talk = null;
+        this.lastActivityAt = at;
+        if (event.problem === true) this.show('confused', at);
         break;
       }
       case 'power_up':
@@ -746,12 +989,15 @@ export class AvatarEngine {
         this.subagents.clear();
         this.toolList = this.subagentList = null;
         this.reaction = null;
+        this.speech = null;
+        this.talk = null;
         this.pokes = [];
         this.powered = false;
         this.energyValue = 0;
         this.pastimeAsk = null;
         this.superAsk = null;
         this.lastActivityAt = at;
+        this.agentAt = at;
         this.lastTypingAt = -Infinity;
         this.shown = { state: 'idle', since: at };
         break;
@@ -759,9 +1005,9 @@ export class AvatarEngine {
       case 'poke': {
         this.lastActivityAt = at;
         this.pokeDir = typeof event.dir === 'number' && Number.isFinite(event.dir) ? clamp(event.dir, -1, 1) : 0;
-        this.pokes = this.pokes.filter((t) => at - t < POKE_WINDOW_MS);
+        this.pokes = this.pokes.filter((t) => at - t < this.opts.pokeWindowMs);
         this.pokes.push(at);
-        if (this.pokes.length >= POKES_FOR_DIZZY) {
+        if (this.pokes.length >= this.opts.pokesForDizzy) {
           this.pokes = [];
           if (this.react('dizzy', at)) feel(this.life, 'dizzy');
         } else {
@@ -780,6 +1026,39 @@ export class AvatarEngine {
     }
 
     this.update(at);
+  }
+
+  /** Act a feeling out, unless something more important is playing. */
+  private show(emotion: EmotionId, at: number, ms: number = addedFeelingMs(emotion) ?? EMOTION_MS[emotion as Emotion]): void {
+    if (!this.react('express', at, ms)) return;
+    this.emotion = emotion;
+    // A feeling a pack added says for itself whether it cheers or saddens.
+    const lift = addedFeelingLift(emotion);
+    if (CHEERING.has(emotion) || lift === 'cheer') feel(this.life, 'cheered');
+    else if (SADDENING.has(emotion) || lift === 'sadden') feel(this.life, 'saddened');
+  }
+
+  /**
+   * The exchange an event belongs to. With no exchange going on, the event
+   * opens one in `phase` (a host that skipped `listen_start`, or typed its
+   * question, still gets its answer shown). An event for some other exchange,
+   * one that is over, gets none: it is late, and is dropped.
+   */
+  private talkFor(id: string | undefined, phase: TalkPhase, at: number): Talk | null {
+    const talk = this.talk;
+    if (talk) return typeof id === 'string' && id !== talk.id ? null : talk;
+    // Late for an exchange this engine has already seen the end of.
+    if (typeof id === 'string' && this.endedTalks.includes(id)) return null;
+    this.lastActivityAt = at;
+    return (this.talk = newTalk(id ?? `talk-${++this.talks}`, phase, at));
+  }
+
+  private talkPhase(talk: Talk, phase: TalkPhase, at: number): void {
+    talk.phase = phase;
+    talk.since = at;
+    talk.lastAt = at;
+    talk.level = 0;
+    this.lastActivityAt = at;
   }
 
   /** Whether anything belonging to a turn is still open. */
@@ -838,10 +1117,31 @@ export class AvatarEngine {
     this.bump(at);
   }
 
+  /** A sign of life from the agent. */
   private bump(at: number): void {
-    this.energyValue = Math.min(1, this.energy(at) + 0.6);
+    this.energyValue = Math.min(1, this.energy(at) + this.opts.energyPerEvent);
     this.energyAt = at;
     this.lastActivityAt = at;
+    this.agentAt = at;
+  }
+
+  /**
+   * The harness went quiet with things still open, for `stuckAfterMs`: close
+   * them, as a `turn_stopped` would, and here the subagents too, since nothing
+   * is coming to end them.
+   */
+  private giveUp(at: number): void {
+    const diagnosis = this.onStuck ? this.explain(at) : null;
+    this.clearFacts(at);
+    for (const subagent of this.subagents.values()) subagent.endedAt ??= at;
+    this.agentAt = at;
+    this.gaveUp++;
+    if (diagnosis === null) return;
+    try {
+      this.onStuck?.(diagnosis);
+    } catch (error) {
+      reportLater(error);
+    }
   }
 
   private energy(at: number): number {
@@ -850,7 +1150,7 @@ export class AvatarEngine {
   }
 
   private typing(at: number): number {
-    return this.typingValue * 0.5 ** (Math.max(0, at - this.typingAt) / 500);
+    return this.typingValue * 0.5 ** (Math.max(0, at - this.typingAt) / this.opts.typingHalfLifeMs);
   }
 
   /** How long it stays awake with nothing happening: worn out, it goes sooner. */
@@ -867,7 +1167,7 @@ export class AvatarEngine {
     const state = this.shown.state;
     if (state !== 'idle' && state !== 'watching') return 0;
     const after = this.sleepAfter();
-    const drowsy = Math.min(after * 0.3, DROWSY_MS);
+    const drowsy = Math.min(after * 0.3, this.opts.drowsyMs);
     const t = clamp((at - this.awakeFrom() - (after - drowsy)) / drowsy, 0, 1);
     return t * t * (3 - 2 * t);
   }
@@ -877,7 +1177,7 @@ export class AvatarEngine {
     const next = REACTION[type];
     const current = this.reaction;
     if (current && at < current.until && REACTION[current.type].priority > next.priority) return false;
-    this.reaction = { type, since: at, until: at + (ms ?? next.ms) };
+    this.reaction = { type, since: at, until: at + (ms ?? this.reactionMs[type]) };
     return true;
   }
 
@@ -933,9 +1233,32 @@ export class AvatarEngine {
 
   private update(at: number): void {
     if (this.reaction && at >= this.reaction.until) this.reaction = null;
+    if (this.speech && at >= this.speech.until) this.speech = null;
+    const talk = this.talk;
+    if (talk) {
+      // An answer that has been up long enough to read goes; a microphone or a model that went quiet is given up on.
+      const limit = talk.phase === 'listening' ? this.opts.listenTimeoutMs : talk.until === null ? this.opts.answerTimeoutMs : 0;
+      if (talk.until !== null && at >= talk.until) this.talk = null;
+      else if (limit > 0 && at - talk.lastAt >= limit) {
+        this.talk = null;
+        // Nothing heard is no one's fault; an answer that never came is.
+        if (talk.phase !== 'listening') this.show('confused', at);
+      }
+    }
     this.prune(this.tools, at);
     this.prune(this.subagents, at);
     this.readWallClock(at);
+
+    const stuckAfter = this.opts.stuckAfterMs;
+    if (
+      stuckAfter > 0 &&
+      at - this.agentAt >= stuckAfter &&
+      this.needs === null &&
+      !this.offline &&
+      (this.turnOpen() || this.runningCount(this.subagents) > 0)
+    ) {
+      this.giveUp(at);
+    }
 
     const raw = this.derive(at);
     const shown = this.shown.state;
@@ -956,6 +1279,16 @@ export class AvatarEngine {
       state === 'sleeping' ? 'asleep' : state === 'idle' || state === 'watching' || state === 'offline' || state === 'needs_input' ? 'idle' : 'busy';
     passTime(this.life, at - this.lifeAt, rest, state === 'needs_input');
     this.lifeAt = at;
+
+    // An exchange that has ended, however it ended, is remembered for a while.
+    const talkNow = this.talk?.id ?? null;
+    if (talkNow !== this.talkWas) {
+      if (this.talkWas !== null) {
+        this.endedTalks.push(this.talkWas);
+        if (this.endedTalks.length > REMEMBERED_TALKS) this.endedTalks.shift();
+      }
+      this.talkWas = talkNow;
+    }
 
     // Built only when something in it changed: this runs every frame.
     if (!this.snapshotIsCurrent()) {
@@ -980,6 +1313,10 @@ export class AvatarEngine {
       s.subagentCount === this.runningCount(this.subagents) &&
       s.needsReason === (this.needs?.reason ?? null) &&
       s.powered === this.powered &&
+      s.speech === (this.speech?.text ?? null) &&
+      s.talk === (this.talk?.phase ?? null) &&
+      s.talkText === shownTalk(this.talk) &&
+      s.talkStreaming === streaming(this.talk) &&
       s.mood === lifeMood(this.life)
     );
   }
@@ -993,6 +1330,10 @@ export class AvatarEngine {
       needsReason: this.needs?.reason ?? null,
       powered: this.powered,
       mood: lifeMood(this.life),
+      speech: this.speech?.text ?? null,
+      talk: this.talk?.phase ?? null,
+      talkText: shownTalk(this.talk),
+      talkStreaming: streaming(this.talk),
     };
   }
 }
@@ -1040,8 +1381,8 @@ export function describeSnapshot(snapshot: AvatarSnapshot): string {
   }
 }
 
-const CHEERING: ReadonlySet<Emotion> = new Set(['joy', 'laugh', 'love', 'proud', 'yes']);
-const SADDENING: ReadonlySet<Emotion> = new Set(['sad', 'cry', 'angry', 'no']);
+const CHEERING: ReadonlySet<EmotionId> = new Set<Emotion>(['joy', 'laugh', 'love', 'proud', 'yes']);
+const SADDENING: ReadonlySet<EmotionId> = new Set<Emotion>(['sad', 'cry', 'angry', 'no']);
 
 /** Why an event cannot be used, or null if it can. */
 function problemWith(event: unknown): string | null {
@@ -1053,7 +1394,7 @@ function problemWith(event: unknown): string | null {
     const id = candidate.id;
     if ((typeof id !== 'string' && typeof id !== 'number') || id === '') return `${candidate.type} needs an id`;
   }
-  if (candidate.type === 'express' && !(EMOTIONS as readonly unknown[]).includes(candidate.emotion)) {
+  if (candidate.type === 'express' && !isFeeling(candidate.emotion)) {
     return `express needs an emotion from EMOTIONS, not "${String(candidate.emotion)}"`;
   }
   if (candidate.type === 'superpower' && candidate.name !== undefined && candidate.name !== null && typeof candidate.name !== 'string') {
@@ -1062,7 +1403,7 @@ function problemWith(event: unknown): string | null {
   if (candidate.type === 'pastime' || candidate.type === 'pastime_end') {
     const named = candidate.name !== undefined && candidate.name !== null;
     if (candidate.type === 'pastime_end' && !named) return 'pastime_end needs a name';
-    if (named && !(PASTIMES as readonly unknown[]).includes(candidate.name)) return `no pastime called "${String(candidate.name)}"`;
+    if (named && !isPastime(candidate.name)) return `no pastime called "${String(candidate.name)}"`;
     if (candidate.mood !== undefined && candidate.mood !== null && !(PASTIME_MOODS as readonly unknown[]).includes(candidate.mood)) {
       return `no pastime mood called "${String(candidate.mood)}"`;
     }
@@ -1070,13 +1411,85 @@ function problemWith(event: unknown): string | null {
       candidate.feeling !== undefined &&
       candidate.feeling !== null &&
       candidate.feeling !== 'none' &&
-      !(EMOTIONS as readonly unknown[]).includes(candidate.feeling)
+      !isFeeling(candidate.feeling)
     ) {
       return `no feeling called "${String(candidate.feeling)}"`;
     }
   }
   if (candidate.type === 'life' && (candidate.set === null || typeof candidate.set !== 'object')) return 'life needs a set object';
+  if (candidate.type === 'say') {
+    const text = (event as { text?: unknown }).text;
+    if (typeof text !== 'string' || speechText(text) === '') return 'say needs some text';
+  }
+  if (candidate.type === 'say' || candidate.type === 'answer_end') {
+    if (candidate.emotion !== undefined && candidate.emotion !== null && !isFeeling(candidate.emotion)) {
+      return `no feeling called "${String(candidate.emotion)}"`;
+    }
+  }
+  if (candidate.type === 'heard' || candidate.type === 'answer') {
+    if (typeof (event as { text?: unknown }).text !== 'string') return `${candidate.type} needs its text`;
+  }
+  if (TALK_EVENTS.has(candidate.type) && candidate.id !== undefined && (typeof candidate.id !== 'string' || candidate.id === '')) {
+    return `${candidate.type}: an exchange's id is text`;
+  }
   return null;
+}
+
+/** One exchange with the user: what was heard, what is being answered, and where it has got to. */
+interface Talk {
+  id: string;
+  phase: TalkPhase;
+  since: number;
+  /** The last time anything arrived for it: what the timeouts count from. */
+  lastAt: number;
+  level: number;
+  levelAt: number;
+  heard: string;
+  reply: string;
+  /** When a finished answer goes; null while it listens, thinks, or the answer is still arriving. */
+  until: number | null;
+}
+
+function newTalk(id: string, phase: TalkPhase, at: number): Talk {
+  return { id, phase, since: at, lastAt: at, level: 0, levelAt: at, heard: '', reply: '', until: null };
+}
+
+/** The words of an exchange to show: what has been heard while it listens, the answer once there is one. */
+function shownTalk(talk: Talk | null): string | null {
+  if (!talk) return null;
+  const text = talk.phase === 'speaking' ? talk.reply : talk.heard;
+  return text === '' ? null : text;
+}
+
+/** Whether an answer is still arriving. */
+function streaming(talk: Talk | null): boolean {
+  return talk !== null && talk.phase === 'speaking' && talk.until === null;
+}
+
+/** Words tidied to one run of text, no longer than `max`. */
+function talkText(text: string, max: number): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length > max ? line.slice(0, max - 1).trimEnd() + '…' : line;
+}
+
+const TALK_EVENTS: ReadonlySet<string> = new Set(['listen_start', 'listen_level', 'heard', 'listen_end', 'answer_start', 'answer', 'answer_end', 'talk_end']);
+/** How quickly the voice level falls once no more arrive. */
+const LEVEL_HALF_LIFE_MS = 160;
+/** How many finished exchanges are remembered, to know a late event when one comes. */
+const REMEMBERED_TALKS = 8;
+
+/** How long something said stays, at the least and at the most. */
+const SPEECH_MS = [800, 60_000] as const;
+
+/** What is said, tidied: one line, no stray space, and no longer than a bubble holds. */
+function speechText(text: string): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  return line.length > MAX_SPEECH_CHARS ? line.slice(0, MAX_SPEECH_CHARS - 1).trimEnd() + '…' : line;
+}
+
+/** Long enough to read it: a couple of seconds, and longer for more words. */
+function readingTime(text: string): number {
+  return clamp(1_800 + text.length * 55, 2_500, 10_000);
 }
 
 /** Surface a listener's error without letting it interrupt the engine. */

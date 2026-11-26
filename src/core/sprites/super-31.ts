@@ -14,7 +14,7 @@
  * drawing needs more detail. Long things that are stretched into place (a
  * thread, a leg, a needle) are drawn one unit shape (50) long along +x.
  */
-import { O, circle, ellipse, r2 } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 const TAU = Math.PI * 2;
@@ -658,4 +658,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_31: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_31 = /* @__PURE__ */ spritePack(sprites);

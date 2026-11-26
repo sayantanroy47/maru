@@ -48,16 +48,25 @@ In this repository:
 
 ```
 npm install
+npm run check
 npm pack
 ```
 
-That builds and writes `maru-buddy-0.1.0.tgz`. In the harness:
+That checks, builds and writes `maru-buddy-0.1.0.tgz`. In the harness, install it from a registry:
 
 ```
-npm install <path>/maru-buddy-0.1.0.tgz
+npm install maru-buddy
 ```
 
-Requirements: React and React DOM 18 or later, a bundler (the type declarations assume `moduleResolution: "bundler"`), and a browser engine with CSS `color-mix()` (Chromium 111 or later; any current Electron).
+If no registry is acceptable, install that tarball instead, from its path:
+
+```
+npm install /path/to/maru-buddy-0.1.0.tgz
+```
+
+The commands for each route (public registry, private registry, tarball) are in [Distributing it](README.md#distributing-it) in the README.
+
+Requirements: React and React DOM 18 or later for `maru-buddy` (`maru-buddy/core` needs neither), a bundler (the type declarations assume `moduleResolution: "bundler"`), and a browser engine with CSS `color-mix()` (Chromium 111 or later; any current Electron). The package is ES modules only, with no `require` build.
 
 **Check**: this compiles in the harness.
 
@@ -129,6 +138,8 @@ Rules. Each one prevents a specific bug listed under "Symptoms" below.
 7. **Declare every tool; guess nothing.** Build one table with `defineTools`: for each tool, its `kind` (`read`, `search`, `edit`, `shell`, `web` or `other`), optionally a `prop` of its own, and `failureIsNormal` where that applies. Look each call up with `tools.look(name)`. Never derive a kind from a tool's name: a tool that is not in the table is shown plainly and reported through `onUnknown`, which you wire to the harness's log so that a new tool gets noticed and declared. The table is checked when it is defined; `tools.problems` must be empty.
 8. **Report tool failure honestly.** `ok: false` means the tool errored. If the harness reports expected outcomes as errors (a search with no matches, a test run that was meant to fail), mark that tool `failureIsNormal` in the table and send `ok: ok || tools.look(name).failureIsNormal`: map those to `ok: true`, or the avatar will wince at nothing and get annoyed after two.
 9. **Send nothing the component sends.** `poke`, `pet`, `flick` and `user_active` come from the component itself.
+
+**Short status lines.** A harness with a short line worth a glance (a finished command's summary, a count) can send it as `{ type: 'say', text }`. It shows over the avatar's head for a few seconds, and `{ type: 'hush' }` takes it away. It is for a few words: long text, or anything that needs an answer, is `needs_input`.
 
 **Check**: write a test like [examples/bridge.test.ts](examples/bridge.test.ts). It needs no browser: create an `AvatarEngine` with a fake clock, connect the bridge to a fake harness, emit events, and assert on `avatar.getSnapshot()`. At minimum assert:
 
@@ -241,7 +252,7 @@ useEffect(() => connectAvatar(harness, avatar), [harness, avatar]);
 
 ## Step 5. Mount it
 
-Start from [examples/Composer.tsx](examples/Composer.tsx).
+Start from [examples/Composer.tsx](examples/Composer.tsx). A harness that is not written in React can mount the avatar with `mount` from `maru-buddy/dom` instead; see [API.md](API.md#maru-buddydom).
 
 ```tsx
 <Maru
@@ -262,7 +273,7 @@ What each reference must be:
 - **`perch.stack`**: an element whose **direct children** are the notifications and panels shown above the composer. The avatar rides the topmost child under it. If the panels are not siblings in one container, pass them individually as `perch.ledges` instead.
 - **`attentionTarget`**: the control that answers the pending request (the Approve button). While blocked, the avatar looks back and forth between it and the user.
 
-With `perch`, the avatar renders into `document.body` in a `position: fixed` layer and positions itself; where you put the JSX does not matter. Without `perch` it renders in place and stays where you put it.
+With `perch`, the avatar renders into `document.body` in a `position: fixed` layer and positions itself; where you put the JSX does not matter. On the server, and on the first client render, it is drawn in place and moves to its layer once mounted, so it is safe to server-render. Without `perch` it renders in place and stays where you put it.
 
 Things that break the perch, and how to tell:
 
@@ -331,6 +342,8 @@ The flag says the mode is on; the avatar decides how hard to show it. It charges
 
 **Superpowers.** Off unless the user switches them on (`superpowers` in the settings object). On, an Alt+click makes it perform a special move, a different one each time, and the right-click menu gains "Play a superpower"; there is nothing to wire. Only with `actionMenu={false}` and a menu of your own do you add a "Superpower" item, shown only while the setting is on, that calls `avatar.send({ type: 'superpower' })`. Never send that event from a timer or in response to what the agent does: they play only when the user asks. They draw outside the avatar's box for a few seconds (a beam off to the right, a glow around it), so do not clip the avatar's container.
 
+The moves are a separate chunk, fetched the first time one is wanted, so a request made meanwhile waits for it (up to 15 seconds). To have them ready when the setting is switched on, call `loadSuperpowers()` then. To have them in the main bundle instead (a bundler that cannot split code, an offline app, or a server), import `SUPERPOWER_LIBRARY` from `maru-buddy/superpowers` and call `registerSuperpowers(SUPERPOWER_LIBRARY)` once at start-up.
+
 **Its mood.** Also nothing to wire. Finished turns lift its spirits, failures and failing tools wind it up, long work wears it out, and rest undoes all three; that shows on its face and in what it does with its free time. The one word for it is `avatar.getSnapshot().mood`. Do not set it from the harness: it is only honest if it follows the events.
 
 **Feelings that need nothing from you.** These follow from the facts in Step 2:
@@ -359,9 +372,24 @@ Only send a feeling when the harness has a real signal for it. The library does 
 
 Keep `celebrate` rare. It is three seconds of confetti; on every turn it becomes noise. `turn_done` already shows it is pleased.
 
-**What it costs.** Nothing to wire here either, but worth knowing before someone asks. It draws about 60 frames a second while something moves and 30 at rest, whatever the screen's refresh rate, and only writes what changed; asleep it takes about 23 ms of main-thread time per second, busy about 92 ms (measured in a browser, not in the harness: measure there too, with the harness's own profiler). Off screen it repaints twice a second, and not at all while the window is hidden. `npm run bench` in the library reproduces the numbers.
+**What it costs.** Nothing to wire here either, but worth knowing before someone asks. It draws about 60 frames a second while something moves and 30 at rest, whatever the screen's refresh rate, and only writes what changed; asleep it takes about 23 ms of main-thread time per second, busy about 92 ms (measured in a browser, not in the harness: measure there too, with the harness's own profiler). Off screen it repaints twice a second, and not at all while the window is hidden; a perched avatar keeps its full rate while it walks, falls or is held, even if its composer is off screen. `npm run bench` in the library reproduces the numbers.
 
 **The clock.** Send events without a time unless the harness has a reason to stamp them, and then use the same clock as the engine (`performance.now()` by default), never `Date.now()`. The engine protects itself if this goes wrong (a time more than a minute ahead of its clock is replaced by the clock; a clock that jumps back is taken up from where it was), but an honest clock keeps `explain()` honest.
+
+## Letting people talk to it (optional)
+
+The avatar can take a spoken question and show an answer, but it neither hears nor thinks. The harness supplies two async functions and gives them to `createConversation`:
+
+```ts
+const talk = createConversation(avatar, {
+  listen: (io) => recogniseSpeech(io),              // resolves with the words heard
+  answer: (question, io) => askModel(question, io), // sends the answer through io.add or io.set
+});
+
+<Maru engine={avatar} conversation={talk} />         // adds "Talk" to the action menu
+```
+
+Both functions must resolve or reject in the end. Check that the browser or device can recognise speech before offering a microphone button. The conversation times out a listen after `maxListenMs` (30 seconds) and an answer that stops moving after `maxAnswerMs` (60 seconds); the engine has its own, `listenTimeoutMs` and `answerTimeoutMs`, as a second line of defence. The README section [Talking with it](README.md#talking-with-it) has the phases, the behaviour in each case and a working example, and [API.md](API.md#talking-with-it) lists every type.
 
 ## Step 8. Verify
 
@@ -408,9 +436,11 @@ When it looks stuck, ask it. `avatar.explain()` returns what it is showing, why,
 | Flickers between states | The bridge is debouncing, batching or re-sending | Rule 1: send each fact once, when it happens |
 | Reacts twice to everything | The bridge is connected twice | Return the disconnect function from the effect |
 | In the wrong place, or not on the panel | Wrong element for `home` or `stack`, or a CSS `zoom` | Step 5 |
+| Stuck on `working` or `thinking` after the agent has stopped | A turn or tool call was never ended, and the bridge cannot end it | Find the missing end event first (rules 2 and 4). As a last resort set `stuckAfterMs` in the engine options, longer than the longest real silence, and log `onStuck`; `explain().gaveUp` counts how often it gave up. See [API.md](API.md#engineoptions) |
 | Unstyled: black shapes, no colour | Inline styles blocked by CSP | `styleNonce` |
 | Empty boxes where lettering should be | No Japanese font installed | `behavior={{ emotes: { sfx: false } }}` |
 | Asleep while the agent is running in the background | Nothing wrong with the avatar: `sleep` was sent on blur, and any event wakes it | Send `sleep` only if that is wanted |
+| It keeps listening, or never answers | The `listen` or `answer` function has not resolved or rejected. Until a timeout ends the exchange, nothing else does: the conversation gives up after `maxListenMs` or `maxAnswerMs` and shows that it failed, and the engine's own limits (`listenTimeoutMs`, `answerTimeoutMs`) apply only once the conversation has stopped reporting | Make the hook resolve or reject when its work ends, and log `onError`. `explain().talk` shows the phase (`listening`, `thinking` or `speaking`) and the id of the exchange |
 
 ## Do not
 
@@ -446,7 +476,9 @@ When it looks stuck, ask it. `avatar.explain()` returns what it is showing, why,
 
 **What begins a turn**: `message_sent`, `thinking_start`, `stream_start`, `tool_start`. Not `subagent_start`.
 
-**Engine options** (`useAvatarEngine({...})` or `createAvatarEngine({...})`): `sleepAfterMs` 1 800 000, `watchMs` 1 500, `minHoldMs` 300, `minToolMs` 450, `failedToolMs` 700, `energyHalfLifeMs` 3 000, `now` (a clock, for tests).
+**Engine options** (`useAvatarEngine({...})` or `createAvatarEngine({...})`): `sleepAfterMs` 1 800 000, `watchMs` 1 500, `minHoldMs` 300, `minToolMs` 450, `failedToolMs` 700, `energyHalfLifeMs` 3 000, `typingHalfLifeMs` 500, `energyPerEvent` 0.6, `verdictDedupeMs` 800, `drowsyMs` 60 000, `pokesForDizzy` 4, `pokeWindowMs` 2 500, `maxTools` 64, `maxSubagents` 32, `reactionMs` (the length of each reaction), `stuckAfterMs` 0 (never gives up), `listenTimeoutMs` 15 000, `answerTimeoutMs` 30 000, `now` (a clock, for tests). Ranges and callbacks are in [API.md](API.md#engineoptions).
+
+**Extra content.** A pack adds wearables, feelings, pastimes, drawings and superpowers without changing the library: see the README section [Packs: adding your own](README.md#packs-adding-your-own) and [API.md](API.md#packs).
 
 **Reading the engine**: `avatar.getSnapshot()` gives `{ state, reaction, toolCount, subagentCount, needsReason, powered, mood }`; `avatar.explain()` says why; `avatar.getLife()` returns its inner life; `avatar.subscribe(fn)` calls back when it changes; `describeSnapshot(snapshot)` gives a plain-language phrase such as "running 2 tools". The component's root is `.maru-root` and carries `data-state`, `data-reaction`, `data-tone`, `data-powered`, and `data-pastime` while a pastime plays.
 

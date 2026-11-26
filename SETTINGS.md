@@ -39,6 +39,7 @@ A rebuilt panel must produce the same object. Reuse these functions from `maru-b
 
 | Key | Type | Range | Default | Becomes |
 |---|---|---|---|---|
+| `version` | number | the current shape, `1` | `1` | nothing: `sanitizeSettings` writes it, and hosts need not set it. See the versions paragraph below |
 | `enabled` | boolean | | `true` | whether `<Maru>` is rendered |
 | `size` | number, px | 28 to 96, whole | `44` | `size` |
 | `calm` | boolean | | `false` | `calm` |
@@ -47,6 +48,7 @@ A rebuilt panel must produce the same object. Reuse these functions from `maru-b
 | `eyeStyle` | string | `anime`, `glow` | `anime` | `look.eyeStyle` |
 | `shading` | string | `cel`, `flat`, `soft` | `cel` | `look.shading` |
 | `wearable` | string | any of `WEARABLES` | `none` | `look.wearable` |
+| `trailing` | string | `none`, `scarf`, `cape`, `tail`, `ribbon` | `none` | `look.trailing`. Applies in calm mode too |
 | `loudness` | number | 0.4 to 1.5 | `1` | `behavior.attention` |
 | `motion` | number | 0.4 to 1.4 | `1` | `behavior.motion` |
 | `wander` | boolean | | `true` | off sets `behavior.roam: 0` |
@@ -63,15 +65,19 @@ A rebuilt panel must produce the same object. Reuse these functions from `maru-b
 | `reducedMotion` | string | `auto`, `on`, `off` | `auto` | prop `reducedMotion`: `'auto'`, `true`, `false` |
 | `followPointer` | boolean | | `true` | prop `trackCursor` |
 | `touchable` | boolean | | `true` | prop `interactive` |
-| `sleepAfterMin` | number, minutes | 1 to 120 | `30` | engine option `sleepAfterMs`, through `settingsToEngineOptions` |
+| `announce` | boolean | | `true` | prop `announce`: important changes are read out politely to screen readers. Applies in calm mode too |
+| `speech` | boolean | | `true` | prop `speech`: what the host tells it to say shows in a bubble over its head. Applies in calm mode too |
+| `sleepAfterMin` | number, minutes | 1 to 120, whole | `30` | engine option `sleepAfterMs`, through `settingsToEngineOptions` |
 | `fine` | object | see section 5 | all four maps empty | `colors`, `look`, `behavior`, `behavior.emotes` |
 | `align` | number | 0 to 1 | `0.08` | `perch.align`. Not a control: saved from `perch.onAlignChange` when the avatar is dragged |
 
-A switch that is **on** sends nothing for that key, so the chosen temperament keeps its own value. A switch that is **off** overrides the temperament.
+A switch that is **on** sends nothing for that key, so the chosen temperament keeps its own value. A switch that is **off** overrides the temperament. While calm mode is off, the dials (`loudness`, `motion`, `lettering`, `marks` and `pastimeEveryMin`) are always sent, so changing `personality` alone on a stored settings object does not move them; `withPersonality` does, since it sets their values too.
 
 `fine` holds four sparse maps: `{ colors: {}, look: {}, behavior: {}, emotes: {} }`. A key is present only when the person changed that control; an absent key means "whatever the palette and the temperament give". Values are stored in the configuration's own units (milliseconds, not minutes), colours as hex.
 
 **Calm mode** (`calm: true`) sends the `calm` temperament with only `behavior.powerUp` on top: no other behaviour setting and no fine-tuned behaviour or emote is sent while it is on. The look and the colours still apply. Nothing in the object changes, so switching calm mode off brings every dial back.
+
+**Versions.** `version` is the shape the object was stored in, so an object saved by an older build keeps its meaning when the shape changes. `sanitizeSettings` brings an older object up to the current version first: one with no `version`, or with a version that is not a finite number, is read as version 0, the shape from before versions existed, and its `fine.look.shading` becomes the top-level `shading`. A stored object from a newer build is not migrated: its known keys are read as usual and the rest are dropped. The result is always the current version, so a host that saves what `sanitizeSettings` returns stores the new shape.
 
 ## 3. Layout
 
@@ -85,7 +91,7 @@ One column, 420 px at most, fluid below that. Three bands, top to bottom:
 │                  (avatar)                │  the live preview, standing on a ledge
 │            ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔             │
 │  Think  Work  Done  Fail  Needs you      │  try-it row
-│        Sleep  Pastime  Power             │
+│        Sleep  Pastime  Power  Say        │
 ├──────────────────────────────────────────┤
 │ PRESENCE                                 │  body: scrolls on its own
 │ ┌──────────────────────────────────────┐ │
@@ -117,15 +123,18 @@ One column, 420 px at most, fluid below that. Three bands, top to bottom:
 | Group | Row | Control | Key | Notes |
 |---|---|---|---|---|
 | stage | Show {name} | switch | `enabled` | Off dims the preview and the body; the try-it row is disabled |
-| stage | try-it row | 9 chips | none | See section 6 |
+| stage | try-it row | 10 chips | none | See section 6 |
 | Presence | Size | slider 28–96, step 1 | `size` | Hint shows `{size} px`. Four named stops under the track (S 32, M 44, L 60, XL 80) jump to that size |
 | Presence | Calm mode | switch | `calm` | Hint: "Status only: no play, no pastimes, quiet" |
 | Presence | Wanders | switch | `wander` | Disabled in calm mode |
+| Presence | Announces to screen readers | switch | `announce` | Hint: "Reads out when it needs you, a turn ends or fails, or it goes offline". Not disabled in calm mode |
+| Presence | Shows messages | switch | `speech` | Hint: "What your app tells it to say appears over its head". Not disabled in calm mode |
 | Character | Temperament | segmented, 3 | `personality` and more | Calm, Balanced, Playful. A preset: apply it with `withPersonality`. Disabled in calm mode |
 | Character | Colour | 6 round swatches | `palette` | The selected one has a ring in its own colour. Apply it with `withPalette` |
 | Character | Eyes | segmented, 2 | `eyeStyle` | Labelled Glossy (`anime`) and Glowing (`glow`) |
 | Character | Shading | segmented, 3 | `shading` | Labelled Two-tone (`cel`), Flat (`flat`) and Soft (`soft`) |
 | Character | Wearing | grid of 29 tiles (one per name in `WEARABLES`) | `wearable` | Each tile draws the avatar's body wearing the item, in the chosen colour (`<MaruSprite kind onBody />`). The first tile is "nothing" |
+| Character | Trailing | segmented, 5 | `trailing` | Labelled None, Scarf, Cape, Tail and Ribbon. Hint: "Cloth that swings as it moves". Applies in calm mode too, like Wearing |
 | A life of its own | Pastimes | switch | `pastimes` | |
 | A life of its own | How often | slider 5–60, step 1 | `pastimeEveryMin` | Hint: "About every {n} min". Ends labelled Often and Rarely. Disabled when pastimes are off |
 | A life of its own | Stories | switch | `stories` | Disabled when pastimes are off |
@@ -147,7 +156,7 @@ The whole "A life of its own" group is disabled in calm mode, with "Off in calm 
 
 ## 5. Fine tuning
 
-Everything in the configuration that the everyday controls do not cover: 69 controls in seven sections. The panel draws them from `FINE_CONTROLS`; the tables below are that table written out, and a test fails if a control is missing from this page.
+Everything in the configuration that the everyday controls do not cover: 71 controls in seven sections. The panel draws them from `FINE_CONTROLS`; the tables below are that table written out, and a test fails if a control is missing from this page.
 
 **How it is shown.** One card, one row per section: title, a one-line hint, a badge with the number of changed controls in that section, and a chevron. Pressing a row folds it open; one section is open at a time. Inside, in this order:
 
@@ -194,6 +203,8 @@ Beside the group's heading: "Every other dial", or "Reset {n} changed" as a link
 | Wearable | `fine.colors.wear` | colour | hex | `#ff6b57` | `colors.wear` |
 | Wearable trim | `fine.colors.wearAccent` | colour | hex | `#ffffff` | `colors.wearAccent` |
 
+Eyes shows `#161a3a` in the default look. With Eyes set to Glowing (`eyeStyle` `glow`) it shows `#ffffff` instead, unless the colour set or the person gives one.
+
 **Face** (eye shape, gaze, blinking, blush and mouth)
 
 | Control | Key | Kind | Range | Shows by default | Becomes |
@@ -238,6 +249,7 @@ Beside the group's heading: "Every other dial", or "Reset {n} changed" as a link
 |---|---|---|---|---|---|
 | Reduced motion | `reducedMotion` | segmented | `auto` System, `on` Always, `off` Never | `auto` | prop `reducedMotion` |
 | Bounce | `fine.behavior.bounce` | slider | 0 to 1.5, step 0.05 | 1 | `behavior.bounce` |
+| Softness | `fine.behavior.jelly` | slider | 0 to 1.5, step 0.05 | 1 | `behavior.jelly` |
 | Snap | `fine.behavior.snap` | slider | 0 to 1, step 0.05 | 0.35 | `behavior.snap` |
 | Fidgets | `fine.behavior.fidgets` | slider | 0 to 3, step 0.05 | 1 | `behavior.fidgets` |
 | Wandering range | `fine.behavior.roam` | slider | 0 to 3, step 0.05 | 1 | `behavior.roam` |
@@ -291,6 +303,7 @@ Each try-it chip resets the preview engine, sends a few events, and where needed
 | Pastime | `pastime` | |
 | Superpower | `superpower` (one at random). Disabled unless `superpowers` is on | |
 | Power | toggles the preview's `powered` prop, and thinks for 3.2 s so there is something to blaze for | |
+| Say | `say` with the text "Tests passed" | 3 s: `hush`. Disabled while Shows messages is off | |
 
 While a timed trial runs, `activity` is sent every 300 ms so the preview looks alive. Starting another trial cancels the timers of the last.
 
@@ -319,7 +332,7 @@ Two controls also answer through the preview:
 
 ## 8. Accessibility
 
-- Switches are `role="switch"` with `aria-checked` and a label. Segmented controls, swatches and the wardrobe are `role="radiogroup"` of `role="radio"` items with `aria-checked` and a name each. Chips that toggle carry `aria-pressed`.
+- Switches are `role="switch"` with `aria-checked` and a label. Segmented controls, swatches and the wardrobe are `role="radiogroup"` of `role="radio"` items with `aria-checked` and a name each. Each group is one Tab stop: the checked item, or the first when none is checked. Left and Up select the previous item, Right and Down the next, wrapping round; Home and End select the first and the last. Focus follows the selection, and disabled items are skipped. Chips that toggle carry `aria-pressed`.
 - Sliders are native range inputs with a visible label bound by `for`/`id`.
 - A fold row is a button with `aria-expanded` and `aria-controls`; its badge has a label ("2 changed"). Each ↺ button is labelled "Reset {control}". Colour wells are native colour inputs with the control's name as their label.
 - Everything is reachable and operable from the keyboard, with a visible focus ring in the accent colour.

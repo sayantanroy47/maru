@@ -10,7 +10,7 @@
  * with the `soft…`, `glow…` and `beam…` paints, bars of light lying flat.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star } from '../shape-kit';
 
 /** A circle wound the other way from `circle`, so it cuts a hole in a shape drawn with it. */
 const hole = (cx: number, cy: number, r: number): string =>
@@ -616,4 +616,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_16: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_16 = /* @__PURE__ */ spritePack(sprites);

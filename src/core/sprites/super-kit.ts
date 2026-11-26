@@ -6,7 +6,7 @@
  * Superpowers have colours of their own, the `fx…` paints: fixed, bright, and
  * the same whatever colour the avatar is.
  */
-import { O, circle, ellipse } from '../shape-kit';
+import { circle, ellipse, O, spritePack } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 const FLAME =
@@ -60,4 +60,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_KIT: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_KIT = /* @__PURE__ */ spritePack(sprites);

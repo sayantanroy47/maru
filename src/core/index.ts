@@ -1,6 +1,8 @@
 export { AvatarEngine, createAvatarEngine, describeSnapshot, guessToolKind } from './engine';
-export { EMOTIONS, EMOTION_MS, PASTIMES, PASTIME_MOODS } from './events';
+export { EMOTIONS, EMOTION_MS, MAX_ANSWER_CHARS, MAX_SPEECH_CHARS, PASTIMES, PASTIME_MOODS } from './events';
 export type { EngineDiagnosis, EngineOptions } from './engine';
+export { createConversation } from './talk';
+export type { AnswerIO, AnswerResult, Conversation, ConversationOptions, ConversationPhase, ListenIO, TalkTurn } from './talk';
 export {
   Animator,
   BODY_RADIUS,
@@ -24,23 +26,39 @@ export type {
   Tone,
 } from './animator';
 export { MAX_ARCS, MAX_BACKDROP, MAX_HELD, MAX_WORN } from './animator';
+export { MAX_TRAILS } from './trails';
+export type { TrailFrame } from './trails';
 export type { FlairFrame, ParticleSpec, SpriteFrame, WorldInput } from './flair';
-export { FACE_WEARABLES, MAX_SPRITE_SHAPES, SPRITES, TOOL_PROPS, TOP_WEARABLES, WEARABLES } from './shapes';
+export { FACE_WEARABLES, MAX_SPRITE_SHAPES, SPRITES, TOOL_PROPS, TOP_WEARABLES, WEARABLES, WEARABLE_CHOICES, registerSprites, wearableNames } from './shapes';
 export { FX_NAMES } from './shapes';
-export type { FxName, Paint, Shape, SpriteKind, WearableName } from './shapes';
+export type { FxName, Paint, Shape, SpriteKind, WearableId, WearableName } from './shapes';
+export { registerFeelings, registerPack, registerPastimes, registerWearables, registeredPacks } from './packs';
+export type { MaruPack } from './packs';
+export { MAX_PACK_NAME, PACK_NAME_PATTERN, feelingNames, isPackName, pastimeNames } from './registry';
+export type { FeelingDef, FeelingKit, FeelingMoment, WearableDef, WearablePlace } from './registry';
 export { arcAt, jitter, springAt, tossAt } from './physics';
 export type { Flight, Toss } from './physics';
 export { PASTIME_LEANINGS, PASTIME_MS, PASTIME_VERSIONS, pastimeFeelings } from './pastimes';
 export { bell } from './pastime-kit';
-export { SUPERPOWERS, SUPERPOWER_NAMES, stageZoom, superpowerTitle } from './superpowers';
+export {
+  SUPERPOWERS,
+  SUPERPOWER_NAMES,
+  loadSuperpowers,
+  registerSuperpowers,
+  stageZoom,
+  superpowerTitle,
+  superpowersLoaded,
+} from './superpowers';
+export type { SuperpowerLibrary } from './superpowers';
 export type { SuperKit, SuperpowerDef } from './superpower-kit';
-export type { PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
+export type { PackPastimeDef, PackPastimeVersion, PackStageKit, PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
 export { NEUTRAL_LIFE, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
 export { defineTools } from './tools';
 export {
   DEFAULT_SETTINGS,
   FINE_CONTROLS,
   FINE_SECTIONS,
+  SETTINGS_VERSION,
   effectiveConfig,
   fineChanges,
   fineValue,
@@ -87,6 +105,7 @@ export {
   DEFAULT_CONFIG,
   PALETTES,
   PERSONALITIES,
+  TRAILING,
   resolveConfig,
 } from './config';
 export type {
@@ -99,6 +118,7 @@ export type {
   DeepPartial,
   PaletteName,
   PersonalityName,
+  TrailingName,
 } from './config';
 export type {
   AvatarEvent,
@@ -106,10 +126,13 @@ export type {
   AvatarView,
   BaseState,
   Emotion,
+  EmotionId,
   NeedsReason,
   Tracked,
   PastimeMood,
+  PastimeId,
   PastimeName,
   ReactionType,
+  TalkPhase,
   ToolKind,
 } from './events';

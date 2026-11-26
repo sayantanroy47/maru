@@ -51,7 +51,8 @@ await build({
   external: [/^react(-dom)?(\/.*)?$/, /^node:/],
   transform: { jsx: 'react-jsx', define: { 'import.meta.env.DEV': 'false' } },
   logLevel: 'warn',
-  output: { file, format: 'esm' },
+  // One file: the superpowers are fetched with a dynamic import, which would otherwise make a chunk of its own.
+  output: { file, format: 'esm', codeSplitting: false },
 });
 
 const result = spawnSync(

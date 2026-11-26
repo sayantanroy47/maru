@@ -1,7 +1,7 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
-import { PALETTES, type AvatarConfig, type PaletteName, type PersonalityName } from '../core/config';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { PALETTES, type AvatarConfig, type PaletteName, type PersonalityName, type TrailingName } from '../core/config';
 import type { AvatarEngine } from '../core/engine';
-import { PASTIMES, type AvatarEvent, type PastimeName } from '../core/events';
+import type { AvatarEvent, PastimeId } from '../core/events';
 import { dayPart } from '../core/life';
 import {
   FINE_CONTROLS,
@@ -20,10 +20,19 @@ import {
   type FineControl,
   type FineSectionName,
 } from '../core/settings';
-import { WEARABLES } from '../core/shapes';
+import { addedPastime, addedWearable, pastimeNames } from '../core/registry';
+import { wearableNames, type SpriteKind } from '../core/shapes';
 import { Maru, MaruSprite, useAvatarEngine } from './Maru';
 
 const PERSONALITY_NAMES: readonly PersonalityName[] = ['calm', 'balanced', 'playful'];
+const PALETTE_NAMES = Object.keys(PALETTES) as PaletteName[];
+const TRAILING_OPTIONS: readonly { value: TrailingName; label: string }[] = [
+  { value: 'none', label: 'None' },
+  { value: 'scarf', label: 'Scarf' },
+  { value: 'cape', label: 'Cape' },
+  { value: 'tail', label: 'Tail' },
+  { value: 'ribbon', label: 'Ribbon' },
+];
 
 export interface MaruSettingsProps {
   value: AvatarSettings;
@@ -53,6 +62,8 @@ const SIZE_STOPS: readonly [number, string][] = [
 const WHEN = { morning: 'this morning', day: 'this afternoon', evening: 'this evening', night: 'tonight' } as const;
 
 const titleCase = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1).replace(/([A-Z])/g, ' $1').toLowerCase();
+/** What to call a wearable or pastime: a pack's own title, or one made from the name (a pack's prefix left off). */
+const nameOf = (name: string, title: string | undefined): string => title ?? titleCase(name.slice(name.indexOf('.') + 1));
 
 /** What each "try it" button sends, and what it sends to tidy up afterwards. */
 const TRIALS: readonly { label: string; hint: string; start: AvatarEvent[]; after?: [number, AvatarEvent[]] }[] = [
@@ -80,29 +91,59 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   const [powered, setPowered] = useState(false);
   const [openFine, setOpenFine] = useState<FineSectionName | null>(null);
   const timers = useRef<number[]>([]);
+  // The trial the panel started and has not ended yet: its closing events, and the engine they belong to.
+  const running = useRef<{ engine: AvatarEngine; end: readonly AvatarEvent[] } | null>(null);
+  const [trialing, setTrialing] = useState(false);
   const set = <K extends keyof AvatarSettings>(key: K, next: AvatarSettings[K]) => onChange({ ...value, [key]: next });
+
+  /** Sends the closing events of the running trial, if there is one, and forgets it. */
+  const endTrial = useCallback(() => {
+    const open = running.current;
+    running.current = null;
+    setTrialing(false);
+    if (open) for (const event of open.end) open.engine.send(event);
+  }, []);
 
   useEffect(
     () => () => {
       for (const timer of timers.current) window.clearTimeout(timer);
+      timers.current = [];
+      // Nothing the panel started is left open on the engine once it is gone.
+      endTrial();
     },
-    [],
+    [endTrial],
   );
+
+  /**
+   * A trial may start on the panel's own engine, over a trial of its own, or
+   * when nothing real is open. On a host's engine a real turn is left alone.
+   */
+  const trialMayStart = (): boolean => {
+    if (given === undefined || running.current !== null) return true;
+    const d = engine.explain();
+    return d.turnOpenForMs === null && d.runningTools.length === 0 && d.runningSubagents.length === 0 && d.pendingRequests.length === 0;
+  };
 
   /** Show something on the preview, then put it back the way it was. */
   const show = (start: readonly AvatarEvent[], after?: readonly [number, readonly AvatarEvent[]]) => {
+    if (!trialMayStart()) return;
     for (const timer of timers.current) window.clearTimeout(timer);
     timers.current = [];
-    engine.send({ type: 'reset' });
+    // The trial this one replaces ends now, so nothing it started outlives it.
+    endTrial();
+    // Only the panel's own engine is wiped: a host's engine may be holding a real turn.
+    if (given === undefined) engine.send({ type: 'reset' });
     for (const event of start) engine.send(event);
     if (after) {
       // Keep it lively while it is shown.
       const beat = window.setInterval(() => engine.send({ type: 'activity' }), 300);
+      running.current = { engine, end: after[1] };
+      setTrialing(true);
       timers.current.push(
         beat,
         window.setTimeout(() => {
           window.clearInterval(beat);
-          for (const event of after[1]) engine.send(event);
+          endTrial();
         }, after[0]),
       );
     }
@@ -117,8 +158,22 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   const off = new Set(value.pastimesOff);
   const dimmed = !value.enabled;
   const quiet = value.calm;
+  // A host's engine with a real turn open: the buttons that show something wait for it. The click itself checks again.
+  const realBusy =
+    snapshot.toolCount > 0 ||
+    snapshot.subagentCount > 0 ||
+    snapshot.needsReason !== null ||
+    ['thinking', 'streaming', 'working', 'compacting', 'needs_input'].includes(snapshot.state);
+  const busy = given !== undefined && !trialing && realBusy;
+  const busyTitle = 'Busy with a real turn';
+  // Each radio group takes one Tab stop: its checked option, or the first when none is checked.
+  const colourStop = Math.max(0, PALETTE_NAMES.indexOf(value.palette));
+  // The built-in wearables and pastimes, then any that packs registered.
+  const wearables = wearableNames();
+  const pastimeList = pastimeNames();
+  const wearStop = Math.max(0, wearables.indexOf(value.wearable));
 
-  const togglePastime = (pastime: PastimeName) => {
+  const togglePastime = (pastime: PastimeId) => {
     const next = new Set(off);
     if (next.has(pastime)) {
       next.delete(pastime);
@@ -126,7 +181,8 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
     } else {
       next.add(pastime);
     }
-    set('pastimesOff', PASTIMES.filter((entry) => next.has(entry)));
+    // In list order; a pack's pastime switched off in a session without that pack stays off.
+    set('pastimesOff', [...pastimeList.filter((entry) => next.has(entry)), ...[...next].filter((entry) => !pastimeList.includes(entry))]);
   };
 
   return (
@@ -149,7 +205,8 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
         </div>
         <div className="maru-s-floor">
           <div className="maru-s-avatar" style={{ height: Math.max(84, value.size + 58) }}>
-            <Maru engine={engine} {...preview} powered={powered && value.powerUp} label={name} styleNonce={styleNonce} />
+            {/* The preview shows what a state looks like; reading the try-it states out would be noise. */}
+            <Maru engine={engine} {...preview} announce={false} powered={powered && value.powerUp} label={name} styleNonce={styleNonce} />
           </div>
           <div className="maru-s-ledge" aria-hidden="true">
             <span />
@@ -157,35 +214,59 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
         </div>
         <div className="maru-s-trials" role="group" aria-label="Try it">
           {TRIALS.map((trial) => (
-            <button key={trial.label} type="button" className="maru-s-chip" title={trial.hint} onClick={() => show(trial.start, trial.after)} disabled={dimmed}>
+            <button
+              key={trial.label}
+              type="button"
+              className="maru-s-chip"
+              title={busy ? busyTitle : trial.hint}
+              onClick={() => show(trial.start, trial.after)}
+              disabled={dimmed || busy}
+            >
               {trial.label}
             </button>
           ))}
-          <button type="button" className="maru-s-chip" title="One of its pastimes" onClick={() => show([{ type: 'pastime' }])} disabled={dimmed || quiet}>
+          <button
+            type="button"
+            className="maru-s-chip"
+            title={busy ? busyTitle : 'One of its pastimes'}
+            onClick={() => show([{ type: 'pastime' }])}
+            disabled={dimmed || quiet || busy}
+          >
             Pastime
           </button>
           <button
             type="button"
             className="maru-s-chip"
-            title="A special move, a different one each time"
+            title={busy ? busyTitle : 'A special move, a different one each time'}
             onClick={() => show([{ type: 'superpower' }])}
-            disabled={dimmed || quiet || !value.superpowers}
+            disabled={dimmed || quiet || !value.superpowers || busy}
           >
             Superpower
           </button>
           <button
             type="button"
             className="maru-s-chip"
-            title="The form for a max-effort mode"
+            title={busy ? busyTitle : 'The form for a max-effort mode'}
             aria-pressed={powered}
             onClick={() => {
+              // The chip changes the avatar's form on the engine too, so it waits like a trial does.
+              if (!trialMayStart()) return;
               setPowered(!powered);
               // Something to be powered up for.
               if (!powered) show([{ type: 'thinking_start' }], [3_200, [{ type: 'turn_stopped' }]]);
             }}
-            disabled={dimmed || !value.powerUp}
+            disabled={dimmed || !value.powerUp || busy}
           >
             Power
+          </button>
+          <button
+            type="button"
+            className="maru-s-chip"
+            title={busy ? busyTitle : 'A short message over its head'}
+            onClick={() => show([{ type: 'say', text: 'Tests passed' }], [3_000, [{ type: 'hush' }]])}
+            disabled={dimmed || !value.speech || busy}
+          >
+            Say
           </button>
         </div>
       </header>
@@ -202,6 +283,12 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
           <Row label="Wanders" hint="Strolls along the composer when idle" disabled={quiet}>
             <Switch label="Wanders" checked={value.wander} onChange={(next) => set('wander', next)} disabled={quiet} />
           </Row>
+          <Row label="Announces to screen readers" hint="Reads out when it needs you, a turn ends or fails, or it goes offline">
+            <Switch label="Announces to screen readers" checked={value.announce} onChange={(next) => set('announce', next)} />
+          </Row>
+          <Row label="Shows messages" hint="What your app tells it to say appears over its head">
+            <Switch label="Shows messages" checked={value.speech} onChange={(next) => set('speech', next)} />
+          </Row>
         </Group>
 
         {/* ── character ──────────────────────────────────────────────────── */}
@@ -216,13 +303,14 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
             />
           </Row>
           <Row label="Colour" stacked>
-            <div className="maru-s-swatches" role="radiogroup" aria-label="Colour">
-              {(Object.keys(PALETTES) as PaletteName[]).map((entry) => (
+            <div className="maru-s-swatches" role="radiogroup" aria-label="Colour" onKeyDown={onRadioKey}>
+              {PALETTE_NAMES.map((entry, at) => (
                 <button
                   key={entry}
                   type="button"
                   role="radio"
                   aria-checked={value.palette === entry}
+                  tabIndex={at === colourStop ? 0 : -1}
                   aria-label={titleCase(entry)}
                   title={titleCase(entry)}
                   className="maru-s-swatch"
@@ -256,26 +344,30 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
             />
           </Row>
           <Row label="Wearing" stacked>
-            <div className="maru-s-wardrobe" role="radiogroup" aria-label="Wearing">
-              {WEARABLES.map((entry) => (
+            <div className="maru-s-wardrobe" role="radiogroup" aria-label="Wearing" onKeyDown={onRadioKey}>
+              {wearables.map((entry, at) => (
                 <button
                   key={entry}
                   type="button"
                   role="radio"
                   aria-checked={value.wearable === entry}
-                  aria-label={entry === 'none' ? 'Nothing' : titleCase(entry)}
-                  title={entry === 'none' ? 'Nothing' : titleCase(entry)}
+                  tabIndex={at === wearStop ? 0 : -1}
+                  aria-label={entry === 'none' ? 'Nothing' : nameOf(entry, addedWearable(entry)?.title)}
+                  title={entry === 'none' ? 'Nothing' : nameOf(entry, addedWearable(entry)?.title)}
                   className="maru-s-wear"
                   onClick={() => set('wearable', entry)}
                 >
                   {entry === 'none' ? (
                     <span className="maru-s-none" aria-hidden="true" />
                   ) : (
-                    <MaruSprite kind={entry} size={38} onBody palette={value.palette} colors={value.fine.colors} styleNonce={styleNonce} />
+                    <MaruSprite kind={entry as SpriteKind} size={38} onBody palette={value.palette} colors={value.fine.colors} styleNonce={styleNonce} />
                   )}
                 </button>
               ))}
             </div>
+          </Row>
+          <Row label="Trailing" hint="Cloth that swings as it moves" stacked>
+            <Segmented label="Trailing" value={value.trailing} options={TRAILING_OPTIONS} onChange={(next) => set('trailing', next)} />
           </Row>
         </Group>
 
@@ -307,7 +399,7 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
           </Row>
           <Row label="Which pastimes" hint="Tap one to switch it off; switching one on plays it" stacked disabled={quiet || !value.pastimes}>
             <div className="maru-s-cloud">
-              {PASTIMES.map((pastime) => (
+              {pastimeList.map((pastime) => (
                 <button
                   key={pastime}
                   type="button"
@@ -316,7 +408,7 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
                   onClick={() => togglePastime(pastime)}
                   disabled={quiet || !value.pastimes}
                 >
-                  {titleCase(pastime)}
+                  {nameOf(pastime, addedPastime(pastime)?.title)}
                 </button>
               ))}
             </div>
@@ -356,7 +448,7 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
               onChange={(next) => {
                 set('superpowers', next);
                 // Show one straight away, so it is clear what was switched on.
-                if (next) window.setTimeout(() => show([{ type: 'superpower' }]), 60);
+                if (next) timers.current.push(window.setTimeout(() => show([{ type: 'superpower' }]), 60));
               }}
               disabled={quiet}
             />
@@ -586,6 +678,43 @@ function Switch({ label, checked, onChange, disabled }: { label: string; checked
   );
 }
 
+/**
+ * Arrow keys, Home and End for a `role="radiogroup"`, as a native radio group
+ * has them: the neighbouring option that is not disabled is selected and takes
+ * focus, wrapping at the ends. The move clicks the option, so it selects through
+ * the same handler a mouse click does.
+ */
+function onRadioKey(event: ReactKeyboardEvent<HTMLElement>): void {
+  const radios = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')).filter((radio) => !radio.disabled);
+  const at = radios.indexOf(event.target as HTMLButtonElement);
+  if (at < 0) return;
+  const last = radios.length - 1;
+  let next: number;
+  switch (event.key) {
+    case 'ArrowLeft':
+    case 'ArrowUp':
+      next = at === 0 ? last : at - 1;
+      break;
+    case 'ArrowRight':
+    case 'ArrowDown':
+      next = at === last ? 0 : at + 1;
+      break;
+    case 'Home':
+      next = 0;
+      break;
+    case 'End':
+      next = last;
+      break;
+    default:
+      return;
+  }
+  event.preventDefault();
+  const target = radios[next];
+  if (!target || next === at) return;
+  target.click();
+  target.focus();
+}
+
 function Segmented<T extends string>({
   label,
   value,
@@ -606,10 +735,19 @@ function Segmented<T extends string>({
       role="radiogroup"
       aria-label={label}
       style={{ ['--mr-s-count' as string]: options.length, ['--mr-s-index' as string]: index }}
+      onKeyDown={onRadioKey}
     >
       <span className="maru-s-seg-thumb" aria-hidden="true" />
-      {options.map((option) => (
-        <button key={option.value} type="button" role="radio" aria-checked={option.value === value} disabled={disabled} onClick={() => onChange(option.value)}>
+      {options.map((option, at) => (
+        <button
+          key={option.value}
+          type="button"
+          role="radio"
+          aria-checked={option.value === value}
+          tabIndex={at === index ? 0 : -1}
+          disabled={disabled}
+          onClick={() => onChange(option.value)}
+        >
           {option.label}
         </button>
       ))}

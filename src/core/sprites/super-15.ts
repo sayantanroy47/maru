@@ -8,7 +8,7 @@
  * drawing needs more detail.
  */
 import type { FxName, Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2 } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack } from '../shape-kit';
 
 const rad = (deg: number): number => (deg * Math.PI) / 180;
 const pt = (r: number, deg: number): string => `${r2(Math.cos(rad(deg)) * r)} ${r2(Math.sin(rad(deg)) * r)}`;
@@ -807,4 +807,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_15: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_15 = /* @__PURE__ */ spritePack(sprites);

@@ -78,14 +78,14 @@ export type AvatarEvent =
    * agent's own events do not already say: the user thanked it, a review was
    * harsh, it found something surprising.
    */
-  | { type: 'express'; emotion: Emotion; ms?: number }
+  | { type: 'express'; emotion: EmotionId; ms?: number }
   /**
    * Play a pastime now: the one named, or one at random. They also play by
    * themselves every so often. Ignored unless it is idle and awake. `version`
    * (how it turns out: see `PASTIME_VERSIONS`), `mood` and `feeling` (what it
    * ends on) are picked at random unless given.
    */
-  | { type: 'pastime'; name?: PastimeName; version?: string; mood?: PastimeMood; feeling?: Emotion | 'none' }
+  | { type: 'pastime'; name?: PastimeId; version?: string; mood?: PastimeMood; feeling?: EmotionId | 'none' }
   /** Perform a superpower: the one named, or one at random. Does nothing unless `behavior.superpowers` is on. */
   | { type: 'superpower'; name?: string }
   /**
@@ -93,12 +93,50 @@ export type AvatarEvent =
    * whether it went well. It is how a coffee wakes it up and a meditation
    * calms it down.
    */
-  | { type: 'pastime_end'; name: PastimeName; good?: boolean; greeting?: boolean }
+  | { type: 'pastime_end'; name: PastimeId; good?: boolean; greeting?: boolean }
   /**
    * Set its inner life directly: to restore what was saved, or to try
    * things out. Anything left out is kept.
    */
   | { type: 'life'; set: Partial<AvatarLife> }
+  /**
+   * Say something in a few words over its head: "Build passed", "3 tests
+   * failing", "Back in five". Plain text, shown in a small bubble; anything
+   * past `MAX_SPEECH_CHARS` characters is cut. It stays for `ms` (left out,
+   * a time that suits its length), the latest one replaces the one before,
+   * and `hush` takes it away early. It is not a state: whatever the agent is
+   * doing carries on underneath. With an `emotion` it acts the feeling out as
+   * it speaks: proud for "Tests passed", nervous for "2 failing".
+   */
+  | { type: 'say'; text: string; ms?: number; emotion?: EmotionId }
+  /** Take away what it is saying, or the answer it has finished giving. */
+  | { type: 'hush' }
+
+  // ── Talking with it: a voice in, an answer out ──────────────────────────
+  // For a host that wires a microphone and a model of its own to the avatar
+  // (`createConversation` in talk.ts sends all of these for you). An
+  // exchange is: it listens, it thinks, it answers. `id` names the exchange:
+  // give every event of one exchange the same id, and events that arrive late
+  // for an exchange that is over are ignored instead of starting it again.
+  /** The microphone is open: it turns to the user and listens. Begins a new exchange, ending any before it. */
+  | { type: 'listen_start'; id?: string }
+  /** How loud the voice is right now, 0 to 1. Send it as often as you like while it listens. */
+  | { type: 'listen_level'; level: number; id?: string }
+  /** What has been heard so far: the words as they are recognised, the whole of them each time. */
+  | { type: 'heard'; text: string; id?: string }
+  /** The microphone is closed. `text` is what was heard in the end; an empty text ends the exchange, since nothing was said. */
+  | { type: 'listen_end'; text?: string; id?: string }
+  /** An answer is being worked out: it thinks. */
+  | { type: 'answer_start'; id?: string }
+  /**
+   * The answer so far: the whole of it each time, not only what is new, so an
+   * event that is lost or sent twice does no harm.
+   */
+  | { type: 'answer'; text: string; id?: string }
+  /** The answer is complete; `text` is the whole of it, if it was not all sent already. An `emotion` is acted out as it finishes. */
+  | { type: 'answer_end'; text?: string; emotion?: EmotionId; id?: string }
+  /** The exchange is over without an answer: it was cancelled, or (`problem`) something went wrong. */
+  | { type: 'talk_end'; id?: string; problem?: boolean }
   /** Enter the powered-up form, for example while a max-effort mode is on. */
   | { type: 'power_up' }
   | { type: 'power_down' }
@@ -113,6 +151,15 @@ export type AvatarEvent =
   | { type: 'flick' };
 
 export type NeedsReason = 'approval' | 'question';
+
+/** The longest thing it will say: a bubble over its head is for a few words, not a paragraph. */
+export const MAX_SPEECH_CHARS = 140;
+
+/** Where an exchange with the user has got to: it listens, it thinks, it answers. */
+export type TalkPhase = 'listening' | 'thinking' | 'speaking';
+
+/** The longest answer it will show. A model's answer may be longer; the host has the whole of it. */
+export const MAX_ANSWER_CHARS = 600;
 
 /** Feelings it can act out on request. */
 export const EMOTIONS = [
@@ -148,6 +195,8 @@ export const EMOTIONS = [
   'panic',
 ] as const;
 export type Emotion = (typeof EMOTIONS)[number];
+/** A feeling as a host names it: one of `EMOTIONS`, or one a pack registered (`registerFeelings`). */
+export type EmotionId = Emotion | (string & {});
 
 /** How long each feeling takes to act out, unless the event says otherwise. */
 export const EMOTION_MS: Record<Emotion, number> = {
@@ -232,6 +281,8 @@ export const PASTIMES = [
 export const PASTIME_MOODS = ['easy', 'cheerful', 'sleepy', 'grumpy', 'dreamy', 'hyper'] as const;
 export type PastimeMood = (typeof PASTIME_MOODS)[number];
 export type PastimeName = (typeof PASTIMES)[number];
+/** A pastime as a host names it: one of `PASTIMES`, or one a pack registered (`registerPastimes`). */
+export type PastimeId = PastimeName | (string & {});
 
 /** The looping state the avatar is in. Exactly one at a time. */
 export type BaseState =
@@ -281,11 +332,26 @@ export interface AvatarSnapshot {
   powered: boolean;
   /** How it is, in a word: follows how the session has been going. */
   mood: LifeMood;
+  /** What it is saying over its head (see the `say` event), or null. */
+  speech: string | null;
+  /** Where an exchange with the user has got to (see `listen_start`), or null when there is none. */
+  talk: TalkPhase | null;
+  /** The words of that exchange to show: what has been heard while it listens, the answer while it speaks. */
+  talkText: string | null;
+  /** True while an answer is still arriving; false once it is whole (and when there is no answer). */
+  talkStreaming: boolean;
 }
 
 /** Everything the renderer needs for one frame, including continuous values. */
 export interface AvatarView extends AvatarSnapshot {
   now: number;
+  /** When what it is saying began and when it goes; 0 when it is saying nothing. */
+  speechSince: number;
+  speechUntil: number;
+  /** When the present part of the exchange began; 0 when there is none. */
+  talkSince: number;
+  /** How loud the voice is, 0 to 1, falling away quickly once the levels stop coming. */
+  talkLevel: number;
   stateSince: number;
   reactionSince: number;
   reactionUntil: number;
@@ -308,13 +374,13 @@ export interface AvatarView extends AvatarSnapshot {
   /** When the power-up or power-down began. */
   poweredSince: number;
   /** The feeling being acted out while the reaction is `express`. */
-  emotion: Emotion | null;
+  emotion: EmotionId | null;
   /** The last request to play a pastime: which (null for any), and when. */
   pastimeAsk: {
-    name: PastimeName | null;
+    name: PastimeId | null;
     version: string | null;
     mood: PastimeMood | null;
-    feeling: Emotion | 'none' | null;
+    feeling: EmotionId | 'none' | null;
     at: number;
   } | null;
   /** The last request for a superpower: which (null for one at random), and when. */

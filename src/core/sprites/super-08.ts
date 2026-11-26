@@ -13,7 +13,7 @@
  * so the superpower can turn them with `rot` and stretch them with `sx`.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, star, tilted } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star, tilted } from '../shape-kit';
 
 /** Every point of an absolute path (M, L, Q, C, Z only) moved by `fn`. Built once, at load. */
 function morph(d: string, fn: (x: number, y: number) => readonly [number, number]): string {
@@ -694,4 +694,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_08: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_08 = /* @__PURE__ */ spritePack(sprites);

@@ -11,7 +11,7 @@
  * in the core set.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star } from '../shape-kit';
 
 /** A circle wound the other way: cut out of the shape it shares a path with. */
 const hole = (cx: number, cy: number, r: number): string =>
@@ -680,4 +680,4 @@ function shiftY(d: string, dy: number): string {
   return d.replace(/-?\d+(\.\d+)?/g, (n) => (i++ % 2 === 1 ? String(r2(Number(n) + dy)) : n));
 }
 
-export const SPRITES_SUPER_05: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_05 = /* @__PURE__ */ spritePack(sprites);

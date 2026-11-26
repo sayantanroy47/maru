@@ -13,7 +13,8 @@
  * does when idle, which pastime it reaches for and in what mood, and how
  * soon it nods off.
  */
-import type { PastimeName } from './events';
+import type { PastimeId } from './events';
+import { addedPastime } from './registry';
 import { smoothstep } from './spring';
 
 /**
@@ -78,7 +79,8 @@ export function sanitizeLife(value: unknown, base: AvatarLife = NEUTRAL_LIFE): A
     stress: clamp(finite(from.stress, base.stress), 0, 1),
     fatigue: clamp(finite(from.fatigue, base.fatigue), 0, 1),
     turns: Math.max(0, Math.floor(finite(from.turns, base.turns))),
-    greeted: typeof from.greeted === 'string' ? from.greeted : from.greeted === null ? null : base.greeted,
+    // Persisted as a local date, so only a YYYY-MM-DD string is kept; anything else falls back.
+    greeted: typeof from.greeted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(from.greeted) ? from.greeted : from.greeted === null ? null : base.greeted,
   };
 }
 
@@ -178,7 +180,7 @@ export function passTime(life: AvatarLife, dt: number, rest: Rest, waiting: bool
 }
 
 /** What a finished pastime does for it. `good` is whether it went well. */
-export function afterPastime(life: AvatarLife, name: PastimeName, good: boolean): void {
+export function afterPastime(life: AvatarLife, name: PastimeId, good: boolean): void {
   if (good) life.spirits = toward(life.spirits, 1, 0.04);
   else {
     life.spirits = toward(life.spirits, -1, 0.03);
@@ -213,7 +215,21 @@ export function afterPastime(life: AvatarLife, name: PastimeName, good: boolean)
     case 'stargaze':
       life.stress = toward(life.stress, 0, 0.1);
       break;
-    default:
+    default: {
+      // A pastime a pack added says for itself what it does, and only when it went well.
+      const rests = good ? addedPastime(name)?.rests : undefined;
+      if (rests) {
+        life.fatigue = restOne(life.fatigue, rests.fatigue);
+        life.stress = restOne(life.stress, rests.stress);
+      }
       break;
+    }
   }
+}
+
+/** One of `PastimeDef.rests` applied: a positive amount eases `value` toward 0, a negative one pushes it toward 1. */
+function restOne(value: number, amount: number | undefined): number {
+  if (typeof amount !== 'number' || !Number.isFinite(amount) || amount === 0) return value;
+  const fraction = Math.min(1, Math.abs(amount));
+  return amount > 0 ? toward(value, 0, fraction) : toward(value, 1, fraction);
 }

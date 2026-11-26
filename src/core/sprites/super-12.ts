@@ -13,7 +13,7 @@
  * MAX_SPRITE_SHAPES (16) shapes each.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star, tilted } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star, tilted } from '../shape-kit';
 
 // ── the summoning ──────────────────────────────────────────────────────────
 
@@ -690,4 +690,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_12: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_12 = /* @__PURE__ */ spritePack(sprites);

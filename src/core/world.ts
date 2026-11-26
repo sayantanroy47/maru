@@ -70,6 +70,8 @@ export class World {
   private walkTarget: number | null = null;
   private thrown = false;
   private homeChanged: number | null = null;
+  /** The ledge a body landed on inside its edge margin, while it walks in from there. */
+  private landedIn: string | null = null;
 
   constructor(options: WorldOptions) {
     this.radius = options.radius;
@@ -102,7 +104,7 @@ export class World {
 
   step(given: number): WorldFrame {
     let landed = 0;
-    // No time, or nonsense time, moves nothing; a long stall is taken a tenth of a second at a time.
+    // No time, or nonsense time, moves nothing; a long stall counts for a tenth of a second and the rest of it is dropped.
     const dt = given > 0 ? Math.min(given, 0.1) : 0;
     if (!this.placed) this.place();
 
@@ -264,11 +266,14 @@ export class World {
   /** Stay on the right ledge while perched or walking. */
   private settle(): void {
     const current = this.find(this.ledgeId);
-    const onCurrent = current !== null && this.contains(current, this.x);
+    // Walking in from a landing in the edge margin: still on the ledge it landed on, so do not leave it.
+    const walkingIn = current !== null && this.mode === 'walking' && this.landedIn === current.id && this.x >= current.left && this.x <= current.right;
+    const onCurrent = current !== null && (walkingIn || this.contains(current, this.x));
     if (onCurrent) this.y = current.top;
 
     const best = this.best(this.x);
     if (best && onCurrent && best.id === current.id) return;
+    if (!best && walkingIn) return;
 
     if (best) {
       if (Math.abs(best.top - this.y) <= STEP_PX) {
@@ -364,7 +369,8 @@ export class World {
       }
       if (hit) {
         const impact = this.vy;
-        this.x = this.clampTo(hit, this.x);
+        // Where it should stand. If it came down in the edge margin, it walks in from there rather than jumping sideways on landing.
+        const standX = this.clampTo(hit, this.x);
         this.y = hit.top;
         this.vx = 0;
         this.vy = 0;
@@ -378,9 +384,16 @@ export class World {
           if (home) {
             const inset = Math.min(this.inset(), (home.right - home.left) / 2);
             const span = home.right - home.left - inset * 2;
-            this.home = span > 0 ? clamp((this.x - home.left - inset) / span, 0, 1) : 0.5;
+            this.home = span > 0 ? clamp((standX - home.left - inset) / span, 0, 1) : 0.5;
             this.homeChanged = this.home;
           }
+        }
+        if (standX !== this.x) {
+          this.landedIn = hit.id;
+          this.walkTarget = standX;
+          this.mode = 'walking';
+        } else {
+          this.landedIn = null;
         }
         return impact;
       }
@@ -403,6 +416,7 @@ export class World {
     if (this.walkTarget === null || !ledge) {
       this.mode = 'perched';
       this.vx = 0;
+      this.landedIn = null;
       return;
     }
     const target = this.clampTo(ledge, this.walkTarget);
@@ -413,6 +427,7 @@ export class World {
       this.walkTarget = null;
       this.mode = 'perched';
       this.vx = 0;
+      this.landedIn = null;
       return;
     }
     this.facing = gap < 0 ? -1 : 1;

@@ -11,8 +11,9 @@
     "svg",
     "animation"
   ],
+  "license": "Apache-2.0",
+  "author": "Sayantan Roy",
   "type": "module",
-  "private": true,
   "sideEffects": false,
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -26,17 +27,28 @@
       "types": "./dist/core/index.d.ts",
       "import": "./dist/core.js"
     },
+    "./dom": {
+      "types": "./dist/dom.d.ts",
+      "import": "./dist/dom.js"
+    },
+    "./superpowers": {
+      "types": "./dist/superpowers.d.ts",
+      "import": "./dist/superpowers.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "src",
-    "!src/**/*.test.ts",
     "examples",
+    "!examples/*.test.ts",
+    "!examples/*.check.ts",
     "README.md",
     "INTEGRATION.md",
     "API.md",
-    "SETTINGS.md"
+    "SETTINGS.md",
+    "LICENSE",
+    "NOTICE",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "dev": "vite",
@@ -45,16 +57,30 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "bench": "node bench/run.mjs",
-    "prepack": "npm run build"
+    "prepack": "npm run build",
+    "check": "npm run typecheck && npm test && npm run build && npm run size",
+    "size": "node tools/size-budget.mjs"
+  },
+  "engines": {
+    "node": ">=18"
   },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"
   },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
   "devDependencies": {
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "jsdom": "^29.1.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",

@@ -1,5 +1,5 @@
 import type { AvatarConfig } from './config';
-import type { AvatarView, BaseState, Emotion, PastimeName } from './events';
+import type { AvatarView, BaseState, EmotionId, PastimeId, TalkPhase } from './events';
 import {
   blend,
   fierce,
@@ -16,8 +16,9 @@ import { dayPart, idleCalm } from './life';
 import { Pastimes } from './pastimes';
 import { Superpowers } from './superpowers';
 import { emitKind, fitProp, isBuiltInProp, type PropDef, type PropHold, type PropPoint, type PropShape } from './props';
-import { FACE_WEARABLES, TOOL_PROPS, TOP_WEARABLES, type Paint, type SpriteKind } from './shapes';
-import { Spring, clamp, easeOutBack, lerp, osc, smoothstep } from './spring';
+import { FACE_WEARABLES, TOOL_PROPS, TOP_WEARABLES, type Paint, type SpriteKind, type WearableName } from './shapes';
+import { addedFeeling, addedWearable, type FeelingKit, type FeelingMoment } from './registry';
+import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
 import type { WorldMode } from './world';
 
 /**
@@ -166,6 +167,21 @@ const POWER_CHARGE_MS = 950;
 /** How much of the aura is left while the mode is on but nothing is happening. */
 const POWER_SIMMER = 0.34;
 const CELEBRATE = { crouch: 190, leap: 850, land: 260 } as const;
+/** The states an exchange with the user is layered over. Waiting on the user, offline and asleep keep their own looks. */
+const TALK_STATES: ReadonlySet<BaseState> = new Set<BaseState>(['idle', 'watching', 'thinking', 'streaming', 'working', 'compacting']);
+/** A pause this long between the words starts a new burst of them, and each burst gets a nod. */
+const TALK_PAUSE_MS = 300;
+const TALK_NOD_MS = 360;
+/** The mouth shuts between these many milliseconds after the last character of the words. */
+const TALK_SHUT_FROM_MS = 180;
+const TALK_SHUT_TO_MS = 330;
+/** The sound arcs are rebuilt this often, and travel out over this long. */
+const SOUND_REBUILD_MS = 50;
+const SOUND_PERIOD_MS = 420;
+/** Where the arcs start, just outside the head; how far each arc reaches round the head either side of level, in radians; their thickness. */
+const SOUND_RADIUS = 27.5;
+const SOUND_HALF_ANGLE = 0.5;
+const SOUND_WIDTH = 1.8;
 
 type Slot<T extends string = SpriteKind> = { shown: T | null; target: T | null };
 /** Where each hold puts a custom prop, relative to the body's centre. */
@@ -214,7 +230,7 @@ export class Flair {
   private readonly stall = new Spring(0, 60, 14);
   /** Seconds as props count them: they slow almost to a stop when nothing is arriving. */
   private propClock = 0;
-  private codaFeeling: Emotion | null = null;
+  private codaFeeling: EmotionId | null = null;
   private propHoldUntil = -Infinity;
   /** Two hands that glide from one job to the next and tuck into the body between them. */
   private readonly handRig = ([-1, 1] as const).map((side) => ({
@@ -247,6 +263,25 @@ export class Flair {
   private readonly flames = { at: Number.NEGATIVE_INFINITY, amount: -1, outer: '', mid: '', inner: '' };
   private flashAt = -Infinity;
   private flashStrength = 0;
+
+  /** The exchange the talking looks follow: its phase start, so one exchange is told from the next. */
+  private talkKey = -1;
+  /** How many characters of its words have been counted, and how many beats they have made. */
+  private talkChars = 0;
+  private talkBeats = 0;
+  /** When the newest character arrived, how open it asks the mouth to be, when the words last grew, and when the current burst of them began. */
+  private talkBeatAt = -Infinity;
+  private talkBeatOpen = 0;
+  private talkGrowAt = -Infinity;
+  private talkBurstAt = -Infinity;
+  /** How open the speaking mouth is asked to be, and how wide it grins, as set by `speakingMouth`. */
+  private speakOpen = 0;
+  private speakGrin = 0;
+  /** The sound arcs: how far they have come in, and the bucket and count their drawing was built for. */
+  private readonly sound = new Spring(0, 200, 22);
+  private soundBucket = -1;
+  private soundCount = -1;
+  private soundShapes: PropShape[] | null = null;
 
   private nextTwinkleAt = 0;
   private sweepTick = 0;
@@ -290,7 +325,7 @@ export class Flair {
   }
 
   /** A pastime that has just run to its end, once. */
-  takePastimeEnd(): { name: PastimeName; good: boolean; greeting: boolean } | null {
+  takePastimeEnd(): { name: PastimeId; good: boolean; greeting: boolean } | null {
     return this.pastimes.takeEnded();
   }
 
@@ -347,6 +382,8 @@ export class Flair {
 
   pose(p: Targets, ctx: FlairContext): void {
     const { view, now, t, still, config, world } = ctx;
+    // Counts the words as they come, whatever the pose is.
+    this.followTalk(view, now);
 
     if (world && !still) {
       if (world.mode === 'windup') {
@@ -489,6 +526,8 @@ export class Flair {
       p.gazeY = lerp(p.gazeY, 0.05, 0.75 * stalled);
     }
 
+    // The exchange sits under the pastimes and superpowers, which play over it, and under the reactions, which came before.
+    this.talkPose(p, ctx);
     this.pastimes.pose(p, ctx);
     this.supers.pose(p, ctx);
     this.expressPose(p, ctx);
@@ -497,8 +536,140 @@ export class Flair {
     void config;
   }
 
+  // ── the exchange with the user: listening, thinking, speaking ───────────
+
+  /**
+   * Counts the words of the exchange as they arrive, every frame, whatever is
+   * drawn: each new character moves the syllable clock that shapes the mouth, and
+   * a pause before new words marks the start of a burst that gets a nod.
+   */
+  private followTalk(view: AvatarView, now: number): void {
+    const key = view.talk === null ? -1 : view.talkSince;
+    if (key !== this.talkKey) {
+      this.talkKey = key;
+      this.talkChars = 0;
+      this.talkBeatAt = -Infinity;
+      this.talkGrowAt = -Infinity;
+      this.talkBurstAt = -Infinity;
+    }
+    const text = view.talkText ?? '';
+    // A text shorter than the one counted is a new one: count it from the start.
+    if (text.length < this.talkChars) this.talkChars = 0;
+    if (text.length === this.talkChars) return;
+    if (now - this.talkGrowAt > TALK_PAUSE_MS) this.talkBurstAt = now;
+    this.talkGrowAt = now;
+    // Only the newest few characters can be due; a long catch-up counts as a few beats.
+    for (let i = Math.max(this.talkChars, text.length - 6); i < text.length; i++) {
+      this.talkBeats++;
+      this.talkBeatOpen = syllableOpen(text.charCodeAt(i), this.talkBeats);
+    }
+    this.talkBeatAt = now;
+    this.talkChars = text.length;
+  }
+
+  /** Whether the exchange is at this phase and is what shows: over a state it is layered on, with no reaction playing. */
+  private talkActive(view: AvatarView, phase: TalkPhase): boolean {
+    return view.talk === phase && view.reaction === null && TALK_STATES.has(view.state);
+  }
+
+  /**
+   * The face while the exchange runs. Listening: eyes wide and steady, turned and
+   * leaning a little toward the user, and bobbing with the voice. Thinking: eyes up
+   * to one side, one narrowed, and a slow sway (the side is kept for the whole
+   * thought). Speaking: warm and open, looking at the user, nodding to each burst of
+   * words. Still, each is one held pose.
+   */
+  private talkPose(p: Targets, ctx: FlairContext): void {
+    const { view, now, t, still } = ctx;
+    const cursor = gazeToward(ctx.pointer, 220);
+    if (this.talkActive(view, 'listening')) {
+      // Straight out when the pointer is not over the window.
+      wide(p);
+      p.gazeX = cursor ? cursor.x * 0.55 : 0;
+      p.gazeY = cursor ? cursor.y * 0.45 : 0.04;
+      p.rot += 5 + 3 * p.gazeX;
+      p.x += 1.5 * p.gazeX;
+      p.stretch += 0.012;
+      if (!still) p.y -= 2.2 * clamp(view.talkLevel, 0, 1);
+    } else if (this.talkActive(view, 'thinking')) {
+      const side = hash(Math.floor(view.talkSince / 1000) + 0.5) < 0.5 ? -1 : 1;
+      const sway = still ? 0 : osc(t, 4.6);
+      p.gazeX = 0.62 * side;
+      p.gazeY = -0.72 + 0.05 * sway;
+      p.asym = -0.5 * side;
+      p.open = Math.min(p.open, 0.9);
+      p.lid = Math.max(p.lid, 0.14);
+      p.rot += 7 * side + 2.5 * sway;
+      p.x += 1.2 * sway;
+    } else if (this.talkActive(view, 'speaking')) {
+      p.gazeX = cursor ? cursor.x * 0.6 : 0;
+      p.gazeY = cursor ? cursor.y * 0.5 : 0.05;
+      p.open = 1.04;
+      p.w = 1;
+      p.lid = 0;
+      p.blush = Math.max(p.blush, 0.3);
+      // A little sway while the words are arriving; once they are whole it holds still.
+      if (!still && view.talkStreaming) p.rot += 2 * osc(t, 2.6);
+      if (!still) {
+        // A slight forward nod on each burst of words: the head dips and comes back.
+        const since = now - this.talkBurstAt;
+        if (since >= 0 && since < TALK_NOD_MS) {
+          const dip = Math.sin((Math.PI * since) / TALK_NOD_MS);
+          p.y += 2.4 * dip;
+          p.stretch -= 0.04 * dip;
+          p.gazeY += 0.1 * dip;
+        }
+      }
+    }
+  }
+
+  /**
+   * Whether the speaking look asks for its mouth this frame, and sets how open and
+   * how wide it asks. While the words are arriving it follows their syllable clock
+   * and shuts within a third of a second of the last one; once they are whole it
+   * rests in a small smile. Still, it is held open while they arrive.
+   */
+  private speakingMouth(view: AvatarView, now: number, still: boolean): boolean {
+    if (!this.talkActive(view, 'speaking')) return false;
+    if (!view.talkStreaming) {
+      this.speakOpen = 0.22;
+      this.speakGrin = 0.9;
+    } else if (still) {
+      this.speakOpen = 0.4;
+      this.speakGrin = 0.2;
+    } else {
+      this.speakOpen = this.talkBeatOpen * (1 - smoothstep(TALK_SHUT_FROM_MS, TALK_SHUT_TO_MS, now - this.talkBeatAt));
+      this.speakGrin = 0.15;
+    }
+    return true;
+  }
+
+  /**
+   * The sound arcs at either side of its head while it listens: "((" and "))",
+   * one pair for each step up in the voice, pulsing outward and fading as they go.
+   * They are ink, drawn as part of the character, and fade out with the voice.
+   */
+  private hearing(ctx: FlairContext, body: BodyState, emotes: SpriteFrame[]): void {
+    const { view, now, still } = ctx;
+    const level = !still && this.talkActive(view, 'listening') ? clamp(view.talkLevel, 0, 1) : 0;
+    const count = level < 0.02 ? 0 : clamp(Math.ceil(level * 3), 1, 3);
+    this.sound.target = count > 0 ? 1 : 0;
+    const amount = still ? 0 : clamp(this.sound.step(ctx.dt), 0, 1);
+    if (count > 0) {
+      // Rebuilt in steps the eye cannot see, not every frame: a new drawing is a new list of paths.
+      const bucket = Math.floor(now / SOUND_REBUILD_MS);
+      if (bucket !== this.soundBucket || count !== this.soundCount || this.soundShapes === null) {
+        this.soundBucket = bucket;
+        this.soundCount = count;
+        this.soundShapes = soundShapes(now, count, level);
+      }
+    }
+    if (amount < 0.02 || this.soundShapes === null) return;
+    emotes.push({ kind: 'custom', shapes: this.soundShapes, x: body.x, y: body.y, scale: 1, rot: 0, opacity: amount });
+  }
+
   /** The feeling being acted out now: one the host sent, or the way a pastime ended. */
-  private acting(view: AvatarView, now: number): { emotion: Emotion; since: number; until: number } | null {
+  private acting(view: AvatarView, now: number): { emotion: EmotionId; since: number; until: number } | null {
     if (view.reaction === 'express' && view.emotion !== null) {
       return { emotion: view.emotion, since: view.reactionSince, until: view.reactionUntil };
     }
@@ -517,6 +688,13 @@ export class Flair {
     const wobble = (period: number, amount: number): number =>
       still ? 0 : amount * Math.sin((e / period) * Math.PI * 2);
     const hop = still ? 0 : Math.sin(Math.PI * Math.min(1, q * 3.2));
+
+    // A feeling a pack added acts itself out, timed as the later built-in ones are.
+    const added = addedFeeling(act.emotion);
+    if (added) {
+      added.pose(p, feelingMoment(e, q, still, now));
+      return;
+    }
 
     switch (act.emotion) {
       case 'joy':
@@ -805,7 +983,7 @@ export class Flair {
       this.seenCodaSince = coda.since;
       this.feelingEffects(coda.emotion, now, config);
     }
-    const feeling: Emotion | null = act?.emotion ?? null;
+    const feeling: EmotionId | null = act?.emotion ?? null;
     // Timing for the feeling, wherever it came from.
     const actElapsed = coda ? now - coda.since : elapsed;
     const actQ = coda ? clamp((now - coda.since) / Math.max(1, coda.until - coda.since), 0, 1) : reactionQ;
@@ -936,6 +1114,9 @@ export class Flair {
       }
     }
 
+    // ── listening: the sound arcs at either side of its head ──────────────
+    this.hearing(ctx, body, emotes);
+
     // ── eyes replaced by a symbol ─────────────────────────────────────────
     let wantGlyph: SpriteKind | null = null;
     let glyphRot = 0;
@@ -972,7 +1153,8 @@ export class Flair {
     // A superpower, when asked for: whatever it was doing for itself makes way.
     this.supers.update(ctx);
     if (this.supers.justStarted) this.pastimes.cancel(now);
-    this.pastimes.update(ctx, this.supers.active !== null);
+    // While an exchange is on, no pastime starts by itself: it is paying attention to the user.
+    this.pastimes.update(ctx, this.supers.active !== null || view.talk !== null);
 
     // ── stalled: a tool is running but nothing has come from it for a while ──
     const silent = view.state === 'working' && view.energy < 0.2;
@@ -1118,7 +1300,7 @@ export class Flair {
       } else if (feeling === 'embarrassed') {
         // Scratching the back of its head.
         reach.push({ x: 24, y: -18, wx: still ? 0 : 1.3 * Math.sin(t * 9) });
-      } else if (feeling !== null && feelingReach(feeling, actElapsed, still, reach)) {
+      } else if (feeling !== null && feelingReach(feeling, actElapsed, still, reach, actQ, now)) {
         // The later feelings place their own hands.
       } else if (pastimeHands.length > 0) {
         for (const hand of pastimeHands) reach.push(hand);
@@ -1168,6 +1350,7 @@ export class Flair {
     let open = 0;
     let grin = 0;
     let tilt = 0;
+    const speaking = this.speakingMouth(view, now, still) && !play.mouth;
     if (look.mouth && !still) {
       const burst = now - this.powerBurstSince;
       if (burst >= 0 && burst < 900) {
@@ -1175,7 +1358,7 @@ export class Flair {
         open = 1;
         grin = 0.6;
       } else if (feeling !== null) {
-        [open, grin, tilt = 0] = feelingMouth(feeling, now, actElapsed);
+        [open, grin, tilt = 0] = feelingMouth(feeling, now, actElapsed, actQ);
       } else if (view.reaction === 'celebrate' && elapsed > CELEBRATE.crouch) {
         open = 0.85;
         grin = 1;
@@ -1193,6 +1376,10 @@ export class Flair {
         grin = 0.3;
       } else if (ctx.world?.mode === 'airborne' && ctx.world.vy > 600) {
         open = 0.75;
+      } else if (speaking) {
+        // The exchange: the mouth follows the words it is speaking. A pastime's or superpower's mouth wins over it.
+        open = this.speakOpen;
+        grin = this.speakGrin;
       } else if (view.state === 'streaming') {
         // Talking: the mouth moves only while text is really arriving.
         open = (0.18 + 0.5 * Math.abs(Math.sin(now / 70))) * view.energy;
@@ -1203,6 +1390,10 @@ export class Flair {
       } else if (ctx.fidget?.kind === 'whistle') {
         open = 0.32 * Math.sin(Math.PI * ctx.fidget.q);
       }
+    } else if (look.mouth && speaking) {
+      // Reduced motion: the exchange's one held mouth.
+      open = this.speakOpen;
+      grin = this.speakGrin;
     }
     this.mouthOpen.target = open;
     this.mouthWide.target = grin;
@@ -1295,6 +1486,7 @@ export class Flair {
       view.reaction === null &&
       !ctx.hover &&
       !view.powered &&
+      view.talk === null &&
       view.drowsiness < 0.2 &&
       !this.pastimes.active &&
       !this.supers.active &&
@@ -1628,25 +1820,30 @@ export class Flair {
     const { look } = config;
     const wearable = look.wearable;
     if (wearable === 'none') return;
-    const makesWay = TOP_WEARABLES.has(wearable) ? 1 - clamp(headScale, 0, 1) : 1;
+    // A wearable from a pack says where it sits; a built-in one is known by name.
+    const added = addedWearable(wearable);
+    const place = added ? (added.place ?? 'head') : null;
+    const top = place === null ? TOP_WEARABLES.has(wearable as WearableName) : place === 'top';
+    const makesWay = top ? 1 - clamp(headScale, 0, 1) : 1;
     if (makesWay <= 0.02) return;
+    const kind = wearable as SpriteKind;
 
-    if (FACE_WEARABLES.has(wearable)) {
+    if (place === 'face' || (place === null && FACE_WEARABLES.has(wearable as WearableName))) {
       const low = wearable === 'halfGlasses' ? look.eyeHeight * 0.26 : 0;
       const fx = body.eyeShiftX;
       const fy = look.eyeY + body.eyeShiftY + low;
       // Drawn for eyes 8.8 apart; keep them fitted to whatever the eyes are.
       const fit = Math.max(look.eyeSpacing / 8.8, look.eyeHeight / 16.4);
-      worn.push({ kind: wearable, x: fx, y: fy, scale: fit, rot: body.rot, opacity: makesWay });
+      worn.push({ kind, x: fx, y: fy, scale: fit, rot: body.rot, opacity: makesWay });
       if (wearable === 'scope') this.scopeReadout(ctx, body, worn, fx, fy, fit, makesWay, sfx);
       else if (wearable === 'shades') this.shadesSweep(ctx, worn, fx, fy, fit, body.rot, makesWay);
-      else this.lensGlint(ctx, worn, fx, fy, sfx);
+      else if (place === null) this.lensGlint(ctx, worn, fx, fy, sfx);
       return;
     }
 
     // A halo floats, so it bobs on its own.
     const bob = wearable === 'halo' && !still ? 1.8 * osc(t, 2.6) : 0;
-    worn.push({ kind: wearable, x: 0, y: bob, scale: 1, rot: headRot, opacity: makesWay });
+    worn.push({ kind, x: 0, y: bob, scale: 1, rot: headRot, opacity: makesWay });
 
     switch (wearable) {
       case 'propeller': {
@@ -2133,7 +2330,12 @@ export class Flair {
   }
 
   /** The marks and lettering that go with a feeling. */
-  private feelingEffects(emotion: Emotion, now: number, config: AvatarConfig): void {
+  private feelingEffects(emotion: EmotionId, now: number, config: AvatarConfig): void {
+    const added = addedFeeling(emotion);
+    if (added) {
+      added.begin?.(this.feelingKit(now, config));
+      return;
+    }
     const { manga, sfx, love, sweat } = config.behavior.emotes;
     const say = (text: string, x: number, y: number, tone: Paint, rot: number, scale = 1.05, delay = 60) => {
       if (sfx) this.letter(text, now + delay, x, y, 1_300, scale, tone, rot);
@@ -2407,9 +2609,23 @@ export class Flair {
     }
   }
 
+  /** What a feeling a pack added may do as it begins: let particles go and letter a sound. */
+  private feelingKit(now: number, config: AvatarConfig): FeelingKit {
+    const emotes = config.behavior.emotes;
+    return {
+      now,
+      emotes,
+      spawn: (particle) => this.host.spawn({ ...FREE, born: now, ...particle }),
+      letter: (text, x, y, rot) => {
+        if (emotes.sfx) this.letter(text, now + 60, x, y, 1_300, 1.05, 'paper', rot);
+      },
+      random: () => this.host.random(),
+    };
+  }
+
   /** The marks that stay with one of the later feelings while it plays, redrawn every frame. */
   private feelingMarks(
-    feeling: Emotion,
+    feeling: EmotionId,
     at: number,
     q: number,
     still: boolean,
@@ -2662,8 +2878,35 @@ const FREE = {
 
 const n2 = (value: number): string => (Math.round(value * 100) / 100).toString();
 
+/**
+ * One moment of a feeling a pack added, for its `pose`, `mouth` and `hands`.
+ * One object, filled in again each call, since these run every frame.
+ */
+const MOMENT: FeelingMoment = { e: 0, q: 0, k: 0, still: false, now: 0 };
+function feelingMoment(e: number, q: number, still: boolean, now: number): FeelingMoment {
+  MOMENT.e = still ? STILL_AT_MS : e;
+  MOMENT.q = still ? 0.5 : q;
+  MOMENT.k = still ? 1 : feelingEnvelope(e, q);
+  MOMENT.still = still;
+  MOMENT.now = now;
+  return MOMENT;
+}
+
+const SHUT = [0, 0] as const;
+
 /** How the mouth is held for each feeling: how far open, and how much of a grin. */
-function feelingMouth(emotion: Emotion, now: number, e: number): [number, number] | [number, number, number] {
+function feelingMouth(
+  emotion: EmotionId,
+  now: number,
+  e: number,
+  q: number,
+): readonly [number, number] | readonly [number, number, number] {
+  const added = addedFeeling(emotion);
+  if (added) {
+    // A mouth it cannot draw (missing, or not numbers) stays shut.
+    const mouth = added.mouth?.(feelingMoment(e, q, false, now));
+    return mouth && mouth.length >= 2 && mouth.every(Number.isFinite) ? mouth : SHUT;
+  }
   switch (emotion) {
     case 'relieved':
       // Blowing the breath out, then a small easy smile.
@@ -2750,7 +2993,7 @@ function tumbleAt(e: number): number {
  * and `k` how fully it is being played. Each has an anticipation, a beat and a
  * settle; the switch is ordered as `EMOTIONS` is.
  */
-function actOut(p: Targets, emotion: Emotion, at: number, k: number, still: boolean): void {
+function actOut(p: Targets, emotion: EmotionId, at: number, k: number, still: boolean): void {
   if (k <= 0) return;
   switch (emotion) {
     case 'relieved': {
@@ -3011,7 +3254,14 @@ function actOut(p: Targets, emotion: Emotion, at: number, k: number, still: bool
  * Where the hands go for the later feelings. Adds to `reach` and says whether
  * it did, so the caller can fall through to the usual jobs when it did not.
  */
-function feelingReach(emotion: Emotion, at: number, still: boolean, reach: Reach[]): boolean {
+function feelingReach(emotion: EmotionId, at: number, still: boolean, reach: Reach[], q: number, now: number): boolean {
+  const added = addedFeeling(emotion);
+  if (added) {
+    const hands = added.hands?.(feelingMoment(at, q, still, now));
+    if (!hands || hands.length === 0) return false;
+    for (const hand of hands) if (Number.isFinite(hand.x) && Number.isFinite(hand.y)) reach.push(hand);
+    return true;
+  }
   const s = (period: number): number => (still ? 0 : Math.sin(at / period));
   switch (emotion) {
     case 'relieved': {
@@ -3097,6 +3347,52 @@ function mouthPath(cx: number, cy: number, open: number, grin: number, tilt = 0)
     `M${n2(lx)} ${n2(ly)}C${n2(lx)} ${n2(ly - top * k)} ${n2(rxp)} ${n2(ry2 - top * k)} ${n2(rxp)} ${n2(ry2)}` +
     `C${n2(rxp)} ${n2(ry2 + br * k)} ${n2(lx)} ${n2(ly + bl * k)} ${n2(lx)} ${n2(ly)}Z`
   );
+}
+
+/**
+ * How open the mouth is asked to be for one character of the words: a vowel
+ * opens it wide, a consonant part way, a digit about halfway, and a space or a
+ * stop shuts it for a beat. `beat` varies each one a little, so the rhythm is
+ * not a metronome.
+ */
+function syllableOpen(code: number, beat: number): number {
+  const wobble = hash(beat);
+  const lower = code | 0x20;
+  if (lower >= 97 && lower <= 122) {
+    const vowel = lower === 97 || lower === 101 || lower === 105 || lower === 111 || lower === 117 || lower === 121;
+    return vowel ? 0.86 + 0.2 * wobble : 0.4 + 0.28 * wobble;
+  }
+  if (code >= 48 && code <= 57) return 0.6 + 0.2 * wobble;
+  if (code > 127) return 0.5 + 0.2 * wobble;
+  return 0.04 + 0.1 * wobble;
+}
+
+/**
+ * The sound arcs for one moment: `count` of each, at the left of the head as a
+ * "(" and at the right as a ")". Each travels out from the head and fades as it
+ * goes, one behind another, and reaches further the louder the voice is.
+ */
+function soundShapes(now: number, count: number, level: number): PropShape[] {
+  const shapes: PropShape[] = [];
+  const cos = Math.cos(SOUND_HALF_ANGLE);
+  const sin = Math.sin(SOUND_HALF_ANGLE);
+  const reach = 1 + 2 * level;
+  for (const side of SIDES) {
+    for (let k = 0; k < count; k++) {
+      const phase = (now / SOUND_PERIOD_MS + k / count) % 1;
+      const r = SOUND_RADIUS + reach * phase;
+      const x = side * r * cos;
+      const dy = r * sin;
+      shapes.push({
+        d: `M${n2(x)} ${n2(-side * dy)}A${n2(r)} ${n2(r)} 0 0 1 ${n2(x)} ${n2(side * dy)}`,
+        fill: 'none',
+        stroke: 'ink',
+        width: SOUND_WIDTH,
+        opacity: (1 - phase) * Math.min(1, 0.4 + level),
+      });
+    }
+  }
+  return shapes;
 }
 
 /**

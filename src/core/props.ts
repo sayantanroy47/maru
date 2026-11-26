@@ -126,6 +126,16 @@ const EMITS: readonly string[] = ['spark', 'puff', 'dot', 'note', 'bolt', 'glint
 const HOLDS: readonly string[] = ['side', 'front', 'high', 'overhead'];
 const MOTIONS: readonly string[] = ['bob', 'shake', 'swing', 'ratchet', 'spin', 'pump', 'still'];
 
+/** A finite number above zero. NaN, Infinity and zero would all break the drawing's transform. */
+function positive(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0;
+}
+
+/** A point with two finite coordinates. */
+function finitePoint(point: PropPoint | null | undefined): boolean {
+  return !!point && Number.isFinite(point.x) && Number.isFinite(point.y);
+}
+
 /** What is wrong with a prop, in plain words. An empty list means nothing. */
 export function checkProp(def: PropDef): string[] {
   const problems: string[] = [];
@@ -145,19 +155,33 @@ export function checkProp(def: PropDef): string[] {
       else if (!/^\s*[Mm]/.test(shape.d)) problems.push(`${where}[${at}].d must start with M`);
       if (!shape.fill && !shape.stroke) problems.push(`${where}[${at}] has neither fill nor stroke, so it is invisible`);
       if (shape.stroke && !(Number(shape.width) > 0)) problems.push(`${where}[${at}] has a stroke but no width`);
+      if (shape.width !== undefined && !Number.isFinite(shape.width)) problems.push(`${where}[${at}].width is not a finite number`);
+      if (shape.opacity !== undefined && !(Number.isFinite(shape.opacity) && shape.opacity >= 0 && shape.opacity <= 1)) {
+        problems.push(`${where}[${at}].opacity must be between 0 and 1`);
+      }
     });
   });
+  if (def.frameMs !== undefined && !positive(def.frameMs)) problems.push('frameMs must be a positive number');
+  if (def.size !== undefined && !positive(def.size)) problems.push('size must be a positive number');
+  if (def.scale !== undefined && !positive(def.scale)) problems.push('scale must be a positive number');
   if (def.viewBox) {
-    const [, , width, height] = def.viewBox;
-    if (def.viewBox.length !== 4 || !(width > 0) || !(height > 0)) problems.push('viewBox needs a positive width and height');
+    const [x, y, width, height] = def.viewBox;
+    if (def.viewBox.length !== 4 || !positive(width) || !positive(height)) problems.push('viewBox needs a positive width and height');
+    if (!Number.isFinite(x) || !Number.isFinite(y)) problems.push('viewBox origin must be finite numbers');
   }
   if (def.hold !== undefined && !HOLDS.includes(def.hold)) problems.push(`hold "${def.hold}" is not one of ${HOLDS.join(', ')}`);
   if (def.motion !== undefined && !MOTIONS.includes(def.motion)) {
     problems.push(`motion "${def.motion}" is not one of ${MOTIONS.join(', ')}`);
   }
   if (def.grip && (def.grip.length < 1 || def.grip.length > 2)) problems.push('grip takes one or two points');
+  if (def.grip && !def.grip.every(finitePoint)) problems.push('grip points must have finite x and y');
+  if (def.offset !== undefined && !finitePoint(def.offset)) problems.push('offset must have finite x and y');
   const emit = typeof def.emits === 'string' ? def.emits : def.emits?.kind;
   if (emit !== undefined && !EMITS.includes(emit)) problems.push(`emits "${emit}" is not one of ${EMITS.join(', ')}`);
+  if (def.emits && typeof def.emits === 'object') {
+    if (def.emits.at !== undefined && !finitePoint(def.emits.at)) problems.push('emits position must have finite x and y');
+    if (def.emits.everyMs !== undefined && !Number.isFinite(def.emits.everyMs)) problems.push('emits everyMs must be a finite number');
+  }
   return problems;
 }
 
@@ -190,13 +214,15 @@ export interface PropFit {
   bottom: number;
 }
 
+/** Always finite, even for a definition that checkProp would report: bad sizes and scales fall back to the defaults. */
 export function fitProp(def: PropDef): PropFit {
-  const extra = def.scale ?? 1;
+  const extra = positive(def.scale) ? def.scale : 1;
   const box = def.viewBox;
-  if (box && box[2] > 0 && box[3] > 0) {
+  if (box && positive(box[2]) && positive(box[3]) && Number.isFinite(box[0]) && Number.isFinite(box[1])) {
     const [minX, minY, width, height] = box;
+    const size = positive(def.size) ? def.size : DEFAULT_PROP_SIZE;
     return {
-      k: ((def.size ?? DEFAULT_PROP_SIZE) / Math.max(width, height)) * extra,
+      k: (size / Math.max(width, height)) * extra,
       ox: minX + width / 2,
       oy: minY + height / 2,
       left: minX,

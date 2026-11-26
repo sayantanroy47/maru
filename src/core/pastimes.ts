@@ -16,12 +16,13 @@
  * happening puts it away at once.
  */
 import type { AvatarConfig } from './config';
-import { PASTIMES, PASTIME_MOODS, type Emotion, type PastimeMood, type PastimeName } from './events';
+import { PASTIMES, PASTIME_MOODS, type EmotionId, type PastimeId, type PastimeMood, type PastimeName } from './events';
 import { asleep, blend, fierce, halfLid, happy, sad, squeeze, wide, type Targets } from './expressions';
 import type { BodyState, FlairContext, FlairHost, ParticleSpec, SpriteFrame } from './flair';
 import { dayPart, lifeMood, type DayPart, type LifeMood } from './life';
-import { MOUTH, bell, type PastimeDef, type PastimeStage, type PastimeVersion, type StageKit } from './pastime-kit';
+import { MOUTH, bell, type PackPastimeDef, type PackPastimeVersion, type PastimeDef, type PastimeStage, type PastimeVersion, type StageKit } from './pastime-kit';
 import { EXTRA_PASTIMES } from './pastimes/index';
+import { addedPastime, pastimeNames } from './registry';
 import { RepeatTimers } from './repeat';
 import type { SpriteKind } from './shapes';
 import { Spring, clamp, lerp, smoothstep } from './spring';
@@ -57,6 +58,10 @@ const OWN_MS: Partial<Record<PastimeName, number>> = {
 
 /** A pastime written against the kit, if this one is. */
 const extra = (name: PastimeName): PastimeDef | undefined => EXTRA_PASTIMES[name];
+
+/** A pastime written against the kit, built-in or from a pack. */
+const kitted = (name: PastimeId): PackPastimeDef | undefined =>
+  Object.hasOwn(EXTRA_PASTIMES, name) ? EXTRA_PASTIMES[name as PastimeName] : addedPastime(name);
 
 const each = <T>(value: (name: PastimeName) => T): Record<PastimeName, T> =>
   Object.fromEntries(PASTIMES.map((name) => [name, value(name)])) as Record<PastimeName, T>;
@@ -317,9 +322,44 @@ function greeting(part: DayPart): PastimeName[] {
 }
 
 /** The feelings one version of a pastime may end on; an unknown version gives the first one's. */
-export function pastimeFeelings(name: PastimeName, version?: string): readonly Emotion[] {
-  const versions = PASTIME_VERSIONS[name];
+export function pastimeFeelings(name: PastimeId, version?: string): readonly EmotionId[] {
+  const versions = versionsOf(name);
   return (versions.find((entry) => entry.name === version) ?? versions[0])?.feelings ?? [];
+}
+
+// A pastime a pack added is looked up beside the built-in tables, which stay
+// exact over the built-in names. One `Map` read each, and no allocation.
+const PLAIN: readonly PastimeVersion[] = [{ name: 'plain', feelings: ['joy'] }];
+const NO_LEANING: Partial<Record<DayPart | Exclude<LifeMood, 'content'>, number>> = {};
+
+/** A pastime's versions, built-in or from a pack. */
+function versionsOf(name: PastimeId): readonly PackPastimeVersion[] {
+  return addedPastime(name)?.versions ?? PASTIME_VERSIONS[name as PastimeName] ?? PLAIN;
+}
+
+/** How long a pastime takes in an easy mood, built-in or from a pack. */
+function msOf(name: PastimeId): number {
+  return addedPastime(name)?.ms ?? PASTIME_MS[name as PastimeName] ?? 6_000;
+}
+
+/** What a pastime suits, built-in or from a pack. */
+function leaningsOf(name: PastimeId): Partial<Record<DayPart | Exclude<LifeMood, 'content'>, number>> {
+  return addedPastime(name)?.leans ?? LEANINGS[name as PastimeName] ?? NO_LEANING;
+}
+
+/**
+ * The pastimes it may say hello with at this time of day, among those
+ * switched on: the built-in ones, then any a pack added that greet then. A
+ * pack's pastime is on unless it is switched off by name.
+ */
+function greeters(part: DayPart, kinds: AvatarConfig['behavior']['pastimeKinds']): PastimeId[] {
+  const choices: PastimeId[] = GREETINGS[part].filter((name) => kinds[name]);
+  const all = pastimeNames();
+  for (let i = PASTIMES.length; i < all.length; i++) {
+    const name = all[i] as PastimeId;
+    if (kinds[name] !== false && addedPastime(name)?.greets?.includes(part)) choices.push(name);
+  }
+  return choices;
 }
 
 /** How much longer or shorter a pastime runs in each mood. */
@@ -346,7 +386,7 @@ const FREE = { x: 0, y: 0, vx: 0, vy: 0, gravity: 0, wobble: 0, wobbleRate: 0, s
 
 
 interface Running {
-  name: PastimeName;
+  name: PastimeId;
   /** Which way this one turns out. */
   version: string;
   since: number;
@@ -358,12 +398,12 @@ interface Running {
   /** The first of the day: it ends with a wave hello. */
   greeting: boolean;
   /** The feeling it ends on, and when that began. */
-  coda: Emotion | null;
+  coda: EmotionId | null;
   codaSince: number | null;
 }
 
 interface Moment {
-  name: PastimeName;
+  name: PastimeId;
   /** The version: how it turns out. */
   v: string;
   q: number;
@@ -379,7 +419,7 @@ export class Pastimes {
   private readonly presence = new Spring(0, 240, 24);
   private readonly moment: Moment = { name: 'coffee', v: '', q: 0, e: 0, out: 0, mood: 'easy' };
   private nextAt = 0;
-  private last: PastimeName | null = null;
+  private last: PastimeId | null = null;
   private seenAsk = 0;
   private quietSince: number | null = null;
   private idleSince: number | null = null;
@@ -393,12 +433,12 @@ export class Pastimes {
   private stir = false;
   private stirAskedAt = -Infinity;
   /** One that ran to its end, until someone collects it. */
-  private ended: { name: PastimeName; good: boolean; greeting: boolean } | null = null;
+  private ended: { name: PastimeId; good: boolean; greeting: boolean } | null = null;
 
   constructor(private readonly host: FlairHost) {}
 
   /** The pastime playing now, if any. */
-  get active(): PastimeName | null {
+  get active(): PastimeId | null {
     return this.current?.name ?? null;
   }
 
@@ -420,14 +460,14 @@ export class Pastimes {
   }
 
   /** A pastime that has just run to its end, once: for telling the engine what it did for it. */
-  takeEnded(): { name: PastimeName; good: boolean; greeting: boolean } | null {
+  takeEnded(): { name: PastimeId; good: boolean; greeting: boolean } | null {
     const ended = this.ended;
     this.ended = null;
     return ended;
   }
 
   /** The feeling it is ending on, while that is being acted out. */
-  feeling(now: number): { emotion: Emotion; since: number; until: number } | null {
+  feeling(now: number): { emotion: EmotionId; since: number; until: number } | null {
     const current = this.current;
     if (!current || current.coda === null || current.codaSince === null) return null;
     if (now - current.codaSince >= CODA_MS) return null;
@@ -470,7 +510,7 @@ export class Pastimes {
       if (over && !interrupted) {
         // It finished in peace: note what it did for it, and act out how it feels about how that went.
         const { name, version, greeting } = this.current;
-        this.ended = { name, good: PASTIME_VERSIONS[name][0]?.name === version, greeting };
+        this.ended = { name, good: versionsOf(name)[0]?.name === version, greeting };
         if (this.current.coda) this.current.codaSince = now;
       }
     }
@@ -508,7 +548,7 @@ export class Pastimes {
 
     // Asked for by name: play it now, if it is free to.
     const ask = view.pastimeAsk;
-    let wanted: PastimeName | null = null;
+    let wanted: PastimeId | null = null;
     let asked: typeof ask = null;
     let greeting = false;
     if (ask && ask.at !== this.seenAsk) {
@@ -524,7 +564,7 @@ export class Pastimes {
       // The first time it sees you each day, it says hello in its own way.
       const unGreeted = behavior.dayNight && view.day !== '' && view.life.greeted !== view.day;
       if (unGreeted && rested && now - (this.idleSince ?? now) > HELLO_AFTER_MS) {
-        const choices = GREETINGS[dayPart(view.hour)].filter((name) => behavior.pastimeKinds[name]);
+        const choices = greeters(dayPart(view.hour), behavior.pastimeKinds);
         wanted = choices[Math.floor(this.host.random() * choices.length)] ?? this.pick(ctx);
         greeting = wanted !== null;
       } else if (now >= this.nextAt && (rested || waiting)) {
@@ -533,7 +573,7 @@ export class Pastimes {
     }
     if (wanted) {
       const mixed = behavior.pastimeFeelings;
-      const versions = PASTIME_VERSIONS[wanted];
+      const versions = versionsOf(wanted);
       // Plainly, things go well; mixed, any of its versions may play.
       // A hello always goes well; otherwise, mixed, any of its versions may play.
       const version =
@@ -546,7 +586,7 @@ export class Pastimes {
         name: wanted,
         version: version?.name ?? '',
         since: now,
-        ms: PASTIME_MS[wanted] * MOOD_PACE[mood],
+        ms: msOf(wanted) * MOOD_PACE[mood],
         state: view.state,
         mood,
         asked: asked !== null,
@@ -2147,7 +2187,7 @@ export class Pastimes {
         break;
       }
       default:
-        extra(at.name)?.pose(p, { q, e, v, k, mood: at.mood, ctx });
+        kitted(at.name)?.pose(p, { q, e, v, k, mood: at.mood, ctx });
         break;
     }
   }
@@ -4126,7 +4166,7 @@ export class Pastimes {
       }
 
       default: {
-        const def = extra(at.name);
+        const def = kitted(at.name);
         if (!def) return NOTHING;
         const kit: StageKit = {
           q,
@@ -4160,15 +4200,22 @@ export class Pastimes {
    * One at random from those switched on, never the one just played, leaning
    * toward what suits the hour and how it is feeling.
    */
-  private pick(ctx: FlairContext): PastimeName | null {
+  private pick(ctx: FlairContext): PastimeId | null {
     const { config, view } = ctx;
-    const allowed = PASTIMES.filter((name) => config.behavior.pastimeKinds[name]);
+    const kinds = config.behavior.pastimeKinds;
+    const allowed: PastimeId[] = PASTIMES.filter((name) => kinds[name]);
+    // A pack's pastimes come after the built-in ones, and are on unless switched off by name.
+    const all = pastimeNames();
+    for (let i = PASTIMES.length; i < all.length; i++) {
+      const name = all[i] as PastimeId;
+      if (kinds[name] !== false) allowed.push(name);
+    }
     if (allowed.length === 0) return null;
     const fresh = allowed.length > 1 ? allowed.filter((name) => name !== this.last) : allowed;
     const part = config.behavior.dayNight ? dayPart(view.hour) : null;
     const mood = config.behavior.life ? lifeMood(view.life) : 'content';
     const weights = fresh.map((name) => {
-      const leaning = LEANINGS[name];
+      const leaning = leaningsOf(name);
       return (part ? (leaning[part] ?? 1) : 1) * (mood === 'content' ? 1 : (leaning[mood] ?? 1));
     });
     // Nothing fits at all (everything suitable is switched off): any of them will do.
@@ -4177,7 +4224,7 @@ export class Pastimes {
   }
 
   /** One version at random: in good spirits things tend to go well, wound up they tend not to. */
-  private draw(versions: readonly PastimeVersion[], ctx: FlairContext): PastimeVersion | undefined {
+  private draw(versions: readonly PackPastimeVersion[], ctx: FlairContext): PackPastimeVersion | undefined {
     const { life } = ctx.view;
     const felt = ctx.config.behavior.life;
     const weights = versions.map((entry, index) => {

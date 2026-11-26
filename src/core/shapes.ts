@@ -15,44 +15,8 @@ import { SPRITES_A } from './sprites/pack-a';
 import { SPRITES_B } from './sprites/pack-b';
 import { SPRITES_C } from './sprites/pack-c';
 import { SPRITES_F } from './sprites/pack-f';
-import { SPRITES_SUPER_01 } from './sprites/super-01';
-import { SPRITES_SUPER_02 } from './sprites/super-02';
-import { SPRITES_SUPER_03 } from './sprites/super-03';
-import { SPRITES_SUPER_04 } from './sprites/super-04';
-import { SPRITES_SUPER_05 } from './sprites/super-05';
-import { SPRITES_SUPER_06 } from './sprites/super-06';
-import { SPRITES_SUPER_07 } from './sprites/super-07';
-import { SPRITES_SUPER_08 } from './sprites/super-08';
-import { SPRITES_SUPER_09 } from './sprites/super-09';
-import { SPRITES_SUPER_10 } from './sprites/super-10';
-import { SPRITES_SUPER_11 } from './sprites/super-11';
-import { SPRITES_SUPER_12 } from './sprites/super-12';
-import { SPRITES_SUPER_13 } from './sprites/super-13';
-import { SPRITES_SUPER_14 } from './sprites/super-14';
-import { SPRITES_SUPER_15 } from './sprites/super-15';
-import { SPRITES_SUPER_16 } from './sprites/super-16';
-import { SPRITES_SUPER_17 } from './sprites/super-17';
-import { SPRITES_SUPER_18 } from './sprites/super-18';
-import { SPRITES_SUPER_19 } from './sprites/super-19';
-import { SPRITES_SUPER_20 } from './sprites/super-20';
-import { SPRITES_SUPER_21 } from './sprites/super-21';
-import { SPRITES_SUPER_22 } from './sprites/super-22';
-import { SPRITES_SUPER_23 } from './sprites/super-23';
-import { SPRITES_SUPER_24 } from './sprites/super-24';
-import { SPRITES_SUPER_25 } from './sprites/super-25';
-import { SPRITES_SUPER_26 } from './sprites/super-26';
-import { SPRITES_SUPER_27 } from './sprites/super-27';
-import { SPRITES_SUPER_28 } from './sprites/super-28';
-import { SPRITES_SUPER_29 } from './sprites/super-29';
-import { SPRITES_SUPER_30 } from './sprites/super-30';
-import { SPRITES_SUPER_31 } from './sprites/super-31';
-import { SPRITES_SUPER_32 } from './sprites/super-32';
-import { SPRITES_SUPER_33 } from './sprites/super-33';
-import { SPRITES_SUPER_34 } from './sprites/super-34';
-import { SPRITES_SUPER_35 } from './sprites/super-35';
-import { SPRITES_SUPER_36 } from './sprites/super-36';
-import { SPRITES_SUPER_37 } from './sprites/super-37';
-import { SPRITES_SUPER_KIT } from './sprites/super-kit';
+import type { SuperSpriteKind } from './sprites/super';
+import { addedWearable, addedWearableNames, storeWearable, type WearableDef } from './registry';
 
 /** A named colour. Renderers map these to the `--maru-*` colours. */
 export type Paint =
@@ -148,6 +112,8 @@ export const WEARABLES = [
   'headlamp',
 ] as const;
 export type WearableName = (typeof WEARABLES)[number];
+/** A wearable as a host names it: one of `WEARABLES`, or one a pack registered (`registerWearables`). */
+export type WearableId = WearableName | (string & {});
 
 type CoreSpriteKind =
   // symbols
@@ -1135,56 +1101,36 @@ const CORE_SPRITES: Record<CoreSpriteKind, readonly Shape[]> = {
 };
 
 /**
- * Every drawing: the core set above, and the packs that add to it. A pack is
- * a file of its own under `sprites/`; its names join `SpriteKind`.
+ * The drawings the base library carries: the core set above, and the packs
+ * that add to it. A pack is a file of its own under `sprites/`.
  */
-export const SPRITES = {
+const BASE_SPRITES = {
   ...CORE_SPRITES,
   ...SPRITES_A,
   ...SPRITES_B,
   ...SPRITES_C,
   ...SPRITES_F,
-  ...SPRITES_SUPER_KIT,
-  ...SPRITES_SUPER_01,
-  ...SPRITES_SUPER_02,
-  ...SPRITES_SUPER_03,
-  ...SPRITES_SUPER_04,
-  ...SPRITES_SUPER_05,
-  ...SPRITES_SUPER_06,
-  ...SPRITES_SUPER_07,
-  ...SPRITES_SUPER_08,
-  ...SPRITES_SUPER_09,
-  ...SPRITES_SUPER_10,
-  ...SPRITES_SUPER_11,
-  ...SPRITES_SUPER_12,
-  ...SPRITES_SUPER_13,
-  ...SPRITES_SUPER_14,
-  ...SPRITES_SUPER_15,
-  ...SPRITES_SUPER_16,
-  ...SPRITES_SUPER_17,
-  ...SPRITES_SUPER_18,
-  ...SPRITES_SUPER_19,
-  ...SPRITES_SUPER_20,
-  ...SPRITES_SUPER_21,
-  ...SPRITES_SUPER_22,
-  ...SPRITES_SUPER_23,
-  ...SPRITES_SUPER_24,
-  ...SPRITES_SUPER_25,
-  ...SPRITES_SUPER_26,
-  ...SPRITES_SUPER_27,
-  ...SPRITES_SUPER_28,
-  ...SPRITES_SUPER_29,
-  ...SPRITES_SUPER_30,
-  ...SPRITES_SUPER_31,
-  ...SPRITES_SUPER_32,
-  ...SPRITES_SUPER_33,
-  ...SPRITES_SUPER_34,
-  ...SPRITES_SUPER_35,
-  ...SPRITES_SUPER_36,
-  ...SPRITES_SUPER_37,
 } satisfies Record<string, readonly Shape[]>;
 
-export type SpriteKind = keyof typeof SPRITES;
+/** Every drawing's name: the base set, and the ones that arrive with the superpowers. */
+export type SpriteKind = keyof typeof BASE_SPRITES | SuperSpriteKind;
+
+/**
+ * Every drawing there is to draw, by name. It starts as the base set; the
+ * superpowers' drawings are added when they are loaded (`registerSprites`),
+ * so until then a superpower's drawing is not in here. A renderer that looks
+ * one up should draw nothing for a name it does not find.
+ */
+export const SPRITES: Record<SpriteKind, readonly Shape[]> = { ...BASE_SPRITES } as Record<SpriteKind, readonly Shape[]>;
+
+/** Add drawings to `SPRITES`. A name already there keeps the drawing it has. */
+export function registerSprites(more: Readonly<Record<string, readonly Shape[]>>): void {
+  const all = SPRITES as Record<string, readonly Shape[]>;
+  for (const name of Object.keys(more)) {
+    const shapes = more[name];
+    if (shapes && !Object.hasOwn(all, name)) all[name] = shapes;
+  }
+}
 
 /** The prop that goes with each kind of tool call. */
 export const TOOL_PROPS = {
@@ -1220,6 +1166,50 @@ export const TOP_WEARABLES: ReadonlySet<WearableName> = new Set([
 
 /** Wearables that sit on the face and move with the eyes. */
 export const FACE_WEARABLES: ReadonlySet<WearableName> = new Set(['glasses', 'halfGlasses', 'scope', 'shades', 'monocle']);
+
+const wearChoices: WearableId[] = [...WEARABLES];
+/**
+ * Every wearable that can be worn now: `WEARABLES`, then those packs
+ * registered. It is one array that grows in place as wearables are
+ * registered, so a check such as `WEARABLE_CHOICES.includes(name)` made from
+ * a table built at start-up stays current. A UI that redraws when the list
+ * changes wants `wearableNames()`, whose identity changes instead.
+ */
+export const WEARABLE_CHOICES: readonly WearableId[] = wearChoices;
+
+let wearList: readonly WearableId[] = WEARABLES;
+let wearFrom: readonly string[] | null = null;
+
+/**
+ * Every wearable there is: `WEARABLES`, then those packs registered, in the
+ * order they were registered. The same array until one is registered, so a
+ * UI can compare it cheaply.
+ */
+export function wearableNames(): readonly WearableId[] {
+  const added = addedWearableNames();
+  if (added.length === 0) return WEARABLES;
+  if (added !== wearFrom) {
+    wearFrom = added;
+    wearList = [...WEARABLES, ...added];
+  }
+  return wearList;
+}
+
+/** Whether `name` can be worn: a built-in wearable or one a pack registered. */
+export function isWearableName(name: unknown): name is WearableId {
+  return (WEARABLES as readonly unknown[]).includes(name) || addedWearable(name) !== undefined;
+}
+
+/**
+ * Add a wearable a pack brings: its drawing under its own name, so a renderer
+ * finds it as it finds the built-in ones, and its name in the lists. The
+ * caller (`registerWearables`) has checked the name and the definition.
+ */
+export function addWearable(name: string, def: WearableDef): void {
+  (SPRITES as Record<string, readonly Shape[]>)[name] = def.sprite;
+  storeWearable(name, def);
+  wearChoices.push(name);
+}
 
 /** A fluffy outline: `bumps` little arcs round a circle of radius `r`. For pom-poms and fluff. */
 function puff(cx: number, cy: number, r: number, bumps: number, turn = 0): string {

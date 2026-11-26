@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import spec from '../../SETTINGS.md?raw';
-import { COLOR_VARIABLES, DEFAULT_CONFIG, PALETTES, resolveConfig, type PaletteName } from './config';
+import { COLOR_VARIABLES, DEFAULT_CONFIG, PALETTES, TRAILING, resolveConfig, type PaletteName } from './config';
 import { AvatarEngine } from './engine';
 import {
   DEFAULT_SETTINGS,
@@ -11,6 +11,7 @@ import {
   fineValue,
   isFineSet,
   resetFine,
+  SETTINGS_VERSION,
   sanitizeSettings,
   setFine,
   settingsToEngineOptions,
@@ -78,6 +79,9 @@ describe('the settings object', () => {
     expect(s.size).toBe(96);
     expect(s.loudness).toBe(0.4);
     expect(s.sleepAfterMin).toBe(DEFAULT_SETTINGS.sleepAfterMin);
+    // The control moves in whole minutes, so a stored fraction is rounded as pastimeEveryMin is.
+    expect(sanitizeSettings({ sleepAfterMin: 7.6 }).sleepAfterMin).toBe(8);
+    expect(sanitizeSettings({ sleepAfterMin: 500 }).sleepAfterMin).toBe(120);
     expect(s.reducedMotion).toBe('auto');
     expect(s.pastimesOff).toEqual(['coffee']);
     // Colours are hex or nothing; numbers are clamped; anything unknown is gone.
@@ -87,6 +91,67 @@ describe('the settings object', () => {
       behavior: { bounce: 0, boredAfterMs: 30_000 },
       emotes: { sleep: false },
     });
+  });
+});
+
+describe('the version of the stored shape', () => {
+  it('is stamped on every object, and a current object comes back unchanged', () => {
+    expect(SETTINGS_VERSION).toBe(1);
+    expect(DEFAULT_SETTINGS.version).toBe(SETTINGS_VERSION);
+    const current = { ...fresh(), size: 50, shading: 'soft' as const };
+    expect(sanitizeSettings(current)).toEqual(current);
+    expect(sanitizeSettings(sanitizeSettings(current))).toEqual(sanitizeSettings(current));
+  });
+
+  it('moves an object with no version up to the current one, shading included', () => {
+    expect(sanitizeSettings({ size: 50 })).toMatchObject({ version: 1, size: 50 });
+    // Before versions, shading was a fine-tuning control: its value is kept.
+    expect(sanitizeSettings({ fine: { look: { shading: 'flat' } } })).toMatchObject({ version: 1, shading: 'flat', fine: { look: {} } });
+    // A top-level shading wins over the old place.
+    expect(sanitizeSettings({ shading: 'soft', fine: { look: { shading: 'flat' } } }).shading).toBe('soft');
+  });
+
+  it('reads a version that is not a finite number as the oldest one', () => {
+    for (const junk of ['2', Number.NaN, null]) {
+      expect(sanitizeSettings({ version: junk, fine: { look: { shading: 'flat' } } }), String(junk)).toMatchObject({ version: 1, shading: 'flat' });
+    }
+  });
+
+  it('keeps the known keys of a newer object and migrates nothing', () => {
+    const s = sanitizeSettings({ version: 99, size: 50, eyeStyle: 'glow', fine: { look: { shading: 'flat' } }, extra: true });
+    expect(s).toEqual({ ...DEFAULT_SETTINGS, size: 50, eyeStyle: 'glow' });
+  });
+});
+
+describe('the screen reader announcements setting', () => {
+  it('is on by default, keeps a switch-off, and falls back to the default for anything else', () => {
+    expect(fresh().announce).toBe(true);
+    expect(sanitizeSettings({ announce: false }).announce).toBe(false);
+    expect(sanitizeSettings({ announce: 'no' }).announce).toBe(true);
+    expect(sanitizeSettings({ announce: 0 }).announce).toBe(true);
+  });
+
+  it('reaches the component, in calm mode too', () => {
+    expect(settingsToProps(fresh()).announce).toBe(true);
+    expect(settingsToProps({ ...fresh(), announce: false }).announce).toBe(false);
+    expect(settingsToProps({ ...fresh(), announce: false, calm: true }).announce).toBe(false);
+    expect(settingsToProps({ ...fresh(), announce: true, calm: true }).announce).toBe(true);
+  });
+});
+
+describe('the speech bubble setting', () => {
+  it('is on by default, keeps a switch-off, and falls back to the default for anything else', () => {
+    expect(fresh().speech).toBe(true);
+    expect(sanitizeSettings({ speech: false }).speech).toBe(false);
+    expect(sanitizeSettings({ speech: 'no' }).speech).toBe(true);
+    expect(sanitizeSettings({ speech: 0 }).speech).toBe(true);
+  });
+
+  it('reaches the component, in calm mode too', () => {
+    expect(settingsToProps(fresh()).speech).toBe(true);
+    expect(settingsToProps({ ...fresh(), speech: false }).speech).toBe(false);
+    expect(settingsToProps({ ...fresh(), speech: false, calm: true }).speech).toBe(false);
+    expect(settingsToProps({ ...fresh(), speech: true, calm: true }).speech).toBe(true);
   });
 });
 
@@ -102,7 +167,7 @@ describe('the control table', () => {
   it('leaves nothing in the configuration without a control', () => {
     const has = (id: string) => FINE_CONTROLS.some((entry) => entry.id === id);
     // Chosen by the main controls, or wiring that belongs in code.
-    const lookElsewhere = ['eyeStyle', 'shading', 'wearable', 'kindProps'];
+    const lookElsewhere = ['eyeStyle', 'shading', 'wearable', 'trailing', 'kindProps'];
     for (const key of Object.keys(DEFAULT_CONFIG.look)) {
       if (!lookElsewhere.includes(key)) expect(has(`fine.look.${key}`), `look.${key}`).toBe(true);
     }
@@ -184,7 +249,7 @@ describe('applying settings', () => {
     s = setFine(s, control('fine.emotes.confetti'), false);
     s = setFine(s, control('fine.colors.blush'), '#ff0000');
     const props = settingsToProps({ ...s, wearable: 'cap', loudness: 1.3, lettering: false });
-    expect(props.look).toEqual({ eyeWidth: 5, eyeStyle: 'anime', shading: 'cel', wearable: 'cap' });
+    expect(props.look).toEqual({ eyeWidth: 5, eyeStyle: 'anime', shading: 'cel', wearable: 'cap', trailing: 'none' });
     expect(settingsToProps({ ...s, shading: 'soft' }).look.shading).toBe('soft');
     // Saved while shading was a fine-tuning control.
     expect(sanitizeSettings({ fine: { look: { shading: 'flat' } } })).toMatchObject({ shading: 'flat', fine: { look: {} } });
@@ -295,5 +360,36 @@ describe('presets', () => {
     expect(fineValue({ ...fresh(), eyeStyle: 'glow' }, eye)).toBe('#ffffff');
     expect(fineValue({ ...fresh(), eyeStyle: 'glow', palette: 'sun' }, eye)).toBe(PALETTES.sun.eye);
     expect(fineValue(fresh(), control('fine.colors.shade'))).toBeNull();
+  });
+});
+
+describe('the trailing setting', () => {
+  it('is nothing by default, keeps a choice, and falls back to nothing for anything else', () => {
+    expect(fresh().trailing).toBe('none');
+    for (const name of TRAILING) expect(sanitizeSettings({ trailing: name }).trailing, name).toBe(name);
+    for (const junk of ['cloak', 'Scarf', 7, null, ['scarf']]) expect(sanitizeSettings({ trailing: junk }).trailing, String(junk)).toBe('none');
+  });
+
+  it('reaches the look in calm mode too, since it is a look and not play', () => {
+    expect(settingsToProps({ ...fresh(), trailing: 'cape' }).look.trailing).toBe('cape');
+    expect(settingsToProps({ ...fresh(), trailing: 'cape', calm: true }).look.trailing).toBe('cape');
+    expect(settingsToProps(fresh()).look.trailing).toBe('none');
+  });
+});
+
+describe('the softness setting', () => {
+  it('follows the temperament until it is changed, and is clamped to its range', () => {
+    const jelly = control('fine.behavior.jelly');
+    expect(jelly.label).toBe('Softness');
+    expect(fineValue(withPersonality(fresh(), 'calm'), jelly)).toBe(0.35);
+    expect(fineValue(fresh(), jelly)).toBe(1);
+    expect(fineValue(withPersonality(fresh(), 'playful'), jelly)).toBe(1.3);
+    // Not sent until the person changes it, so the temperament's own value stands.
+    expect(settingsToProps(fresh()).behavior.jelly).toBeUndefined();
+    const soft = setFine(fresh(), jelly, 0);
+    expect(settingsToProps(soft).behavior.jelly).toBe(0);
+    expect(setFine(fresh(), jelly, 9).fine.behavior.jelly).toBe(1.5);
+    expect(sanitizeSettings({ fine: { behavior: { jelly: -2 } } }).fine.behavior.jelly).toBe(0);
+    expect(sanitizeSettings({ fine: { behavior: { jelly: 'soft' } } }).fine.behavior.jelly).toBeUndefined();
   });
 });
