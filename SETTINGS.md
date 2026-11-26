@@ -48,7 +48,7 @@ A rebuilt panel must produce the same object. Reuse these functions from `maru-b
 | `eyeStyle` | string | `anime`, `glow` | `anime` | `look.eyeStyle` |
 | `shading` | string | `cel`, `flat`, `soft` | `cel` | `look.shading` |
 | `wear` | object | one name per slot: `head`, `face`, `body`, `back`. Each is `none`, a name from `WARDROBE` for that slot, or one a pack registered there | every slot `none` | `look.wear`. Applies in calm mode too. Dress every slot at once with `withOutfit`, one slot with `withWear` |
-| `trailing` | string | `none`, `scarf`, `cape`, `tail`, `ribbon` | `none` | `look.trailing`. Applies in calm mode too |
+| `trailing` | string | `none`, `scarf`, `cape`, `ribbon` | `none` | `look.trailing`. Applies in calm mode too |
 | `loudness` | number | 0.4 to 1.5 | `1` | `behavior.attention` |
 | `motion` | number | 0.4 to 1.4 | `1` | `behavior.motion` |
 | `wander` | boolean | | `true` | off sets `behavior.roam: 0` |
@@ -130,12 +130,12 @@ One column, 420 px at most, fluid below that. Three bands, top to bottom:
 | Presence | Announces to screen readers | switch | `announce` | Hint: "Reads out when it needs you, a turn ends or fails, or it goes offline". Not disabled in calm mode |
 | Presence | Shows messages | switch | `speech` | Hint: "What your app tells it to say appears over its head". Not disabled in calm mode |
 | Character | Temperament | segmented, 3 | `personality` and more | Calm, Balanced, Playful. A preset: apply it with `withPersonality`. Disabled in calm mode |
-| Character | Colour | 6 round swatches | `palette` | The selected one has a ring in its own colour. Apply it with `withPalette` |
+| Character | Colour | 6 round swatches | `palette` | The selected one has a ring in its own colour. Apply it with `withPalette`. The rose set also brings indigo clothes (`wear`), so they do not blend into its body |
 | Character | Eyes | segmented, 2 | `eyeStyle` | Labelled Glossy (`anime`) and Glowing (`glow`) |
 | Character | Shading | segmented, 3 | `shading` | Labelled Two-tone (`cel`), Flat (`flat`) and Soft (`soft`) |
-| Character | Outfit | row of 27 text chips: None, then one per name in `OUTFITS` (26) | `wear` and `trailing` | A ready-made outfit dresses every slot and the trailing cloth at once (`withOutfit`). The chip of the outfit being worn, slot for slot, is selected; none is selected when the slots are a mix. Hint: "Dresses every slot at once; change single pieces below" |
+| Character | Outfit | row of 41 text chips: None, then one per name in `OUTFITS` (40) | `wear` and `trailing` | A ready-made outfit dresses every slot and the trailing cloth at once (`withOutfit`). The chip of the outfit being worn, slot for slot, is selected; none is selected when the slots are a mix. Hint: "Dresses every slot at once; change single pieces below" |
 | Character | Wearing | segmented, 4 (Head, Face, Body, Back), then a grid of tiles for the chosen place (one per name in `WARDROBE` for that slot, then any from packs) | `wear` | The segmented control only chooses which place the grid shows; it is not stored. Each tile draws the item as it is worn (`<MaruSprite kind slot />`): clothes cut to the body, a thing for its back behind it, a mask or hat where it sits. The first tile is "nothing". Hint: "One thing in each place" |
-| Character | Trailing | segmented, 5 | `trailing` | Labelled None, Scarf, Cape, Tail and Ribbon. Hint: "Cloth that swings as it moves". Applies in calm mode too, like Wearing |
+| Character | Trailing | segmented, 4 | `trailing` | Labelled None, Scarf, Cape and Ribbon. Hint: "Cloth that swings as it moves". Applies in calm mode too, like Wearing |
 | A life of its own | Pastimes | switch | `pastimes` | |
 | A life of its own | How often | slider 5–60, step 1 | `pastimeEveryMin` | Hint: "About every {n} min". Ends labelled Often and Rarely. Disabled when pastimes are off |
 | A life of its own | Stories | switch | `stories` | Disabled when pastimes are off |

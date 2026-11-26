@@ -4,10 +4,10 @@
     {
       "name": "loaded up front (core, React layer, dom entry, shared chunks)",
       "match": "^(?!library-).*.js$",
-      "gzipLimit": 215000,
-      "measured": 198896,
+      "gzipLimit": 226000,
+      "measured": 216008,
       "measuredOn": "2026-11-26",
-      "raisedBecause": "Talking with it, packs, the soft body and trailing cloth added about 16 kB gzipped to what loads up front."
+      "raisedBecause": "The wardrobe (71 drawings to wear over four slots, 40 outfits) added about 17 kB gzipped to what loads up front, on top of the 16 kB from talking, packs, the soft body and trailing cloth. If it grows further, load the wardrobe drawings on demand as the superpowers are."
     },
     {
       "name": "superpowers chunk (fetched on demand)",

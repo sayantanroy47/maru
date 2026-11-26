@@ -1096,7 +1096,7 @@ How the avatar is drawn. Each field is a dial, and the defaults are the designed
 | `wear` | `Wearing` | every slot `'none'` | What it wears, slot by slot: `head`, `face`, `body` and `back`, one thing or `'none'` in each. Each takes a name from `WARDROBE` for its slot, or one a pack registered there; a name that does not belong in its slot is worn as nothing. Set only the slots you mean to change, for example `{ body: 'robe', back: 'staff' }`. See [Wardrobe](#wardrobe). |
 | `outfit` | `OutfitName \| 'none'` | `'none'` | A ready-made outfit from [`OUTFITS`](#outfits): `wizard`, `chef`, `astronaut`, `ninja`, `detective`, `pirate`, `samurai`, `scientist`, `pyjamas`, `knight`, `viking`, `royal`, `angel`, `superhero`, `cowboy`, `builder`, `farmer`, `sailor`, `artist`, `bee`, `cat`, `dj`, `winter`, `graduate`, `magician` or `fairy`. It dresses every slot and sets `trailing` in one go, and `wear` and `trailing` given beside it change single pieces of it. An unknown name is worn as `'none'`. |
 | `wearable` | `WearableId` | `'none'` | The older single choice: one of `WEARABLES`, or one a pack registered. It fills its own slot when `wear` leaves that slot empty. Its eyes always stay readable. A pack's wearable that is not loaded is worn as nothing. |
-| `trailing` | `TrailingName` | `'none'` | Something that trails behind it and swings as it moves: `'none'`, `'scarf'`, `'cape'`, `'tail'` or `'ribbon'` (see [`TRAILING`](#trailing)). It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later. Its drawing is in `Frame.trails`. |
+| `trailing` | `TrailingName` | `'none'` | Something that trails behind it and swings as it moves: `'none'`, `'scarf'`, `'cape'` or `'ribbon'` (see [`TRAILING`](#trailing)). It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later. Its drawing is in `Frame.trails`. |
 | `propScale` | `number` | `1` | Size of held props. 1 is the designed size. |
 | `activityProps` | `boolean` | `true` | Holds a prop for what the agent is doing: book, magnifier, pencil, wrench or globe. |
 | `kindProps` | `Partial<Record<ToolKind, string>>` | `{}` | Which prop goes with each kind of tool, where you want something other than the usual. For example `{ other: 'gear' }`. |
@@ -1284,7 +1284,7 @@ const PALETTES = {
   classic: { body: '#4f6ef7' },
   violet: { body: '#8257e6' },
   mint: { body: '#12a594', blush: '#ffd0a8' },
-  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d' },
+  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d', wear: '#3443a8' },
   graphite: { body: '#3b4150', blush: '#ff8fb1' },
   sun: {
     body: '#f7b500', eye: '#2b1b04', attention: '#ff6a3d', eyeOnAttention: '#2b1b04',
@@ -1293,7 +1293,7 @@ const PALETTES = {
 } as const satisfies Record<string, Partial<AvatarColors>>;
 ```
 
-The ready-made colour sets. Pass one by name as the `palette` prop or setting. Each is a partial set of colours, and a colour given by `colors` overrides the palette's entry.
+The ready-made colour sets. Pass one by name as the `palette` prop or setting. Each is a partial set of colours, and a colour given by `colors` overrides the palette's entry. `rose` sets its clothing colour (`wear`) to indigo, so the clothes do not run into its rose body.
 
 ### `PaletteName`
 
@@ -1332,7 +1332,7 @@ One of `'calm'`, `'balanced'` or `'playful'`.
 ### `TRAILING`
 
 ```ts
-const TRAILING = ['none', 'scarf', 'cape', 'tail', 'ribbon'] as const;
+const TRAILING = ['none', 'scarf', 'cape', 'ribbon'] as const;
 ```
 
 The things `look.trailing` may be. `none` is the default and draws nothing.
@@ -1432,7 +1432,7 @@ The whole settings object. [`sanitizeSettings`](#sanitizesettings) makes a store
 | `eyeStyle` | `'anime'` | `'anime'`, `'glow'` | The eye style. |
 | `shading` | `'cel'` | `'cel'`, `'flat'`, `'soft'` | How the body is shaded. |
 | `wear` | every slot `'none'` | a [`Wearing`](#wearing): in each slot a name from `WARDROBE` for that slot, or a pack's | What it wears, slot by slot. A pack's name is kept while that pack is not loaded, and is worn as nothing until it is. A built-in name that is not in its slot's list is read as `'none'`. Replaces the version 1 `wearable` setting (see [`sanitizeSettings`](#sanitizesettings)). |
-| `trailing` | `'none'` | `'none'`, `'scarf'`, `'cape'`, `'tail'`, `'ribbon'` | What trails behind it (`look.trailing`). Shown as "Trailing" in the settings panel's Character group. Applies in calm mode too. |
+| `trailing` | `'none'` | `'none'`, `'scarf'`, `'cape'`, `'ribbon'` | What trails behind it (`look.trailing`). Shown as "Trailing" in the settings panel's Character group. Applies in calm mode too. |
 | `loudness` | `1` | 0.4 to 1.5 | How loud "needs you" is. 0.4 is quiet, 1 is loud, 1.5 is theatrical. |
 | `motion` | `1` | 0.4 to 1.4 | How much it moves: subtle to lively. |
 | `wander` | `true` | | Strolls along the composer when idle. |
@@ -2326,14 +2326,14 @@ One of the names in [`WEAR_SLOTS`](#wear_slots).
 
 ```ts
 const WARDROBE = {
-  head: ['none', 'bow', 'antenna', 'cap', 'beanie', 'headphones', 'visor', 'hardhat', 'propeller', 'dish', 'headband', 'catEars', 'sprout', 'goggles', 'crown', 'topHat', 'wizardHat', 'strawHat', 'chefHat', 'halo', 'flowerCrown', 'bunnyEars', 'earmuffs', 'headlamp', 'spaceHelmet', 'deerstalker', 'tricorn', 'kabuto', 'nightcap', 'knightHelm', 'vikingHelm', 'cowboyHat', 'sailorCap', 'beret', 'mortarboard'],
-  face: ['none', 'glasses', 'halfGlasses', 'scope', 'shades', 'monocle', 'moustache', 'ninjaMask', 'eyepatch', 'heroMask'],
-  body: ['none', 'robe', 'apron', 'spacesuit', 'gi', 'trenchCoat', 'pirateCoat', 'armour', 'labCoat', 'pyjamas', 'hoodie', 'plateArmour', 'furTunic', 'royalRobe', 'toga', 'heroSuit', 'vest', 'hiVisVest', 'overalls', 'sailorTop', 'smock', 'beeSuit', 'jumper', 'gown', 'tuxedo', 'petalDress'],
-  back: ['none', 'staff', 'jetpack', 'katana', 'backpack', 'wings'],
+  head: ['none', 'bow', 'antenna', 'cap', 'beanie', 'headphones', 'visor', 'hardhat', 'propeller', 'dish', 'headband', 'catEars', 'sprout', 'goggles', 'crown', 'topHat', 'wizardHat', 'strawHat', 'chefHat', 'halo', 'flowerCrown', 'bunnyEars', 'earmuffs', 'headlamp', 'spaceHelmet', 'deerstalker', 'tricorn', 'kabuto', 'nightcap', 'knightHelm', 'vikingHelm', 'cowboyHat', 'sailorCap', 'beret', 'mortarboard', 'mohawk', 'unicornHorn', 'aviatorCap', 'spikyHair', 'plateHeadband', 'conicalHat', 'foxMask', 'oniHorns', 'twinBuns'],
+  face: ['none', 'glasses', 'halfGlasses', 'scope', 'shades', 'monocle', 'moustache', 'ninjaMask', 'eyepatch', 'heroMask', 'heartGlasses', 'cyberVisor', 'whiskerMarks', 'cheekScar'],
+  body: ['none', 'robe', 'apron', 'spacesuit', 'gi', 'trenchCoat', 'pirateCoat', 'armour', 'labCoat', 'pyjamas', 'hoodie', 'plateArmour', 'furTunic', 'royalRobe', 'toga', 'heroSuit', 'vest', 'hiVisVest', 'overalls', 'sailorTop', 'smock', 'beeSuit', 'jumper', 'gown', 'tuxedo', 'petalDress', 'leatherJacket', 'hawaiianShirt', 'kimono', 'martialGi', 'cloudCloak', 'checkHaori', 'battleArmour', 'pilotSuit'],
+  back: ['none', 'staff', 'jetpack', 'katana', 'backpack', 'wings', 'guitar', 'batWings', 'turtleShell', 'greatSword', 'greatScroll'],
 } as const;
 ```
 
-Everything built in, by the slot it is worn in. `none` leads each list. `head` and `face` begin with the original wearables (`WEARABLES`), in their original order. There are 73 things in all (34 for `head`, 9 for `face`, 25 for `body` and 5 for `back`), 45 of them new since `WEARABLES` was the whole list of 28.
+Everything built in, by the slot it is worn in. `none` leads each list. `head` and `face` begin with the original wearables (`WEARABLES`), in their original order. There are 99 things in all, not counting `none` (43 for `head`, 13 for `face`, 33 for `body` and 10 for `back`), 71 of them new since `WEARABLES` was the whole list of 28.
 
 ### `WearName`
 
@@ -2448,7 +2448,7 @@ The ready-made outfits: each dresses every slot in one go. A slot an outfit does
 | `samurai` | `kabuto` | | `armour` | `katana` | |
 | `scientist` | `goggles` | `glasses` | `labCoat` | | |
 | `pyjamas` | `nightcap` | | `pyjamas` | | |
-| `knight` | `knightHelm` | | `plateArmour` | | `cape` |
+| `knight` | `knightHelm` | | `plateArmour` | `greatSword` | `cape` |
 | `viking` | `vikingHelm` | `moustache` | `furTunic` | | |
 | `royal` | `crown` | | `royalRobe` | | `cape` |
 | `angel` | `halo` | | `toga` | `wings` | |
@@ -2459,12 +2459,26 @@ The ready-made outfits: each dresses every slot in one go. A slot an outfit does
 | `sailor` | `sailorCap` | | `sailorTop` | | |
 | `artist` | `beret` | | `smock` | | |
 | `bee` | `antenna` | | `beeSuit` | `wings` | |
-| `cat` | `catEars` | | | | `tail` |
+| `cat` | `catEars` | | | | |
 | `dj` | `headphones` | `shades` | `hoodie` | | |
-| `winter` | `earmuffs` | | `jumper` | | `scarf` |
+| `winter` | `earmuffs` | | `jumper` | | |
 | `graduate` | `mortarboard` | | `gown` | | |
 | `magician` | `topHat` | | `tuxedo` | | `cape` |
 | `fairy` | `flowerCrown` | | `petalDress` | `wings` | |
+| `rocker` | `mohawk` | | `leatherJacket` | `guitar` | |
+| `aviator` | `aviatorCap` | | `leatherJacket` | | `scarf` |
+| `holiday` | `strawHat` | `heartGlasses` | `hawaiianShirt` | | |
+| `unicorn` | `unicornHorn` | | | | |
+| `festival` | `foxMask` | | `kimono` | | |
+| `demon` | `oniHorns` | | | `batWings` | |
+| `fighter` | `spikyHair` | | `martialGi` | | |
+| `shinobi` | `plateHeadband` | `whiskerMarks` | `gi` | `greatScroll` | |
+| `wanderer` | `conicalHat` | | `cloudCloak` | | |
+| `slayer` | | `cheekScar` | `checkHaori` | `katana` | |
+| `pilot` | | `cyberVisor` | `pilotSuit` | | |
+| `hermit` | | `shades` | `hawaiianShirt` | `turtleShell` | |
+| `elite` | | `scope` | `battleArmour` | | |
+| `magical` | `twinBuns` | | `sailorTop` | | `ribbon` |
 
 ### `OutfitName`
 
@@ -2645,7 +2659,7 @@ A wearable a pack adds.
 | Field | Description |
 |---|---|
 | `sprite` | The drawing, in body units (the body is a circle of radius 26 around the origin), painted back to front. At most `MAX_SPRITE_SHAPES` shapes. The origin depends on the place: the point between the eyes for `face`, and the body's centre for the others. |
-| `place` | Where it sits. `top`: on top of the head, turning with it, making way for a party hat or nightcap. `face`: on the eyes, following them, fitted to their size and spacing (drawn for eyes 8.8 apart). `head` (the default): elsewhere on the head, turning with it, always worn. `body`: clothing over the lower body, clipped to its outline; keep the face clear. `back`: behind the body, so only what reaches past it shows. `top` and `head` both use the `head` slot; each other place is a slot of its own in `look.wear`. |
+| `place` | Where it sits. `top`: on top of the head, turning with it, making way for a party hat or nightcap. `face`: on the eyes, following them, fitted to their size and spacing (drawn for eyes 8.8 apart). `head` (the default): elsewhere on the head, turning with it, always worn. `body`: clothing over the lower body, clipped to its outline. Nothing above y 8 may sit between x -17 and 17, so the face stays clear; at the sides cloth may rise to y 0, or to y -6 for a hood or cowl that frames the face. Worn at 28 to 44 pixels, it is built round one bold shape and two or three blocks of colour. `back`: behind the body, so only what reaches past it shows. `top` and `head` both use the `head` slot; each other place is a slot of its own in `look.wear`. |
 | `title` | What a settings panel calls it. Left out, a name is made from the id. |
 
 ### `WearablePlace`
@@ -3461,7 +3475,7 @@ interface TrailFrame {
 }
 ```
 
-One path of the cloth from `look.trailing` (a scarf, cape, tail or ribbon), as [`Frame.trails`](#frame) lists them. `d` is the outline as path data, `fill` and `stroke` are paints (or `null`), and `width` is the outline weight in avatar units. `layer` says whether the path goes behind the body or in front of it and its face. Draw nothing for a frame whose `shown` is false, and `d` is empty then.
+One path of the cloth from `look.trailing` (a scarf, cape or ribbon), as [`Frame.trails`](#frame) lists them. `d` is the outline as path data, `fill` and `stroke` are paints (or `null`), and `width` is the outline weight in avatar units. `layer` says whether the path goes behind the body or in front of it and its face. Draw nothing for a frame whose `shown` is false, and `d` is empty then.
 
 The paths are in the drawing's own space, not in the body's transformed group: the body's centre is the anchor, and every point already includes the body's offset and squash. A renderer therefore draws each `back` path before the body (after the shadow and the rings, so the body covers it) and each `front` path after the body and its face, and before any prop held beside it. The component does this with two pools of `MAX_TRAILS` paths, `paintTrails` in [`Maru.tsx`](src/react/Maru.tsx).
 

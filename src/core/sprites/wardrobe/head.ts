@@ -7,7 +7,7 @@
  * y -17 to -27, and the drawing goes over the face, so nothing opaque may
  * cover the eyes (x ±10.4, y -12 to 7).
  */
-import { circle, O, spritePack } from '../../shape-kit';
+import { circle, O, r2, spritePack } from '../../shape-kit';
 
 /** A four-pointed glint of radius `r` at `cx`, `cy`. */
 const glint = (cx: number, cy: number, r: number): string => {
@@ -16,6 +16,28 @@ const glint = (cx: number, cy: number, r: number): string => {
     `M${cx} ${cy - r}Q${cx + k} ${cy - k} ${cx + r} ${cy}Q${cx + k} ${cy + k} ${cx} ${cy + r}` +
     `Q${cx - k} ${cy + k} ${cx - r} ${cy}Q${cx - k} ${cy - k} ${cx} ${cy - r}Z`
   );
+};
+
+/** The fox mask's turn: 20 degrees, clockwise on screen, set at (15, -25). */
+const FOX_TURN = (20 * Math.PI) / 180;
+
+/**
+ * Turns path data written in the mask's own upright frame (centred on the
+ * origin; only M, L, Q and Z with coordinate pairs) onto the head.
+ */
+const onMask = (d: string): string => {
+  const c = Math.cos(FOX_TURN);
+  const s = Math.sin(FOX_TURN);
+  let index = 0;
+  let px = 0;
+  return d.replace(/-?\d+(?:\.\d+)?/g, (token) => {
+    const value = Number(token);
+    if (index++ % 2 === 0) {
+      px = value;
+      return '';
+    }
+    return `${r2(15 + px * c - value * s)} ${r2(-25 + px * s + value * c)}`;
+  });
 };
 
 export const WARDROBE_HEAD = spritePack({
@@ -124,5 +146,159 @@ export const WARDROBE_HEAD = spritePack({
     { d: circle(0, -30.6, 1.5), fill: 'spark', stroke: 'outline', width: 0.8 },
     { d: 'M1.6 -30.6Q14 -32 26.6 -30.6Q27.4 -25 27 -19.4', stroke: 'spark', width: 1.2 },
     { d: 'M24.6 -19.4H29.4L28.6 -14.2H25.4Z', fill: 'spark', stroke: 'outline', width: 0.9 },
+  ],
+  // head: a tall crest of hair down the middle of the head, fanning into five sharp
+  // spikes, shaded on its right with two light strands on its left.
+  mohawk: [
+    {
+      d: 'M-7 -19.4Q-10.4 -27 -16.4 -38.6Q-10.6 -36 -7.6 -32.4Q-9.6 -42 -9 -51.6Q-4.6 -45 -2.8 -38Q-1.8 -48 0.6 -58Q3 -48 3.4 -38Q5.6 -45 10 -51.6Q10 -42 7.8 -32.4Q11 -36 16.8 -38.6Q10.6 -27 7 -19.4Q0 -15.4 -7 -19.4Z',
+      fill: 'wear',
+      stroke: 'outline',
+      width: O,
+    },
+    {
+      d: 'M0.6 -58Q3 -48 3.4 -38Q5.6 -45 10 -51.6Q10 -42 7.8 -32.4Q11 -36 16.8 -38.6Q10.6 -27 7 -19.4Q3.4 -17.6 1.6 -19.6Q4.4 -36 0.6 -58Z',
+      fill: 'wearShade',
+    },
+    { d: 'M-4.6 -23Q-6 -30 -7 -38M-1 -24Q-1 -34 -0.4 -47', stroke: 'fxWhite', width: 1, opacity: 0.45 },
+    { d: 'M-7 -19.4Q0 -15.4 7 -19.4', stroke: 'outline', width: O },
+  ],
+  // head: a spiralled ivory horn rising from the top, its spiral bands in gold and shaded
+  // on the right, with three pastel locks of mane (pink, purple, blue) at its base.
+  unicornHorn: [
+    { d: 'M-2 -23.4Q-11 -25 -15.6 -18.6Q-11 -18.8 -8.4 -16.2Q-6 -19.8 -2 -20.4Z', fill: 'love', stroke: 'outline', width: 1.1 },
+    { d: 'M2 -23.4Q11 -25 15.6 -18.6Q11 -18.8 8.4 -16.2Q6 -19.8 2 -20.4Z', fill: 'drop', stroke: 'outline', width: 1.1 },
+    { d: 'M-3 -23.6Q-8 -28 -13.4 -26.4Q-9.6 -24.4 -8.4 -20.8Q-5.4 -22 -3 -21Z', fill: 'fxPurple', stroke: 'outline', width: 1.1 },
+    {
+      d: 'M-5.6 -19.6Q-5.4 -32 -3.4 -42Q-1.6 -48 0 -52Q1.6 -48 3.4 -42Q5.4 -32 5.6 -19.6Q0 -15.6 -5.6 -19.6Z',
+      fill: 'paper',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M-5.2 -28Q0 -29 5.4 -33.6M-4.2 -35.6Q0 -36.4 4.2 -40.4M-3 -42.8Q0 -43.4 2.8 -46.4', stroke: 'outline', width: 3 },
+    { d: 'M-5.2 -28Q0 -29 5.4 -33.6M-4.2 -35.6Q0 -36.4 4.2 -40.4M-3 -42.8Q0 -43.4 2.8 -46.4', stroke: 'spark', width: 1.6 },
+    { d: 'M2.6 -21Q4.4 -32 2 -44', stroke: 'fxGrey', width: 1.4, opacity: 0.35 },
+  ],
+  // head: a brown leather flying cap hugging the head, ear flaps down the sides, and goggles pushed up on the forehead.
+  aviatorCap: [
+    {
+      d: 'M-22.4 -15.6C-24.6 -27 -15 -34.2 0 -34.2C15 -34.2 24.6 -27 22.4 -15.6Q0 -21 -22.4 -15.6Z',
+      fill: 'wood',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M9 -33.2C17 -31.6 22.6 -25.6 22.4 -15.6Q14 -18.4 8.4 -19.4Q11.4 -26 9 -33.2Z', fill: 'fxBrown', opacity: 0.35 },
+    {
+      d: 'M-21.6 -17.4Q-25.8 -13 -25.2 -6.4Q-24.8 -3.2 -21.4 -3.4Q-18.8 -4 -16.8 -6.6Q-17.6 -12.8 -15.8 -18.4ZM21.6 -17.4Q25.8 -13 25.2 -6.4Q24.8 -3.2 21.4 -3.4Q18.8 -4 16.8 -6.6Q17.6 -12.8 15.8 -18.4Z',
+      fill: 'wood',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M-22.4 -23.2Q0 -28.2 22.4 -23.2', stroke: 'fxBlack', width: 2 },
+    { d: circle(-8, -24, 5.2) + circle(8, -24, 5.2), fill: 'glass', stroke: 'metal', width: 2 },
+    { d: 'M-10.6 -26.6Q-9.4 -28.4 -7.2 -28.6M7.2 -28.6Q9.4 -28.4 10.6 -26.6', stroke: 'paper', width: 1 },
+    { d: 'M-2.8 -25Q0 -26.6 2.8 -25', stroke: 'metal', width: 1.8 },
+  ],
+  // head: big golden hair standing up in sharp flame-like spikes that fan out and up,
+  // shaded on the right, with two short locks over the forehead between the eyes.
+  // Gold is `spark`, so on the sun palette (a gold body) the hair turns white and
+  // still stands apart from the head.
+  spikyHair: [
+    {
+      d:
+        'M-22.6 -12Q-27 -18 -35.4 -24Q-28.6 -25.4 -25 -28.6Q-31 -36 -32.6 -46Q-25 -41 -19.6 -38.6Q-21 -50 -16.6 -61Q-11.6 -50 -7 -44.6Q-5 -56 1.4 -66Q4.4 -55 5.4 -44.6Q11 -51 18 -60Q19.4 -48 17.6 -39Q24 -42 32.6 -45Q30 -35 25 -28.8Q29.6 -26 35.6 -24.4Q28 -18.6 22.6 -12' +
+        'Q20 -19 14.6 -21.6Q9 -23 6 -22L3.8 -16L1.4 -21.8L-1.8 -13.6L-5 -21.6Q-18 -20.6 -22.6 -12Z',
+      fill: 'spark',
+      stroke: 'outline',
+      width: O,
+    },
+    {
+      d: 'M1.4 -66Q4.4 -55 5.4 -44.6Q11 -51 18 -60Q19.4 -48 17.6 -39Q24 -42 32.6 -45Q30 -35 25 -28.8Q29.6 -26 35.6 -24.4Q28 -18.6 22.6 -12Q20 -19 14.6 -21.6L5.4 -30L3.4 -50Z',
+      fill: 'fxOrange',
+      opacity: 0.4,
+    },
+    { d: 'M-12 -27Q-15 -36 -16 -52M-3.4 -29Q-2 -42 0.4 -56M-21.6 -24Q-25 -30 -28.6 -40', stroke: 'fxWhite', width: 1.3, opacity: 0.6 },
+    { d: 'M-22.6 -12Q-27 -18 -35.4 -24Q-28.6 -25.4 -25 -28.6Q-31 -36 -32.6 -46Q-25 -41 -19.6 -38.6Q-21 -50 -16.6 -61Q-11.6 -50 -7 -44.6Q-5 -56 1.4 -66Q4.4 -55 5.4 -44.6Q11 -51 18 -60Q19.4 -48 17.6 -39Q24 -42 32.6 -45Q30 -35 25 -28.8Q29.6 -26 35.6 -24.4Q28 -18.6 22.6 -12', stroke: 'outline', width: O },
+  ],
+  // head: a broad navy cloth band curving round the forehead, a big metal plate at the
+  // front with an engraved border and a rivet at each corner, and a knot with two tails at the right.
+  plateHeadband: [
+    { d: 'M23.4 -13.4Q30 -11.6 34.6 -4.6Q31 -3.6 28.4 -6.2Q26.6 -9 22.6 -9.4Z', fill: 'fxBlue', stroke: 'outline', width: 1.1 },
+    { d: 'M23.4 -12.4Q29.4 -7.6 31 1.4Q27.4 1 25.8 -2.2Q24.6 -6 21.8 -8Z', fill: 'fxBlue', stroke: 'outline', width: 1.1 },
+    { d: 'M23.4 -13.4Q30 -11.6 34.6 -4.6Q31 -3.6 28.4 -6.2Q26.6 -9 22.6 -9.4ZM23.4 -12.4Q29.4 -7.6 31 1.4Q27.4 1 25.8 -2.2Q24.6 -6 21.8 -8Z', fill: 'fxBlack', opacity: 0.45 },
+    { d: 'M-26.2 -15.4Q0 -32 26.2 -15.4L25.6 -8.6Q0 -24 -25.6 -8.6Z', fill: 'fxBlue', stroke: 'outline', width: O },
+    { d: 'M-26.2 -15.4Q0 -32 26.2 -15.4L25.6 -8.6Q0 -24 -25.6 -8.6Z', fill: 'fxBlack', opacity: 0.45 },
+    { d: circle(23.6, -11.2, 2.4), fill: 'fxBlue', stroke: 'outline', width: 1.1 },
+    { d: 'M-9.4 -25.6Q0 -27.4 9.4 -25.6L9.4 -15.4Q0 -17.2 -9.4 -15.4Z', fill: 'metal', stroke: 'outline', width: 1.4 },
+    { d: 'M2 -26.4Q8.6 -25.8 9.4 -25.6L9.4 -15.4Q6 -16.2 2.6 -16.4Q5 -21 2 -26.4Z', fill: 'metalShade', opacity: 0.6 },
+    { d: 'M-6.6 -23.2Q0 -24.4 6.6 -23.2V-17.8Q0 -19 -6.6 -17.8Z', stroke: 'metalShade', width: 1 },
+    { d: 'M-7.4 -24.4Q-4 -25.4 -1.6 -25.4', stroke: 'fxWhite', width: 1, opacity: 0.8 },
+    { d: circle(-7.8, -24.2, 0.8) + circle(7.8, -24.2, 0.8) + circle(-7.8, -16.8, 0.8) + circle(7.8, -16.8, 0.8), fill: 'metalShade', stroke: 'outline', width: 0.5 },
+  ],
+  // head: a wide, low straw hat with a pointed crown, straw ridges, a shadow under the brim,
+  // four paper strips with red marks hanging from it and a small bell at the tip.
+  conicalHat: [
+    {
+      d: 'M-36 -17Q-22 -20 -13 -22Q-8 -28 -2 -38.6Q0 -41.4 2 -38.6Q8 -28 13 -22Q22 -20 36 -17Q0 -11 -36 -17Z',
+      fill: 'woodLight',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M-9 -23L-2.6 -35.4M9 -23L2.6 -35.4M0 -23.6L0 -38M-30 -18.6Q0 -13.8 30 -18.6', stroke: 'wood', width: 1.1, opacity: 0.9 },
+    { d: 'M-34 -16.6Q0 -10.2 34 -16.6Q0 -12.4 -34 -16.6Z', fill: 'fxBrown', opacity: 0.45 },
+    {
+      d: 'M-32.6 -16.4L-30 -16L-30.4 -4.6L-32.8 -5ZM-24.6 -15.2L-22 -14.8L-22.2 -1.8L-24.6 -2.2ZM24.6 -15.2L22 -14.8L22.2 -2.6L24.6 -2.2ZM32.6 -16.4L30 -16L30.4 -6.4L32.8 -6Z',
+      fill: 'paper',
+      stroke: 'outline',
+      width: 0.8,
+    },
+    { d: 'M-31.4 -12.6V-9.6M-23.4 -11V-6.4M23.2 -11V-7.2M31.4 -12.6V-10', stroke: 'fxRed', width: 0.9 },
+    { d: circle(0, -38.4, 1.6), fill: 'spark', stroke: 'outline', width: 0.8 },
+  ],
+  // head: a white fox mask worn tilted on the upper right side of the head, with red ear insides, slit eyes, red cheek marks and a red cord.
+  foxMask: [
+    { d: onMask('M10 1Q15 3 16 11'), stroke: 'fxRed', width: 1.5 },
+    {
+      d: onMask('M-10 -2L-11 -15L-2 -7Q0 -6 2 -7L11 -15L10 -2Q10 6 4 8Q0 9.5 -4 8Q-10 6 -10 -2Z'),
+      fill: 'paper',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: onMask('M-8.4 -4.2L-9.4 -11L-4.6 -6.8ZM8.4 -4.2L9.4 -11L4.6 -6.8Z'), fill: 'fxRed' },
+    { d: onMask('M-6.8 -1.8Q-3.6 -2.8 -1.4 0.4Q-4.2 -0.4 -6.8 -1.8ZM6.8 -1.8Q3.6 -2.8 1.4 0.4Q4.2 -0.4 6.8 -1.8Z'), fill: 'fxBlack' },
+    { d: onMask('M-8 3Q-5.8 2.2 -3.6 3.4L-5 5.4Q-6.6 5.8 -8.2 4.8ZM8 3Q5.8 2.2 3.6 3.4L5 5.4Q6.6 5.8 8.2 4.8Z'), fill: 'fxRed' },
+    { d: onMask('M-1.4 3.6L1.4 3.6L0 5.4Z'), fill: 'fxBlack' },
+  ],
+  // head: two thick, short horns on the top of the head, ivory and shaded on their inner
+  // side, with red tips and a growth ring across each.
+  oniHorns: [
+    {
+      d: 'M-18.4 -18.6Q-22 -32 -17 -44Q-12 -34 -6.6 -23.4Q-12.4 -22.4 -18.4 -18.6Z' + 'M18.4 -18.6Q22 -32 17 -44Q12 -34 6.6 -23.4Q12.4 -22.4 18.4 -18.6Z',
+      fill: 'paper',
+    },
+    { d: 'M-14.6 -21.6Q-16.6 -32 -17 -44Q-12 -34 -6.6 -23.4Q-10.6 -22.8 -14.6 -21.6ZM14.6 -21.6Q16.6 -32 17 -44Q12 -34 6.6 -23.4Q10.6 -22.8 14.6 -21.6Z', fill: 'fxGrey', opacity: 0.3 },
+    { d: 'M-19.6 -33.4Q-19.6 -39.6 -17 -44Q-14.4 -39 -12.8 -35.4Q-16.4 -35.2 -19.6 -33.4ZM19.6 -33.4Q19.6 -39.6 17 -44Q14.4 -39 12.8 -35.4Q16.4 -35.2 19.6 -33.4Z', fill: 'fxRed' },
+    { d: 'M-20.4 -27Q-15 -29.4 -10.2 -28.4M20.4 -27Q15 -29.4 10.2 -28.4', stroke: 'outline', width: 1, opacity: 0.45 },
+    {
+      d: 'M-18.4 -18.6Q-22 -32 -17 -44Q-12 -34 -6.6 -23.4Q-12.4 -22.4 -18.4 -18.6Z' + 'M18.4 -18.6Q22 -32 17 -44Q12 -34 6.6 -23.4Q12.4 -22.4 18.4 -18.6Z',
+      stroke: 'outline',
+      width: O,
+    },
+  ],
+  // head: two round hair buns on top of the head, each with a long tail of hair hanging
+  // outside the body to a split tip, and a red clip at its front. Gold is `spark`, white
+  // on the sun palette, so the hair never melts into a gold body.
+  twinBuns: [
+    {
+      d: 'M-20 -26Q-31 -22 -33.4 -8Q-36 6 -31 22Q-28.8 16 -27.8 10Q-26 16 -24.6 18Q-27.6 6 -26.6 -4Q-25.8 -14 -21.4 -19ZM20 -26Q31 -22 33.4 -8Q36 6 31 22Q28.8 16 27.8 10Q26 16 24.6 18Q27.6 6 26.6 -4Q25.8 -14 21.4 -19Z',
+      fill: 'spark',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M-29.6 -14Q-31.6 -4 -30.6 8M29.6 -14Q31.6 -4 30.6 8', stroke: 'fxWhite', width: 1.1, opacity: 0.55 },
+    { d: circle(-17, -27, 8) + circle(17, -27, 8), fill: 'spark', stroke: 'outline', width: O },
+    { d: circle(-19.4, -30, 2.4) + circle(19.4, -30, 2.4), fill: 'fxWhite', opacity: 0.55 },
+    { d: 'M-24.6 -27Q-17 -35 -9.4 -27M9.4 -27Q17 -35 24.6 -27', stroke: 'fxOrange', width: 0.9, opacity: 0.7 },
+    { d: circle(-11.4, -27, 1.8) + circle(11.4, -27, 1.8), fill: 'fxRed', stroke: 'outline', width: 0.8 },
   ],
 });

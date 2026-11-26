@@ -5,9 +5,9 @@ import { MAX_TRAILS, Trailing, type ChainView, type TrailAnchor, type TrailFrame
 const BODY = 26;
 const FRAME = 1 / 60;
 const STILL_WIND: TrailWind = { x: 0, y: 0 };
-const KINDS = ['scarf', 'cape', 'tail', 'ribbon'] as const;
+const KINDS = ['scarf', 'cape', 'ribbon'] as const;
 type Kind = (typeof KINDS)[number];
-/** The accessories whose points must stay outside the body. The tail and cape sit behind it. */
+/** The accessories whose points must stay outside the body. The cape sits behind it. */
 const FRONT: readonly Kind[] = ['scarf', 'ribbon'];
 
 function at(x: number, y: number, scaleX = 1, scaleY = 1): TrailAnchor {
@@ -48,7 +48,6 @@ describe('the cloth at rest', () => {
       none: { count: 0, layer: null },
       scarf: { count: 4, layer: 'front' },
       cape: { count: 1, layer: 'back' },
-      tail: { count: 1, layer: 'back' },
       ribbon: { count: 5, layer: 'front' },
     };
     for (const name of TRAILING) {
@@ -151,14 +150,6 @@ describe('the cloth at rest', () => {
     expect(hemRight.x).toBeGreaterThan(0);
     expect(hemRight.x - hemLeft.x).toBeGreaterThan(50);
     expect(hemRight.x - hemLeft.x).toBeLessThan(70);
-  });
-
-  it('holds the tail curled up and out, not hanging', () => {
-    const trailing = worn('tail');
-    const [view] = trailing.inspect() as [ChainView];
-    const end = tip(view);
-    expect(end.x).toBeGreaterThan(view.attach[0] + 10);
-    expect(end.y).toBeLessThan(view.attach[1] - 5);
   });
 
   it('moves the scarf knot and the bow rigidly with the body', () => {

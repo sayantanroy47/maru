@@ -151,15 +151,6 @@ const CAPE_RIGHT: ChainSpec = {
   bend: 6,
   clear: BACK_CLEAR,
 };
-/** A cat's tail: out to the right, then up and over. */
-const TAIL: ChainSpec = {
-  group: 'tail',
-  attach: [17, 17],
-  length: 30,
-  angles: [10, -10, -35, -60, -80],
-  bend: 35,
-  clear: BACK_CLEAR,
-};
 const RIBBON_LONG: ChainSpec = {
   group: 'ribbon',
   attach: BOW_KNOT,
@@ -180,7 +171,6 @@ const RIBBON_SHORT: ChainSpec = {
 const SPECS: Record<Group, readonly ChainSpec[]> = {
   scarf: [SCARF_LONG, SCARF_SHORT],
   cape: [CAPE_LEFT, CAPE_RIGHT],
-  tail: [TAIL],
   ribbon: [RIBBON_LONG, RIBBON_SHORT],
 };
 
@@ -675,7 +665,7 @@ export class Trailing {
 
   constructor() {
     const build = (group: Group): Chain[] => SPECS[group].map((spec) => new Chain(spec, restOf(spec)));
-    this.groups = { scarf: build('scarf'), cape: build('cape'), tail: build('tail'), ribbon: build('ribbon') };
+    this.groups = { scarf: build('scarf'), cape: build('cape'), ribbon: build('ribbon') };
     this.out = Array.from({ length: MAX_TRAILS }, () => ({ d: '', fill: null, stroke: null, width: 0, layer: 'front' as const, shown: false }));
   }
 
@@ -844,9 +834,6 @@ export class Trailing {
       case 'cape':
         this.buildCape(group);
         break;
-      case 'tail':
-        this.buildTail(group);
-        break;
       case 'ribbon':
         this.buildRibbon(group);
         break;
@@ -877,11 +864,6 @@ export class Trailing {
     smoothInto(group[0] as Chain, this.leftLine);
     smoothInto(group[1] as Chain, this.rightLine);
     this.put(0, capePath(this.leftLine, this.rightLine), 'wear', 'outline', O, 'back');
-  }
-
-  private buildTail(group: Chain[]): void {
-    smoothInto(group[0] as Chain, this.line);
-    this.put(0, stripPath(this.line, 8, 3.5, true), 'body', 'outline', O, 'back');
   }
 
   private buildRibbon(group: Chain[]): void {

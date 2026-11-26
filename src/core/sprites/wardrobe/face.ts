@@ -7,7 +7,19 @@
  * wide and 16.4 tall. A mask that wraps the face (see `wraps` in
  * `../../wardrobe.ts`) is cut to the body's outline, so it is drawn past it.
  */
-import { ellipse, O, spritePack } from '../../shape-kit';
+import { O, r2, spritePack } from '../../shape-kit';
+
+/** One heart round an eye centred at `cx`: its dip well above the eye's top, its point well below its foot. */
+const heart = (cx: number): string =>
+  `M${cx} 12.4C${r2(cx - 4)} 9.4 ${r2(cx - 8.6)} 4.6 ${r2(cx - 8.6)} -1.6C${r2(cx - 8.6)} -7.6 ${r2(cx - 6)} -13.2 ${r2(cx - 3.2)} -13.2` +
+  `C${r2(cx - 1.4)} -13.2 ${r2(cx - 0.4)} -12.4 ${cx} -11.4C${r2(cx + 0.4)} -12.4 ${r2(cx + 1.4)} -13.2 ${r2(cx + 3.2)} -13.2` +
+  `C${r2(cx + 6)} -13.2 ${r2(cx + 8.6)} -7.6 ${r2(cx + 8.6)} -1.6C${r2(cx + 8.6)} 4.6 ${r2(cx + 4)} 9.4 ${cx} 12.4Z`;
+
+const HEARTS = heart(-8.8) + heart(8.8);
+
+/** A whisker drawn as a thin wedge: broad at the cheek (`x0`, `y0`), tapering to a point at `x1`, `y1`. */
+const whisker = (x0: number, y0: number, x1: number, y1: number): string =>
+  `M${x0} ${r2(y0 - 1.1)}L${x1} ${y1}L${x0} ${r2(y0 + 1.1)}Q${r2(x0 - Math.sign(x1 - x0) * 0.9)} ${y0} ${x0} ${r2(y0 - 1.1)}Z`;
 
 export const WARDROBE_FACE = spritePack({
   // face: a curly chef's moustache just under the eyes, its tips curled up.
@@ -32,19 +44,48 @@ export const WARDROBE_FACE = spritePack({
     { d: 'M-15.4 -7.6Q-9 -10.6 -2.4 -7.6Q-1.6 3 -8.9 10.6Q-16.2 3 -15.4 -7.6Z', fill: 'fxBlack', stroke: 'outline', width: 1 },
     { d: 'M-12.8 -5Q-10.4 -6.8 -7.4 -6.4', stroke: 'fxGrey', width: 0.9, opacity: 0.6 },
   ],
-  // face: a superhero's black domino mask: a tight band round the eyes, its
-  // outer corners swept up, eye-holes cut round the eyes (the body's own colour
-  // shows through) and a peak over the nose.
+  // face: a superhero's gold domino mask: a band round the eyes, its outer
+  // corners swept up and a peak over the nose. No eye-holes: the eyes sit on the
+  // gold at their own size (a ring of body colour round them made them look big).
   heroMask: [
     {
       d:
         'M0 -7.4C-3.4 -9.8 -7.4 -10.6 -11.4 -10.4C-15 -10.2 -18.6 -12.4 -22.6 -17.4C-20.4 -10 -17.6 -4.4 -15.2 0.6' +
         'C-13.4 6.6 -10.8 9.2 -7.6 9.2C-4.6 9.2 -2.6 7.4 -1.4 5.8Q0 5 1.4 5.8C2.6 7.4 4.6 9.2 7.6 9.2C10.8 9.2 13.4 6.6 15.2 0.6' +
         'C17.6 -4.4 20.4 -10 22.6 -17.4C18.6 -12.4 15 -10.2 11.4 -10.4C7.4 -10.6 3.4 -9.8 0 -7.4Z',
-      fill: 'fxBlack',
+      fill: 'spark',
       stroke: 'outline',
       width: 1.3,
     },
-    { d: ellipse(-8.8, 0, 4.6, 9) + ellipse(8.8, 0, 4.6, 9), fill: 'body', stroke: 'outline', width: 0.8 },
+  ],
+  // face: heart-shaped glasses: a big pink heart round each eye, its dip well clear of
+  // the eye's top, pink-tinted lenses with a shine, and short arms to the sides.
+  heartGlasses: [
+    { d: HEARTS, fill: 'fxPink', opacity: 0.22 },
+    { d: HEARTS + 'M-1 -3.4Q0 -5.6 1 -3.4M-17.2 -4.6L-21.4 -6.4M17.2 -4.6L21.4 -6.4', stroke: 'outline', width: 3.6 },
+    { d: HEARTS + 'M-1 -3.4Q0 -5.6 1 -3.4M-17.2 -4.6L-21.4 -6.4M17.2 -4.6L21.4 -6.4', stroke: 'fxPink', width: 1.9 },
+    { d: 'M-14.2 -7.6Q-13.4 -10.2 -10.8 -10.6M3.4 -7.6Q4.2 -10.2 6.8 -10.6', stroke: 'fxWhite', width: 1.1, opacity: 0.75 },
+  ],
+  // face: one sleek wraparound visor across both eyes: a tinted band, a bright top edge and an emitter at each end.
+  cyberVisor: [
+    { d: 'M-15.5 -7.5H15.5Q19 -7.5 19 -3.5Q19 0.5 16 4.5Q13.5 7.5 10.5 7.5H-10.5Q-13.5 7.5 -16 4.5Q-19 0.5 -19 -3.5Q-19 -7.5 -15.5 -7.5Z', fill: 'fxCyan', opacity: 0.3 },
+    { d: 'M-15.5 -7.5H15.5Q19 -7.5 19 -3.5Q19 0.5 16 4.5Q13.5 7.5 10.5 7.5H-10.5Q-13.5 7.5 -16 4.5Q-19 0.5 -19 -3.5Q-19 -7.5 -15.5 -7.5Z', stroke: 'outline', width: 1 },
+    { d: 'M-15.5 -7.5H15.5', stroke: 'fxCyan', width: 1.4 },
+    { d: 'M-20.6 -2.6H-17.6V1.4H-20.6ZM17.6 -2.6H20.6V1.4H17.6Z', fill: 'metal', stroke: 'outline', width: 1 },
+  ],
+  // face: three bold whisker marks on each cheek, tapering as they fan out past the eyes.
+  whiskerMarks: [
+    {
+      d:
+        whisker(-13.6, 3.4, -21.6, 1.2) + whisker(-13.8, 7.4, -22, 7.2) + whisker(-13.6, 11.2, -21, 13.2) +
+        whisker(13.6, 3.4, 21.6, 1.2) + whisker(13.8, 7.4, 22, 7.2) + whisker(13.6, 11.2, 21, 13.2),
+      fill: 'outline',
+    },
+  ],
+  // face: a red cross-shaped scar on its own left cheek (the right as you look at it),
+  // under a thin dark line so it reads on any body colour.
+  cheekScar: [
+    { d: 'M17.6 7.6L11.2 14.4M17.4 14.2L11.4 7.8', stroke: 'outline', width: 2.8 },
+    { d: 'M17.6 7.6L11.2 14.4M17.4 14.2L11.4 7.8', stroke: 'error', width: 1.6 },
   ],
 });

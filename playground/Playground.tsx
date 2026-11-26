@@ -1148,19 +1148,30 @@ function Wardrobe({
   onOutfit: (name: OutfitName | 'none') => void;
 }) {
   const wearing = outfitOf(wear, trailing);
+  // How big the wardrobe's avatars are drawn: large to study a drawing, or the sizes it is really used at.
+  const [size, setSize] = useState(76);
   return (
     <>
       <details className="fold gallery" open>
         <summary>
           <h2>Outfits: click one to wear all of it</h2>
         </summary>
-        <div className="grid">
-          <Dressed label="None" look={BARE} active={isBare(wear, trailing)} avatarProps={avatarProps} onPick={() => onOutfit('none')} />
+        <label className="field wardrobe-size">
+          Shown at
+          <select value={size} onChange={(event) => setSize(Number(event.target.value))}>
+            <option value={76}>76 px (large)</option>
+            <option value={44}>44 px (default)</option>
+            <option value={28}>28 px (smallest)</option>
+          </select>
+        </label>
+        <div className={size < 76 ? 'grid compact' : 'grid'}>
+          <Dressed label="None" look={BARE} size={size} active={isBare(wear, trailing)} avatarProps={avatarProps} onPick={() => onOutfit('none')} />
           {OUTFIT_NAMES.map((name) => (
             <Dressed
               key={name}
               label={name === 'dj' ? 'DJ' : capitalize(name)}
               look={OUTFIT_LOOKS[name]}
+              size={size}
               active={wearing === name}
               avatarProps={avatarProps}
               onPick={() => onOutfit(name)}
@@ -1169,7 +1180,7 @@ function Wardrobe({
         </div>
       </details>
       {WEAR_SLOTS.map((slot) => (
-        <SlotGallery key={slot} slot={slot} worn={wear[slot]} avatarProps={avatarProps} onWear={onWear} />
+        <SlotGallery key={slot} slot={slot} worn={wear[slot]} size={size} avatarProps={avatarProps} onWear={onWear} />
       ))}
     </>
   );
@@ -1185,11 +1196,13 @@ const OUTFIT_LOOKS = Object.fromEntries(OUTFIT_NAMES.map((name) => [name, { ...d
 function SlotGallery({
   slot,
   worn,
+  size,
   avatarProps,
   onWear,
 }: {
   slot: WearSlot;
   worn: string;
+  size: number;
   avatarProps: AvatarProps;
   onWear: (slot: WearSlot, name: string) => void;
 }) {
@@ -1206,12 +1219,13 @@ function SlotGallery({
         </h2>
       </summary>
       {open && (
-        <div className="grid">
+        <div className={size < 76 ? 'grid compact' : 'grid'}>
           {looks.map(({ name, look }) => (
             <Dressed
               key={name}
               label={pretty(name)}
               look={look}
+              size={size}
               active={worn === name}
               avatarProps={avatarProps}
               onPick={() => onWear(slot, name)}
@@ -1227,12 +1241,14 @@ function SlotGallery({
 const Dressed = memo(function Dressed({
   label,
   look,
+  size,
   active,
   avatarProps,
   onPick,
 }: {
   label: string;
   look: Partial<AvatarLook>;
+  size: number;
   active: boolean;
   avatarProps: AvatarProps;
   onPick: () => void;
@@ -1242,7 +1258,7 @@ const Dressed = memo(function Dressed({
   return (
     <figure className={active ? 'cell replay active' : 'cell replay'} onClick={onPick}>
       <div className="cell-stage">
-        <Maru engine={engine} size={76} trackCursor={false} announce={false} label={label} {...avatarProps} look={dressed} />
+        <Maru engine={engine} size={size} trackCursor={false} announce={false} label={label} {...avatarProps} look={dressed} />
       </div>
       <figcaption>
         <strong>{label}</strong>

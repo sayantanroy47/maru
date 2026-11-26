@@ -33,7 +33,6 @@ const TRAILING_OPTIONS: readonly { value: TrailingName; label: string }[] = [
   { value: 'none', label: 'None' },
   { value: 'scarf', label: 'Scarf' },
   { value: 'cape', label: 'Cape' },
-  { value: 'tail', label: 'Tail' },
   { value: 'ribbon', label: 'Ribbon' },
 ];
 

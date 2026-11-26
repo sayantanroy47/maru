@@ -767,3 +767,25 @@ button.primary {
 .gallery > .grid {
   margin-top: 12px;
 }
+
+/* The size the wardrobe is shown at. */
+.wardrobe-size {
+  max-width: 260px;
+  margin: 0 0 12px;
+}
+
+/* Small avatars sit in small cells, so a whole wardrobe fits on the screen. */
+.grid.compact {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+}
+
+.grid.compact .cell-stage {
+  height: 76px;
+  padding-top: 14px;
+}
+
+.grid.compact figcaption {
+  padding: 6px 8px 7px;
+  font-size: 12px;
+}

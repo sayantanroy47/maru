@@ -83,7 +83,7 @@ export interface AvatarSettings {
    * while that pack is not loaded, and worn as nothing until it is.
    */
   wear: Wearing;
-  /** What trails behind it and swings as it moves: none, a scarf, a cape, a tail or a ribbon. */
+  /** What trails behind it and swings as it moves: none, a scarf, a cape or a ribbon. */
   trailing: TrailingName;
   /** How loud "needs you" is: 0.4 quiet, 1 loud, 1.5 theatrical. */
   loudness: number;

@@ -183,7 +183,7 @@ export interface Frame {
   pastimeMood: string | null;
   pastimeFeeling: string | null;
   /**
-   * The cloth the look wears (a scarf, cape, tail or ribbon), in the body's drawing space. Each frame says
+   * The cloth the look wears (a scarf, cape or ribbon), in the body's drawing space. Each frame says
    * whether it is shown and whether it is drawn behind the body or in front of it. Empty unless the look has one.
    */
   trails: readonly TrailFrame[];

@@ -36,9 +36,9 @@ import { WORK_PROPS } from '../examples/props';
  *   #look?sprites=beanie&onbody=1         drawings on the body
  *   #look?wear=beanie,cap&state=idle      the whole avatar wearing each
  *   #look?outfit=wizard,chef              the whole avatar in each ready-made outfit (outfit=all for every one)
- *   #look?item=robe,pendant,staff         the whole avatar wearing each thing alone, in the slot it belongs to
+ *   #look?item=robe,tuxedo,staff         the whole avatar wearing each thing alone, in the slot it belongs to
  *   #look?trail=scarf,cape&state=idle     the whole avatar with each kind of cloth
- *                                         (scarf, cape, tail, ribbon), in the state given
+ *                                         (scarf, cape, ribbon), in the state given
  *   #look?pastime=game&version=win&feeling=proud&at=0.1,0.4,0.7,0.95,1.08
  *                                         moments of a pastime; `at` is the fraction
  *                                         of its length, and past 1 is the feeling after it

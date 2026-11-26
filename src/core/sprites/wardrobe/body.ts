@@ -4,7 +4,14 @@
  * The origin is the body's centre (a circle of radius 26). Clothes are cut
  * to the body's outline, so each is drawn past the circle (out to about 36)
  * and the cut trims it. The face stays clear: nothing above y 8 between
- * x -17 and x 17; at the sides cloth may rise to y 0.
+ * x -17 and x 17; at the sides cloth may rise to y 0, or to y -6 for a hood
+ * or cowl that frames the face.
+ *
+ * These are worn at 28 to 44 pixels, where fine detail is lost: each garment
+ * is built round one bold shape and two or three blocks of colour. Anything
+ * light just under the eyes reads as teeth, and a band curving up at both
+ * ends reads as a grin, so necklines are V-shaped, straight or broken by a
+ * collar or knot.
  *
  * Cloth is `wear`, `wearShade` and `wearAccent`, the person's own clothing
  * colours, so a whole outfit matches; fixed colours are for things that are
@@ -57,6 +64,30 @@ const petal = (cx: number, y: number, w: number, len: number): string =>
   `M${cx} ${y}C${r2(cx - w * 1.1)} ${r2(y + len * 0.2)} ${r2(cx - w * 0.8)} ${r2(y + len * 0.75)} ${cx} ${r2(y + len)}` +
   `C${r2(cx + w * 0.8)} ${r2(y + len * 0.75)} ${r2(cx + w * 1.1)} ${r2(y + len * 0.2)} ${cx} ${y}Z`;
 
+/** A five-petalled flower of radius `r` at `cx`, `cy`: one round petal at each point, the top one upright. */
+const blossom = (cx: number, cy: number, r: number): string => {
+  let d = '';
+  for (let i = 0; i < 5; i++) {
+    const a = ((-90 + i * 72) * Math.PI) / 180;
+    d += circle(r2(cx + Math.cos(a) * r * 0.56), r2(cy + Math.sin(a) * r * 0.56), r2(r * 0.46));
+  }
+  return d;
+};
+
+/**
+ * A checkerboard of `size` squares over the box from `x0`, `y0` to `x1`, `y1`,
+ * only the squares whose column and row add up to an even number.
+ */
+const checks = (x0: number, y0: number, x1: number, y1: number, size: number): string => {
+  let d = '';
+  for (let row = 0; y0 + row * size < y1; row++) {
+    for (let col = 0; x0 + col * size < x1; col++) {
+      if ((row + col) % 2 === 0) d += `M${r2(x0 + col * size)} ${r2(y0 + row * size)}h${size}v${size}h${-size}Z`;
+    }
+  }
+  return d;
+};
+
 /** Dungarees: the bib and trousers in one, and the two straps up over the shoulders. */
 const OVERALLS =
   'M-9 11H9V16.4H36V36H-36V16.4H-9Z' +
@@ -66,11 +97,11 @@ const OVERALLS =
 export const WARDROBE_BODY = spritePack({
   // body: a robe with a deep collar, trimmed, with a few stars sewn on.
   robe: [
-    { d: 'M-36 4Q-16 8.4 0 17.4Q16 8.4 36 4V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M-36 -6H-19.4L-17.2 8Q-8 10.4 0 17.4Q8 10.4 17.2 8L19.4 -6H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
     { d: 'M8 36Q24 25 28.4 6.6L36 4V36Z', fill: 'wearShade' },
-    { d: 'M-31 5.4Q-15 9.4 0 18.4Q15 9.4 31 5.4', stroke: 'wearAccent', width: 2.2 },
-    { d: glint(-13.6, 19.4, 2.4) + glint(12, 22, 1.9), fill: 'wearAccent', opacity: 0.85 },
-    { d: glint(0, 22, 4.2), fill: 'spark', stroke: 'outline', width: 1 },
+    { d: 'M-18.4 0.6L-16.4 9.6Q-8 12 0 19.2Q8 12 16.4 9.6L18.4 0.6', stroke: 'wearAccent', width: 3 },
+    { d: glint(-13.6, 21, 2.6) + glint(13, 23, 2.2), fill: 'wearAccent', opacity: 0.9 },
+    { d: star(5, 5.8, 2.5, -90, 0, 21.6), fill: 'spark', stroke: 'outline', width: 1 },
   ],
   // body: a white bib apron. Straight bib top at y 9, straps out over the
   // shoulders, a pocket on the bib and the waist tie.
@@ -100,6 +131,7 @@ export const WARDROBE_BODY = spritePack({
     { d: 'M0 16Q18 13 22 1L36 0V36H16Z', fill: 'fxGrey', opacity: 0.16 },
     { d: 'M-22 1Q-18 13 0 16L16 36', stroke: 'fxGrey', width: 1.2 },
     { d: 'M22 1Q18 13 0 16L-16 36', stroke: 'outline', width: 1, opacity: 0.6 },
+    { d: 'M-36 2L-23.4 3Q-19.6 14.6 0 17.8Q19.6 14.6 23.4 3L36 2', stroke: 'fxGrey', width: 1.4, opacity: 0.8 },
     { d: 'M-36 19.6H36V23H-36Z', fill: 'wear', stroke: 'outline', width: 1.1 },
     { d: 'M-6.6 22.4L-9.4 27M-4.4 22.4L-2.8 27', stroke: 'wear', width: 2.2 },
     { d: circle(-5.6, 21.3, 2.1), fill: 'wear', stroke: 'outline', width: 1.1 },
@@ -130,10 +162,10 @@ export const WARDROBE_BODY = spritePack({
   armour: [
     { d: 'M-36 0.5H-18.5L-17.2 8.4Q0 9.6 17.2 8.4L18.5 0.5H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
     { d: 'M-36 19.4Q0 22.6 36 19.4V36H-36Z', fill: 'wearShade' },
-    { d: 'M-36 13.4Q0 18.6 36 13.4M-36 19.4Q0 22.6 36 19.4', stroke: 'outline', width: 1.4 },
-    { d: 'M-30.4 4.6Q-25 8.6 -19.8 9.4M30.4 4.6Q25 8.6 19.8 9.4', stroke: 'outline', width: 1.1 },
-    { d: 'M-15 15.6V19.2M-9 16.4V20.2M-3 16.8V20.8M3 16.8V20.8M9 16.4V20.2M15 15.6V19.2', stroke: 'wearShade', width: 1.3 },
-    { d: 'M-12 22.4V26M-4 23V26.6M4 23V26.6M12 22.4V26', stroke: 'spark', width: 1.2 },
+    { d: 'M-36 13.4Q0 18.6 36 13.4M-36 19.4Q0 22.6 36 19.4', stroke: 'outline', width: 1.8 },
+    { d: 'M-30.4 4.6Q-25 8.6 -19.8 9.4M30.4 4.6Q25 8.6 19.8 9.4', stroke: 'outline', width: 1.4 },
+    { d: 'M-15 15.2V18.6M-9 16V19.6M-3 16.4V20.2M3 16.4V20.2M9 16V19.6M15 15.2V18.6', stroke: 'wearShade', width: 1.6 },
+    { d: 'M-12 22.4V26M-4 23V26.6M4 23V26.6M12 22.4V26', stroke: 'spark', width: 1.8 },
   ],
   // body: a white lab coat, open in a deep V down to about (0, 22). The lapels
   // sit along the V, a pocket and pen on one side, and two buttons below.
@@ -150,7 +182,7 @@ export const WARDROBE_BODY = spritePack({
   // body: light blue pyjamas, a soft two-flap collar meeting at the middle, paper stripes and two buttons.
   pyjamas: [
     { d: 'M-36 0H-18V8L0 18.6L18 8V0H36V36H-36Z', fill: 'drop', stroke: 'outline', width: O },
-    { d: 'M-28 0V36M-21 0V36M21 0V36M28 0V36M-13 19V36M13 19V36', stroke: 'paper', width: 1.6, opacity: 0.8 },
+    { d: 'M-27 0V36M-20.6 0V36M20.6 0V36M27 0V36M-13 19V36M-6.4 22V36M6.4 22V36M13 19V36', stroke: 'paper', width: 2.4 },
     { d: 'M10 36Q24 28 27 8L36 4V36Z', fill: 'fxBlue', opacity: 0.25 },
     {
       d: 'M-18.4 2.6L-0.6 17.4L-9.4 21.4Q-16.4 14.6 -18.4 2.6Z' + 'M18.4 2.6L0.6 17.4L9.4 21.4Q16.4 14.6 18.4 2.6Z',
@@ -163,12 +195,17 @@ export const WARDROBE_BODY = spritePack({
   ],
   // body: a hoodie, its hood rolled down into a thick collar, two drawstrings and a kangaroo pocket.
   hoodie: [
-    { d: 'M-36 2Q-18 5 -8 12L0 15.6L8 12Q18 5 36 2V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M-36 -6H-19.4L-17.2 8Q-12 9.6 -8 12L0 15.6L8 12Q12 9.6 17.2 8L19.4 -6H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
     { d: 'M9 36Q24 26 28 8L36 6V36Z', fill: 'wearShade', opacity: 0.6 },
-    { d: 'M-36 2Q-18 5 -8 12L-11.4 16.6Q-22 10.6 -36 8.8ZM36 2Q18 5 8 12L11.4 16.6Q22 10.6 36 8.8Z', fill: 'wearShade', stroke: 'outline', width: 1.2 },
-    { d: 'M-4.6 14.2Q-5.6 17.4 -6.6 20.4M4.6 14.2Q5.6 17.4 6.6 20.4', stroke: 'wearShade', width: 1.4 },
-    { d: 'M-6.5 20.2L-7.2 22.4M6.5 20.2L7.2 22.4', stroke: 'outline', width: 2.2 },
-    { d: 'M-10.4 26Q-10 21.4 0 21Q10 21.4 10.4 26', stroke: 'outline', width: 1.1, opacity: 0.7 },
+    { d: 'M-11 36V26.4Q-10.4 22.4 0 22.2Q10.4 22.4 11 26.4V36Z', fill: 'wearShade', stroke: 'outline', width: 1.2 },
+    {
+      d: 'M-19.4 -6L-17.2 8Q-12 9.6 -8 12L-11.4 16.6Q-21 12.4 -25 -6Z' + 'M19.4 -6L17.2 8Q12 9.6 8 12L11.4 16.6Q21 12.4 25 -6Z',
+      fill: 'wearShade',
+      stroke: 'outline',
+      width: 1.2,
+    },
+    { d: 'M-4.4 14.4Q-4.8 17.4 -5.4 20.4M4.4 14.4Q4.8 17.4 5.4 20.4', stroke: 'outline', width: 1.4 },
+    { d: circle(-5.5, 20.6, 1.3) + circle(5.5, 20.6, 1.3), fill: 'outline' },
   ],
   // body: a knight's steel breastplate. A gorget sits under the chin, a centre
   // ridge runs down the plate, rivets line the sides, a wear-coloured cross on the chest.
@@ -228,21 +265,19 @@ export const WARDROBE_BODY = spritePack({
     { d: 'M0 9.4L3.6 12.6L0 15.8L-3.6 12.6Z', fill: 'spark', stroke: 'outline', width: 1 },
     { d: circle(0, 12.6, 1.3), fill: 'fxRed' },
   ],
-  // body: an angel's white toga, draped over the left shoulder: a one-shoulder
-  // neckline runs diagonally down to the right, soft folds, a gold clasp, a gold rope belt.
+  // body: an angel's soft white robe: a straight neckline with a gold-edged
+  // keyhole notch, soft vertical folds, and a gold rope belt knotted at the middle.
   toga: [
-    { d: 'M-36 0H-18Q-17 7 -12 9.2Q0 11.4 12 9.2Q17 7 18 0H36V36H-36Z', fill: 'paper', stroke: 'outline', width: O },
-    { d: 'M14 36Q24 28 27 8L36 4V36Z', fill: 'fxGrey', opacity: 0.25 },
-    { d: 'M-6 13Q-1 20 -2 27M3 12.6Q8 20 7 27', stroke: 'fxGrey', width: 1.2, opacity: 0.6 },
-    {
-      d: 'M-36 -4L-21 -2Q-18 8 -6 16Q8 24 36 22V36H8Q-6 30 -16 22Q-28 12 -36 4Z',
-      fill: 'paper',
-      stroke: 'outline',
-      width: O,
-    },
-    { d: 'M-27 6Q-18 16 -4 22Q10 27 30 26M-26 12Q-18 20 -8 25', stroke: 'fxGrey', width: 1.2, opacity: 0.7 },
-    { d: 'M-36 4Q-28 12 -16 22Q-6 30 8 36', stroke: 'spark', width: 1.6 },
-    { d: circle(-21.6, 4, 2.4), fill: 'spark', stroke: 'outline', width: 1 },
+    { d: 'M-36 0H-18Q-17 7 -12 9.6H-3.6L0 15L3.6 9.6H12Q17 7 18 0H36V36H-36Z', fill: 'paper', stroke: 'outline', width: O },
+    { d: 'M12 36Q24 28 27 8L36 4V36Z', fill: 'fxGrey', opacity: 0.25 },
+    { d: 'M-14 21.6Q-15.4 28 -14 36M-6 22.4V36M6 22.4V36M14 21.6Q15.4 28 14 36M-20 4Q-22 10 -21 18M20 4Q22 10 21 18', stroke: 'fxGrey', width: 1.3, opacity: 0.7 },
+    { d: 'M-12 9.6H-3.6L0 15L3.6 9.6H12', stroke: 'outline', width: 4.2 },
+    { d: 'M-12 9.6H-3.6L0 15L3.6 9.6H12', stroke: 'fxGold', width: 2.2 },
+    { d: 'M-36 18.6Q0 21.4 36 18.6', stroke: 'outline', width: 4.6 },
+    { d: 'M-36 18.6Q0 21.4 36 18.6', stroke: 'fxGold', width: 2.6 },
+    { d: 'M-1 21.4L-2.8 27M1 21.4L2.8 27', stroke: 'outline', width: 3.4 },
+    { d: 'M-1 21.4L-2.8 27M1 21.4L2.8 27', stroke: 'fxGold', width: 1.6 },
+    { d: circle(0, 20.4, 2.1), fill: 'fxGold', stroke: 'outline', width: 1 },
   ],
   // body: a superhero's bright suit with a high straight neckline, shoulder
   // stripes, a big gold shield on the chest with a star inside, and a gold belt.
@@ -251,8 +286,8 @@ export const WARDROBE_BODY = spritePack({
     { d: 'M16 36Q22 26 26 12L36 8V36Z', fill: 'wearShade' },
     { d: 'M-36 9Q-27 7.6 -19.6 3.6M36 9Q27 7.6 19.6 3.6', stroke: 'wearShade', width: 1.6 },
     { d: 'M-36 22.8H36V24.8H-36Z', fill: 'spark', stroke: 'outline', width: 0.9 },
-    { d: 'M-9 11.5H9V18Q9 22.6 0 25.2Q-9 22.6 -9 18Z', fill: 'spark', stroke: 'outline', width: 1.3 },
-    { d: star(5, 5, 2.1, -90, 0, 18.4), fill: 'wearAccent', stroke: 'outline', width: 0.6 },
+    { d: 'M-11 10.4H11V17.6Q11 22.8 0 25.8Q-11 22.8 -11 17.6Z', fill: 'spark', stroke: 'outline', width: 1.4 },
+    { d: star(5, 6.2, 2.6, -90, 0, 17.6), fill: 'wear', stroke: 'outline', width: 0.9 },
   ],
   // body: a cowboy's open leather waistcoat over a white shirt, a red bandana
   // knotted at the throat, and a gold star badge on the left front.
@@ -271,12 +306,12 @@ export const WARDROBE_BODY = spritePack({
     { d: 'M-36 0L-17 8.5L-6.4 9.4L0 14.6L6.4 9.4L17 8.5L36 0V36H-36Z', fill: 'fxOrange', stroke: 'outline', width: O },
     { d: 'M36 16L14 20L8 36H36Z', fill: 'fxRed', opacity: 0.18 },
     {
-      d: 'M-36 15.4H36V18.2H-36ZM-36 22.2H36V25H-36Z',
+      d: 'M-36 14.4H36V18.6H-36ZM-36 21.2H36V25.4H-36Z',
       fill: 'fxGold',
       stroke: 'outline',
-      width: 0.9,
+      width: 1,
     },
-    { d: 'M-36 16.8H36M-36 23.6H36', stroke: 'fxWhite', width: 0.8, opacity: 0.85 },
+    { d: 'M-36 16.5H36M-36 23.3H36', stroke: 'fxWhite', width: 1.4 },
     { d: 'M0 14.6V36', stroke: 'outline', width: 1.2 },
   ],
   // body: a farmer's blue denim dungarees over a shirt: a bib with a pocket, two
@@ -285,11 +320,11 @@ export const WARDROBE_BODY = spritePack({
     { d: 'M-36 0L-17 8.5H17L36 0V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
     { d: 'M-34 0V36M-28 0V36M-22 3V36M22 3V36M28 0V36M34 0V36', stroke: 'wearShade', width: 1.6, opacity: 0.8 },
     { d: OVERALLS, fill: 'fxBlue', stroke: 'outline', width: 1.3 },
-    { d: OVERALLS, fill: 'fxBlack', opacity: 0.32 },
+    { d: OVERALLS, fill: 'fxBlack', opacity: 0.42 },
     { d: 'M14 36Q20 26 24 17H36V36Z', fill: 'fxBlack', opacity: 0.2 },
     { d: 'M-5 16.6H5V22.6Q0 24.4 -5 22.6Z', stroke: 'outline', width: 1.1 },
-    { d: 'M-5 16.6H5V22.6Q0 24.4 -5 22.6ZM-36 18.6H-10M10 18.6H36M-7.6 12.6V36M7.6 12.6V36', stroke: 'spark', width: 0.6, opacity: 0.8 },
-    { d: circle(-7.4, 13.2, 1.6) + circle(7.4, 13.2, 1.6), fill: 'spark', stroke: 'outline', width: 0.8 },
+    { d: 'M-5 16.6H5V22.6Q0 24.4 -5 22.6ZM-36 18.6H-10M10 18.6H36M-7.6 12.6V36M7.6 12.6V36', stroke: 'spark', width: 0.8, opacity: 0.9 },
+    { d: circle(-7.4, 13.2, 2.1) + circle(7.4, 13.2, 2.1), fill: 'spark', stroke: 'outline', width: 0.9 },
   ],
   // body: a white blouse with a navy sailor collar in a deep V, two white
   // stripes along its edge and a red neckerchief at the point of the V.
@@ -305,10 +340,9 @@ export const WARDROBE_BODY = spritePack({
   smock: [
     { d: 'M-36 0H-18Q-17 7 -12 9.2Q0 11.6 12 9.2Q17 7 18 0H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
     { d: 'M10 36Q24 28 27 8L36 4V36Z', fill: 'wearShade', opacity: 0.7 },
-    { d: 'M-16.4 4.4Q-15 9 -11.6 10.6Q0 13.4 11.6 10.6Q15 9 16.4 4.4', stroke: 'wearShade', width: 1.6 },
-    { d: splat(-9.6, 17.2, 4.4, 6, 10) + circle(-3.8, 13.8, 1.1) + circle(-14.4, 23.4, 1), fill: 'fxBlue', stroke: 'outline', width: 0.9 },
-    { d: splat(4.6, 20.6, 3.6, 5, 40) + circle(0.4, 16.2, 0.9), fill: 'fxGold', stroke: 'outline', width: 0.9 },
-    { d: splat(-4.4, 24.2, 2.4, 5, 75), fill: 'fxGreen', stroke: 'outline', width: 0.9 },
+    { d: splat(-10, 17.6, 5.6, 6, 10) + circle(-2.6, 13.6, 1.3), fill: 'fxBlue', stroke: 'outline', width: 1 },
+    { d: splat(3.4, 20.6, 4.6, 5, 40), fill: 'fxGold', stroke: 'outline', width: 1 },
+    { d: splat(-5.4, 25, 3.2, 5, 75), fill: 'fxGreen', stroke: 'outline', width: 1 },
     { d: 'M14.6 16.4L20.4 3.2', stroke: 'outline', width: 3.6 },
     { d: 'M14.6 16.4L20.4 3.2', stroke: 'woodLight', width: 1.8 },
     { d: 'M19.4 5.4L21.6 0.4L23.8 1.4L21.6 6.4Z', fill: 'metal', stroke: 'outline', width: 0.9 },
@@ -321,23 +355,26 @@ export const WARDROBE_BODY = spritePack({
     { d: 'M14 36Q22 28 22 9H36V36Z', fill: 'fxBrown', opacity: 0.2 },
     { d: 'M-36 9.6Q0 14.6 36 9.6M-36 15.4Q0 20.4 36 15.4M-36 21.2Q0 26.2 36 21.2', stroke: 'fxBlack', width: 2.6 },
   ],
-  // body: a chunky knitted jumper: a thick rolled neck, two cable braids down
-  // the front and ribbed shoulders. All in darker knit, so nothing light sits under the eyes.
+  // body: a chunky knitted jumper with a thick scarf wrapped round the neck,
+  // knotted to one side, its striped end hanging down the front; cable braids
+  // below. The scarf is dark knit so nothing light sits under the eyes, and the
+  // knot and hanging end break its curve so it never reads as a grin.
   jumper: [
     { d: 'M-36 0H-18Q-17 7 -12 9Q0 11.4 12 9Q17 7 18 0H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
     { d: 'M11 36Q24 28 27 8L36 4V36Z', fill: 'wearShade', opacity: 0.6 },
+    { d: cable(-6, 17, 3) + cable(-15, 15.4, 2), stroke: 'wearShade', width: 1.5 },
     {
-      d: cable(-6.4, 14.4, 6) + cable(6.4, 14.4, 6),
-      stroke: 'wearShade',
-      width: 1.5,
-    },
-    { d: 'M-30 3.4L-24 12.4M-26.4 1.8L-20.6 11M30 3.4L24 12.4M26.4 1.8L20.6 11', stroke: 'wearShade', width: 1.2 },
-    {
-      d: 'M-18 0Q-17 7 -12 9Q0 11.4 12 9Q17 7 18 0L20.6 0Q20.2 9 13 11.6Q0 14.2 -13 11.6Q-20.2 9 -20.6 0Z',
-      fill: 'wear',
+      d: 'M-21 -1Q-18.6 8.6 -12 10Q0 12.4 12 10Q18.6 8.6 21 -1L25 1Q23.6 10.4 13.6 14.6Q0 17.4 -13.6 14.6Q-23.6 10.4 -25 1Z',
+      fill: 'wearShade',
       stroke: 'outline',
-      width: 1.2,
+      width: O,
     },
+    { d: 'M-21 -1Q-18.6 8.6 -12 10Q0 12.4 12 10Q18.6 8.6 21 -1L25 1Q23.6 10.4 13.6 14.6Q0 17.4 -13.6 14.6Q-23.6 10.4 -25 1Z', fill: 'fxBlack', opacity: 0.22 },
+    { d: 'M-23 2.6Q-21 10 -13 12.4Q0 15 13 12.4Q21 10 23 2.6', stroke: 'wear', width: 1.1, opacity: 0.6 },
+    { d: 'M4.6 15Q5.6 21 4.4 26.6L13 25.8Q13.8 20 11.6 14.4Z', fill: 'wearShade', stroke: 'outline', width: O },
+    { d: 'M5.2 19.4H12.4M5 23.2H12.8', stroke: 'wearAccent', width: 2.2 },
+    { d: 'M3.6 14.2Q3.6 10.8 8 10.8Q12.4 10.8 12.4 14.2Q12.4 17.6 8 17.6Q3.6 17.6 3.6 14.2Z', fill: 'wearShade', stroke: 'outline', width: 1.3 },
+    { d: 'M3.6 14.2Q3.6 10.8 8 10.8Q12.4 10.8 12.4 14.2Q12.4 17.6 8 17.6Q3.6 17.6 3.6 14.2Z', fill: 'fxBlack', opacity: 0.22 },
   ],
   // body: a black academic gown open in a V over a white shirt, a coloured
   // hood band running round the neck along the opening, and pleat lines.
@@ -359,11 +396,12 @@ export const WARDROBE_BODY = spritePack({
     { d: 'M-21.6 11.8L-19.2 10.8L-18.2 13.6L-20.6 14.6Z', fill: 'paper', stroke: 'outline', width: 0.7 },
   ],
   // body: a dress of six overlapping pink petals hung from a collar of green
-  // leaves, with a gold gem at the middle of the collar.
+  // leaves, with a gold gem at the middle of the collar. The pink is `love`, which
+  // each palette keeps apart from its body (pale on rose).
   petalDress: [
-    { d: petal(-24, 6, 9, 28) + petal(-8, 9.6, 8.6, 27) + petal(8, 9.6, 8.6, 27) + petal(24, 6, 9, 28), fill: 'fxPink', stroke: 'outline', width: 1.1 },
+    { d: petal(-24, 6, 9, 28) + petal(-8, 9.6, 8.6, 27) + petal(8, 9.6, 8.6, 27) + petal(24, 6, 9, 28), fill: 'love', stroke: 'outline', width: 1.1 },
     { d: petal(-24, 6, 9, 28) + petal(-8, 9.6, 8.6, 27) + petal(8, 9.6, 8.6, 27) + petal(24, 6, 9, 28), fill: 'fxPurple', opacity: 0.35 },
-    { d: petal(-15, 10, 8.4, 26) + petal(0, 11, 8.4, 26) + petal(15, 10, 8.4, 26), fill: 'fxPink', stroke: 'outline', width: 1.1 },
+    { d: petal(-15, 10, 8.4, 26) + petal(0, 11, 8.4, 26) + petal(15, 10, 8.4, 26), fill: 'love', stroke: 'outline', width: 1.1 },
     { d: 'M-15 13Q-16 20 -15 30M0 14Q-1 21 0 31M15 13Q14 20 15 30', stroke: 'fxPurple', width: 1, opacity: 0.45 },
     {
       d: 'M-15.32 14.43Q-11.34 16.59 -9.68 12.37Q-13.66 10.21 -15.32 14.43ZM-8.32 12.37Q-6.66 16.59 -2.68 14.43Q-4.34 10.21 -8.32 12.37ZM2.68 14.43Q6.66 16.59 8.32 12.37Q4.34 10.21 2.68 14.43ZM9.68 12.37Q11.34 16.59 15.32 14.43Q13.66 10.21 9.68 12.37Z',
@@ -372,5 +410,134 @@ export const WARDROBE_BODY = spritePack({
       width: 0.9,
     },
     { d: circle(0, 13.4, 1.4), fill: 'spark', stroke: 'outline', width: 0.8 },
+  ],
+  // body: a black biker jacket zipped up: wide notched grey lapels with silver
+  // snaps, the silver zip running off-centre down to the left, a zipped pocket
+  // and a leather sheen. No shirt front, so it never reads as a dinner jacket.
+  leatherJacket: [
+    { d: 'M-36 -1L-17 8.5H17L36 -1V36H-36Z', fill: 'fxBlack', stroke: 'outline', width: O },
+    { d: 'M6.4 11L-3.4 36', stroke: 'outline', width: 3.4 },
+    { d: 'M6.4 11L-3.4 36', stroke: 'metal', width: 1.4 },
+    {
+      d: 'M-3.6 8.5L-18.2 8.5L-17 18.6L-11.4 15.2L-5.6 17Z' + 'M9.4 8.5L18.2 8.5L16.6 17.6L11.6 14.4L7.4 15.8Z',
+      fill: 'fxGrey',
+      stroke: 'outline',
+      width: 1.2,
+    },
+    {
+      d: 'M-3.6 8.5L-18.2 8.5L-17 18.6L-11.4 15.2L-5.6 17Z' + 'M9.4 8.5L18.2 8.5L16.6 17.6L11.6 14.4L7.4 15.8Z',
+      fill: 'fxBlack',
+      opacity: 0.3,
+    },
+    { d: 'M-24.4 21.4L-14.4 17.8', stroke: 'outline', width: 2.8 },
+    { d: 'M-24.4 21.4L-14.4 17.8', stroke: 'metal', width: 1.2 },
+    { d: 'M-25.4 9Q-24.4 17 -20 24.4M22.8 22Q24.6 17 25 11M8 21Q10 26 9.4 32', stroke: 'fxWhite', width: 1.2, opacity: 0.35 },
+    { d: circle(-13.6, 15.2, 1.1) + circle(13.4, 13.6, 1.1) + circle(5.4, 13.4, 1.5), fill: 'metal', stroke: 'outline', width: 0.7 },
+  ],
+  // body: a bright orange holiday shirt worn open at the neck: two broad pointed
+  // camp-collar flaps, round-petalled flowers (two white, one pink) with gold
+  // middles, leaves and two buttons. The open V shows the body, not a light tee.
+  hawaiianShirt: [
+    { d: 'M-36 -1L-17 8.5H-6L0 19.4L6 8.5H17L36 -1V36H-36Z', fill: 'fxOrange', stroke: 'outline', width: O },
+    { d: 'M2 21L6 8.5H17L36 -1V36H12Q14 26 2 21Z', fill: 'fxRed', opacity: 0.16 },
+    { d: petal(-10.6, 19.4, 2.8, 7) + petal(6.6, 24, 2.6, 6.4) + petal(21.4, 12.6, 2.6, 6.4), fill: 'leaf', stroke: 'outline', width: 0.9 },
+    { d: blossom(-17.4, 15.6, 5.2) + blossom(13.6, 19.4, 4.8), fill: 'paper', stroke: 'outline', width: 0.9 },
+    { d: blossom(-4.4, 25.4, 3.6), fill: 'fxPink', stroke: 'outline', width: 0.9 },
+    { d: circle(-17.4, 15.6, 1.6) + circle(13.6, 19.4, 1.5) + circle(-4.4, 25.4, 1.1), fill: 'fxGold', stroke: 'outline', width: 0.7 },
+    { d: 'M-6 8.5L-18 8.2L-15.6 17.6L-2.8 13.6Z' + 'M6 8.5L18 8.2L15.6 17.6L2.8 13.6Z', fill: 'fxOrange', stroke: 'outline', width: 1.2 },
+    { d: 'M-6 8.5L-18 8.2L-15.6 17.6L-2.8 13.6Z' + 'M6 8.5L18 8.2L15.6 17.6L2.8 13.6Z', fill: 'fxGold', opacity: 0.4 },
+    { d: circle(0, 22.6, 1) + circle(0, 27, 1), fill: 'paper', stroke: 'outline', width: 0.7 },
+  ],
+  // body: a wear-coloured kimono with straight white collar bands crossing left
+  // over right (the top one runs on down into the sash, the other stops under it),
+  // and a wide gold sash with a cord and a small tie.
+  kimono: [
+    { d: 'M-36 -1L-17 8.5H-11L0 16.6L11 8.5H17L36 -1V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M2 17L11 8.5H17L36 -1V36H12Q12 24 2 17Z', fill: 'wearShade' },
+    { d: 'M-12.6 8.6L-1.6 16.2', stroke: 'outline', width: 4.6 },
+    { d: 'M-12.6 8.6L-1.6 16.2', stroke: 'paper', width: 2.6 },
+    { d: 'M12.6 8.6L-5.6 19.8', stroke: 'outline', width: 4.6 },
+    { d: 'M12.6 8.6L-5.6 19.8', stroke: 'paper', width: 2.6 },
+    { d: 'M-36 17.8Q0 20.4 36 17.8V25.4Q0 28 -36 25.4Z', fill: 'spark', stroke: 'outline', width: 1.2 },
+    { d: 'M-36 21.6Q0 24.2 36 21.6', stroke: 'wearAccent', width: 1.4 },
+    { d: 'M-36 21.6Q0 24.2 36 21.6', stroke: 'outline', width: 0.5, opacity: 0.6 },
+    { d: 'M5.6 20.4L10.4 21.8L9.6 25.4L5 24.2Z', fill: 'wearAccent', stroke: 'outline', width: 1 },
+  ],
+  // body: an orange training suit with its front flap crossing over a dark blue
+  // undershirt, a dark blue belt with a square knot and two tails, and a plain
+  // round white badge on the chest.
+  martialGi: [
+    { d: 'M-36 -1L-17 8.5H17L36 -1V36H-36Z', fill: 'fxOrange', stroke: 'outline', width: O },
+    { d: 'M-9 8.5H9L0 19Z', fill: 'fxBlue', stroke: 'outline', width: 1 },
+    { d: 'M-9 8.5H9L0 19Z', fill: 'fxBlack', opacity: 0.45 },
+    { d: 'M9 8.5L13.4 8.5L-1.4 21.4L-4.4 19.6Z', fill: 'fxOrange', stroke: 'outline', width: 1.2 },
+    { d: 'M2 20.4L13.4 8.5H17L36 -1V36H12Q14 26 2 20.4Z', fill: 'fxBrown', opacity: 0.22 },
+    { d: 'M-36 20.6Q0 23 36 20.6V25Q0 27.4 -36 25Z', fill: 'fxBlue', stroke: 'outline', width: 1.1 },
+    { d: 'M-36 20.6Q0 23 36 20.6V25Q0 27.4 -36 25Z', fill: 'fxBlack', opacity: 0.45 },
+    { d: 'M-2.2 24.8L-5.4 31.4M2.2 24.8L4.6 31.6', stroke: 'outline', width: 3.6 },
+    { d: 'M-2.2 24.8L-5.4 31.4M2.2 24.8L4.6 31.6', stroke: 'fxBlue', width: 1.8 },
+    { d: 'M-3 20.8H3V26.4H-3Z', fill: 'fxBlue', stroke: 'outline', width: 1.1 },
+    { d: circle(-15.4, 15, 3.9), fill: 'paper', stroke: 'outline', width: 1.2 },
+    { d: circle(-15.4, 15, 2.5), stroke: 'fxOrange', width: 0.9, opacity: 0.8 },
+  ],
+  // body: a black cloak with a high grey-lined collar standing up at the sides of
+  // the face, two red clouds outlined in white, each with a curl, and a centre seam.
+  cloudCloak: [
+    { d: 'M-36 -3L-21 -3L-17 8.5H17L21 -3L36 -3V36H-36Z', fill: 'fxBlack', stroke: 'outline', width: O },
+    { d: 'M-17 8.5L-21 -5.4L-27.4 -2.6L-25 10.6Z' + 'M17 8.5L21 -5.4L27.4 -2.6L25 10.6Z', fill: 'fxGrey', stroke: 'outline', width: 1.2 },
+    { d: 'M-17 8.5L-21 -5.4L-27.4 -2.6L-25 10.6Z' + 'M17 8.5L21 -5.4L27.4 -2.6L25 10.6Z', fill: 'fxBlack', opacity: 0.5 },
+    { d: 'M-17 8.5L-21 -5.4M17 8.5L21 -5.4', stroke: 'fxGrey', width: 1.4 },
+    { d: 'M0 8.5V36', stroke: 'fxGrey', width: 1.1, opacity: 0.8 },
+    {
+      d:
+        'M-19.6 16.8A3 3 0 0 1 -17.8 11.6A4.4 4.4 0 0 1 -10 10.4A3.8 3.8 0 0 1 -5 14.2A2.6 2.6 0 0 1 -5.6 16.8Z' +
+        'M1.6 23.6A3 3 0 0 1 3.4 18.4A4.4 4.4 0 0 1 11.2 17.2A3.8 3.8 0 0 1 16.2 21A2.6 2.6 0 0 1 15.6 23.6Z',
+      fill: 'fxRed',
+      stroke: 'paper',
+      width: 1.4,
+    },
+    { d: 'M-14 15.2Q-13.6 13 -11.4 13.4M7.2 22Q7.6 19.8 9.8 20.2', stroke: 'paper', width: 0.9 },
+  ],
+  // body: an open jacket of green and black squares hanging straight down either
+  // side, over a dark uniform with a V collar, two gold buttons and a white belt.
+  checkHaori: [
+    { d: 'M-36 -1L-17 8.5H17L36 -1V36H-36Z', fill: 'fxGrey', stroke: 'outline', width: O },
+    { d: 'M-36 -1L-17 8.5H17L36 -1V36H-36Z', fill: 'fxBlack', opacity: 0.6 },
+    { d: 'M-36 21.4H36V25.6H-36Z', fill: 'paper', stroke: 'outline', width: 1 },
+    { d: 'M-36 -1L-17 8.5H-8.4L-6 36H-36Z' + 'M36 -1L17 8.5H8.4L6 36H36Z', fill: 'fxBlack' },
+    { d: checks(-37.2, 8.5, -8, 36, 5.8) + checks(8.4, 8.5, 37.6, 36, 5.8), fill: 'fxGreen' },
+    { d: 'M-8.4 8.5L-6 36M8.4 8.5L6 36', stroke: 'fxBlack', width: 1.6 },
+    { d: 'M-36 -1L-17 8.5H-8.4L-6 36M36 -1L17 8.5H8.4L6 36', stroke: 'outline', width: 1.2 },
+    { d: 'M-4.6 8.5L0 12.4L4.6 8.5', stroke: 'fxGrey', width: 1.2 },
+    { d: circle(0, 15.4, 1.1) + circle(0, 19.4, 1.1), fill: 'spark', stroke: 'outline', width: 0.7 },
+  ],
+  // body: sci-fi armour: a cream chest plate with a deep V neck over a dark navy
+  // bodysuit, a centre seam and two side lines (no bands across, which read as
+  // teeth), and big rounded gold shoulder guards at the sides.
+  battleArmour: [
+    { d: 'M-36 -4L-19 -2.5L-17 8.5H17L19 -2.5L36 -4V36H-36Z', fill: 'fxBlue', stroke: 'outline', width: O },
+    { d: 'M-36 -4L-19 -2.5L-17 8.5H17L19 -2.5L36 -4V36H-36Z', fill: 'fxBlack', opacity: 0.55 },
+    { d: 'M-24 3.4Q-17 6 -11.4 8.5L0 18.6L11.4 8.5Q17 6 24 3.4L36 6V36H-36V6Z', fill: 'paper', stroke: 'outline', width: O },
+    { d: 'M7 13.6L11.4 8.5Q17 6 24 3.4L36 6V36H10Q15 24 7 13.6Z', fill: 'fxGold', opacity: 0.22 },
+    { d: 'M0 18.6V36M-15.4 17.4Q-12.6 22.6 -9.4 25.4M15.4 17.4Q12.6 22.6 9.4 25.4', stroke: 'outline', width: 1.1, opacity: 0.55 },
+    { d: 'M-36 -7.6Q-25 -10 -18.6 -3.6Q-16.4 4.4 -20.4 12.6Q-28 16.4 -36 14.6Z', fill: 'fxGold', stroke: 'outline', width: O },
+    { d: 'M36 -7.6Q25 -10 18.6 -3.6Q16.4 4.4 20.4 12.6Q28 16.4 36 14.6Z', fill: 'fxGold', stroke: 'outline', width: O },
+    { d: 'M-21.6 -3Q-20 3 -22.4 9.6', stroke: 'fxWhite', width: 1.4, opacity: 0.6 },
+    { d: 'M21.4 -2.4Q20 3 22 9.6', stroke: 'fxOrange', width: 1.6, opacity: 0.7 },
+  ],
+  // body: a sleek close-fitting pilot suit in the wear colour with black side
+  // panels curving in to the waist, a small V yoke at the neck, white shoulder
+  // pods with a stripe, thin panel lines and a round green gem on the chest.
+  pilotSuit: [
+    { d: 'M-36 -1L-17 8.5H17L36 -1V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M-36 -1L-17 8.5Q-9.6 19 -10.4 36H-36Z' + 'M36 -1L17 8.5Q9.6 19 10.4 36H36Z', fill: 'fxBlack', stroke: 'outline', width: 1.1 },
+    { d: 'M-12.6 8.5H12.6L0 14.4Z', fill: 'wearShade', stroke: 'outline', width: 1.1 },
+    { d: 'M-5 24.6Q0 26.4 5 24.6M-15.4 12.6Q-11 16 -12 24M15.4 12.6Q11 16 12 24', stroke: 'wearShade', width: 1 },
+    { d: 'M-36 1.6Q-24.6 0 -19.8 5.6Q-18 11 -20.8 16.4Q-28.6 18.6 -36 16.6Z', fill: 'paper', stroke: 'outline', width: O },
+    { d: 'M36 1.6Q24.6 0 19.8 5.6Q18 11 20.8 16.4Q28.6 18.6 36 16.6Z', fill: 'paper', stroke: 'outline', width: O },
+    { d: 'M-21 8.4Q-22 11.4 -22.6 14.4M21 8.4Q22 11.4 22.6 14.4', stroke: 'wear', width: 1.8 },
+    { d: circle(0, 19.4, 4.4), fill: 'metal', stroke: 'outline', width: 1 },
+    { d: circle(0, 19.4, 3.2), fill: 'fxGreen', stroke: 'outline', width: 0.8 },
+    { d: glint(-1.2, 17.8, 1.5), fill: 'paper' },
   ],
 });

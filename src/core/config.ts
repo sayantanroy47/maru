@@ -10,7 +10,7 @@ import type { WearableId } from './shapes';
 import { NOTHING_WORN, WEAR_SLOTS, outfitNamed, type OutfitName, type Wearing } from './wardrobe';
 
 /** What can trail behind it. */
-export const TRAILING = ['none', 'scarf', 'cape', 'tail', 'ribbon'] as const;
+export const TRAILING = ['none', 'scarf', 'cape', 'ribbon'] as const;
 export type TrailingName = (typeof TRAILING)[number];
 
 export type DeepPartial<T> = {
@@ -89,7 +89,8 @@ export const PALETTES = {
   classic: { body: '#4f6ef7' },
   violet: { body: '#8257e6' },
   mint: { body: '#12a594', blush: '#ffd0a8' },
-  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d' },
+  // Its clothes are indigo: the usual red would run into the body.
+  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d', wear: '#3443a8' },
   graphite: { body: '#3b4150', blush: '#ff8fb1' },
   sun: {
     body: '#f7b500',
@@ -168,7 +169,7 @@ export interface AvatarLook {
   wearable: WearableId;
   /**
    * Something that trails behind it and swings as it moves: a scarf, a cape,
-   * a tail, a ribbon. It hangs from the body on a short chain, so every hop,
+   * a ribbon. It hangs from the body on a short chain, so every hop,
    * lean and landing shows in it a moment later.
    */
   trailing: TrailingName;

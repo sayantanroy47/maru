@@ -717,13 +717,13 @@ describe('the cloth the look wears', () => {
   });
 
   it('is at rest again once the cloth has settled after a landing', () => {
-    const s = wearing('tail');
+    const s = wearing('scarf');
     s.run(300);
     s.animator.land(1);
     s.run(16);
     expect(s.animator.atRest).toBe(false);
     let rested = false;
-    for (let k = 0; k < 260; k++) {
+    for (let k = 0; k < 900; k++) {
       s.run(16);
       rested = rested || s.animator.atRest;
     }
