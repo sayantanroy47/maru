@@ -6,6 +6,8 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 
 ### Added
 
+- Asleep in its clothes. Each piece of the wardrobe settles in its own way when its wearer falls asleep: hats slide low and tilt, a crown slips, a halo dims, ears droop, glasses slip, a monocle dangles, wings fold, a staff, sword, guitar or scroll is laid on the ground, and a cape becomes a blanket. Eight outfits worn whole (`astronaut`, `hermit`, `knight`, `wizard`, `dj`, `cat`, `angel`, `ninja`) sleep in a way of their own. `behavior.sleepStyle` (`plain`, `settled` or `signature`, the default) chooses how much of it happens, and the settings panel has it as "Asleep in its clothes". Exported with `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES` and `SleepStyle`.
+- `Frame.trailsOpacity` (also on `FlairFrame`): how solid the trailing cloth is. A renderer of your own multiplies the trail paths by it.
 - Talking with it: `createConversation(engine, { listen, answer, ... })` runs a voice-in, answer-out exchange through the engine, with phases, interruption, timeouts, errors, history, `ask`, `toggle` and `subscribe`. The host supplies `listen` (speech to words) and `answer` (words to an answer). `<Maru conversation={...} />` adds "Talk" to the action menu and shows what is heard and answered over the avatar. `examples/talk.ts` has a browser speech-recognition `listen` and an endpoint `answer`.
 - The talk events `listen_start`, `listen_level`, `heard`, `listen_end`, `answer_start`, `answer`, `answer_end` and `talk_end`, for hosts that drive the exchange themselves. Snapshot fields `talk`, `talkText` and `talkStreaming`, view fields `talkSince` and `talkLevel`, `explain().talk`, and the `listenTimeoutMs` (15 000) and `answerTimeoutMs` (30 000) engine options.
 - Packs: `registerPack(pack)` adds wearables, feelings, pastimes, drawings and superpowers from a `MaruPack` in one call. `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames` and `isPackName` are exported with their definition types. `examples/pack-example.ts` is the template for a pack published as its own package.
@@ -25,7 +27,6 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 - More than 200 staged superpower moves, with physics, a pinned camera that glides between stages, and a guard against a move repeating itself.
 - `maru-buddy/dom` entry point with `mount(container, options)` for pages not written in React. It returns a handle with `engine`, `send`, `say`, `hush`, `update` and `unmount`. React and React DOM are still needed.
 - `say` and `hush` events: a few words over the avatar's head, at most `MAX_SPEECH_CHARS` (140) characters, optionally with a length in `ms`. The snapshot carries `speech`, and the view carries `speechSince` and `speechUntil`. The `speech` prop on `Maru` and the `speech` setting turn the bubble off.
-- `npm run size` checks the built bundle against the gzip limits in `tools/size-budget.json`, and `npm run check` runs it too. A new chunk that matches no group fails the check.
 - Two GitHub workflows, `check` and `release`. Both run only when started by hand. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
 - `stuckAfterMs` engine option and `onStuck` callback. When a turn, tool call or subagent stays open with nothing heard from the agent for that long, it is closed quietly and `onStuck` is told what was open. Off by default. The snapshot counts these in `gaveUp`.
 - `reactionMs` engine option, to set how long each reaction plays (100 ms to 10 s).
@@ -37,12 +38,14 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 
 ### Changed
 
+- Asleep, the nightcap is now for a bare head: a hat stays on and settles. Set `behavior.sleepStyle` to `plain` for the earlier behaviour, where the nightcap takes the place of a hat on top.
+- The z’s of a sleeping avatar may be another drawing (`note`) or lettering (`sfx` with `text` and `tone`), and start from wherever what it wears says.
 - **Breaking:** `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty until the superpowers are loaded. Call `loadSuperpowers()` or `registerSuperpowers()` before reading them.
 - **Breaking:** `AvatarSettings` has four new fields, `version`, `announce`, `speech` and `trailing`. Build settings from `DEFAULT_SETTINGS` or pass them through `sanitizeSettings`, rather than writing the object out in full.
 - **Breaking (TypeScript only):** `EmotionId`, `PastimeId` and `WearableId` now accept pack names as well as the built-in ones, and the engine's events and view and the settings use them. The built-in types `Emotion`, `PastimeName` and `WearableName` are unchanged. Code that switches exhaustively over a feeling, pastime or wearable read from the engine or the settings needs a default case.
 - The default look now wobbles, because `behavior.jelly` defaults to 1. Set `behavior={{ jelly: 0 }}` for the rigid body of earlier versions.
 - The action menu lists "Talk" first when a `conversation` is given. Its other items are unchanged.
-- The superpowers are a separate chunk, fetched when first wanted: 2.66 MB raw, 722 kB gzipped. What an application loads up front is 816 kB raw, 216 kB gzipped.
+- The superpowers are a separate chunk, fetched when first wanted: 2.66 MB raw, 722 kB gzipped. What an application loads up front is 832 kB raw, 221 kB gzipped.
 - The type declarations in `dist/` total about 0.28 MB, down from 1.45 MB.
 - The package is published under Apache-2.0 with an author field, and `private` is removed so it can be published.
 - The `src/` folder and its test files are no longer in the package. The package ships `dist/`, the examples (without their tests), the documentation, `LICENSE` and `NOTICE`.

@@ -29,6 +29,7 @@ import { tossAt, type Flight, type Toss } from './physics';
 import { idleCalm } from './life';
 import { JellyBody, silhouetteHandles } from './jelly';
 import { Trailing, type TrailAnchor, type TrailFrame, type TrailWind } from './trails';
+import { SLEEP_STYLES } from './sleepwear';
 import { slotOf } from './wardrobe';
 
 /**
@@ -187,6 +188,8 @@ export interface Frame {
    * whether it is shown and whether it is drawn behind the body or in front of it. Empty unless the look has one.
    */
   trails: readonly TrailFrame[];
+  /** How solid the trailing cloth is: 0 while its cape is its blanket. */
+  trailsOpacity: number;
 }
 
 export interface AnimatorOptions {
@@ -764,6 +767,7 @@ export class Animator {
       stroll: flair.stroll,
       goHome: flair.goHome,
       trails: this.trailing.frames(),
+      trailsOpacity: flair.trailsOpacity,
     };
   }
 
@@ -1051,19 +1055,23 @@ export class Animator {
     if (this.still) return;
     if (view.state === 'sleeping' && emotes.sleep && now >= this.nextZAt) {
       this.nextZAt = now + 1_250 + this.random() * 500;
+      // What it breathes out, and from where, follows how it sleeps in what it wears.
+      const snore = this.flair.snore(true);
       this.spawn({
-        kind: 'z',
+        kind: snore.kind,
+        text: snore.text,
+        tone: snore.tone,
         born: now,
         life: 2_700,
-        x: 15,
-        y: -19,
-        vx: 5,
-        vy: -9,
+        x: snore.x,
+        y: snore.y,
+        vx: snore.vx,
+        vy: snore.vy,
         gravity: 0,
         wobble: 2.2,
         wobbleRate: 3,
-        scale0: 0.45,
-        scale1: 1.1,
+        scale0: 0.45 * snore.size,
+        scale1: 1.1 * snore.size,
         rot0: -12,
         spin: 9,
       });
@@ -1198,10 +1206,12 @@ export class Animator {
     if (this.still) {
       // No motion: a fixed row of z's says the same thing.
       if (view.state === 'sleeping' && emotes.sleep) {
+        const snore = this.flair.snore();
+        const { kind, text, tone, x, y, size } = snore;
         frames.push(
-          { kind: 'z', x: 15, y: -19, scale: 0.55, rot: -8, opacity: 0.9 },
-          { kind: 'z', x: 22, y: -27, scale: 0.8, rot: 0, opacity: 0.9 },
-          { kind: 'z', x: 30, y: -36, scale: 1.05, rot: 8, opacity: 0.9 },
+          { kind, text, tone, x, y, scale: 0.55 * size, rot: -8, opacity: 0.9 },
+          { kind, text, tone, x: x + 7, y: y - 8, scale: 0.8 * size, rot: 0, opacity: 0.9 },
+          { kind, text, tone, x: x + 15, y: y - 17, scale: 1.05 * size, rot: 8, opacity: 0.9 },
         );
       }
     } else {
@@ -2235,6 +2245,7 @@ const EMPTY_FLAIR: FlairFrame = Object.freeze({
   camera: null,
   bodyScale: 1,
   bodyOpacity: 1,
+  trailsOpacity: 1,
   powered: false,
   stroll: null,
   goHome: false,
@@ -2296,6 +2307,11 @@ const LOOK_CHOICES: Choices = {
   trailing: TRAILING,
 };
 
+/** The names each string setting of `behavior` may take. */
+const BEHAVIOR_CHOICES: Choices = {
+  sleepStyle: SLEEP_STYLES,
+};
+
 /**
  * The configuration with every number it uses made usable. A setting that is
  * not a finite number (NaN from a bad slider, a string from storage) would
@@ -2308,7 +2324,7 @@ const LOOK_CHOICES: Choices = {
 export function sanitizeConfig(config: AvatarConfig): AvatarConfig {
   if (config === null || typeof config !== 'object') return DEFAULT_CONFIG;
   const look = fixValues(config.look, DEFAULT_CONFIG.look, CONFIG_RANGES.look, LOOK_CHOICES);
-  const behavior = fixValues(config.behavior, DEFAULT_CONFIG.behavior, CONFIG_RANGES.behavior, {});
+  const behavior = fixValues(config.behavior, DEFAULT_CONFIG.behavior, CONFIG_RANGES.behavior, BEHAVIOR_CHOICES);
   const emotes =
     behavior.emotes !== null && typeof behavior.emotes === 'object' ? behavior.emotes : DEFAULT_CONFIG.behavior.emotes;
   if (look === config.look && behavior === config.behavior && emotes === config.behavior.emotes) return config;

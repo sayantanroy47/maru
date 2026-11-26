@@ -1150,6 +1150,8 @@ function Wardrobe({
   const wearing = outfitOf(wear, trailing);
   // How big the wardrobe's avatars are drawn: large to study a drawing, or the sizes it is really used at.
   const [size, setSize] = useState(76);
+  // Asleep, to see how each outfit and each piece settles for the night.
+  const [asleep, setAsleep] = useState(false);
   return (
     <>
       <details className="fold gallery" open>
@@ -1164,14 +1166,19 @@ function Wardrobe({
             <option value={28}>28 px (smallest)</option>
           </select>
         </label>
+        <label className="check wardrobe-asleep">
+          <input type="checkbox" checked={asleep} onChange={(event) => setAsleep(event.target.checked)} />
+          Asleep
+        </label>
         <div className={size < 76 ? 'grid compact' : 'grid'}>
-          <Dressed label="None" look={BARE} size={size} active={isBare(wear, trailing)} avatarProps={avatarProps} onPick={() => onOutfit('none')} />
+          <Dressed label="None" look={BARE} size={size} asleep={asleep} active={isBare(wear, trailing)} avatarProps={avatarProps} onPick={() => onOutfit('none')} />
           {OUTFIT_NAMES.map((name) => (
             <Dressed
               key={name}
               label={name === 'dj' ? 'DJ' : capitalize(name)}
               look={OUTFIT_LOOKS[name]}
               size={size}
+              asleep={asleep}
               active={wearing === name}
               avatarProps={avatarProps}
               onPick={() => onOutfit(name)}
@@ -1180,7 +1187,7 @@ function Wardrobe({
         </div>
       </details>
       {WEAR_SLOTS.map((slot) => (
-        <SlotGallery key={slot} slot={slot} worn={wear[slot]} size={size} avatarProps={avatarProps} onWear={onWear} />
+        <SlotGallery key={slot} slot={slot} worn={wear[slot]} size={size} asleep={asleep} avatarProps={avatarProps} onWear={onWear} />
       ))}
     </>
   );
@@ -1197,12 +1204,14 @@ function SlotGallery({
   slot,
   worn,
   size,
+  asleep,
   avatarProps,
   onWear,
 }: {
   slot: WearSlot;
   worn: string;
   size: number;
+  asleep: boolean;
   avatarProps: AvatarProps;
   onWear: (slot: WearSlot, name: string) => void;
 }) {
@@ -1226,6 +1235,7 @@ function SlotGallery({
               label={pretty(name)}
               look={look}
               size={size}
+              asleep={asleep}
               active={worn === name}
               avatarProps={avatarProps}
               onPick={() => onWear(slot, name)}
@@ -1237,11 +1247,12 @@ function SlotGallery({
   );
 }
 
-/** One idle avatar dressed a given way. */
+/** One avatar dressed a given way: idle, or asleep. */
 const Dressed = memo(function Dressed({
   label,
   look,
   size,
+  asleep,
   active,
   avatarProps,
   onPick,
@@ -1249,12 +1260,16 @@ const Dressed = memo(function Dressed({
   label: string;
   look: Partial<AvatarLook>;
   size: number;
+  asleep: boolean;
   active: boolean;
   avatarProps: AvatarProps;
   onPick: () => void;
 }) {
   const engine = useAvatarEngine({ sleepAfterMs: 3_600_000, life: { greeted: today() } });
   const dressed = useMemo(() => ({ ...avatarProps.look, ...look }), [avatarProps.look, look]);
+  useEffect(() => {
+    engine.send({ type: asleep ? 'sleep' : 'wake' });
+  }, [engine, asleep]);
   return (
     <figure className={active ? 'cell replay active' : 'cell replay'} onClick={onPick}>
       <div className="cell-stage">

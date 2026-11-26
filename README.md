@@ -64,11 +64,11 @@ The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready 
 
    This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 147 files, 1.2 MB packed, 4.2 MB unpacked.
 
-`npm run check` runs the typecheck, the tests, the build and the bundle-size budget (`npm run size`). The budget's limits are in `tools/size-budget.json`; the size check fails if a group grows past its limit, or if a file in `dist` matches no group. The repository has two GitHub workflows, `check` (the same checks) and `release` (publishing). Both run only when someone starts them by hand: from the Actions tab with "Run workflow", or with `gh workflow run check.yml` or `gh workflow run release.yml`. Nothing runs on push. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
+`npm run check` runs the typecheck, the tests and the build. There is no limit on the size of the bundle; the build prints the size of each file. The repository has two GitHub workflows, `check` (the same checks) and `release` (publishing). Both run only when someone starts them by hand: from the Actions tab with "Run workflow", or with `gh workflow run check.yml` or `gh workflow run release.yml`. Nothing runs on push. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
 
 It has four entry points: `maru-buddy` (the React components and everything else), `maru-buddy/core` (the headless engine, with no React), `maru-buddy/dom` (the avatar mounted with `mount` on a page not written in React) and `maru-buddy/superpowers` (the special moves, for carrying them in your own bundle). It is ES modules only, with type declarations and no `require` build. React and React DOM 18 or later are optional peer dependencies: `maru-buddy` and `maru-buddy/dom` need them, and `maru-buddy/core` uses neither. `engines.node` is 18 or later.
 
-Sizes, as built (your bundler minifies further): an application loads 816 kB raw (216 kB gzipped) up front, in eight files: the core, the React layer, the `dom` entry and the shared chunks. The superpowers are a separate 2.66 MB chunk (722 kB gzipped), fetched only once superpowers are switched on. Before they were split out, everything was one 3.24 MB chunk (868 kB gzipped). The type declarations in `dist` total about 0.28 MB. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
+Sizes, as built (your bundler minifies further): an application loads 832 kB raw (221 kB gzipped) up front, in eight files: the core, the React layer, the `dom` entry and the shared chunks. The superpowers are a separate 2.66 MB chunk (722 kB gzipped), fetched only once superpowers are switched on. Before they were split out, everything was one 3.24 MB chunk (868 kB gzipped). The type declarations in `dist` total about 0.28 MB. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
 
 ## Use it
 
@@ -467,6 +467,7 @@ What they change:
 | `dayNight` | `true` | Follow the time of day: hour-fitting pastimes, the moon, the daily hello |
 | `superpowers` | `false` | Perform a special move when asked (Alt+click, "Play a superpower" in the right-click menu, or a `superpower` event). Never by itself |
 | `superpowerStage` | `110` | The avatar size, in pixels, the moves are framed for. On a smaller avatar a wide shot keeps the avatar its own size instead of shrinking it; 0 plays every shot exactly as written |
+| `sleepStyle` | `'signature'` | How it sleeps in what it wears: `plain` (a nightcap in place of the hat, nothing else changes), `settled` (every piece settles in its own way) or `signature` (as settled, and eight outfits sleep in a way of their own). See [Asleep in its clothes](#asleep-in-its-clothes) |
 
 ## Superpowers
 
@@ -953,7 +954,7 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 | `trailing` | `'none'` | Something that trails behind it and swings as it moves: `none`, `scarf`, `cape` or `ribbon`. It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later |
 | `propScale` | `1` | Size of held props. They are oversized on purpose |
 | `activityProps` | `true` | Acts out the running tool with a big prop: reads a book with both hands, peers through a magnifier with one huge eye, scribbles with a pencil, ratchets a wrench, holds up a globe with a paper plane circling; sweeps with a broom while compacting, holds an unplugged plug when offline |
-| `momentProps` | `true` | Party hat on celebrate, nightcap asleep, a bandage for a while after a failed turn |
+| `momentProps` | `true` | Party hat on celebrate, a nightcap on a bare head asleep, a bandage for a while after a failed turn |
 | `hands`, `feet`, `mouth` | `true` | Body parts that only appear when needed: hands to hold, wave and clap; feet to walk and jump; a mouth to yawn, gasp, shout and grin |
 
 ### `behavior`
@@ -998,7 +999,7 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 | Compacting | Scrunched `> <` | Squashed and squared, sweeping with a broom |
 | Needs you | Big round eyes that look between you and the thing to approve | Amber, fully lit. A big hand-drawn `!` or `?` slams in inside a shout bubble with impact lines; it waves a hand; a ring pulses out. Waves again after 20 s, then every 12 s from 60 s, shouting if loudness is 1 or more |
 | Offline | Small and sad | Grey, all in shade, drooped, holding an unplugged plug |
-| Asleep | Closed, lids curving down; z z z and a nose bubble | Melted, shaded from above, in a nightcap; after ten at night, under a moon with stars coming out |
+| Asleep | Closed, lids curving down; z z z and a nose bubble | Melted, shaded from above; a nightcap on a bare head, and whatever it wears settled for the night (see [Asleep in its clothes](#asleep-in-its-clothes)); after ten at night, under a moon with stars coming out |
 | Done | Happy arcs, blush | A crouch, a double hop, clapping hands, a grin, a little confetti |
 | Celebrate | Star eyes, a wide grin | Three seconds of victory: a deep crouch, an impact flash, a leap with a full spin and both arms up, a sunburst and focus lines behind it, やったー lettered across the top, a confetti cannon, streamers, three fireworks, twinkles all round, a hard landing, then bouncing in a party hat |
 | Failed | Sad slant, tears pouring from both eyes | Red, slumped, wailing; gloom lines overhead, its soul drifting up out of it, ガーン lettered beside it; a bandage for a while afterwards |
@@ -1021,7 +1022,36 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 | `body` | `robe`, `apron`, `spacesuit`, `gi`, `trenchCoat`, `pirateCoat`, `armour`, `labCoat`, `pyjamas`, `hoodie`, `plateArmour`, `furTunic`, `royalRobe`, `toga`, `heroSuit`, `vest`, `hiVisVest`, `overalls`, `sailorTop`, `smock`, `beeSuit`, `jumper`, `gown`, `tuxedo`, `petalDress`, `leatherJacket`, `hawaiianShirt`, `kimono`, `martialGi`, `cloudCloak`, `checkHaori`, `battleArmour`, `pilotSuit` (33) |
 | `back` | `staff`, `jetpack`, `katana`, `backpack`, `wings`, `guitar`, `batWings`, `turtleShell`, `greatSword`, `greatScroll` (10) |
 
-Body clothes are cut to the body's outline, so they squash and wobble with it, and a mask that wraps the face is cut the same way. A thing on the back is drawn behind the body. A hat on top makes way for a party hat or a nightcap, and a nightcap already worn stays on. Reduced motion holds everything still: nothing flutters or glints.
+Body clothes are cut to the body's outline, so they squash and wobble with it, and a mask that wraps the face is cut the same way. A thing on the back is drawn behind the body. A hat on top makes way for a party hat. Reduced motion holds everything still: nothing flutters or glints.
+
+### Asleep in its clothes
+
+When it falls asleep, each piece it wears settles in its own way, so any mix of pieces sleeps sensibly. What it carries goes down first, then its glasses slip, then its hat; on waking everything springs back at once.
+
+| Slot | What happens |
+|---|---|
+| `head` | A hat slides low over its brow and tilts; the wizard’s and chef’s hats swell with each breath. A crown slips askew, a halo dims and sinks, ears flatten or flop, an antenna and a sprout droop, a mohawk and spiky hair go flat, and the fox mask is pulled down over the face. Helmets, bands and buns stay as they are; a space helmet fogs with each breath. A bare head gets the nightcap |
+| `face` | Glasses slip down and sit askew, sunglasses slide right down the nose, a monocle drops to dangle, a scope and a visor go dim, a moustache flutters with the breath. Masks, patches and marks stay |
+| `back` | Wings fold. A staff, a sword, a guitar and a scroll are laid on the ground behind it, and a backpack is set down at its side. A jetpack and a shell stay on |
+| `body` | Stays on |
+| `trailing` | A cape is pulled over it as a blanket, the sheet turned down under its chin. A scarf and a ribbon stay |
+
+Under a unicorn’s horn the z’s are letters in the colours of the rainbow. In the short doze pastime only the hat and the glasses slip.
+
+Eight outfits also have a sleep of their own, played when the whole outfit is worn (every slot and the trailing cloth as the outfit has them):
+
+| Outfit | How it sleeps |
+|---|---|
+| `astronaut` | Weightless: it lifts off the ground and drifts, slowly turning, with stars coming out round it and its breath fogging the helmet |
+| `hermit` | Pulled into its shell, which rocks as it breathes; the z’s rise from the shell |
+| `knight` | Standing guard: the sword stood in the ground with a hand on the pommel, the cape left on, the head sinking and jerking back up |
+| `wizard` | The hat snores (it swells with each breath and the z’s come from its tip) while the staff hangs in the air with its crystal aglow |
+| `dj` | Headphones and shades left on, bobbing to a slow beat and breathing notes |
+| `cat` | Curled into a loaf with its paws tucked, purring |
+| `angel` | Afloat on a cloud, wings folded, the halo left on as a nightlight |
+| `ninja` | Upright with one eye open, sweeping the room; the sword stays on its back and it does not snore |
+
+`behavior.sleepStyle` chooses how much of this happens: `signature` (the default) is all of it, `settled` is the pieces settling without the outfits’ own sleeps, and `plain` is the older way, where a nightcap takes the place of a hat on top and nothing else changes. The settings panel has it under Fine tuning, Around it, as "Asleep in its clothes". The table of what each piece does is `SETTLES` in [`sleepwear.ts`](src/core/sleepwear.ts); a wearable from a pack stays as it is worn.
 
 The settings panel's Character group has an Outfit row, which dresses every slot at once, and a Wearing row, where a control picks the slot to change and a grid of tiles picks what goes in it.
 

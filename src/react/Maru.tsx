@@ -1773,33 +1773,33 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
   seen.shown.behind = paintLayer(el, seen, BEHIND_NODES, S_BEHIND, frame.behind, seen.shown.behind);
   seen.shown.held = paintLayer(el, seen, HELD_NODES, S_HELD, frame.held, seen.shown.held);
   seen.shown.emotes = paintLayer(el, seen, EMOTE_NODES, S_EMOTE, frame.emotes, seen.shown.emotes);
-  paintTrails(el, seen, frame.trails);
+  paintTrails(el, seen, frame.trails, frame.trailsOpacity);
 }
 
 /**
  * The cloth the look wears. Each slot is drawn in the layer it asks for and hidden in the other.
  * Slots past this frame's and last frame's are already hidden, so they are not visited.
  */
-function paintTrails(el: PaintNodes, seen: PaintCache, trails: readonly TrailFrame[]): void {
+function paintTrails(el: PaintNodes, seen: PaintCache, trails: readonly TrailFrame[], opacity: number): void {
   const upTo = Math.min(MAX_TRAILS, Math.max(trails.length, seen.trailsShown));
   seen.trailsShown = trails.length;
   for (let i = 0; i < upTo; i++) {
     const trail = i < trails.length ? trails[i] : undefined;
     const live = trail !== undefined && trail.shown ? trail : null;
-    paintTrail(el[TRAIL_BACK_NODES[i] as string], live !== null && live.layer === 'back' ? live : null);
-    paintTrail(el[TRAIL_FRONT_NODES[i] as string], live !== null && live.layer === 'front' ? live : null);
+    paintTrail(el[TRAIL_BACK_NODES[i] as string], live !== null && live.layer === 'back' ? live : null, opacity);
+    paintTrail(el[TRAIL_FRONT_NODES[i] as string], live !== null && live.layer === 'front' ? live : null, opacity);
   }
 }
 
 /** One cloth path: its shape, paints and outline weight, or hidden when there is nothing to show. */
-function paintTrail(node: SVGElement | null | undefined, trail: TrailFrame | null): void {
+function paintTrail(node: SVGElement | null | undefined, trail: TrailFrame | null, opacity: number): void {
   if (!node) return;
-  if (trail === null) {
+  if (trail === null || opacity <= 0.01) {
     set(node, 'opacity', '0');
     return;
   }
   set(node, 'd', trail.d);
-  set(node, 'opacity', '1');
+  set(node, 'opacity', opacity >= 0.99 ? '1' : n(opacity));
   setStyle(node, 'fill', paintOf(trail.fill ?? undefined));
   setStyle(node, 'stroke', paintOf(trail.stroke ?? undefined));
   set(node, 'stroke-width', n(trail.width));

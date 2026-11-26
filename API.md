@@ -88,7 +88,7 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [Tools and props](#tools-and-props): `defineTools`, `ToolLook`, `ToolTableOptions`, `ToolTable`, `defineProps`, `PropDef`, `PropShape`, `PropPoint`, `PropHold`, `PropMotion`, `PropEmit`, `PropPaint`, `PropRegistry`, `BUILT_IN_PROPS`, `BuiltInProp`, `isBuiltInProp`, `MAX_PROP_SHAPES`, `DEFAULT_PROP_SIZE`, `checkProp`, `fitProp`, `PropFit`
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `pastimeFeelings`
 - [Superpowers](#superpowers): `SuperpowerDef`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
-- [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`
+- [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
 - [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
 - [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`, `ageStoredLife`
@@ -1144,6 +1144,7 @@ interface AvatarBehavior {
   dayNight: boolean;
   superpowers: boolean;
   superpowerStage: number;
+  sleepStyle: SleepStyle;
 }
 ```
 
@@ -1178,6 +1179,7 @@ How the avatar moves and what it reacts to.
 | `dayNight` | `boolean` | `true` | Follows the time of day: coffee and stretches in the morning, stargazing and yawns at night, a moon over it while it sleeps, and a hello the first time it sees you each day. |
 | `superpowers` | `boolean` | `false` | Allows superpowers, which are performed when asked for. Nothing plays by itself. |
 | `superpowerStage` | `number` | `110` | The size, in pixels, of the avatar the superpowers were framed for. Lower keeps a small avatar's superpowers more compact; 0 leaves every shot exactly as framed. |
+| `sleepStyle` | [`SleepStyle`](#sleepstyle) | `'signature'` | How it sleeps in what it wears. `plain`: a nightcap takes the place of a hat on top and nothing else changes. `settled`: every piece settles in its own way and the nightcap is for a bare head. `signature`: as `settled`, and the outfits in `SIGNATURE_SLEEPS` sleep in a way of their own. A value that is none of these falls back to the default. |
 
 ### `AvatarEmotes`
 
@@ -1481,7 +1483,7 @@ The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. `eyeStyle`
 ```ts
 type FineBehavior = Pick<AvatarBehavior,
   'bounce' | 'jelly' | 'snap' | 'fidgets' | 'boredom' | 'blinkRate' | 'hover' | 'saccades' | 'roam'
-  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
+  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'sleepStyle' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
 ```
 
 The parts of [`AvatarBehavior`](#avatarbehavior) that fine tuning can change. The rest are set by the top-level settings, such as `motion`, `attention` and the pastime switches. `jelly` is the "Softness" control, 0 to 1.5 in steps of 0.05, with 1 as the default. `trailing` is not a fine control: it is the top-level `trailing` setting.
@@ -2544,6 +2546,100 @@ function withWear(settings: AvatarSettings, slot: WearSlot, name: WearId): Avata
 
 The settings with one slot of `wear` changed, and the rest left as they are.
 
+### Asleep in its clothes
+
+How what it wears goes to sleep. The table is data; the avatar does the moving. See the README for what each piece and each outfit does.
+
+### `Settle`
+
+```ts
+interface Settle {
+  x?: number;
+  y?: number;
+  rot?: number;
+  about?: readonly [number, number];
+  scale?: number;
+  wide?: number;
+  opacity?: number;
+  breath?: number;
+  swell?: number;
+  rock?: number;
+  down?: boolean;
+}
+```
+
+Where a worn thing settles for the night, as a change from where it is worn. Distances are body units (the body's radius is 26), y grows downward and a positive turn is clockwise. Everything is optional.
+
+| Field | Meaning |
+|---|---|
+| `x`, `y` | Moved by this much. |
+| `rot` | Turned by this many degrees, about `about`. |
+| `about` | The point in the drawing it turns and is sized about. The middle of the body when left out. |
+| `scale`, `wide` | Its size, and its width alone, as factors. |
+| `opacity` | How solid it is. 1 when left out. |
+| `breath` | How far it rises with each breath in. |
+| `swell` | How much it swells with each breath in, as a fraction. |
+| `rock` | Degrees it rocks to and fro, slowly. |
+| `down` | For a thing on the back: it is put down, so it stays where it lies and does not follow the body. |
+
+### `SETTLES`
+
+```ts
+const SETTLES: Partial<Record<WearName, Settle>>
+```
+
+Every built-in piece that does something when its wearer sleeps. A piece that is not in it stays as it is worn. Nothing worn on the body is in it.
+
+### `settleOf`
+
+```ts
+function settleOf(name: unknown): Settle
+```
+
+How a built-in piece settles. A wearable from a pack, or a name nobody knows, gives an empty `Settle`: it stays as it is worn.
+
+### `SIGNATURE_SLEEPS`
+
+```ts
+const SIGNATURE_SLEEPS = ['astronaut', 'hermit', 'knight', 'wizard', 'dj', 'cat', 'angel', 'ninja'] as const;
+type SignatureSleep = (typeof SIGNATURE_SLEEPS)[number];
+```
+
+The outfits that sleep in a way of their own. A signature plays only when `behavior.sleepStyle` is `signature` and the whole outfit is worn, which is when `outfitOf(wear, trailing)` gives its name.
+
+### `signatureSleep`
+
+```ts
+function signatureSleep(outfit: string | null): SignatureSleep | null
+```
+
+The signature sleep of an outfit, or null when it sleeps piece by piece.
+
+### `SIGNATURE_SETTLES`
+
+```ts
+const SIGNATURE_SETTLES: Record<SignatureSleep, Partial<Record<WearName, Settle>>>
+```
+
+Where a signature sleep has a piece settle differently from `SETTLES`. An empty entry keeps that piece exactly as it is worn (the DJ's headphones, the ninja's sword).
+
+### `settleFor`
+
+```ts
+function settleFor(name: unknown, signature: SignatureSleep | null): Settle
+```
+
+How a piece settles under a signature sleep: the signature's own entry when it has one, `settleOf(name)` otherwise.
+
+### `SleepStyle`
+
+```ts
+const SLEEP_STYLES = ['plain', 'settled', 'signature'] as const;
+type SleepStyle = (typeof SLEEP_STYLES)[number];
+```
+
+The values of `behavior.sleepStyle`.
+
 ## Packs
 
 Imported from `maru-buddy` or `maru-buddy/core`. A pack is content the avatar does not have built in, usually published as an npm package of its own; the README section [Packs: adding your own](README.md#packs-adding-your-own) explains how one is made and published. Nothing is registered at import. Every registration function here is safe at any time and any number of times, never throws, and reports what it skipped once, through `console.warn`, naming the pack or the call.
@@ -3231,6 +3327,7 @@ interface Frame {
   pastimeMood: string | null;
   pastimeFeeling: string | null;
   trails: readonly TrailFrame[];
+  trailsOpacity: number;
 }
 ```
 
@@ -3275,6 +3372,7 @@ One frame of drawing, as [`Animator.step`](#animator) returns it. Each field is 
 | `goHome` | One-shot: walk back to the home spot. |
 | `pastime`, `pastimeVersion`, `pastimeMood`, `pastimeFeeling` | The pastime playing now, the version and mood it is played in, and the feeling it is ending on. Each is `null` when none applies. |
 | `trails` | The cloth the look wears (`look.trailing`): at most `MAX_TRAILS` paths, each a [`TrailFrame`](#trailframe). Empty unless the look has one. |
+| `trailsOpacity` | 0 to 1: how solid that cloth is. 1 except asleep with a cape, when the cape fades out because it has become the blanket (`blanket` in `clothes`). A renderer multiplies every trail path by it. |
 
 ### `EyeFrame`
 
@@ -3453,6 +3551,7 @@ interface FlairFrame {
   eyePaint: Paint | null;
   bodyScale: number;
   bodyOpacity: number;
+  trailsOpacity: number;
   camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   powered: boolean;
   stroll: number | null;

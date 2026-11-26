@@ -251,9 +251,20 @@ describe('Animator', () => {
     expect(scene.run(1_500).held).toHaveLength(0);
   });
 
-  it('wears what it is told to, and swaps to a nightcap asleep', () => {
+  it('wears what it is told to, and keeps its hat on asleep, pulled low', () => {
     const scene = setup(resolveConfig('balanced', { look: { wearable: 'cap' } }));
-    expect(scene.run(500).worn.map((sprite) => sprite.kind)).toEqual(['cap']);
+    const awake = scene.run(500).worn;
+    expect(awake.map((sprite) => sprite.kind)).toEqual(['cap']);
+    scene.send({ type: 'sleep' });
+    const worn = scene.run(4_000).worn;
+    expect(worn.map((sprite) => sprite.kind)).toEqual(['cap']);
+    // It has slid down over its brow and tilted.
+    expect(worn[0]!.y).toBeGreaterThan(awake[0]!.y + 3);
+    expect(Math.abs(worn[0]!.rot - awake[0]!.rot)).toBeGreaterThan(5);
+  });
+
+  it('swaps the hat for a nightcap when sleep is kept plain', () => {
+    const scene = setup(resolveConfig('balanced', { look: { wearable: 'cap' }, behavior: { sleepStyle: 'plain' } }));
     scene.send({ type: 'sleep' });
     const worn = scene.run(2_000).worn;
     expect(worn.map((sprite) => sprite.kind)).toContain('nightcap');

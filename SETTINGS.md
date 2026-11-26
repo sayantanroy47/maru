@@ -239,6 +239,7 @@ Eyes shows `#161a3a` in the default look. With Eyes set to Glowing (`eyeStyle` `
 | Prop size | `fine.look.propScale` | slider | 0.5 to 1.5, step 0.05 | 1 | `look.propScale` |
 | Tool props | `fine.look.activityProps` | chip |  | on | `look.activityProps` |
 | Moment props | `fine.look.momentProps` | chip |  | on | `look.momentProps` |
+| Asleep in its clothes | `fine.behavior.sleepStyle` | segmented | `plain` Plain, `settled` Settled, `signature` Signature | `signature` | `behavior.sleepStyle` |
 | Rings | `fine.look.rings` | chip |  | on | `look.rings` |
 | Dots for tools | `fine.look.electrons` | chip |  | on | `look.electrons` |
 | Trails | `fine.look.trails` | chip |  | on | `look.trails` |

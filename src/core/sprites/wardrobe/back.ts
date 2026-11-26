@@ -123,9 +123,14 @@ export const WARDROBE_BACK = spritePack({
     { d: circle(33, -41, 2.4), fill: 'metal', stroke: 'outline', width: 1.1 },
   ],
   // back: a school backpack behind the body, its top above the head, a loop handle, and two side pockets.
+  // Its flap, strap and front pocket are behind the body while it is worn, and show when it is set down for the night.
   backpack: [
     { d: 'M-19 24V-22Q-19 -37 0 -37Q19 -37 19 -22V24Z', fill: 'wear', stroke: 'outline', width: O },
     { d: 'M7 -36.4Q16 -34 19 -22V-16Q14 -30 7 -36.4Z', fill: 'wearShade' },
+    { d: 'M-18.4 -15.5Q0 -3 18.4 -15.5', stroke: 'outline', width: 1.4 },
+    { d: 'M-2.8 -10.6H2.8V-0.6H-2.8Z', fill: 'wearAccent', stroke: 'outline', width: 1.1 },
+    { d: 'M-12 4.4H12V18.6Q12 21 9.6 21H-9.6Q-12 21 -12 18.6Z', fill: 'wearShade', stroke: 'outline', width: 1.2 },
+    { d: 'M-8.6 9H8.6', stroke: 'wearAccent', width: 1.4 },
     { d: 'M-6 -36.4Q-6 -44 0 -44Q6 -44 6 -36.4', stroke: 'outline', width: 3.6 },
     { d: 'M-6 -36.4Q-6 -44 0 -44Q6 -44 6 -36.4', stroke: 'wearShade', width: 1.6 },
     {

@@ -38,6 +38,18 @@ export { MAX_PACK_NAME, PACK_NAME_PATTERN, feelingNames, isPackName, pastimeName
 export { WEARABLE_PLACES } from './registry';
 export type { FeelingDef, FeelingKit, FeelingMoment, WearableDef, WearablePlace } from './registry';
 export { NOTHING_WORN, OUTFITS, OUTFIT_NAMES, WARDROBE, WEAR_SLOTS, outfitNamed, outfitOf, slotOf, wearChoices, wearInfo, wearing, wornIn } from './wardrobe';
+export {
+  SETTLES,
+  SIGNATURE_SETTLES,
+  SIGNATURE_SLEEPS,
+  SLEEP_STYLES,
+  settleFor,
+  settleOf,
+  signatureSleep,
+  type Settle,
+  type SignatureSleep,
+  type SleepStyle,
+} from './sleepwear';
 export type { Outfit, OutfitName, WearId, WearInfo, WearName, WearSlot, Wearing } from './wardrobe';
 export { arcAt, jitter, springAt, tossAt } from './physics';
 export type { Flight, Toss } from './physics';

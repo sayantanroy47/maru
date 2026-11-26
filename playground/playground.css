@@ -774,6 +774,13 @@ button.primary {
   margin: 0 0 12px;
 }
 
+.wardrobe-asleep {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
 /* Small avatars sit in small cells, so a whole wardrobe fits on the screen. */
 .grid.compact {
   grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));

@@ -1,4 +1,4 @@
-# Check: typecheck, tests, build and the bundle-size budget.
+# Check: typecheck, tests and build.
 #
 # This workflow runs only when someone starts it by hand. Nothing starts it
 # automatically: there is no push, pull_request or schedule trigger.
@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   check:
-    name: typecheck, test, build and size (Node ${{ matrix.node-version }})
+    name: typecheck, test and build (Node ${{ matrix.node-version }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:

@@ -43,6 +43,7 @@ export type FineBehavior = Pick<
   | 'boredAfterMs'
   | 'pastimeWakeMs'
   | 'superpowerStage'
+  | 'sleepStyle'
   | 'needsFirstWaveMs'
   | 'needsRepeatFromMs'
   | 'needsRepeatEveryMs'
@@ -320,6 +321,20 @@ export const FINE_CONTROLS: readonly FineControl[] = [
   range('around', 'look', 'propScale', 'Prop size', [0.5, 1.5, 0.05]),
   toggle('around', 'look', 'activityProps', 'Tool props', 'Holds something for what the agent is doing'),
   toggle('around', 'look', 'momentProps', 'Moment props', 'Party hat, nightcap, bandage'),
+  {
+    kind: 'choice',
+    id: idOf('behavior', 'sleepStyle'),
+    section: 'around',
+    group: 'behavior',
+    name: 'sleepStyle',
+    label: 'Asleep in its clothes',
+    hint: 'Plain keeps everything on; Settled lets each piece settle for the night; Signature adds the outfits’ own sleeps',
+    options: [
+      { value: 'plain', label: 'Plain' },
+      { value: 'settled', label: 'Settled' },
+      { value: 'signature', label: 'Signature' },
+    ],
+  },
   toggle('around', 'look', 'rings', 'Rings'),
   toggle('around', 'look', 'electrons', 'Dots for tools'),
   toggle('around', 'look', 'trails', 'Trails'),

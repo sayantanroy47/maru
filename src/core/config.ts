@@ -5,6 +5,7 @@
  */
 
 import { PASTIMES, type PastimeName, type ToolKind } from './events';
+import type { SleepStyle } from './sleepwear';
 import type { PropRegistry } from './props';
 import type { WearableId } from './shapes';
 import { NOTHING_WORN, WEAR_SLOTS, outfitNamed, type OutfitName, type Wearing } from './wardrobe';
@@ -331,6 +332,15 @@ export interface AvatarBehavior {
    * superpowers more compact; 0 leaves every shot exactly as framed.
    */
   superpowerStage: number;
+  /**
+   * How it sleeps in what it wears. `plain`: a nightcap takes the place of a
+   * hat and nothing else changes. `settled`: every piece settles in its own
+   * way (a hat slides low, glasses slip, wings fold, what it carries is put
+   * down, a cape becomes its blanket) and the nightcap is for a bare head.
+   * `signature`: as `settled`, and a few whole outfits sleep in a way of
+   * their own (`SIGNATURE_SLEEPS`).
+   */
+  sleepStyle: SleepStyle;
 }
 
 export interface AvatarConfig {
@@ -400,6 +410,7 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     dayNight: true,
     superpowers: false,
     superpowerStage: 110,
+    sleepStyle: 'signature',
     powerUp: true,
     boredAfterMs: 120_000,
     needsFirstWaveMs: 20_000,
