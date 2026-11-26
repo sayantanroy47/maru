@@ -713,6 +713,7 @@ const slapSwing = (q: number, i: number): number => along(q, (SL_HIT[i] as numbe
  */
 const palmPrintSlap: SuperpowerDef = {
   title: 'Palm-Print Slap',
+  costume: { body: 'robe' },
   ms: 7_600,
   pose(p, { q, e, k }) {
     const serene = 1 - bell(q, SL_GLANCE, SL_GLANCE + 0.01, SL_GLANCE + 0.05, SL_GLANCE + 0.06) - bell(q, 0.56, 0.57, 0.6, 0.61);
@@ -1279,6 +1280,8 @@ const poisonFront = (q: number): number => lerp(150, 216, smoothstep(WH_BREATH +
  */
 const giantWhiteHoundForm: SuperpowerDef = {
   title: 'Giant White Hound Form',
+  // The ermine collar echoes its white fur.
+  costume: { body: 'royalRobe' },
   ms: 8_500,
   pose(p, { q, k }) {
     const aloof = 1 - bell(q, WH_RED - 0.02, WH_RED, WH_SHRINK + 0.04, WH_SHRINK + 0.08);

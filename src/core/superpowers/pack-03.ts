@@ -207,6 +207,7 @@ const LAY = new Float64Array(40);
  */
 const waveCrestBladeSlash: SuperpowerDef = {
   title: 'Wave-Crest Blade Slash',
+  costume: { body: 'checkHaori' },
   ms: WS_MS,
   pose(p, { q, e, k }) {
     const set = smoothstep(ws(0.3), ws(0.9), q) * (1 - smoothstep(ws(6.5), ws(7.0), q));
@@ -547,6 +548,7 @@ function postTop(q: number, x0: number): typeof POST_FALL {
  */
 const sleepwalkLightningDash: SuperpowerDef = {
   title: 'Sleepwalk Lightning Dash',
+  costume: { head: 'nightcap', face: 'sleepMask' },
   ms: TD_MS,
   pose(p, { q, e, k }) {
     const doze = smoothstep(0, td(0.35), q);
@@ -852,6 +854,7 @@ const danceAt = (q: number): number => {
  */
 const flamingCircleSweep: SuperpowerDef = {
   title: 'Flaming Circle Sweep',
+  costume: { body: 'checkHaori' },
   ms: SD_MS,
   pose(p, { q, e, k }) {
     const memory = bell(q, 0, sd(0.3), SD_IGNITE - sd(0.1), SD_IGNITE);
@@ -1161,6 +1164,7 @@ function boarBounce(q: number): typeof BOUNCE {
  */
 const twinBladeTuskCharge: SuperpowerDef = {
   title: 'Twin-Blade Tusk Charge',
+  costume: { body: 'furTunic' },
   ms: BC_MS,
   pose(p, { q, e, k }) {
     const landed = bell(q, BC_LAND - bc(0.02), BC_LAND + bc(0.04), BC_LAND + bc(0.1), BC_LAND + bc(0.3));

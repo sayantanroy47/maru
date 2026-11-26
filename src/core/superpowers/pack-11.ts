@@ -146,6 +146,7 @@ function ssCamera(kit: SuperKit, e: number): void {
  */
 const cloneBuiltWindSphere: SuperpowerDef = {
   title: 'Clone-Built Wind Sphere',
+  costume: { head: 'plateHeadband', face: 'whiskerMarks', body: 'gi' },
   ms: SS_MS,
   pose(p, { e, k }) {
     const hop = Math.sin(Math.PI * span(e, 0, 450));
@@ -666,6 +667,7 @@ function lpCamera(kit: SuperKit, e: number): void {
  */
 const handHeldLightningRush: SuperpowerDef = {
   title: 'Hand-Held Lightning Rush',
+  costume: { head: 'plateHeadband', body: 'gi' },
   ms: LP_MS,
   pose(p, { e, k }) {
     const hop = Math.sin(Math.PI * span(e, 0, LP_CROUCH));
@@ -936,6 +938,7 @@ function lsCamera(kit: SuperKit, e: number): void {
  */
 const logStandInSwap: SuperpowerDef = {
   title: 'Log Stand-In Swap',
+  costume: { head: 'plateHeadband', body: 'gi' },
   ms: LS_MS,
   pose(p, { e, k }) {
     const idle = smoothstep(0, 300, e) * (1 - smoothstep(LS_GLINT, LS_GLINT + 100, e));
@@ -1123,6 +1126,7 @@ function arCamera(kit: SuperKit, e: number): void {
  */
 const armsBackSprint: SuperpowerDef = {
   title: 'Arms-Back Sprint',
+  costume: { head: 'plateHeadband', body: 'gi' },
   ms: AR_MS,
   pose(p, { e, k }) {
     const rock = bell(e, AR_LEAN - 100, AR_LEAN + 150, AR_LEAN + 250, AR_LEAN + 450);
@@ -1318,6 +1322,7 @@ function seCamera(kit: SuperKit, e: number): void {
  */
 const mirrorSightEyes: SuperpowerDef = {
   title: 'Mirror-Sight Eyes',
+  costume: { head: 'plateHeadband', body: 'gi' },
   ms: SE_MS,
   pose(p, { e, k }) {
     const turn = smoothstep(0, 400, e) * (1 - smoothstep(SE_RUB - 200, SE_RUB, e));

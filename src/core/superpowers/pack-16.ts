@@ -102,6 +102,7 @@ const PETALS: readonly SpriteKind[] = ['p16Petal', 'p16PetalW', 'p16PetalB'];
  */
 const bloomingMeadowStaff: SuperpowerDef = {
   title: 'Blooming Meadow Staff',
+  costume: { head: 'flowerCrown', body: 'petalDress' },
   ms: FF_MS,
   pose(p, { q, e, k }) {
     const calm = bell(q, ff(500), ff(900), ff(FF_TAP + 100), ff(FF_TAP + 400));
@@ -821,6 +822,7 @@ const gsSince = (q: number): number => ((q - gs(GS_SWING + GS_SWING_MS)) * GS_MS
  */
 const goldenLightSwordSlam: SuperpowerDef = {
   title: 'Golden Light Sword Slam',
+  costume: { body: 'plateArmour' },
   ms: GS_MS,
   pose(p, { q, e, k }) {
     const raise = smoothstep(gs(GS_RAISE), gs(GS_RAISE + GS_RAISE_MS), q);
@@ -1109,6 +1111,7 @@ const ssLast = (e: number): number => {
  */
 const starShapedBladeFlurry: SuperpowerDef = {
   title: 'Star-Shaped Blade Flurry',
+  costume: { body: 'trenchCoat' },
   ms: SS_MS,
   pose(p, { q, e, k }) {
     const draw = bell(q, ss(150), ss(500), ss(800), ss(1_000));

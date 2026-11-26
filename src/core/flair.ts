@@ -1,4 +1,5 @@
-import type { AvatarConfig } from './config';
+import { TRAILING, type AvatarConfig, type TrailingName } from './config';
+import type { Costume } from './superpower-kit';
 import type { AvatarView, BaseState, EmotionId, PastimeId, TalkPhase } from './events';
 import {
   blend,
@@ -151,6 +152,8 @@ export interface FlairFrame {
   bodyScale: number;
   /** The body itself fading: 0 is gone. */
   bodyOpacity: number;
+  /** The cloth trailing behind it for now, in place of the look's own: a move's costume. Null for the look's own. */
+  trailing: TrailingName | null;
   /** How solid the cloth trailing behind it is: 0 while its cape is its blanket. */
   trailsOpacity: number;
   /** Where the picture looks from while a superpower directs it; null for the plain view. */
@@ -371,9 +374,18 @@ export class Flair {
   private snoreRainbow = false;
   private snoreCount = 0;
   private trailsSolid = 1;
-  /** How far what it wears has gone for a superpower: 1 is all of it off. */
-  private readonly undressed = new Spring(0, 240, 31);
+  /**
+   * How far it has changed for a superpower: at 0 it wears its own clothes, by
+   * the halfway point they are off, and at 1 the move's costume is fully on.
+   */
+  private readonly undressed = new Spring(0, 90, 19);
   private wasUndressed = false;
+  /** The costume of the move playing (kept while it comes off after), what that comes to slot by slot, and its trailing cloth. */
+  private costume: Costume | null = null;
+  private costumeWear: Wearing = NOTHING_WORN;
+  private costumeTrailing: TrailingName = 'none';
+  /** Whether the costume, not its own clothes, is what is drawn this frame. */
+  private costumeShown = false;
   private nextPurrAt = 0;
   private nextNightSparkAt = 0;
 
@@ -1634,14 +1646,29 @@ export class Flair {
     this.wornLag.target = clamp(-(body.vx * 0.22 + (ctx.world?.vx ?? 0) * 0.03) + gust, -18, 18);
     const lag = step(this.wornLag);
     const headRot = body.rot * 0.85 + lag;
-    // A superpower brings its own costume: what it wears goes in a puff as the move starts, and comes back when it ends.
-    const undress = this.supers.active !== null && !behavior.superpowerDressed;
+    // A superpower has a costume of its own: what it wears goes in a puff as the move starts,
+    // the move's costume (if it has one) goes on, and its own clothes come back when the move ends.
+    const wearMode = behavior.superpowerWear;
+    const inMove = this.supers.active !== null;
+    const undress = inMove && wearMode !== 'own';
+    const costume = inMove && wearMode === 'costume' ? this.supers.costume : null;
+    if (inMove && costume !== this.costume) {
+      this.costume = costume;
+      this.costumeWear = costume ? wearing({ wear: costume }) : NOTHING_WORN;
+      const cloth = costume?.trailing;
+      this.costumeTrailing = cloth !== undefined && (TRAILING as readonly string[]).includes(cloth) ? cloth : 'none';
+    }
     this.undressed.target = undress ? 1 : 0;
     const off = clamp(step(this.undressed), 0, 1);
+    // The move is over and its costume is off again: forget it.
+    if (!inMove && off < 0.5) this.costume = null;
+    const costumed = this.costume !== null && off >= 0.5;
+    this.costumeShown = costumed;
+    const shown = costumed ? this.costumeWear : wear;
     if (undress !== this.wasUndressed) {
       this.wasUndressed = undress;
-      const wearsSomething = look.trailing !== 'none' || wear.head !== 'none' || wear.face !== 'none' || wear.body !== 'none' || wear.back !== 'none';
-      if (wearsSomething && !still) {
+      const dressed = (each: Wearing, cloth: string): boolean => cloth !== 'none' || each.head !== 'none' || each.face !== 'none' || each.body !== 'none' || each.back !== 'none';
+      if (!still && (dressed(wear, look.trailing) || (this.costume !== null && dressed(this.costumeWear, this.costumeTrailing)))) {
         for (const side of SIDES) this.pop('puff', now, body.x + side * 20, body.y - 12, 520, 0.9, 1.9, side * 16, -14);
         this.pop('puff', now, body.x, body.y + 8, 520, 1, 2.1, 0, -8);
       }
@@ -1649,9 +1676,10 @@ export class Flair {
     const wornFrom = worn.length;
     const clothesFrom = clothes.length;
     const behindFrom = behind.length;
-    this.dress(ctx, body, wear, worn, clothes, behind, headScale, headRot, lag, sfx);
+    this.dress(ctx, body, shown, worn, clothes, behind, headScale, headRot, lag, sfx);
     if (off > 0.005) {
-      const left = 1 - off;
+      // Its own clothes are gone by halfway; the costume comes on over the second half.
+      const left = costumed ? clamp(2 * off - 1, 0, 1) : clamp(1 - 2 * off, 0, 1);
       for (let i = wornFrom; i < worn.length; i++) worn[i]!.opacity *= left;
       for (let i = clothesFrom; i < clothes.length; i++) clothes[i]!.opacity *= left;
       for (let i = behindFrom; i < behind.length; i++) behind[i]!.opacity *= left;
@@ -1921,6 +1949,7 @@ export class Flair {
       bodyScale: show.size * (this.signature === 'hermit' ? 1 - 0.24 * this.bed.pose : 1),
       bodyOpacity: show.fade,
       trailsOpacity: this.trailsSolid,
+      trailing: this.costumeShown ? this.costumeTrailing : null,
       camera: show.camera,
       powered: a > 0.6,
       stroll,

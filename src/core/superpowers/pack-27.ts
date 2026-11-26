@@ -124,6 +124,7 @@ function thrustAt(ms: number): typeof THRUST {
  */
 const wingedNeedleDash: SuperpowerDef = {
   title: 'Winged Needle Dash',
+  costume: { body: 'kimono' },
   ms: STING_MS,
   pose(p, { q, e, k }) {
     const ms = q * STING_MS;
@@ -764,6 +765,7 @@ function layRibbon(ms: number, e: number, by: number): void {
  */
 const ribbonBladeDash: SuperpowerDef = {
   title: 'Ribbon Blade Dash',
+  costume: { head: 'flowerCrown' },
   ms: RIBBON_MS,
   pose(p, { q, e, k }) {
     const ms = q * RIBBON_MS;
@@ -977,6 +979,7 @@ function headBeats(ms: number): typeof HEAD {
  */
 const ironHeadbutt: SuperpowerDef = {
   title: 'Iron Headbutt',
+  costume: { body: 'checkHaori' },
   ms: HEAD_MS,
   pose(p, { q, e, k }) {
     const ms = q * HEAD_MS;
@@ -1181,6 +1184,7 @@ function gourdBeats(ms: number): typeof GOURD {
  */
 const gourdBlowBurst: SuperpowerDef = {
   title: 'Gourd Blow Burst',
+  costume: { body: 'checkHaori' },
   ms: GOURD_MS,
   pose(p, { q, e, k }) {
     const ms = q * GOURD_MS;
@@ -1411,6 +1415,7 @@ function beanBeats(ms: number): typeof BEAN {
  */
 const healingBeanRevival: SuperpowerDef = {
   title: 'Healing Bean Revival',
+  costume: { body: 'pyjamas' },
   ms: BEAN_MS,
   pose(p, { q, e, k }) {
     const ms = q * BEAN_MS;

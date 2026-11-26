@@ -65,7 +65,7 @@ export {
   superpowersLoaded,
 } from './superpowers';
 export type { SuperpowerLibrary } from './superpowers';
-export type { SuperKit, SuperpowerDef } from './superpower-kit';
+export type { Costume, SuperKit, SuperpowerDef } from './superpower-kit';
 export type { PackPastimeDef, PackPastimeVersion, PackStageKit, PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
 export { NEUTRAL_LIFE, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
 export { defineTools } from './tools';
@@ -123,6 +123,8 @@ export {
   PALETTES,
   PERSONALITIES,
   TRAILING,
+  SUPERPOWER_WEAR,
+  type SuperpowerWear,
   resolveConfig,
 } from './config';
 export type {

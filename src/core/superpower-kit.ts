@@ -12,6 +12,7 @@
 import type { PastimeStage, PoseMoment, StageKit } from './pastime-kit';
 import type { Targets } from './expressions';
 import type { Paint, SpriteKind } from './shapes';
+import type { Outfit } from './wardrobe';
 
 export interface SuperKit extends StageKit {
   /**
@@ -64,6 +65,9 @@ export interface SuperKit extends StageKit {
   shout(text: string, x: number, y: number, rot: number, tone?: Paint, scale?: number, life?: number): void;
 }
 
+/** What a move dresses it in: any of the wardrobe's slots and the trailing cloth, the rest left bare. */
+export type Costume = Partial<Outfit>;
+
 export interface SuperpowerDef {
   /** What people see: a short plain-English name, two to four words, Title Case. */
   title: string;
@@ -81,6 +85,13 @@ export interface SuperpowerDef {
    * not overlapping. Only used with `scriptMs`.
    */
   quick?: readonly (readonly [number, number])[];
+  /**
+   * What it wears for this move, in place of its own clothes: a pick from the
+   * wardrobe for any of its slots, and for the cloth that trails behind.
+   * Left out, the move is played bare. Name only a slot the move does not
+   * draw on itself: a move that gives it hair of its own has no `head`.
+   */
+  costume?: Costume;
   /** Shape the face and body for this moment. Called every frame. `at.v` is empty and `at.mood` is `easy`. */
   pose(p: Targets, at: PoseMoment): void;
   /** Place drawings, fire effects, and say what the mouth does. Called every frame. */

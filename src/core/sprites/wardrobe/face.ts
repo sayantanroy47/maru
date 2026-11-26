@@ -88,4 +88,16 @@ export const WARDROBE_FACE = spritePack({
     { d: 'M17.6 7.6L11.2 14.4M17.4 14.2L11.4 7.8', stroke: 'outline', width: 2.8 },
     { d: 'M17.6 7.6L11.2 14.4M17.4 14.2L11.4 7.8', stroke: 'error', width: 1.6 },
   ],
+  // face: a soft padded sleep mask pushed up onto the forehead: one rounded, quilted shape
+  // in a single calm colour, closed-eye lashes curving down on it, and its elastic strap
+  // running out to the sides of the head. Asleep it is pulled down over the eyes.
+  sleepMask: [
+    { d: 'M-14.6 -15.2Q-18.6 -15 -21.6 -13.2M14.6 -15.2Q18.6 -15 21.6 -13.2', stroke: 'outline', width: 4.6 },
+    { d: 'M-14.6 -15.2Q-18.6 -15 -21.6 -13.2M14.6 -15.2Q18.6 -15 21.6 -13.2', stroke: 'wearShade', width: 2.6 },
+    { d: 'M0 -20.6C4 -23.6 15.4 -24 15.4 -16.4C15.4 -10.6 11.4 -8.6 7.2 -9.4Q3.4 -10 0 -12Q-3.4 -10 -7.2 -9.4C-11.4 -8.6 -15.4 -10.6 -15.4 -16.4C-15.4 -24 -4 -23.6 0 -20.6Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M2 -11.6Q4.6 -10.4 7.4 -10.6C11 -10.4 13.6 -12 14.4 -14.6Q12 -11.4 7.4 -11.8Q4.6 -11.8 2 -11.6ZM-2 -11.6Q-4.6 -10.4 -7.4 -10.6C-11 -10.4 -13.6 -12 -14.4 -14.6Q-12 -11.4 -7.4 -11.8Q-4.6 -11.8 -2 -11.6Z', fill: 'wearShade' },
+    { d: 'M-12.4 -20.4Q-8 -22.2 -3.6 -20.4', stroke: 'fxWhite', width: 1.4, opacity: 0.4 },
+    { d: 'M-12.2 -16.6Q-8.8 -13.4 -5.4 -16.6M12.2 -16.6Q8.8 -13.4 5.4 -16.6', stroke: 'outline', width: 1.5 },
+    { d: 'M-11 -15.2L-12.2 -13.4M-8.8 -14.6V-12.6M-6.6 -15.2L-5.4 -13.4M11 -15.2L12.2 -13.4M8.8 -14.6V-12.6M6.6 -15.2L5.4 -13.4', stroke: 'outline', width: 1.1 },
+  ],
 });

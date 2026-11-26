@@ -4,6 +4,7 @@ import { TRAILING, resolveConfig, type AvatarConfig, type ConfigOverrides } from
 import { AvatarEngine } from './engine';
 import type { AvatarEvent } from './events';
 import { sanitizeSettings, settingsToProps, withOutfit, withWear, DEFAULT_SETTINGS } from './settings';
+import { SUPERPOWERS } from './superpowers';
 import { FACE_WEARABLES, MAX_SPRITE_SHAPES, SPRITES, WEARABLES } from './shapes';
 import {
   NOTHING_WORN,
@@ -290,7 +291,8 @@ describe('the wardrobe in the settings', () => {
 });
 
 describe('dressed, and a superpower', () => {
-  const SHOW = { ...QUIET, superpowers: true };
+  // Played bare here, so only its own clothes are in question; the costumes have tests of their own below.
+  const SHOW = { ...QUIET, superpowers: true, superpowerWear: 'bare' as const };
   /** How much of what it wears can be seen: the most solid piece, and the cloth behind it. */
   const showing = (frame: Frame): number =>
     Math.max(0, ...[...frame.worn, ...frame.clothes, ...frame.behind].filter((sprite) => slotOf(sprite.kind) !== null).map((sprite) => sprite.opacity));
@@ -315,7 +317,7 @@ describe('dressed, and a superpower', () => {
   });
 
   it('keeps them on when told to', () => {
-    const avatar = setup(resolveConfig('balanced', { look: { outfit: 'wizard' }, behavior: { ...SHOW, superpowerDressed: true } }));
+    const avatar = setup(resolveConfig('balanced', { look: { outfit: 'wizard' }, behavior: { ...SHOW, superpowerWear: 'own' } }));
     avatar.run(600);
     avatar.send({ type: 'superpower', name: 'goldenTransformation' });
     const during = avatar.run(1_500);
@@ -330,5 +332,58 @@ describe('dressed, and a superpower', () => {
     // Whether or not a move plays with motion reduced, its clothes are off exactly while one does.
     const frame = avatar.run(400);
     expect(showing(frame) < 0.02).toBe(frame.superpower !== null);
+  });
+});
+
+describe('the costumes the superpowers bring', () => {
+  const costumed = Object.entries(SUPERPOWERS).filter(([, def]) => def.costume !== undefined);
+
+  it('name only real pieces, each in its own slot', () => {
+    for (const [name, def] of costumed) {
+      const costume = def.costume!;
+      const keys = Object.keys(costume);
+      expect(keys.length, name).toBeGreaterThan(0);
+      for (const key of keys) {
+        const value = (costume as Record<string, unknown>)[key];
+        if (key === 'trailing') {
+          expect(TRAILING, name).toContain(value);
+          expect(value, name).not.toBe('none');
+        } else {
+          expect(WEAR_SLOTS as readonly string[], name + ': ' + key).toContain(key);
+          expect(value, name + ': ' + key).not.toBe('none');
+          expect(slotOf(value), name + ': ' + String(value)).toBe(key);
+        }
+      }
+    }
+  });
+
+  it('are worn for the move in place of its own clothes, and taken off after', () => {
+    const found = costumed.find(([, def]) => def.costume!.body !== undefined && def.costume!.body !== 'robe');
+    expect(found).toBeDefined();
+    const [name, def] = found!;
+    const body = def.costume!.body as string;
+    const avatar = setup(resolveConfig('balanced', { look: { outfit: 'wizard' }, behavior: { ...QUIET, superpowers: true } }));
+    expect(kinds(avatar.run(600).clothes)).toContain('robe');
+    avatar.send({ type: 'superpower', name });
+    const during = avatar.run(1_200);
+    expect(during.superpower).toBe(name);
+    expect(kinds(during.clothes)).toContain(body);
+    expect(kinds(during.clothes)).not.toContain('robe');
+    expect(kinds(during.worn)).not.toContain('wizardHat');
+    let after = during;
+    for (let i = 0; i < 40 && after.superpower !== null; i++) after = avatar.run(1_000);
+    after = avatar.run(1_500);
+    expect(kinds(after.clothes)).toContain('robe');
+    expect(kinds(after.clothes)).not.toContain(body);
+  });
+
+  it('are left off when the moves are played bare', () => {
+    const [name] = costumed[0]!;
+    const avatar = setup(resolveConfig('balanced', { look: { outfit: 'wizard' }, behavior: { ...QUIET, superpowers: true, superpowerWear: 'bare' } }));
+    avatar.run(600);
+    avatar.send({ type: 'superpower', name });
+    const during = avatar.run(1_200);
+    expect(during.superpower).toBe(name);
+    expect([...during.worn, ...during.clothes, ...during.behind].filter((sprite) => slotOf(sprite.kind) !== null && sprite.opacity > 0.02)).toEqual([]);
   });
 });

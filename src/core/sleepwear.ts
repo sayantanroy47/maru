@@ -58,6 +58,7 @@ export const SETTLES: Partial<Record<WearName, Settle>> = {
   beret: { x: 3, y: 4, rot: 9, about: HAT, breath: 0.4 },
   mortarboard: { y: 5, rot: -12, about: HAT, breath: 0.5 },
   conicalHat: { y: 9, rot: 6, about: HAT, breath: 0.8 },
+  peakedCap: { y: 6, rot: 10, about: HAT, breath: 0.6 },
   nightcap: { breath: 0.8, rock: 2 },
   // Things that slip, droop or wilt.
   crown: { x: 6, y: 3, rot: 21, about: [0, -24], breath: 0.4 },
@@ -76,6 +77,9 @@ export const SETTLES: Partial<Record<WearName, Settle>> = {
   mohawk: { rot: 15, scale: 0.9, wide: 1.1, about: [0, -18] },
   spikyHair: { scale: 0.88, wide: 1.08, about: [0, -14] },
   plateHeadband: { y: 2, rot: -5 },
+  leafCrown: { y: 2, rot: 8, about: HAT, breath: 0.4 },
+  // The bun leans over.
+  topknot: { rot: 7, about: [0, -27] },
   // Worn on the side of the head; asleep it is pulled down over the face.
   foxMask: { x: -15, y: 23, rot: -20, scale: 1.25, about: [17, -26], breath: 0.5 },
 
@@ -89,6 +93,8 @@ export const SETTLES: Partial<Record<WearName, Settle>> = {
   scope: { opacity: 0.5 },
   cyberVisor: { y: 1, opacity: 0.55 },
   moustache: { swell: 0.1, rock: 3, about: [0, 12] },
+  // Worn pushed up on the forehead; asleep it is pulled down over the eyes, which is what it is for.
+  sleepMask: { y: 13, breath: 0.3 },
 
   // ── back: wings fold, and what it carries is put down ─────────────────────
   wings: { y: 4, wide: 0.6, swell: 0.03 },

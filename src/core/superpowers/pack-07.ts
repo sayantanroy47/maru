@@ -116,6 +116,7 @@ function drawWolf(kit: SuperKit, white: number, x: number, face: number, s: numb
  */
 const shadowWolfPair: SuperpowerDef = {
   title: 'Shadow Wolf Pair',
+  costume: { body: 'schoolJacket' },
   ms: HOUND_MS,
   pose(p, { q, e, k }) {
     const b = houndBeats(q);
@@ -364,6 +365,7 @@ function cutBeats(q: number): typeof CUT {
  */
 const preciseStoneCut: SuperpowerDef = {
   title: 'Precise Stone Cut',
+  costume: { body: 'vest' },
   ms: CUT_MS,
   pose(p, { q, e, k }) {
     const b = cutBeats(q);
@@ -669,6 +671,7 @@ function rockAt(q: number): typeof ROCK {
  */
 const spokenStopCommand: SuperpowerDef = {
   title: 'Spoken Stop Command',
+  costume: { body: 'leatherJacket' },
   ms: WORD_MS,
   pose(p, { q, e, k }) {
     const b = wordBeats(q);
@@ -914,6 +917,7 @@ function shotBeats(q: number): typeof SHOT {
  */
 const bankedRifleShot: SuperpowerDef = {
   title: 'Banked Rifle Shot',
+  costume: { body: 'trenchCoat' },
   ms: SHOT_MS,
   pose(p, { q, e, k }) {
     const b = shotBeats(q);

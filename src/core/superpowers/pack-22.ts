@@ -180,6 +180,7 @@ const dunkBallAfter = (t: number): Flight => tossAt((t - DUNK_HIT - 80) / 1_000,
  */
 const rimRattlingDunk: SuperpowerDef = {
   title: 'Rim-Rattling Dunk',
+  costume: { body: 'jersey' },
   ms: DUNK_MS,
   pose(p, { e, k }) {
     const t = dunkT(e);
@@ -650,6 +651,7 @@ function shotBall(e: number): typeof SHOT_BALL {
  */
 const burningVolleyShot: SuperpowerDef = {
   title: 'Burning Volley Shot',
+  costume: { body: 'jersey' },
   ms: SHOT_MS,
   pose(p, { e, k }) {
     const at = shotPlace(e);
@@ -999,6 +1001,7 @@ const SPIKE_REBOUND: Toss = { x: FLOOR_X, y: FLOOR_Y, vx: 120, vy: -300, gravity
  */
 const wingedQuickSpike: SuperpowerDef = {
   title: 'Winged Quick Spike',
+  costume: { body: 'jersey' },
   ms: SPIKE_MS,
   pose(p, { e, k }) {
     const t = spikeT(e);
@@ -1363,6 +1366,7 @@ const ZONE_DROP: Toss = { x: ZONE_HOOP_X, y: ZONE_RIM_Y + 18, vx: -30, vy: 120, 
  */
 const glowingEyeDribble: SuperpowerDef = {
   title: 'Glowing Eye Dribble',
+  costume: { body: 'jersey' },
   ms: ZONE_MS,
   pose(p, { e, k }) {
     const at = zonePlace(e);
@@ -1700,6 +1704,7 @@ function bagSwing(t: number): number {
  */
 const figureEightHookCombo: SuperpowerDef = {
   title: 'Figure-Eight Hook Combo',
+  costume: { body: 'tankTop' },
   ms: WEAVE_MS,
   pose(p, { e, k }) {
     const t = weaveT(e);
@@ -2061,6 +2066,7 @@ const LOB_ARC = { x: 0, y: 0 };
  */
 const kickingTennisServe: SuperpowerDef = {
   title: 'Kicking Tennis Serve',
+  costume: { body: 'poloShirt' },
   ms: SERVE_MS,
   pose(p, { e, k }) {
     const at = servePlace(e);
@@ -2490,6 +2496,7 @@ function roseFlight(e: number, headX: number, headY: number, handX: number, hand
  */
 const glitterIceSpin: SuperpowerDef = {
   title: 'Glitter Ice Spin',
+  costume: { body: 'petalDress' },
   ms: SPIN_MS,
   pose(p, { e, k }) {
     const at = spinPlace(e);

@@ -21,9 +21,9 @@ import { registerSprites, type Paint, type Shape, type SpriteKind } from './shap
 import { jitter } from './physics';
 import { RepeatTimers } from './repeat';
 import { Spring, clamp, lerp } from './spring';
-import type { SuperKit, SuperpowerDef } from './superpower-kit';
+import type { Costume, SuperKit, SuperpowerDef } from './superpower-kit';
 
-export type { SuperKit, SuperpowerDef } from './superpower-kit';
+export type { Costume, SuperKit, SuperpowerDef } from './superpower-kit';
 
 /** What the superpowers bring: every move, and every drawing they use. */
 export interface SuperpowerLibrary {
@@ -279,6 +279,11 @@ export class Superpowers {
   /** The superpower playing now, if any. */
   get active(): string | null {
     return this.current?.name ?? null;
+  }
+
+  /** What the move playing now dresses it in, or null: no move, or one played bare. */
+  get costume(): Costume | null {
+    return this.current?.def.costume ?? null;
   }
 
   /** True on the one frame a superpower begins, so whatever else was playing can make way. */

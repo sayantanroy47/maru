@@ -182,6 +182,7 @@ function dummyTop(ms: number): Flight {
  */
 const flamingThunderDragon: SuperpowerDef = {
   title: 'Flaming Thunder Dragon',
+  costume: { body: 'checkHaori' },
   ms: TD_MS,
   pose(p, { q, e, k }) {
     const ms = q * TD_MS;
@@ -531,6 +532,7 @@ function lastCut(ms: number): typeof FLICK {
  */
 const stillWaterCalm: SuperpowerDef = {
   title: 'Still-Water Calm',
+  costume: { head: 'topknot', body: 'kimono' },
   ms: DC_MS,
   pose(p, { q, e, k }) {
     const ms = q * DC_MS;
@@ -768,6 +770,7 @@ function potPieceAt(ms: number, mid: number, slip: number, fall: boolean): Fligh
  */
 const driftingMistBlade: SuperpowerDef = {
   title: 'Drifting Mist Blade',
+  costume: { body: 'kimono' },
   ms: MB_MS,
   pose(p, { q, e, k }) {
     const ms = q * MB_MS;
@@ -1008,6 +1011,7 @@ function gwBody(ms: number): typeof GW_AT {
  */
 const galeSlashWhirl: SuperpowerDef = {
   title: 'Gale Slash Whirl',
+  costume: { body: 'kimono' },
   ms: GW_MS,
   pose(p, { q, e, k }) {
     const ms = q * GW_MS;

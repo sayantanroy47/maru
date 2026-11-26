@@ -121,6 +121,7 @@ function gunAt(q: number): typeof GUN {
  */
 const fingerGunBlast: SuperpowerDef = {
   title: 'Finger Gun Blast',
+  costume: { body: 'schoolJacket' },
   ms: GUN_MS,
   pose(p, { q, e, k }) {
     const aim = gunAim(q);
@@ -398,6 +399,7 @@ function traceAt(q: number): typeof TRACE {
  */
 const constellationPunchFlurry: SuperpowerDef = {
   title: 'Constellation Punch Flurry',
+  costume: { body: 'armour' },
   ms: STAR_MS,
   pose(p, { q, e, k }) {
     const aura = starAura(q);
@@ -680,6 +682,7 @@ const pointY = (py: number, by: number): number => GROUND + BOULDER_SCALE * py -
  */
 const hundredJabFlurry: SuperpowerDef = {
   title: 'Hundred Jab Flurry',
+  costume: { body: 'leatherJacket' },
   ms: JAB_MS,
   pose(p, { q, e, k }) {
     const crack = jabCrack(q);
@@ -934,6 +937,7 @@ function cleaverAt(q: number): typeof CLEAVE {
  */
 const blackPowerCrescentSlash: SuperpowerDef = {
   title: 'Black Power Crescent Slash',
+  costume: { body: 'kimono' },
   ms: CLEAVE_MS,
   pose(p, { q, e, k }) {
     const raise = clvRaise(q) * (1 - clvSwing(q));
@@ -1376,6 +1380,7 @@ const blastPale = (q: number): number => bell(q, bt(7_250), bt(7_550), bt(8_250)
  */
 const giantRedSphereBlast: SuperpowerDef = {
   title: 'Giant Red Sphere Blast',
+  costume: { body: 'robe' },
   ms: BLAST_MS,
   pose(p, { q, e, k }) {
     const chant = blastChant(q);
@@ -1617,6 +1622,7 @@ const nineDizzy = (q: number): number => smoothstep(nt(5_400), nt(5_600), q) * (
  */
 const nineStrikeBladeDash: SuperpowerDef = {
   title: 'Nine-Strike Blade Dash',
+  costume: { face: 'cheekScar', body: 'kimono' },
   ms: NINE_MS,
   pose(p, { q, e, k }) {
     const set = nineSet(q);

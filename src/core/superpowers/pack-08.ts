@@ -170,6 +170,7 @@ function windLean(e: number, most: number): number {
  */
 const palmWindVortex: SuperpowerDef = {
   title: 'Palm Wind Vortex',
+  costume: { body: 'robe' },
   ms: VORTEX_MS,
   pose(p, { e, k }) {
     const look = bell(e, 150, 550, 2_000, 2_250);
@@ -496,6 +497,7 @@ function bowAt(e: number): void {
  */
 const purifyingLightArrow: SuperpowerDef = {
   title: 'Purifying Light Arrow',
+  costume: { body: 'sailorTop', back: 'quiver' },
   ms: ARROW_MS,
   pose(p, { e, k }) {
     const calm = bell(e, 0, 400, A_DRAW, A_DRAW + 300);
@@ -799,6 +801,7 @@ function boneAt(e: number, bodyX: number, bodyY: number): void {
  */
 const giantBoneBoomerang: SuperpowerDef = {
   title: 'Giant Bone Boomerang',
+  costume: { body: 'leatherJacket' },
   ms: BOOM_MS,
   pose(p, { e, k }) {
     const haul = bell(e, B_HAUL, B_HAUL + 200, B_HAUL + 650, B_HAUL + 850);
@@ -1376,6 +1379,7 @@ const turned = (x: number, y: number, rot: number, out: { x: number; y: number }
  */
 const bambooMouthedKick: SuperpowerDef = {
   title: 'Bamboo-Mouthed Kick',
+  costume: { body: 'kimono' },
   ms: BOX_MS,
   pose(p, { e, k }) {
     const hopIn = bell(e, 50, 200, 450, 620);

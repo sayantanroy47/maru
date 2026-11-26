@@ -614,6 +614,7 @@ function lapX(q: number): number {
  */
 const sharedPotatoPunishment: SuperpowerDef = {
   title: 'Shared Potato Punishment',
+  costume: { body: 'fieldJacket' },
   ms: SPUD_MS,
   pose(p, { q, e, k }) {
     const eating = bell(q, P(200), P(500), CLICK - P(100), CLICK);
@@ -939,6 +940,7 @@ const swingAt = (q: number): number => SWING_END * Math.pow(Math.min(1, Math.max
  */
 const shortFuseEruption: SuperpowerDef = {
   title: 'Short-Fuse Eruption',
+  costume: { body: 'hoodie' },
   ms: FUSE_MS,
   pose(p, { q, e, k }) {
     const content = bell(q, 0, F(200), F(500), F(700));

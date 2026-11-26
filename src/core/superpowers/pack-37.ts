@@ -449,6 +449,7 @@ function foeAt(ms: number): typeof FOE {
  */
 const householdRuleGlare: SuperpowerDef = {
   title: 'Household Rule Glare',
+  costume: { body: 'apron' },
   ms: HR_MS,
   pose(p, { q, e, k }) {
     const ms = q * HR_MS;
@@ -743,6 +744,8 @@ function rideAt(ms: number): typeof RIDE {
  */
 const ferrisWheelCrash: SuperpowerDef = {
   title: 'Ferris Wheel Crash',
+  // A fun-park day out.
+  costume: { body: 'hawaiianShirt' },
   ms: FW_MS,
   pose(p, { q, e, k }) {
     const ms = q * FW_MS;
@@ -1074,6 +1077,8 @@ function ghostAt(ms: number, e: number): typeof GHOST_AT {
  */
 const tipsySwayingFist: SuperpowerDef = {
   title: 'Tipsy Swaying Fist',
+  // A drunken fighter's training suit.
+  costume: { body: 'martialGi' },
   ms: TF_MS,
   pose(p, { q, e, k }) {
     const ms = q * TF_MS;
@@ -1361,6 +1366,7 @@ function backpackView(ms: number): typeof VIEW {
  */
 const lastBackpackLeap: SuperpowerDef = {
   title: 'Last Backpack Leap',
+  costume: { body: 'cardigan' },
   ms: LB_MS,
   pose(p, { q, e, k }) {
     const ms = q * LB_MS;

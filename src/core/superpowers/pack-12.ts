@@ -86,6 +86,7 @@ const tsDizzy = (e: number): number => bell(e, LAND_MS + 250, LAND_MS + 420, 7_9
  */
 const giantToadSummon: SuperpowerDef = {
   title: 'Giant Toad Summon',
+  costume: { head: 'plateHeadband', body: 'gi' },
   ms: TS_MS,
   pose(p, { e, k }) {
     const bite = tsBite(e);
@@ -486,6 +487,7 @@ function weightAt(side: number, e: number): typeof WEIGHT {
  */
 const ankleWeightsDrop: SuperpowerDef = {
   title: 'Ankle Weights Drop',
+  costume: { body: 'martialGi' },
   ms: DW_MS,
   pose(p, { e, k }) {
     const look = dwLook(e);
@@ -1044,6 +1046,7 @@ const sbSheepish = (e: number): number => bell(e, JOLT_MS + 450, JOLT_MS + 650, 
  */
 const lightningSpeedBlink: SuperpowerDef = {
   title: 'Lightning Speed Blink',
+  costume: { body: 'hoodie' },
   ms: SB_MS,
   pose(p, { e, k }) {
     const charge = sbCharge(e);
@@ -1293,6 +1296,7 @@ function palmAt(e: number): typeof PALM_AT {
  */
 const giantSpiritPalm: SuperpowerDef = {
   title: 'Giant Spirit Palm',
+  costume: { body: 'kimono' },
   ms: PG_MS,
   pose(p, { e, k }) {
     const bow = pgBow(e);

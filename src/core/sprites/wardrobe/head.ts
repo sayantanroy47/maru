@@ -40,6 +40,20 @@ const onMask = (d: string): string => {
   });
 };
 
+/**
+ * A pointed leaf of length `len` and half-width `w`, centred on (`cx`, `cy`) and
+ * pointing along `deg` degrees (0 is right, y grows down).
+ */
+const leafAt = (cx: number, cy: number, deg: number, len: number, w: number): string => {
+  const a = (deg * Math.PI) / 180;
+  const ux = Math.cos(a);
+  const uy = Math.sin(a);
+  const sx = cx - (ux * len) / 2;
+  const sy = cy - (uy * len) / 2;
+  const p = (t: number, s: number): string => `${r2(sx + ux * t - uy * s)} ${r2(sy + uy * t + ux * s)}`;
+  return `M${p(0, 0)} Q${p(len / 2, w)} ${p(len, 0)} Q${p(len / 2, -w)} ${p(0, 0)}Z`;
+};
+
 export const WARDROBE_HEAD = spritePack({
   // head: a glass bubble over the whole head, a glint on the upper left, and a little aerial on the top right.
   spaceHelmet: [
@@ -300,5 +314,105 @@ export const WARDROBE_HEAD = spritePack({
     { d: circle(-19.4, -30, 2.4) + circle(19.4, -30, 2.4), fill: 'fxWhite', opacity: 0.55 },
     { d: 'M-24.6 -27Q-17 -35 -9.4 -27M9.4 -27Q17 -35 24.6 -27', stroke: 'fxOrange', width: 0.9, opacity: 0.7 },
     { d: circle(-11.4, -27, 1.8) + circle(11.4, -27, 1.8), fill: 'fxRed', stroke: 'outline', width: 0.8 },
+  ],
+  // head: a stiff peaked cap: a wide flat crown overhanging a dark band, a gold cord across
+  // the band, a shiny black peak over the brow and a plain round gold button at the front.
+  peakedCap: [
+    { d: 'M-18.6 -19.8L-19.2 -27H19.2L18.6 -19.8Q0 -16.8 -18.6 -19.8Z', fill: 'fxBlack', stroke: 'outline', width: O },
+    {
+      d: 'M-18.6 -26.4Q-28.8 -27.2 -27.8 -31.6Q-25.6 -38.6 0 -39.2Q25.6 -38.6 27.8 -31.6Q28.8 -27.2 18.6 -26.4Q0 -24.2 -18.6 -26.4Z',
+      fill: 'wear',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M10 -38.8Q25.6 -38.6 27.8 -31.6Q28.8 -27.2 18.6 -26.4Q14 -26 10 -25.6Q19 -30 10 -38.8Z', fill: 'wearShade' },
+    { d: 'M-26.4 -30.2Q0 -26.6 26.4 -30.2', stroke: 'wearShade', width: 1.2 },
+    { d: 'M-17.4 -22.6Q0 -19.6 17.4 -22.6', stroke: 'fxGold', width: 1.5 },
+    { d: circle(-17.2, -22.6, 1.4) + circle(17.2, -22.6, 1.4), fill: 'fxGold', stroke: 'outline', width: 0.7 },
+    { d: 'M-15.6 -20.6Q0 -17 15.6 -20.6Q17.6 -17 12.6 -14.6Q0 -11.8 -12.6 -14.6Q-17.6 -17 -15.6 -20.6Z', fill: 'fxBlack', stroke: 'outline', width: O },
+    { d: 'M-9.6 -16.4Q0 -14.2 8 -16.2', stroke: 'fxWhite', width: 1.1, opacity: 0.55 },
+    { d: circle(0, -27.8, 2.7), fill: 'fxGold', stroke: 'outline', width: 0.9 },
+  ],
+  // head: a cloth tied over the top of the head like a cap, knotted at one side with two short tails.
+  bandana: [
+    { d: 'M-23.4 -16C-26 -29 -15 -37 0 -37C15 -37 26 -29 23.4 -16Q0 -22 -23.4 -16Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M8 -36Q24 -32 23.4 -16Q16 -18.6 9 -19.6Q16 -26 8 -36Z', fill: 'wearShade', opacity: 0.6 },
+    { d: 'M19.8 -23.4Q27.6 -20.6 30.2 -9.4L25.4 -8.2Q23.4 -15.6 17.8 -18.6Z', fill: 'wear', stroke: 'outline', width: 1.2 },
+    { d: 'M20.8 -20.8Q28.2 -15.2 29.4 -4.2L24.4 -3.6Q22.6 -12.8 17.2 -16.6Z', fill: 'wearShade', stroke: 'outline', width: 1.2 },
+    { d: circle(20.4, -21.4, 3.4), fill: 'wear', stroke: 'outline', width: 1.2 },
+    { d: circle(-11, -29.6, 1.6) + circle(0, -32.4, 1.6) + circle(10.6, -28.8, 1.6) + circle(-5.4, -24.6, 1.4) + circle(5.6, -24.4, 1.4), fill: 'wearAccent' },
+    { d: 'M-22 -21Q0 -26.6 21 -22.6', stroke: 'wearAccent', width: 1.4, opacity: 0.85 },
+  ],
+  // head: hair swept up from a thin cap of hair and tied high on the crown in a round bun,
+  // a pale cord wound round its base, comb lines running up to it and a shine on the bun.
+  topknot: [
+    { d: circle(0, -37.8, 6.8), fill: 'fxBrown', stroke: 'outline', width: O },
+    {
+      d: 'M-22.8 -15.6C-25.6 -27 -15 -33.4 0 -33.4C15 -33.4 25.6 -27 22.8 -15.6Q19 -19.6 13.6 -21.4Q7 -24.4 0 -24.6Q-7 -24.4 -13.6 -21.4Q-19 -19.6 -22.8 -15.6Z',
+      fill: 'fxBrown',
+      stroke: 'outline',
+      width: O,
+    },
+    {
+      d: 'M-22.8 -15.6C-25.6 -27 -15 -33.4 0 -33.4C15 -33.4 25.6 -27 22.8 -15.6Q19 -19.6 13.6 -21.4Q7 -24.4 0 -24.6Q-7 -24.4 -13.6 -21.4Q-19 -19.6 -22.8 -15.6Z' + circle(0, -37.8, 6.8),
+      fill: 'fxBlack',
+      opacity: 0.3,
+    },
+    { d: 'M-15.4 -22.2Q-10 -29.2 -3.4 -32.2M15.4 -22.2Q10 -29.2 3.4 -32.2M-7.4 -24Q-4.6 -29 -1.4 -32.6M7.4 -24Q4.6 -29 1.4 -32.6', stroke: 'fxBlack', width: 1, opacity: 0.5 },
+    { d: 'M-18.6 -24.6Q-13 -30.6 -6 -32.4', stroke: 'fxWhite', width: 1.3, opacity: 0.3 },
+    { d: 'M-5.6 -32.8Q0 -30.6 5.6 -32.8', stroke: 'outline', width: 3.6 },
+    { d: 'M-5.6 -32.8Q0 -30.6 5.6 -32.8', stroke: 'paper', width: 1.8 },
+    { d: 'M-3.8 -41.6Q-1 -43.2 2.4 -42.4', stroke: 'fxWhite', width: 1.4, opacity: 0.5 },
+  ],
+  // head: a round motor-racing helmet: a full shell over the top and down both sides of the
+  // face, its tinted visor raised over the brow on two pivots, a stripe sweeping down each
+  // side, padding round the opening and a shine.
+  racingHelmet: [
+    {
+      d: 'M-27.4 6C-33 -10 -27.4 -33 0 -33C27.4 -33 33 -10 27.4 6Q23 9 18.6 6.4Q17.6 -4 16.8 -12.6Q0 -16.4 -16.8 -12.6Q-17.6 -4 -18.6 6.4Q-23 9 -27.4 6Z',
+      fill: 'wear',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M13 -31.4Q30.4 -25 29.8 -6Q29.6 2 27.4 6Q23 9 18.6 6.4Q25 -10 13 -31.4Z', fill: 'wearShade' },
+    { d: 'M-10 -32Q-26.6 -26 -24.4 5.4M10 -32Q26.6 -26 24.4 5.4', stroke: 'wearShade', width: 4 },
+    { d: 'M-10 -32Q-26.6 -26 -24.4 5.4M10 -32Q26.6 -26 24.4 5.4', stroke: 'wearAccent', width: 2 },
+    { d: 'M-18.4 6.2Q-17.4 -4 -16.6 -12.4Q0 -16.2 16.6 -12.4Q17.4 -4 18.4 6.2', stroke: 'fxBlack', width: 2.2 },
+    { d: 'M-21.8 -14.2Q0 -20.8 21.8 -14.2L21.2 -22Q0 -28.8 -21.2 -22Z', fill: 'glass', stroke: 'outline', width: 1.3 },
+    { d: 'M-21.8 -14.2Q0 -20.8 21.8 -14.2L21.2 -22Q0 -28.8 -21.2 -22Z', fill: 'fxBlack', opacity: 0.5 },
+    { d: 'M-15.4 -21.6Q-8.4 -24 -2.4 -24.2', stroke: 'paper', width: 1.3, opacity: 0.8 },
+    { d: circle(-21.4, -18, 2.4) + circle(21.4, -18, 2.4), fill: 'metal', stroke: 'outline', width: 1 },
+    { d: 'M-19.6 -27.4Q-14 -31.2 -6.4 -31.8', stroke: 'fxWhite', width: 1.6, opacity: 0.45 },
+  ],
+  // head: a laurel-style wreath round the top of the head: two leafy branches on a thin
+  // stem meeting at the front, with two small red berries where they meet.
+  leafCrown: [
+    {
+      d: `M${r2(27 * Math.cos((-162 * Math.PI) / 180))} ${r2(27 * Math.sin((-162 * Math.PI) / 180))}A27 27 0 0 1 ${r2(27 * Math.cos((-18 * Math.PI) / 180))} ${r2(27 * Math.sin((-18 * Math.PI) / 180))}`,
+      stroke: 'wood',
+      width: 1.8,
+    },
+    {
+      d: [-160, -147, -134, -121, -108, -20, -33, -46, -59, -72]
+        .map((phi) => {
+          const a = (phi * Math.PI) / 180;
+          const bx = 27 * Math.cos(a);
+          const by = 27 * Math.sin(a);
+          const toward = phi < -90 ? phi + 90 : phi - 90;
+          return [-36, 36]
+            .map((k) => {
+              const deg = toward + k;
+              const r = (deg * Math.PI) / 180;
+              return leafAt(r2(bx + Math.cos(r) * 5.6), r2(by + Math.sin(r) * 5.6), deg, 11.2, 3.6);
+            })
+            .join('');
+        })
+        .join(''),
+      fill: 'leaf',
+      stroke: 'outline',
+      width: 0.9,
+    },
+    { d: circle(-3, -28.6, 2.3) + circle(3, -28.6, 2.3), fill: 'fxRed', stroke: 'outline', width: 0.8 },
+    { d: circle(-3.7, -29.3, 0.7) + circle(2.3, -29.3, 0.7), fill: 'paper', opacity: 0.7 },
   ],
 });

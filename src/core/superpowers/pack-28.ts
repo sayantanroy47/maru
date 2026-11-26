@@ -93,6 +93,7 @@ function sfBeats(q: number): void {
  */
 const spreadArmsFlash: SuperpowerDef = {
   title: 'Spread-Arms Flash',
+  costume: { head: 'spikyHair', body: 'battleArmour' },
   ms: SF_MS,
   pose(p, { q, e, k }) {
     sfBeats(q);
@@ -413,6 +414,7 @@ function pwBeats(q: number): void {
  */
 const purpleWaveCannon: SuperpowerDef = {
   title: 'Purple Wave Cannon',
+  costume: { head: 'spikyHair', body: 'battleArmour' },
   ms: PW_MS,
   pose(p, { q, e, k }) {
     pwBeats(q);
@@ -707,6 +709,7 @@ function opBeats(q: number): void {
  */
 const openPalmStarBlast: SuperpowerDef = {
   title: 'Open-Palm Star Blast',
+  costume: { body: 'battleArmour' },
   ms: OP_MS,
   pose(p, { q, e, k }) {
     opBeats(q);
@@ -1246,6 +1249,7 @@ function gwBeats(q: number): void {
  */
 const guidingSpiritWave: SuperpowerDef = {
   title: 'Guiding Spirit Wave',
+  costume: { head: 'headband', body: 'martialGi' },
   ms: GW_MS,
   pose(p, { q, e, k }) {
     gwBeats(q);

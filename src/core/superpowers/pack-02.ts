@@ -109,6 +109,7 @@ function kickAt(t: number, peak: number): number {
 
 const twinOrbMerge: SuperpowerDef = {
   title: 'Twin Orb Merge',
+  costume: { body: 'schoolJacket' },
   ms: 8_000,
   pose(p, { q, e, k }) {
     const b = orbBeats(q);
@@ -399,6 +400,7 @@ function voidBeats(q: number): typeof VOID {
 
 const voidRealmShatter: SuperpowerDef = {
   title: 'Void Realm Shatter',
+  costume: { body: 'schoolJacket' },
   ms: 8_000,
   pose(p, { q, e, k }) {
     const b = voidBeats(q);
@@ -630,6 +632,7 @@ function sparkBeats(q: number): typeof SPARK {
 
 const darkLightningPunches: SuperpowerDef = {
   title: 'Dark Lightning Punches',
+  costume: { body: 'hoodie' },
   ms: SPARK_MS,
   pose(p, { q, e, k }) {
     const b = sparkBeats(q);
@@ -1232,6 +1235,7 @@ const SWEET_FALL = { x: MEET_AT.x, y: MEET_AT.y, vx: -30, vy: -60, gravity: 520,
 
 const shopCounterShowdown: SuperpowerDef = {
   title: 'Shop Counter Showdown',
+  costume: { head: 'cap' },
   ms: SHOP_MS,
   pose(p, { q, e, k }) {
     const b = shopBeats(q);

@@ -83,11 +83,11 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [The engine](#the-engine): `AvatarEngine`, `createAvatarEngine`, `EngineOptions`, `EngineDiagnosis`, `describeSnapshot`, `guessToolKind`
 - [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EmotionId`, `EMOTIONS`, `EMOTION_MS`, `MAX_SPEECH_CHARS`, `MAX_ANSWER_CHARS`, `TalkPhase`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeId`, `PastimeMood`
 - [Talking with it](#talking-with-it): `createConversation`, `Conversation`, `ConversationOptions`, `ConversationPhase`, `ListenIO`, `AnswerIO`, `AnswerResult`, `TalkTurn`
-- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`, `LookOverrides`
+- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `SUPERPOWER_WEAR`, `SuperpowerWear`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`, `LookOverrides`
 - [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `SETTINGS_VERSION`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
 - [Tools and props](#tools-and-props): `defineTools`, `ToolLook`, `ToolTableOptions`, `ToolTable`, `defineProps`, `PropDef`, `PropShape`, `PropPoint`, `PropHold`, `PropMotion`, `PropEmit`, `PropPaint`, `PropRegistry`, `BUILT_IN_PROPS`, `BuiltInProp`, `isBuiltInProp`, `MAX_PROP_SHAPES`, `DEFAULT_PROP_SIZE`, `checkProp`, `fitProp`, `PropFit`
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `pastimeFeelings`
-- [Superpowers](#superpowers): `SuperpowerDef`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
+- [Superpowers](#superpowers): `SuperpowerDef`, `Costume`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
 - [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
 - [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
@@ -1144,7 +1144,7 @@ interface AvatarBehavior {
   dayNight: boolean;
   superpowers: boolean;
   superpowerStage: number;
-  superpowerDressed: boolean;
+  superpowerWear: SuperpowerWear;
   sleepStyle: SleepStyle;
 }
 ```
@@ -1180,7 +1180,7 @@ How the avatar moves and what it reacts to.
 | `dayNight` | `boolean` | `true` | Follows the time of day: coffee and stretches in the morning, stargazing and yawns at night, a moon over it while it sleeps, and a hello the first time it sees you each day. |
 | `superpowers` | `boolean` | `false` | Allows superpowers, which are performed when asked for. Nothing plays by itself. |
 | `superpowerStage` | `number` | `110` | The size, in pixels, of the avatar the superpowers were framed for. Lower keeps a small avatar's superpowers more compact; 0 leaves every shot exactly as framed. |
-| `superpowerDressed` | `boolean` | `false` | Keeps what it wears on while a superpower plays. Off, everything it wears (every slot and the trailing cloth) fades out in a puff as the move starts and comes back when it ends. |
+| `superpowerWear` | `'costume' \| 'bare' \| 'own'` | `'costume'` | What it wears while a superpower plays. `costume`: everything it wears (every slot and the trailing cloth) fades out in a puff as the move starts, the move's `costume` fades in if it has one, and its own clothes come back when the move ends. `bare`: its clothes come off and no costume goes on. `own`: it keeps its own clothes on. The values are `SUPERPOWER_WEAR`; one that is none of these falls back to the default. |
 | `sleepStyle` | [`SleepStyle`](#sleepstyle) | `'signature'` | How it sleeps in what it wears. `plain`: a nightcap takes the place of a hat on top and nothing else changes. `settled`: every piece settles in its own way and the nightcap is for a bare head. `signature`: as `settled`, and the outfits in `SIGNATURE_SLEEPS` sleep in a way of their own. A value that is none of these falls back to the default. |
 
 ### `AvatarEmotes`
@@ -1341,6 +1341,15 @@ const TRAILING = ['none', 'scarf', 'cape', 'ribbon'] as const;
 
 The things `look.trailing` may be. `none` is the default and draws nothing.
 
+### `SUPERPOWER_WEAR`
+
+```ts
+const SUPERPOWER_WEAR = ['costume', 'bare', 'own'] as const;
+type SuperpowerWear = (typeof SUPERPOWER_WEAR)[number];
+```
+
+The values of `behavior.superpowerWear`: the move's costume, nothing, or its own clothes.
+
 ### `TrailingName`
 
 ```ts
@@ -1485,7 +1494,7 @@ The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. `eyeStyle`
 ```ts
 type FineBehavior = Pick<AvatarBehavior,
   'bounce' | 'jelly' | 'snap' | 'fidgets' | 'boredom' | 'blinkRate' | 'hover' | 'saccades' | 'roam'
-  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'superpowerDressed' | 'sleepStyle' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
+  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'superpowerWear' | 'sleepStyle' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
 ```
 
 The parts of [`AvatarBehavior`](#avatarbehavior) that fine tuning can change. The rest are set by the top-level settings, such as `motion`, `attention` and the pastime switches. `jelly` is the "Softness" control, 0 to 1.5 in steps of 0.05, with 1 as the default. `trailing` is not a fine control: it is the top-level `trailing` setting.
@@ -2014,6 +2023,7 @@ A pastime: how long it takes, how it can turn out, and the two functions that dr
 | `versions` | The ways it can turn out. The first is the one where things go well. |
 | `leans` | What it suits: 1 is neutral, more makes it likelier at that time of day or in that state, and 0 rules it out. Keys are a [`DayPart`](#daypart) or one of the moods `happy`, `glum`, `stressed` or `tired`. |
 | `greets` | The times of day when it may be how the avatar says hello. |
+| `costume` | What it wears for this move in place of its own clothes: a pick from the wardrobe for any of `head`, `face`, `body` and `back`, and a `trailing` cloth. Left out, the move is played bare. Name only a slot the move does not draw on itself. Worn when `behavior.superpowerWear` is `costume`. A name that is not worn in its slot is left off. |
 | `pose(p, at)` | Shapes the face and body for this moment. `p` is the face targets. |
 | `stage(kit)` | Places props and hands, fires one-shot effects, and says what the mouth does. Returns a [`PastimeStage`](#pastimestage) or `null`. |
 
@@ -2178,9 +2188,12 @@ interface SuperpowerDef {
   ms: number;
   scriptMs?: number;
   quick?: readonly (readonly [number, number])[];
+  costume?: Costume;
   pose(p: Targets, at: PoseMoment): void;
   stage(kit: SuperKit): PastimeStage | null;
 }
+
+type Costume = Partial<Outfit>;
 ```
 
 A superpower. It is written like a pastime: `pose` shapes the face and body each frame, and `stage` places drawings and fires one-shot effects. On top of that, a superpower may draw behind the body, tint it, flash it, grow or shrink it, and fade it out.
@@ -2330,14 +2343,14 @@ One of the names in [`WEAR_SLOTS`](#wear_slots).
 
 ```ts
 const WARDROBE = {
-  head: ['none', 'bow', 'antenna', 'cap', 'beanie', 'headphones', 'visor', 'hardhat', 'propeller', 'dish', 'headband', 'catEars', 'sprout', 'goggles', 'crown', 'topHat', 'wizardHat', 'strawHat', 'chefHat', 'halo', 'flowerCrown', 'bunnyEars', 'earmuffs', 'headlamp', 'spaceHelmet', 'deerstalker', 'tricorn', 'kabuto', 'nightcap', 'knightHelm', 'vikingHelm', 'cowboyHat', 'sailorCap', 'beret', 'mortarboard', 'mohawk', 'unicornHorn', 'aviatorCap', 'spikyHair', 'plateHeadband', 'conicalHat', 'foxMask', 'oniHorns', 'twinBuns'],
-  face: ['none', 'glasses', 'halfGlasses', 'scope', 'shades', 'monocle', 'moustache', 'ninjaMask', 'eyepatch', 'heroMask', 'heartGlasses', 'cyberVisor', 'whiskerMarks', 'cheekScar'],
-  body: ['none', 'robe', 'apron', 'spacesuit', 'gi', 'trenchCoat', 'pirateCoat', 'armour', 'labCoat', 'pyjamas', 'hoodie', 'plateArmour', 'furTunic', 'royalRobe', 'toga', 'heroSuit', 'vest', 'hiVisVest', 'overalls', 'sailorTop', 'smock', 'beeSuit', 'jumper', 'gown', 'tuxedo', 'petalDress', 'leatherJacket', 'hawaiianShirt', 'kimono', 'martialGi', 'cloudCloak', 'checkHaori', 'battleArmour', 'pilotSuit'],
-  back: ['none', 'staff', 'jetpack', 'katana', 'backpack', 'wings', 'guitar', 'batWings', 'turtleShell', 'greatSword', 'greatScroll'],
+  head: ['none', 'bow', 'antenna', 'cap', 'beanie', 'headphones', 'visor', 'hardhat', 'propeller', 'dish', 'headband', 'catEars', 'sprout', 'goggles', 'crown', 'topHat', 'wizardHat', 'strawHat', 'chefHat', 'halo', 'flowerCrown', 'bunnyEars', 'earmuffs', 'headlamp', 'spaceHelmet', 'deerstalker', 'tricorn', 'kabuto', 'nightcap', 'knightHelm', 'vikingHelm', 'cowboyHat', 'sailorCap', 'beret', 'mortarboard', 'mohawk', 'unicornHorn', 'aviatorCap', 'spikyHair', 'plateHeadband', 'conicalHat', 'foxMask', 'oniHorns', 'twinBuns', 'peakedCap', 'bandana', 'topknot', 'racingHelmet', 'leafCrown'],
+  face: ['none', 'glasses', 'halfGlasses', 'scope', 'shades', 'monocle', 'moustache', 'ninjaMask', 'eyepatch', 'heroMask', 'heartGlasses', 'cyberVisor', 'whiskerMarks', 'cheekScar', 'sleepMask'],
+  body: ['none', 'robe', 'apron', 'spacesuit', 'gi', 'trenchCoat', 'pirateCoat', 'armour', 'labCoat', 'pyjamas', 'hoodie', 'plateArmour', 'furTunic', 'royalRobe', 'toga', 'heroSuit', 'vest', 'hiVisVest', 'overalls', 'sailorTop', 'smock', 'beeSuit', 'jumper', 'gown', 'tuxedo', 'petalDress', 'leatherJacket', 'hawaiianShirt', 'kimono', 'martialGi', 'cloudCloak', 'checkHaori', 'battleArmour', 'pilotSuit', 'schoolJacket', 'fieldJacket', 'jersey', 'blazer', 'raincoat', 'cardigan', 'pufferCoat', 'tankTop', 'cheerTop', 'poloShirt', 'longCoat'],
+  back: ['none', 'staff', 'jetpack', 'katana', 'backpack', 'wings', 'guitar', 'batWings', 'turtleShell', 'greatSword', 'greatScroll', 'quiver'],
 } as const;
 ```
 
-Everything built in, by the slot it is worn in. `none` leads each list. `head` and `face` begin with the original wearables (`WEARABLES`), in their original order. There are 99 things in all, not counting `none` (43 for `head`, 13 for `face`, 33 for `body` and 10 for `back`), 71 of them new since `WEARABLES` was the whole list of 28.
+Everything built in, by the slot it is worn in. `none` leads each list. `head` and `face` begin with the original wearables (`WEARABLES`), in their original order. There are 117 things in all, not counting `none` (48 for `head`, 14 for `face`, 44 for `body` and 11 for `back`), 89 of them new since `WEARABLES` was the whole list of 28.
 
 ### `WearName`
 
@@ -3374,7 +3387,7 @@ One frame of drawing, as [`Animator.step`](#animator) returns it. Each field is 
 | `goHome` | One-shot: walk back to the home spot. |
 | `pastime`, `pastimeVersion`, `pastimeMood`, `pastimeFeeling` | The pastime playing now, the version and mood it is played in, and the feeling it is ending on. Each is `null` when none applies. |
 | `trails` | The cloth the look wears (`look.trailing`): at most `MAX_TRAILS` paths, each a [`TrailFrame`](#trailframe). Empty unless the look has one. |
-| `trailsOpacity` | 0 to 1: how solid that cloth is. 1 except asleep with a cape, when the cape fades out because it has become the blanket (`blanket` in `clothes`), and while a superpower plays, when everything it wears is off. A renderer multiplies every trail path by it. |
+| `trailsOpacity` | 0 to 1: how solid that cloth is. 1 except asleep with a cape, when the cape fades out because it has become the blanket (`blanket` in `clothes`), and while a superpower changes it out of its own clothes and back. A renderer multiplies every trail path by it. |
 
 ### `EyeFrame`
 
@@ -3554,6 +3567,7 @@ interface FlairFrame {
   bodyScale: number;
   bodyOpacity: number;
   trailsOpacity: number;
+  trailing: TrailingName | null;
   camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   powered: boolean;
   stroll: number | null;

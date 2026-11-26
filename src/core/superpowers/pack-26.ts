@@ -608,6 +608,7 @@ const meekOf = (q: number): number => bell(q, MEEK_FROM, 0.66, 0.85, MEEK_TO);
  */
 const wrenchBonkScolding: SuperpowerDef = {
   title: 'Wrench Bonk Scolding',
+  costume: { body: 'overalls' },
   ms: WRENCH_MS,
   pose(p, { q, e, k }) {
     const proud = bell(q, 0.02, 0.06, 0.24, 0.27);

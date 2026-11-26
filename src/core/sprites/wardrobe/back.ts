@@ -93,6 +93,16 @@ const SHELL_PLATES = (() => {
   return d;
 })();
 
+/**
+ * The quiver's frame: its mouth at (26, -34), its tube and arrows running up and out
+ * to the right at about 50 degrees. `a` is across the tube, `b` along it (positive is out).
+ */
+const QUIVER = { x: 26, y: -34, ux: 0.64, uy: -0.768, nx: 0.768, ny: 0.64 };
+const quiverAt = (a: number, b: number): string =>
+  `${r2(QUIVER.x + a * QUIVER.nx + b * QUIVER.ux)} ${r2(QUIVER.y + a * QUIVER.ny + b * QUIVER.uy)}`;
+const QUIVER_ARROWS = [-5.2, -2.6, 0, 2.6, 5.2];
+const QUIVER_FEATHERS = ['paper', 'fxRed', 'paper', 'fxRed', 'paper'] as const;
+
 export const WARDROBE_BACK = spritePack({
   // back: a staff slung behind it, its crystal showing over one shoulder.
   staff: [
@@ -215,5 +225,23 @@ export const WARDROBE_BACK = spritePack({
     { d: 'M-35.8 5H-33.6V17H-35.8ZM33.6 5H35.8V17H33.6Z', fill: 'leaf', stroke: 'outline', width: 1 },
     { d: 'M-31.5 4.6V17.4M31.5 4.6V17.4', stroke: 'fxRed', width: 1.8 },
     { d: ellipse(-38.6, 11, 2.2, 6.4) + ellipse(38.6, 11, 2.2, 6.4), fill: 'wood', stroke: 'outline', width: O },
+  ],
+  // back: a leather quiver slung at a slant, its mouth over one shoulder: a broad tube with
+  // a gold rim and a stitched band, and five arrows fanning out of it, each with big
+  // red and white flights.
+  quiver: [
+    { d: `M${quiverAt(-7.6, -64)}L${quiverAt(-7.6, 0)}L${quiverAt(7.6, 0)}L${quiverAt(7.6, -64)}Z`, fill: 'fxBrown', stroke: 'outline', width: O },
+    { d: `M${quiverAt(3.6, -40)}L${quiverAt(3.6, -3)}L${quiverAt(7.6, -3)}L${quiverAt(7.6, -40)}Z`, fill: 'fxBlack', opacity: 0.25 },
+    { d: `M${quiverAt(-4, -40)}L${quiverAt(-4, -4)}`, stroke: 'fxWhite', width: 1.4, opacity: 0.3 },
+    { d: `M${quiverAt(-7.8, -12)}L${quiverAt(7.8, -12)}L${quiverAt(7.8, -16)}L${quiverAt(-7.8, -16)}Z`, fill: 'wood', stroke: 'outline', width: 1.1 },
+    { d: QUIVER_ARROWS.map((o) => `M${quiverAt(o, 0)}L${quiverAt(o * 1.5, 16)}`).join(''), stroke: 'outline', width: 2.6 },
+    { d: QUIVER_ARROWS.map((o) => `M${quiverAt(o, 0)}L${quiverAt(o * 1.5, 16)}`).join(''), stroke: 'woodLight', width: 1.3 },
+    ...QUIVER_ARROWS.map((o, i) => ({
+      d: `M${quiverAt(o * 1.35, 8)}L${quiverAt(o * 1.35 + 2.8, 11)}L${quiverAt(o * 1.5 + 2.4, 17.6)}L${quiverAt(o * 1.5, 15.4)}L${quiverAt(o * 1.5 - 2.4, 17.6)}L${quiverAt(o * 1.35 - 2.8, 11)}Z`,
+      fill: QUIVER_FEATHERS[i]!,
+      stroke: 'outline' as const,
+      width: 0.9,
+    })),
+    { d: `M${quiverAt(-8.2, -2.2)}L${quiverAt(8.2, -2.2)}L${quiverAt(8.2, 1.4)}L${quiverAt(-8.2, 1.4)}Z`, fill: 'fxGold', stroke: 'outline', width: 1.1 },
   ],
 });

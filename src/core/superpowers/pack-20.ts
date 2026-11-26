@@ -279,6 +279,7 @@ const CODE_COLUMNS = [
  */
 const wireframeScan: SuperpowerDef = {
   title: 'Wireframe Scan',
+  costume: { body: 'pilotSuit' },
   ms: 7_400,
   pose(p, { e, k }) {
     const shut = bell(e, 150, 450, BOOT - 50, BOOT + 30);
@@ -455,6 +456,7 @@ function stairsAt(e: number): void {
  */
 const fingerGunFarewell: SuperpowerDef = {
   title: 'Finger-Gun Farewell',
+  costume: { body: 'vest' },
   ms: 8_600,
   pose(p, { e, k }) {
     stairsAt(e);
@@ -605,6 +607,7 @@ const jumpAt = (e: number): number => {
  */
 const rainyBusStopUmbrella: SuperpowerDef = {
   title: 'Rainy Bus Stop Umbrella',
+  costume: { body: 'raincoat' },
   ms: 8_000,
   pose(p, { e, k }) {
     const wait = bell(e, 0, 400, 2_000, 2_200);
@@ -811,6 +814,7 @@ function heaveAt(e: number): number {
  */
 const growingSproutDance: SuperpowerDef = {
   title: 'Growing Sprout Dance',
+  costume: { body: 'petalDress' },
   ms: SD_MS,
   pose(p, { e, k }) {
     const h = heaveAt(e);
@@ -989,6 +993,7 @@ function spiritTilt(e: number, i: number): number {
  */
 const forestSpiritHeadRattle: SuperpowerDef = {
   title: 'Forest Spirit Head Rattle',
+  costume: { body: 'furTunic' },
   ms: HR_MS,
   pose(p, { e, k }) {
     const watch = bell(e, 300, 500, TILT_AT - 150, TILT_AT);

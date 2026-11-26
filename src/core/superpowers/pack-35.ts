@@ -835,6 +835,7 @@ function soldier(kit: SuperKit, x: number, y: number, face: 1 | -1, blade: 'p35B
  */
 const crystalCocoon: SuperpowerDef = {
   title: 'Crystal Cocoon',
+  costume: { body: 'hoodie' },
   ms: CV_MS,
   pose(p, { q, e, k }) {
     const corner = bell(q, 0, cv(250), CV_GROW[0] + cv(200), CV_GROW[0] + cv(600));

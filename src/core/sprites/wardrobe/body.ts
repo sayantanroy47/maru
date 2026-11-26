@@ -540,4 +540,218 @@ export const WARDROBE_BODY = spritePack({
     { d: circle(0, 19.4, 3.2), fill: 'fxGreen', stroke: 'outline', width: 0.8 },
     { d: glint(-1.2, 17.8, 1.5), fill: 'paper' },
   ],
+  // body: a dark school jacket buttoned to the throat: a stand-up collar closed at the
+  // neck with a gold clasp, rising at the sides, and a row of big gold buttons down the
+  // front. The collar is a dark band in two halves, so no pale bar sits under the eyes.
+  schoolJacket: [
+    { d: 'M-36 -6L-19.4 0.6L-16.4 8.5H16.4L19.4 0.6L36 -6V36H-36Z', fill: 'fxBlack', stroke: 'outline', width: O },
+    { d: 'M-25.4 4Q-25 13 -20.6 20.4M21.6 19.6Q24.6 13 25.2 5', stroke: 'fxWhite', width: 1.4, opacity: 0.3 },
+    { d: 'M-19.4 0.6L-26 -1.6M19.4 0.6L26 -1.6', stroke: 'outline', width: 1.1, opacity: 0.8 },
+    {
+      d: 'M-0.9 8.5H-16.4L-19.4 0.6L-21.6 1.8Q-20.6 9 -18.4 13.6Q-9 14.4 -2.2 13.8Q-0.9 11.6 -0.9 8.5Z' + 'M0.9 8.5H16.4L19.4 0.6L21.6 1.8Q20.6 9 18.4 13.6Q9 14.4 2.2 13.8Q0.9 11.6 0.9 8.5Z',
+      fill: 'fxBlack',
+      stroke: 'outline',
+      width: 1.4,
+    },
+    { d: 'M-18 12.4Q-9 13.2 -2.6 12.6M18 12.4Q9 13.2 2.6 12.6M-17 8.6L-19.8 1.4M17 8.6L19.8 1.4', stroke: 'fxGrey', width: 1, opacity: 0.85 },
+    { d: 'M-1.9 9H1.9V12.6H-1.9Z', fill: 'fxGold', stroke: 'outline', width: 0.9 },
+    { d: 'M0 13.8V36', stroke: 'outline', width: 1.2 },
+    { d: circle(0, 16.6, 1.9) + circle(0, 20.6, 1.9) + circle(0, 24.6, 1.9), fill: 'fxGold', stroke: 'outline', width: 0.9 },
+    { d: circle(-0.6, 16, 0.6) + circle(-0.6, 20, 0.6), fill: 'fxWhite', opacity: 0.8 },
+  ],
+  // body: a short tan field jacket zipped part way over a dark olive tee: a pointed collar, two flapped
+  // chest pockets with buttons, strapped shoulders and a stitched placket down the middle.
+  fieldJacket: [
+    { d: 'M-36 -4L-19.4 0.6L-16.4 8.5H16.4L19.4 0.6L36 -4V36H-36Z', fill: 'woodLight', stroke: 'outline', width: O },
+    { d: 'M9 36Q19 26 21.6 9L36 4V36Z', fill: 'wood', opacity: 0.45 },
+    { d: 'M-7 8.5H7L0 15.8Z', fill: 'fxGreen', stroke: 'outline', width: 1 },
+    { d: 'M-7 8.5H7L0 15.8Z', fill: 'fxBlack', opacity: 0.6 },
+    {
+      d: 'M-6.8 8.4L-17 8.4L-15 17.4L-1.6 15Z' + 'M6.8 8.4L17 8.4L15 17.4L1.6 15Z',
+      fill: 'wood',
+      stroke: 'outline',
+      width: 1.2,
+    },
+    { d: 'M0 15.8V36', stroke: 'outline', width: 1.3 },
+    { d: 'M1.6 17V36', stroke: 'fxBrown', width: 0.8, opacity: 0.6 },
+    {
+      d: 'M-14.6 18.4H-5.4L-5.6 21.6L-10 22.8L-14.4 21.6Z' + 'M14.6 18.4H5.4L5.6 21.6L10 22.8L14.4 21.6Z',
+      fill: 'wood',
+      stroke: 'outline',
+      width: 1.1,
+    },
+    { d: 'M-14.2 21.8V26M-5.8 21.8V26M14.2 21.8V26M5.8 21.8V26', stroke: 'fxBrown', width: 1 },
+    { d: circle(-10, 21.2, 1) + circle(10, 21.2, 1), fill: 'fxBrown', stroke: 'outline', width: 0.7 },
+    {
+      d: 'M-28 -2.4L-19.8 1.4L-20.6 4.8L-28.6 1.2Z' + 'M28 -2.4L19.8 1.4L20.6 4.8L28.6 1.2Z',
+      fill: 'wood',
+      stroke: 'outline',
+      width: 1.1,
+    },
+  ],
+  // body: a sleeveless sports jersey with a deep V neck, contrast trim round the arms and
+  // a big number 7 on the chest. The neck trim is dark, so no pale V sits under the eyes.
+  jersey: [
+    { d: 'M-20.6 8L-9.4 8L0 16L9.4 8L20.6 8Q24 14 22 20V36H-22V20Q-24 14 -20.6 8Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M12 36Q19 27 21.6 13L36 10V36Z', fill: 'wearShade', opacity: 0.55 },
+    { d: 'M-8.8 8.8L0 16.4L8.8 8.8', stroke: 'wearShade', width: 2.8 },
+    { d: 'M-20.4 8.6Q-23.6 14 -21.8 20.6M20.4 8.6Q23.6 14 21.8 20.6', stroke: 'outline', width: 4 },
+    { d: 'M-20.4 8.6Q-23.6 14 -21.8 20.6M20.4 8.6Q23.6 14 21.8 20.6', stroke: 'wearAccent', width: 2.2 },
+    { d: 'M-4.4 17.4H4.4L-1.2 26.4', stroke: 'outline', width: 4.4 },
+    { d: 'M-4.4 17.4H4.4L-1.2 26.4', stroke: 'paper', width: 2.4 },
+  ],
+  // body: a school blazer: wide lapels meeting at one button, a white shirt in the V with
+  // a striped tie, a breast-pocket welt and a sheen down one side.
+  blazer: [
+    { d: 'M-36 -3L-19 1L-16.6 8.5H16.6L19 1L36 -3V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M10 36Q19 27 22 10L36 5V36Z', fill: 'wearShade', opacity: 0.5 },
+    { d: 'M-8.6 8.5H8.6L0 20.4Z', fill: 'paper', stroke: 'outline', width: 1 },
+    { d: 'M-2.4 9.2H2.4L1.8 12.4H-1.8ZM-1.8 12.4H1.8L2.6 17.8L0 20L-2.6 17.8Z', fill: 'fxBlue', stroke: 'outline', width: 0.9 },
+    { d: 'M-1.8 14.6L2.2 13.2M-2.4 17.6L2.4 15.8', stroke: 'paper', width: 1 },
+    {
+      d: 'M-8.6 8.5L0 20.4L-1.4 21.6L-9 18.4L-14.2 13.6L-11.4 12.4L-16.6 8.5Z' + 'M8.6 8.5L0 20.4L1.4 21.6L9 18.4L14.2 13.6L11.4 12.4L16.6 8.5Z',
+      fill: 'wearShade',
+      stroke: 'outline',
+      width: 1.2,
+    },
+    { d: 'M0 21.6V36', stroke: 'outline', width: 1.2 },
+    { d: circle(-1.6, 23.6, 1.7), fill: 'spark', stroke: 'outline', width: 0.9 },
+    { d: 'M-21.4 16.6L-14.6 15.8', stroke: 'outline', width: 1.4 },
+  ],
+  // body: a shiny yellow rain slicker: its hood folded down behind the neck and showing at
+  // both shoulders, a pointed collar, a storm flap down the front fastened with dark
+  // toggles, and glossy streaks.
+  raincoat: [
+    { d: 'M-36 -3L-19.4 0.6L-16.6 8.5H16.6L19.4 0.6L36 -3V36H-36Z', fill: 'fxGold', stroke: 'outline', width: O },
+    { d: 'M9 36Q19 26 21.6 10L36 6V36Z', fill: 'fxOrange', opacity: 0.4 },
+    {
+      d: 'M-16.6 8.5Q-17.4 -1 -22.6 -6.4Q-27.6 -6 -29 -1Q-25.6 4 -23.4 11.4Z' + 'M16.6 8.5Q17.4 -1 22.6 -6.4Q27.6 -6 29 -1Q25.6 4 23.4 11.4Z',
+      fill: 'fxGold',
+      stroke: 'outline',
+      width: 1.3,
+    },
+    { d: 'M-17.4 4Q-19.4 -2 -22.6 -4.4Q-21 2 -20.2 9.6Z' + 'M17.4 4Q19.4 -2 22.6 -4.4Q21 2 20.2 9.6Z', fill: 'fxOrange', opacity: 0.6 },
+    { d: 'M1.2 8.5H7.2V36H1.2Z', fill: 'fxGold', stroke: 'outline', width: 1.1 },
+    {
+      d: 'M-1 8.4L-16.6 8.4L-13.4 16.4L-3.2 13.6Z' + 'M1 8.4L16.6 8.4L13.4 16.4L3.2 13.6Z',
+      fill: 'fxGold',
+      stroke: 'outline',
+      width: 1.2,
+    },
+    { d: 'M-2.6 16.6L4.2 18.2M-2.6 22L4.2 23.6', stroke: 'outline', width: 1 },
+    { d: 'M2.4 15.4H8.6V18.4H2.4ZM2.4 20.8H8.6V23.8H2.4Z', fill: 'wood', stroke: 'outline', width: 0.9 },
+    { d: 'M-24.6 8Q-23.4 14 -20 19.4M-14 18Q-12.6 21 -10.6 23', stroke: 'fxWhite', width: 1.6, opacity: 0.55 },
+  ],
+  // body: an open knitted cardigan over a white shirt: ribbed bands down both edges, a row
+  // of buttons on one band and knit ribs down the sides.
+  cardigan: [
+    { d: 'M-36 -2H-18L-11 8.5L0 30L11 8.5L18 -2H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M-34 -2V36M-28.4 -2V36M-22.8 0V36M34 -2V36M28.4 -2V36M22.8 0V36', stroke: 'wearShade', width: 1.4, opacity: 0.7 },
+    { d: 'M10 36Q16 28 17 14L36 8V36Z', fill: 'wearShade', opacity: 0.4 },
+    { d: 'M-11 8.5H11L0 30Z', fill: 'paper', stroke: 'outline', width: 1 },
+    { d: 'M0 14.6V30', stroke: 'fxGrey', width: 1, opacity: 0.8 },
+    { d: circle(0, 17.4, 0.8) + circle(0, 21.6, 0.8), fill: 'fxGrey' },
+    { d: 'M-12.8 8.2L-1.6 31M12.8 8.2L1.6 31', stroke: 'outline', width: 5.2 },
+    { d: 'M-12.8 8.2L-1.6 31M12.8 8.2L1.6 31', stroke: 'wearShade', width: 3.2 },
+    { d: circle(11, 12.4, 1.4) + circle(8.8, 16.9, 1.4) + circle(6.6, 21.4, 1.4), fill: 'wearAccent', stroke: 'outline', width: 0.8 },
+  ],
+  // body: a padded winter jacket in puffy quilted rolls, a funnel collar standing up at the
+  // sides with its lining showing, and a silver zip up the front.
+  pufferCoat: [
+    { d: 'M-36 -6H-24Q-17.4 -1 -16.6 8.5H16.6Q17.4 -1 24 -6H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M8 36Q18 27 21 12L36 7V36Z', fill: 'wearShade', opacity: 0.45 },
+    {
+      d: 'M-36 13.4Q-18 16.6 0 14Q18 16.6 36 13.4M-36 19.4Q-18 22.6 0 20Q18 22.6 36 19.4M-36 25.4Q-18 28.6 0 26Q18 28.6 36 25.4',
+      stroke: 'wearShade',
+      width: 3.2,
+    },
+    {
+      d: 'M-36 13.4Q-18 16.6 0 14Q18 16.6 36 13.4M-36 19.4Q-18 22.6 0 20Q18 22.6 36 19.4M-36 25.4Q-18 28.6 0 26Q18 28.6 36 25.4',
+      stroke: 'outline',
+      width: 1.1,
+      opacity: 0.7,
+    },
+    { d: 'M-30 10.4Q-18 12.4 -4 11.2M-26 16.4Q-14 18.8 -4 17.6M26 16.4Q14 18.8 4 17.6M30 10.4Q18 12.4 4 11.2', stroke: 'fxWhite', width: 1.4, opacity: 0.28 },
+    {
+      d: 'M-16.6 8.5Q-17.4 -1 -24 -6Q-28.4 -5.4 -29.6 -1.4Q-24 2 -21.4 10.6Z' + 'M16.6 8.5Q17.4 -1 24 -6Q28.4 -5.4 29.6 -1.4Q24 2 21.4 10.6Z',
+      fill: 'wear',
+      stroke: 'outline',
+      width: 1.3,
+    },
+    { d: 'M-18 6Q-19.4 -1 -23.6 -4.4Q-21.6 1 -20.6 8.8Z' + 'M18 6Q19.4 -1 23.6 -4.4Q21.6 1 20.6 8.8Z', fill: 'wearShade' },
+    { d: 'M-16.6 8.6Q0 10.6 16.6 8.6', stroke: 'wearShade', width: 2.4 },
+    { d: 'M0 9.4V36', stroke: 'outline', width: 3 },
+    { d: 'M0 9.4V36', stroke: 'metal', width: 1.4 },
+    { d: 'M-1.6 10.4H1.6V16H-1.6Z', fill: 'metal', stroke: 'outline', width: 0.9 },
+  ],
+  // body: a sleeveless training vest: two straps running up over the shoulders to the
+  // body's edge, the body showing between them and outside them, a V neck with a dark trim
+  // and contrast binding round the arm holes.
+  tankTop: [
+    {
+      d: 'M-23.6 -3.4L-17.6 -3.4L-16.8 9L0 17L16.8 9L17.6 -3.4L23.6 -3.4Q19.2 5 19.4 11.6Q19.6 15.6 22.6 18L36 18V36H-36V18L-22.6 18Q-19.6 15.6 -19.4 11.6Q-19.2 5 -23.6 -3.4Z',
+      fill: 'wear',
+      stroke: 'outline',
+      width: O,
+    },
+    { d: 'M8 36Q15 28 17.4 19L22.6 18H36V36Z', fill: 'wearShade', opacity: 0.55 },
+    { d: 'M-16.6 10.4L0 18.2L16.6 10.4', stroke: 'wearShade', width: 2.2 },
+    { d: 'M-23.6 -3.4Q-19.2 5 -19.4 11.6Q-19.6 15.6 -22.6 18M23.6 -3.4Q19.2 5 19.4 11.6Q19.6 15.6 22.6 18', stroke: 'outline', width: 4.2 },
+    { d: 'M-23.6 -3.4Q-19.2 5 -19.4 11.6Q-19.6 15.6 -22.6 18M23.6 -3.4Q19.2 5 19.4 11.6Q19.6 15.6 22.6 18', stroke: 'wearAccent', width: 2.2 },
+    { d: 'M-17.6 -3.4L-16.8 9M17.6 -3.4L16.8 9', stroke: 'wearShade', width: 1.6 },
+  ],
+  // body: a bright sleeveless team top with a V neck, a broad accent stripe slanting down
+  // across the chest from one side with a thin dark one under it, and trim round the arms.
+  // The stripe slants and sits low, so no pale bar lies under the eyes.
+  cheerTop: [
+    { d: 'M-20.6 8L-9.4 8L0 15.4L9.4 8L20.6 8Q24 14 22 20V36H-22V20Q-24 14 -20.6 8Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M12 36Q19 27 21.6 13L36 10V36Z', fill: 'wearShade', opacity: 0.55 },
+    { d: 'M-26 4H-17.6L12 40H3.6Z', fill: 'wearAccent', stroke: 'outline', width: 1.1 },
+    { d: 'M-14.4 4L15.2 40', stroke: 'wearShade', width: 2 },
+    { d: 'M-8.8 8.8L0 15.8L8.8 8.8', stroke: 'wearShade', width: 2.6 },
+    { d: 'M-20.4 8.6Q-23.6 14 -21.8 20.6M20.4 8.6Q23.6 14 21.8 20.6', stroke: 'outline', width: 4 },
+    { d: 'M-20.4 8.6Q-23.6 14 -21.8 20.6M20.4 8.6Q23.6 14 21.8 20.6', stroke: 'wearShade', width: 2.2 },
+  ],
+  // body: a polo shirt: a soft fold-down collar with two points, a short placket with two
+  // buttons, short sleeves with their seams and a shaded side.
+  poloShirt: [
+    { d: 'M-36 -2H-18L-16.6 8.5H16.6L18 -2H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M-36 -2H-21Q-17.4 8 -20 18.4L-36 20Z' + 'M36 -2H21Q17.4 8 20 18.4L36 20Z', fill: 'wearShade', opacity: 0.55 },
+    { d: 'M-21 -2Q-17.4 8 -20 18.4M21 -2Q17.4 8 20 18.4', stroke: 'outline', width: 1.1, opacity: 0.6 },
+    { d: 'M-24.8 14Q-22.6 15.6 -21.4 19.6M24.8 14Q22.6 15.6 21.4 19.6', stroke: 'wearShade', width: 2 },
+    { d: 'M-2.6 9H2.6V21.4H-2.6Z', fill: 'wearShade', stroke: 'outline', width: 1 },
+    { d: circle(0, 16, 1.1) + circle(0, 19.4, 1.1), fill: 'wearAccent', stroke: 'outline', width: 0.7 },
+    {
+      d: 'M-16.6 8.4L-0.6 8.8L-5.4 15.8Q-13 14.6 -20.8 8.2L-18 -1Z' + 'M16.6 8.4L0.6 8.8L5.4 15.8Q13 14.6 20.8 8.2L18 -1Z',
+      fill: 'wear',
+      stroke: 'outline',
+      width: 1.3,
+    },
+    { d: 'M-1.4 9.6L-5 14.2Q-11 13 -16.4 9.6Z' + 'M1.4 9.6L5 14.2Q11 13 16.4 9.6Z', fill: 'wearShade', opacity: 0.6 },
+  ],
+  // body: a long belted coat: a collar turned up at the sides, long notched lapels over a
+  // dark jumper, a belt with a metal buckle, a button on each front and the opening below.
+  longCoat: [
+    { d: 'M-36 -3H-21L-16.6 8.5H16.6L21 -3H36V36H-36Z', fill: 'wear', stroke: 'outline', width: O },
+    { d: 'M8 36Q18 27 21.4 10L36 5V36Z', fill: 'wearShade', opacity: 0.5 },
+    { d: 'M-10 8.5H10L0 19.6Z', fill: 'fxGrey', stroke: 'outline', width: 1 },
+    { d: 'M-10 8.5H10L0 19.6Z', fill: 'fxBlack', opacity: 0.55 },
+    {
+      d: 'M-16.6 8.5L-21 -3L-26.4 -1.4L-22.6 11Z' + 'M16.6 8.5L21 -3L26.4 -1.4L22.6 11Z',
+      fill: 'wearShade',
+      stroke: 'outline',
+      width: 1.2,
+    },
+    {
+      d: 'M-10 8.5L0 19.6L-7.4 19.6L-15 14.6L-12.4 13L-16.6 8.5Z' + 'M10 8.5L0 19.6L7.4 19.6L15 14.6L12.4 13L16.6 8.5Z',
+      fill: 'wearShade',
+      stroke: 'outline',
+      width: 1.2,
+    },
+    { d: 'M0 19.6V36', stroke: 'outline', width: 1.3 },
+    { d: 'M-36 20.2Q0 21.4 36 20.2V23.8Q0 25 -36 23.8Z', fill: 'wearShade', stroke: 'outline', width: 1.1 },
+    { d: 'M-3.4 19.6H3.4V25H-3.4Z', fill: 'metal', stroke: 'outline', width: 1 },
+    { d: 'M-1.6 21.2H1.6V23.4H-1.6Z', fill: 'wearShade' },
+    { d: circle(-11.8, 18, 1.4) + circle(11.8, 18, 1.4), fill: 'spark', stroke: 'outline', width: 0.8 },
+  ],
 });

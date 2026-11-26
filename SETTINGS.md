@@ -157,7 +157,7 @@ The whole "A life of its own" group is disabled in calm mode, with "Off in calm 
 
 ## 5. Fine tuning
 
-Everything in the configuration that the everyday controls do not cover: 71 controls in seven sections. The panel draws them from `FINE_CONTROLS`; the tables below are that table written out, and a test fails if a control is missing from this page.
+Everything in the configuration that the everyday controls do not cover: 73 controls in seven sections. The panel draws them from `FINE_CONTROLS`; the tables below are that table written out, and a test fails if a control is missing from this page.
 
 **How it is shown.** One card, one row per section: title, a one-line hint, a badge with the number of changed controls in that section, and a chevron. Pressing a row folds it open; one section is open at a time. Inside, in this order:
 
@@ -260,7 +260,7 @@ Eyes shows `#161a3a` in the default look. With Eyes set to Glowing (`eyeStyle` `
 | Perks up on hover | `fine.behavior.hover` | chip |  | on | `behavior.hover` |
 | Gets bored | `fine.behavior.boredom` | chip |  | on | `behavior.boredom` |
 | Superpowers framed for | `fine.behavior.superpowerStage` | slider | 0 to 200 px, step 10 | 110 px | `behavior.superpowerStage` |
-| Dressed in superpowers | `fine.behavior.superpowerDressed` | chip |  | off | `behavior.superpowerDressed` |
+| In a superpower it wears | `fine.behavior.superpowerWear` | segmented | `costume` The move’s costume, `bare` Nothing, `own` Its own clothes | `costume` | `behavior.superpowerWear` |
 
 **Timing** (when it sleeps, gets bored and waves at you)
 

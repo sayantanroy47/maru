@@ -145,6 +145,7 @@ function countAt(ms: number): number {
  */
 const hundredPercentBurst: SuperpowerDef = {
   title: 'Hundred Percent Burst',
+  costume: { body: 'schoolJacket' },
   ms: BURST_MS,
   pose(p, { q, e, k }) {
     const ms = q * BURST_MS;
@@ -1197,6 +1198,7 @@ function rankBeats(ms: number): typeof RANK {
  */
 const shadowKnightArmy: SuperpowerDef = {
   title: 'Shadow Knight Army',
+  costume: { body: 'trenchCoat' },
   ms: RANK_MS,
   pose(p, { q, e, k }) {
     const ms = q * RANK_MS;
@@ -1359,6 +1361,7 @@ function winBeats(ms: number): typeof WIN {
  */
 const levelUpChoicePanel: SuperpowerDef = {
   title: 'Level-Up Choice Panel',
+  costume: { body: 'hoodie' },
   ms: PANEL_MS,
   pose(p, { q, e, k }) {
     const ms = q * PANEL_MS;

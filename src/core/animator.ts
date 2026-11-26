@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, type AvatarConfig, TRAILING, type TrailingName } from './config';
+import { DEFAULT_CONFIG, type AvatarConfig, SUPERPOWER_WEAR, TRAILING, type TrailingName } from './config';
 import type { AvatarEngine } from './engine';
 import type { AvatarView, BaseState, Tracked, ReactionType } from './events';
 import {
@@ -711,7 +711,8 @@ export class Animator {
     const ripples = this.rippleFrames(now);
     const bodySx = (1 - stretch * 0.75) * flair.bodyScale;
     const bodySy = (1 + stretch) * flair.bodyScale;
-    this.stepCloth(look.trailing, x, y, bodySx, bodySy);
+    // A move may dress it in a cloth of its own for as long as it plays.
+    this.stepCloth(flair.trailing ?? look.trailing, x, y, bodySx, bodySy);
 
     this.noteRest(view, ripples.length, toolFrames.length + subagentFrames.length, emotes, flair, blink);
 
@@ -2246,6 +2247,7 @@ const EMPTY_FLAIR: FlairFrame = Object.freeze({
   bodyScale: 1,
   bodyOpacity: 1,
   trailsOpacity: 1,
+  trailing: null,
   powered: false,
   stroll: null,
   goHome: false,
@@ -2310,6 +2312,7 @@ const LOOK_CHOICES: Choices = {
 /** The names each string setting of `behavior` may take. */
 const BEHAVIOR_CHOICES: Choices = {
   sleepStyle: SLEEP_STYLES,
+  superpowerWear: SUPERPOWER_WEAR,
 };
 
 /**

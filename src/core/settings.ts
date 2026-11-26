@@ -43,7 +43,7 @@ export type FineBehavior = Pick<
   | 'boredAfterMs'
   | 'pastimeWakeMs'
   | 'superpowerStage'
-  | 'superpowerDressed'
+  | 'superpowerWear'
   | 'sleepStyle'
   | 'needsFirstWaveMs'
   | 'needsRepeatFromMs'
@@ -369,7 +369,20 @@ export const FINE_CONTROLS: readonly FineControl[] = [
     unit: 'px',
     hint: 'A smaller avatar keeps its own size in wide shots; 0 plays them exactly as written',
   }),
-  toggle('motion', 'behavior', 'superpowerDressed', 'Dressed in superpowers', 'Off, what it wears comes off for the move and returns after'),
+  {
+    kind: 'choice',
+    id: idOf('behavior', 'superpowerWear'),
+    section: 'motion',
+    group: 'behavior',
+    name: 'superpowerWear',
+    label: 'In a superpower it wears',
+    hint: 'Its own clothes come back when the move ends',
+    options: [
+      { value: 'costume', label: 'The move’s costume' },
+      { value: 'bare', label: 'Nothing' },
+      { value: 'own', label: 'Its own clothes' },
+    ],
+  },
 
   // Timing.
   range('timing', 'settings', 'sleepAfterMin', 'Falls asleep after', [1, 120, 1], { unit: 'min', hint: 'Of nobody about and nothing happening' }),

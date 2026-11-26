@@ -484,6 +484,7 @@ const STONE = { x: 0, y: 0, turn: 0 };
  */
 const octagonBarrierBlock: SuperpowerDef = {
   title: 'Octagon Barrier Block',
+  costume: { body: 'pilotSuit' },
   ms: BARRIER_MS,
   pose(p, { q, e, k }) {
     const ms = q * BARRIER_MS;
@@ -718,6 +719,7 @@ function speaker(ms: number): number {
  */
 const applauseRingEnding: SuperpowerDef = {
   title: 'Applause Ring Ending',
+  costume: { body: 'jumper' },
   ms: APPLAUSE_MS,
   pose(p, { q, e, k }) {
     const ms = q * APPLAUSE_MS;
@@ -891,6 +893,7 @@ function drillSize(ms: number): number {
  */
 const skyPiercingDrill: SuperpowerDef = {
   title: 'Sky-Piercing Drill',
+  costume: { head: 'spikyHair', body: 'leatherJacket' },
   ms: DRILL_MS,
   pose(p, { q, e, k }) {
     const ms = q * DRILL_MS;

@@ -14,6 +14,10 @@ import { NOTHING_WORN, WEAR_SLOTS, outfitNamed, type OutfitName, type Wearing } 
 export const TRAILING = ['none', 'scarf', 'cape', 'ribbon'] as const;
 export type TrailingName = (typeof TRAILING)[number];
 
+/** What it may wear while a superpower plays: the move's costume, nothing, or its own clothes. */
+export const SUPERPOWER_WEAR = ['costume', 'bare', 'own'] as const;
+export type SuperpowerWear = (typeof SUPERPOWER_WEAR)[number];
+
 export type DeepPartial<T> = {
   [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
 };
@@ -333,11 +337,13 @@ export interface AvatarBehavior {
    */
   superpowerStage: number;
   /**
-   * Keep what it wears on while a superpower plays. Off by default: a move
-   * brings its own costume (hair, a headband, a whole other form), so its
-   * clothes go in a puff as the move starts and come back when it ends.
+   * What it wears while a superpower plays. `costume`: its own clothes go in
+   * a puff and it wears what the move dresses it in (`SuperpowerDef.costume`),
+   * or nothing when the move has no costume; its own clothes come back when
+   * the move ends. `bare`: its clothes come off and no costume goes on.
+   * `own`: it keeps its own clothes on throughout.
    */
-  superpowerDressed: boolean;
+  superpowerWear: SuperpowerWear;
   /**
    * How it sleeps in what it wears. `plain`: a nightcap takes the place of a
    * hat and nothing else changes. `settled`: every piece settles in its own
@@ -416,7 +422,7 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     dayNight: true,
     superpowers: false,
     superpowerStage: 110,
-    superpowerDressed: false,
+    superpowerWear: 'costume',
     sleepStyle: 'signature',
     powerUp: true,
     boredAfterMs: 120_000,
