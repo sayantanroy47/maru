@@ -38,6 +38,7 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 
 ### Changed
 
+- While a superpower plays, what the avatar wears comes off in a puff and returns when the move ends, so a move's own costume is not piled on top of an outfit. `behavior.superpowerDressed` (default false, "Dressed in superpowers" in the settings panel) keeps it on.
 - Asleep, the nightcap is now for a bare head: a hat stays on and settles. Set `behavior.sleepStyle` to `plain` for the earlier behaviour, where the nightcap takes the place of a hat on top.
 - The z’s of a sleeping avatar may be another drawing (`note`) or lettering (`sfx` with `text` and `tone`), and start from wherever what it wears says.
 - **Breaking:** `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty until the superpowers are loaded. Call `loadSuperpowers()` or `registerSuperpowers()` before reading them.

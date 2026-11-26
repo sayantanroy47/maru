@@ -467,6 +467,7 @@ What they change:
 | `dayNight` | `true` | Follow the time of day: hour-fitting pastimes, the moon, the daily hello |
 | `superpowers` | `false` | Perform a special move when asked (Alt+click, "Play a superpower" in the right-click menu, or a `superpower` event). Never by itself |
 | `superpowerStage` | `110` | The avatar size, in pixels, the moves are framed for. On a smaller avatar a wide shot keeps the avatar its own size instead of shrinking it; 0 plays every shot exactly as written |
+| `superpowerDressed` | `false` | Keep what it wears on while a superpower plays. Off, its clothes go in a puff as the move starts and come back when it ends, because a move brings its own costume |
 | `sleepStyle` | `'signature'` | How it sleeps in what it wears: `plain` (a nightcap in place of the hat, nothing else changes), `settled` (every piece settles in its own way) or `signature` (as settled, and eight outfits sleep in a way of their own). See [Asleep in its clothes](#asleep-in-its-clothes) |
 
 ## Superpowers
@@ -1022,7 +1023,7 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 | `body` | `robe`, `apron`, `spacesuit`, `gi`, `trenchCoat`, `pirateCoat`, `armour`, `labCoat`, `pyjamas`, `hoodie`, `plateArmour`, `furTunic`, `royalRobe`, `toga`, `heroSuit`, `vest`, `hiVisVest`, `overalls`, `sailorTop`, `smock`, `beeSuit`, `jumper`, `gown`, `tuxedo`, `petalDress`, `leatherJacket`, `hawaiianShirt`, `kimono`, `martialGi`, `cloudCloak`, `checkHaori`, `battleArmour`, `pilotSuit` (33) |
 | `back` | `staff`, `jetpack`, `katana`, `backpack`, `wings`, `guitar`, `batWings`, `turtleShell`, `greatSword`, `greatScroll` (10) |
 
-Body clothes are cut to the body's outline, so they squash and wobble with it, and a mask that wraps the face is cut the same way. A thing on the back is drawn behind the body. A hat on top makes way for a party hat. Reduced motion holds everything still: nothing flutters or glints.
+Body clothes are cut to the body's outline, so they squash and wobble with it, and a mask that wraps the face is cut the same way. A thing on the back is drawn behind the body. A hat on top makes way for a party hat. While a superpower plays, everything it wears comes off in a puff and returns when the move ends, because a move brings its own costume; `behavior.superpowerDressed` keeps it on. Reduced motion holds everything still: nothing flutters or glints.
 
 ### Asleep in its clothes
 

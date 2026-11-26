@@ -260,6 +260,7 @@ Eyes shows `#161a3a` in the default look. With Eyes set to Glowing (`eyeStyle` `
 | Perks up on hover | `fine.behavior.hover` | chip |  | on | `behavior.hover` |
 | Gets bored | `fine.behavior.boredom` | chip |  | on | `behavior.boredom` |
 | Superpowers framed for | `fine.behavior.superpowerStage` | slider | 0 to 200 px, step 10 | 110 px | `behavior.superpowerStage` |
+| Dressed in superpowers | `fine.behavior.superpowerDressed` | chip |  | off | `behavior.superpowerDressed` |
 
 **Timing** (when it sleeps, gets bored and waves at you)
 

@@ -333,6 +333,12 @@ export interface AvatarBehavior {
    */
   superpowerStage: number;
   /**
+   * Keep what it wears on while a superpower plays. Off by default: a move
+   * brings its own costume (hair, a headband, a whole other form), so its
+   * clothes go in a puff as the move starts and come back when it ends.
+   */
+  superpowerDressed: boolean;
+  /**
    * How it sleeps in what it wears. `plain`: a nightcap takes the place of a
    * hat and nothing else changes. `settled`: every piece settles in its own
    * way (a hat slides low, glasses slip, wings fold, what it carries is put
@@ -410,6 +416,7 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     dayNight: true,
     superpowers: false,
     superpowerStage: 110,
+    superpowerDressed: false,
     sleepStyle: 'signature',
     powerUp: true,
     boredAfterMs: 120_000,

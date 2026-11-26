@@ -1144,6 +1144,7 @@ interface AvatarBehavior {
   dayNight: boolean;
   superpowers: boolean;
   superpowerStage: number;
+  superpowerDressed: boolean;
   sleepStyle: SleepStyle;
 }
 ```
@@ -1179,6 +1180,7 @@ How the avatar moves and what it reacts to.
 | `dayNight` | `boolean` | `true` | Follows the time of day: coffee and stretches in the morning, stargazing and yawns at night, a moon over it while it sleeps, and a hello the first time it sees you each day. |
 | `superpowers` | `boolean` | `false` | Allows superpowers, which are performed when asked for. Nothing plays by itself. |
 | `superpowerStage` | `number` | `110` | The size, in pixels, of the avatar the superpowers were framed for. Lower keeps a small avatar's superpowers more compact; 0 leaves every shot exactly as framed. |
+| `superpowerDressed` | `boolean` | `false` | Keeps what it wears on while a superpower plays. Off, everything it wears (every slot and the trailing cloth) fades out in a puff as the move starts and comes back when it ends. |
 | `sleepStyle` | [`SleepStyle`](#sleepstyle) | `'signature'` | How it sleeps in what it wears. `plain`: a nightcap takes the place of a hat on top and nothing else changes. `settled`: every piece settles in its own way and the nightcap is for a bare head. `signature`: as `settled`, and the outfits in `SIGNATURE_SLEEPS` sleep in a way of their own. A value that is none of these falls back to the default. |
 
 ### `AvatarEmotes`
@@ -1483,7 +1485,7 @@ The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. `eyeStyle`
 ```ts
 type FineBehavior = Pick<AvatarBehavior,
   'bounce' | 'jelly' | 'snap' | 'fidgets' | 'boredom' | 'blinkRate' | 'hover' | 'saccades' | 'roam'
-  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'sleepStyle' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
+  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'superpowerDressed' | 'sleepStyle' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
 ```
 
 The parts of [`AvatarBehavior`](#avatarbehavior) that fine tuning can change. The rest are set by the top-level settings, such as `motion`, `attention` and the pastime switches. `jelly` is the "Softness" control, 0 to 1.5 in steps of 0.05, with 1 as the default. `trailing` is not a fine control: it is the top-level `trailing` setting.
@@ -3372,7 +3374,7 @@ One frame of drawing, as [`Animator.step`](#animator) returns it. Each field is 
 | `goHome` | One-shot: walk back to the home spot. |
 | `pastime`, `pastimeVersion`, `pastimeMood`, `pastimeFeeling` | The pastime playing now, the version and mood it is played in, and the feeling it is ending on. Each is `null` when none applies. |
 | `trails` | The cloth the look wears (`look.trailing`): at most `MAX_TRAILS` paths, each a [`TrailFrame`](#trailframe). Empty unless the look has one. |
-| `trailsOpacity` | 0 to 1: how solid that cloth is. 1 except asleep with a cape, when the cape fades out because it has become the blanket (`blanket` in `clothes`). A renderer multiplies every trail path by it. |
+| `trailsOpacity` | 0 to 1: how solid that cloth is. 1 except asleep with a cape, when the cape fades out because it has become the blanket (`blanket` in `clothes`), and while a superpower plays, when everything it wears is off. A renderer multiplies every trail path by it. |
 
 ### `EyeFrame`
 

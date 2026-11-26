@@ -371,6 +371,9 @@ export class Flair {
   private snoreRainbow = false;
   private snoreCount = 0;
   private trailsSolid = 1;
+  /** How far what it wears has gone for a superpower: 1 is all of it off. */
+  private readonly undressed = new Spring(0, 240, 31);
+  private wasUndressed = false;
   private nextPurrAt = 0;
   private nextNightSparkAt = 0;
 
@@ -1631,7 +1634,29 @@ export class Flair {
     this.wornLag.target = clamp(-(body.vx * 0.22 + (ctx.world?.vx ?? 0) * 0.03) + gust, -18, 18);
     const lag = step(this.wornLag);
     const headRot = body.rot * 0.85 + lag;
+    // A superpower brings its own costume: what it wears goes in a puff as the move starts, and comes back when it ends.
+    const undress = this.supers.active !== null && !behavior.superpowerDressed;
+    this.undressed.target = undress ? 1 : 0;
+    const off = clamp(step(this.undressed), 0, 1);
+    if (undress !== this.wasUndressed) {
+      this.wasUndressed = undress;
+      const wearsSomething = look.trailing !== 'none' || wear.head !== 'none' || wear.face !== 'none' || wear.body !== 'none' || wear.back !== 'none';
+      if (wearsSomething && !still) {
+        for (const side of SIDES) this.pop('puff', now, body.x + side * 20, body.y - 12, 520, 0.9, 1.9, side * 16, -14);
+        this.pop('puff', now, body.x, body.y + 8, 520, 1, 2.1, 0, -8);
+      }
+    }
+    const wornFrom = worn.length;
+    const clothesFrom = clothes.length;
+    const behindFrom = behind.length;
     this.dress(ctx, body, wear, worn, clothes, behind, headScale, headRot, lag, sfx);
+    if (off > 0.005) {
+      const left = 1 - off;
+      for (let i = wornFrom; i < worn.length; i++) worn[i]!.opacity *= left;
+      for (let i = clothesFrom; i < clothes.length; i++) clothes[i]!.opacity *= left;
+      for (let i = behindFrom; i < behind.length; i++) behind[i]!.opacity *= left;
+      this.trailsSolid *= left;
+    }
     const sleepHands: Reach[] = [];
     this.sleepStage(ctx, body, behind, held, sleepHands, sfx);
     this.breatheOut(ctx, body, wear);

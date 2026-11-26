@@ -288,3 +288,47 @@ describe('the wardrobe in the settings', () => {
     expect(DEFAULT_SETTINGS.wear).toEqual(NOTHING_WORN);
   });
 });
+
+describe('dressed, and a superpower', () => {
+  const SHOW = { ...QUIET, superpowers: true };
+  /** How much of what it wears can be seen: the most solid piece, and the cloth behind it. */
+  const showing = (frame: Frame): number =>
+    Math.max(0, ...[...frame.worn, ...frame.clothes, ...frame.behind].filter((sprite) => slotOf(sprite.kind) !== null).map((sprite) => sprite.opacity));
+
+  it('takes its clothes off for the move, and puts them back on after', () => {
+    const avatar = setup(resolveConfig('balanced', { look: { outfit: 'wizard' }, behavior: SHOW }));
+    const before = avatar.run(600);
+    expect(showing(before)).toBe(1);
+    expect(before.trailsOpacity).toBe(1);
+    avatar.send({ type: 'superpower', name: 'goldenTransformation' });
+    const during = avatar.run(1_500);
+    expect(during.superpower).toBe('goldenTransformation');
+    expect(showing(during)).toBeLessThan(0.02);
+    expect(during.trailsOpacity).toBeLessThan(0.02);
+    // To its end, and a little after.
+    let after = during;
+    for (let i = 0; i < 40 && after.superpower !== null; i++) after = avatar.run(1_000);
+    after = avatar.run(1_500);
+    expect(after.superpower).toBeNull();
+    expect(showing(after)).toBeGreaterThan(0.98);
+    expect(after.trailsOpacity).toBeGreaterThan(0.98);
+  });
+
+  it('keeps them on when told to', () => {
+    const avatar = setup(resolveConfig('balanced', { look: { outfit: 'wizard' }, behavior: { ...SHOW, superpowerDressed: true } }));
+    avatar.run(600);
+    avatar.send({ type: 'superpower', name: 'goldenTransformation' });
+    const during = avatar.run(1_500);
+    expect(during.superpower).toBe('goldenTransformation');
+    expect(showing(during)).toBe(1);
+    expect(during.trailsOpacity).toBe(1);
+  });
+
+  it('gives drawable frames, still too', () => {
+    const avatar = setup(resolveConfig('balanced', { look: { outfit: 'knight' }, behavior: SHOW }), true);
+    avatar.send({ type: 'superpower', name: 'goldenTransformation' });
+    // Whether or not a move plays with motion reduced, its clothes are off exactly while one does.
+    const frame = avatar.run(400);
+    expect(showing(frame) < 0.02).toBe(frame.superpower !== null);
+  });
+});
