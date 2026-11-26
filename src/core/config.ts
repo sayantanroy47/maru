@@ -6,7 +6,11 @@
 
 import { PASTIMES, type PastimeName, type ToolKind } from './events';
 import type { PropRegistry } from './props';
-import type { WearableName } from './shapes';
+import type { WearableId } from './shapes';
+
+/** What can trail behind it. */
+export const TRAILING = ['none', 'scarf', 'cape', 'tail', 'ribbon'] as const;
+export type TrailingName = (typeof TRAILING)[number];
 
 export type DeepPartial<T> = {
   [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
@@ -141,8 +145,18 @@ export interface AvatarLook {
    * screen.
    */
   eyeStyle: 'anime' | 'glow';
-  /** Something each person picks for it to wear. Its eyes always stay readable. */
-  wearable: WearableName;
+  /**
+   * Something each person picks for it to wear: one of `WEARABLES`, or one a
+   * pack registered (`registerWearables`). A name that is neither is worn as
+   * nothing. Its eyes always stay readable.
+   */
+  wearable: WearableId;
+  /**
+   * Something that trails behind it and swings as it moves: a scarf, a cape,
+   * a tail, a ribbon. It hangs from the body on a short chain, so every hop,
+   * lean and landing shows in it a moment later.
+   */
+  trailing: TrailingName;
   /** Size of held props. They are drawn oversized on purpose; 1 is the designed size. */
   propScale: number;
   /** Holds a prop for what the agent is doing: book, magnifier, pencil, wrench, globe. */
@@ -197,6 +211,12 @@ export interface AvatarBehavior {
   motion: number;
   /** Springiness. 0 settles without overshoot, 1 is designed, 1.5 is rubbery. */
   bounce: number;
+  /**
+   * How soft its body is. It squashes when it lands, ripples when it is
+   * poked and lags behind when it is dragged or thrown. 0 is a rigid ball, 1
+   * is designed, 1.5 is a water balloon. Reduced motion holds it still.
+   */
+  jelly: number;
   /**
    * How quickly the face moves from one expression to the next. 0 eases over
    * about half a second with no overshoot; 1 snaps, the way limited anime does.
@@ -255,8 +275,11 @@ export interface AvatarBehavior {
   pastimeEveryMs: number;
   /** Up to this much more, at random, on top of that. Default 5 minutes. */
   pastimeJitterMs: number;
-  /** Which pastimes may be picked. */
-  pastimeKinds: Record<PastimeName, boolean>;
+  /**
+   * Which pastimes may be picked: every built-in one by name, and any a pack
+   * registered, which is on unless it is set to false here.
+   */
+  pastimeKinds: Record<PastimeName, boolean> & { [name: string]: boolean | undefined };
   /**
    * Mix feelings into pastimes. Each pastime has several versions with their
    * own outcome (the game is won or lost, the coffee is good or too hot), is
@@ -325,6 +348,7 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     eyeReach: 1,
     eyeStyle: 'anime',
     wearable: 'none',
+    trailing: 'none',
     propScale: 1,
     activityProps: true,
     kindProps: {},
@@ -336,6 +360,7 @@ export const DEFAULT_CONFIG: AvatarConfig = {
   behavior: {
     motion: 1,
     bounce: 1,
+    jelly: 1,
     snap: 0.35,
     fidgets: 1,
     boredom: true,
@@ -383,6 +408,7 @@ export const PERSONALITIES = {
     behavior: {
       motion: 0.6,
       bounce: 0.3,
+      jelly: 0.35,
       snap: 0.1,
       fidgets: 0,
       boredom: false,
@@ -413,6 +439,7 @@ export const PERSONALITIES = {
     behavior: {
       motion: 1.25,
       bounce: 1.4,
+      jelly: 1.3,
       snap: 0.65,
       fidgets: 1.9,
       attention: 1.3,
@@ -431,31 +458,34 @@ export function resolveConfig(
   personality: PersonalityName = 'balanced',
   overrides: ConfigOverrides = {},
 ): AvatarConfig {
-  const preset: ConfigOverrides = PERSONALITIES[personality];
+  // An unknown name (from untyped JS or stored JSON) falls back to the balanced preset, so a bad value cannot throw during render.
+  const preset: ConfigOverrides = Object.hasOwn(PERSONALITIES, personality) ? PERSONALITIES[personality] : PERSONALITIES.balanced;
+  // Overrides read from JSON may be null, so treat anything that is not an object as no overrides.
+  const own: ConfigOverrides = overrides && typeof overrides === 'object' ? overrides : {};
   return {
-    customProps: overrides.customProps ?? DEFAULT_CONFIG.customProps,
-    look: { ...DEFAULT_CONFIG.look, ...defined(preset.look), ...defined(overrides.look) },
+    customProps: own.customProps ?? DEFAULT_CONFIG.customProps,
+    look: { ...DEFAULT_CONFIG.look, ...defined(preset.look), ...defined(own.look) },
     behavior: {
       ...DEFAULT_CONFIG.behavior,
       ...defined(preset.behavior),
-      ...defined(overrides.behavior),
+      ...defined(own.behavior),
       emotes: {
         ...DEFAULT_CONFIG.behavior.emotes,
         ...defined(preset.behavior?.emotes),
-        ...defined(overrides.behavior?.emotes),
+        ...defined(own.behavior?.emotes),
       },
       pastimeKinds: {
         ...DEFAULT_CONFIG.behavior.pastimeKinds,
         ...defined(preset.behavior?.pastimeKinds),
-        ...defined(overrides.behavior?.pastimeKinds),
+        ...defined(own.behavior?.pastimeKinds),
       },
     },
   };
 }
 
-function defined<T extends object>(value: T | undefined): Partial<T> {
+function defined<T extends object>(value: T | undefined | null): Partial<T> {
   const out: Partial<T> = {};
-  if (!value) return out;
+  if (!value || typeof value !== 'object') return out;
   for (const key of Object.keys(value) as (keyof T)[]) {
     if (value[key] !== undefined) out[key] = value[key];
   }

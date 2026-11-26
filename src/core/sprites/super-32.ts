@@ -8,7 +8,7 @@
  * MAX_SPRITE_SHAPES (16) shapes each; put several sub-paths in one `d` when a
  * drawing needs more detail.
  */
-import { O, circle, ellipse, r2, star } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 /** Mirror a path left to right (every x negated). Only for paths of absolute M/L/H/V/Q/C/Z commands. */
@@ -708,7 +708,7 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_32: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_32 = /* @__PURE__ */ spritePack(sprites);
 
 
 

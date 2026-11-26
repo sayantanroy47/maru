@@ -13,6 +13,7 @@
  * work) at each move boundary, and the page's summary at the end.
  */
 import { createRoot } from 'react-dom/client';
+import './all-superpowers';
 import { AvatarEngine, Maru, SUPERPOWERS, SUPERPOWER_NAMES } from '../src';
 
 const params = new URLSearchParams(window.location.search);

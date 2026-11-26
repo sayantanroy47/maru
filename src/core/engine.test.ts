@@ -299,3 +299,238 @@ describe('AvatarEngine', () => {
     expect(engine.getSnapshot()).toMatchObject({ toolCount: 0, subagentCount: 0, reaction: null });
   });
 });
+
+describe('giving up on a turn that was never ended', () => {
+  it('never gives up unless asked to', () => {
+    const { engine, state, advance } = setup({ sleepAfterMs: 1e12 });
+    engine.send({ type: 'tool_start', id: 'a' });
+    advance(24 * 3_600_000);
+    expect(state()).toBe('working');
+    expect(engine.explain().gaveUp).toBe(0);
+  });
+
+  it('closes what is open once the agent has been silent for stuckAfterMs, and says so', () => {
+    const stuck: string[][] = [];
+    const { engine, state, advance } = setup({
+      stuckAfterMs: 60_000,
+      onStuck: (diagnosis) => stuck.push([...diagnosis.runningTools, ...diagnosis.runningSubagents]),
+    });
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'tool_start', id: 'a' });
+    engine.send({ type: 'subagent_start', id: 's' });
+    advance(59_000);
+    expect(state()).toBe('working');
+    // The user fiddling with it is not the agent being alive.
+    engine.send({ type: 'poke' });
+    engine.send({ type: 'user_typing' });
+    advance(2_000);
+    expect(stuck).toEqual([['a', 's']]);
+    expect(engine.getSnapshot()).toMatchObject({ toolCount: 0, subagentCount: 0 });
+    expect(engine.explain()).toMatchObject({ gaveUp: 1, turnOpenForMs: null, runningTools: [], runningSubagents: [] });
+    advance(2_000);
+    expect(['idle', 'watching']).toContain(state());
+    // And it is told once, not every frame.
+    advance(120_000);
+    expect(stuck).toHaveLength(1);
+  });
+
+  it('counts from the last sign of life, so a harness that reports progress is never given up on', () => {
+    const { engine, state, advance } = setup({ stuckAfterMs: 10_000 });
+    engine.send({ type: 'tool_start', id: 'build' });
+    for (let i = 0; i < 30; i++) {
+      advance(8_000);
+      engine.send({ type: 'tool_progress', id: 'build' });
+    }
+    expect(state()).toBe('working');
+    expect(engine.explain().gaveUp).toBe(0);
+  });
+
+  it('waits as long as it takes for the user, and through being offline', () => {
+    const asking = setup({ stuckAfterMs: 10_000, sleepAfterMs: 1e12 });
+    asking.engine.send({ type: 'message_sent' });
+    asking.engine.send({ type: 'needs_input', reason: 'approval' });
+    asking.advance(3_600_000);
+    expect(asking.state()).toBe('needs_input');
+
+    const offline = setup({ stuckAfterMs: 10_000, sleepAfterMs: 1e12 });
+    offline.engine.send({ type: 'tool_start', id: 'a' });
+    offline.engine.send({ type: 'offline' });
+    offline.advance(3_600_000);
+    expect(offline.state()).toBe('offline');
+    offline.engine.send({ type: 'online' });
+    expect(offline.state()).toBe('working');
+    expect(offline.engine.explain().gaveUp).toBe(0);
+  });
+
+  it('survives an onStuck that throws, and one that sends events', () => {
+    const { engine, state, advance } = setup({
+      stuckAfterMs: 5_000,
+      onStuck: () => {
+        engine.send({ type: 'celebrate' });
+        throw new Error('boom');
+      },
+    });
+    engine.send({ type: 'thinking_start' });
+    expect(() => advance(6_000)).not.toThrow();
+    expect(engine.getSnapshot().reaction).toBe('celebrate');
+    advance(1_000);
+    expect(state()).toBe('idle');
+  });
+
+  it('does not take a stuckAfterMs short enough to give up between two events', () => {
+    const { engine, state, advance } = setup({ stuckAfterMs: 5 });
+    engine.send({ type: 'thinking_start' });
+    advance(500);
+    expect(state()).toBe('thinking');
+    advance(600);
+    expect(state()).toBe('idle');
+  });
+});
+
+describe('engine options', () => {
+  it('plays each reaction for as long as it is told to', () => {
+    const { engine, reaction, advance } = setup({ reactionMs: { done: 4_000, celebrate: 1e9, ack: Number.NaN } });
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'turn_done' });
+    advance(3_900);
+    expect(reaction()).toBe('done');
+    advance(200);
+    expect(reaction()).toBeNull();
+    // Out of range is brought into it; nonsense is left alone.
+    engine.send({ type: 'celebrate' });
+    advance(9_900);
+    expect(reaction()).toBe('celebrate');
+    advance(200);
+    expect(reaction()).toBeNull();
+    engine.send({ type: 'message_sent' });
+    advance(440);
+    expect(reaction()).toBe('ack');
+    advance(20);
+    expect(reaction()).toBeNull();
+    // And it can be changed later.
+    engine.setOptions({ reactionMs: { failed: 300 } });
+    engine.send({ type: 'turn_failed' });
+    advance(310);
+    expect(reaction()).toBeNull();
+  });
+
+  it('counts a repeated verdict once within verdictDedupeMs, and every one at 0', () => {
+    const once = setup();
+    once.engine.send({ type: 'message_sent' });
+    once.engine.send({ type: 'turn_failed' });
+    once.advance(100);
+    once.engine.send({ type: 'turn_done' });
+    expect(once.reaction()).toBe('failed');
+
+    const each = setup({ verdictDedupeMs: 0 });
+    each.engine.send({ type: 'message_sent' });
+    each.engine.send({ type: 'turn_stopped' });
+    each.advance(100);
+    each.engine.send({ type: 'turn_done' });
+    expect(each.reaction()).toBe('done');
+  });
+
+  it('takes as many pokes to go dizzy as it is told', () => {
+    const { engine, reaction } = setup({ pokesForDizzy: 2 });
+    engine.send({ type: 'poke' });
+    expect(reaction()).toBe('poke');
+    engine.send({ type: 'poke' });
+    expect(reaction()).toBe('dizzy');
+  });
+
+  it('scales the energy and the typing by their options', () => {
+    const quiet = setup({ energyPerEvent: 0.1, typingHalfLifeMs: 5_000 });
+    quiet.engine.send({ type: 'activity' });
+    expect(quiet.engine.read().energy).toBeCloseTo(0.1, 5);
+    quiet.engine.send({ type: 'user_typing' });
+    quiet.advance(5_000);
+    expect(quiet.engine.read().typing).toBeCloseTo(0.15, 2);
+  });
+
+  it('keeps what it tracks bounded whatever maxTools is set to', () => {
+    const { engine } = setup({ maxTools: 1e9, maxSubagents: 1e9 });
+    for (let i = 0; i < 2_000; i++) {
+      engine.send({ type: 'tool_start', id: `t${i}` });
+      engine.send({ type: 'subagent_start', id: `s${i}` });
+    }
+    expect(engine.read().tools.length).toBe(512);
+    expect(engine.read().subagents.length).toBe(512);
+  });
+
+  it('is drowsy for drowsyMs before it sleeps', () => {
+    const { engine, advance } = setup({ sleepAfterMs: 100_000, drowsyMs: 10_000 });
+    advance(89_000);
+    expect(engine.read().drowsiness).toBe(0);
+    advance(6_000);
+    expect(engine.read().drowsiness).toBeGreaterThan(0.3);
+    expect(engine.read().drowsiness).toBeLessThan(0.7);
+  });
+});
+
+describe('saying something', () => {
+  it('shows what it was told to say, for long enough to read, then stops', () => {
+    const { engine, advance } = setup();
+    const heard: (string | null)[] = [];
+    engine.subscribe(() => heard.push(engine.getSnapshot().speech));
+    engine.send({ type: 'say', text: '  Build   passed \n' });
+    expect(engine.getSnapshot().speech).toBe('Build passed');
+    const view = engine.read();
+    expect(view.speechUntil - view.speechSince).toBeGreaterThanOrEqual(2_500);
+    advance(2_400);
+    expect(engine.getSnapshot().speech).toBe('Build passed');
+    advance(8_000);
+    expect(engine.getSnapshot().speech).toBeNull();
+    expect(engine.read().speechUntil).toBe(0);
+    expect(heard[0]).toBe('Build passed');
+    expect(heard[heard.length - 1]).toBeNull();
+  });
+
+  it('keeps it for as long as asked, replaces it with the next, and hushes', () => {
+    const { engine, advance } = setup();
+    engine.send({ type: 'say', text: 'One', ms: 20_000 });
+    advance(15_000);
+    expect(engine.getSnapshot().speech).toBe('One');
+    engine.send({ type: 'say', text: 'Two', ms: 1 });
+    expect(engine.getSnapshot().speech).toBe('Two');
+    // Never so short that it cannot be seen.
+    advance(700);
+    expect(engine.getSnapshot().speech).toBe('Two');
+    engine.send({ type: 'say', text: 'Three' });
+    engine.send({ type: 'hush' });
+    expect(engine.getSnapshot().speech).toBeNull();
+  });
+
+  it('is not a state: the agent carries on underneath, and a reset clears it', () => {
+    const { engine, state } = setup();
+    engine.send({ type: 'tool_start', id: 'a' });
+    engine.send({ type: 'say', text: 'Running the tests' });
+    expect(state()).toBe('working');
+    expect(engine.getSnapshot().speech).toBe('Running the tests');
+    engine.send({ type: 'reset' });
+    expect(engine.getSnapshot().speech).toBeNull();
+  });
+
+  it('cuts what is too long, and refuses what is not text', () => {
+    const problems: string[] = [];
+    const { engine } = setup({ onInvalid: (_event, problem) => problems.push(problem) });
+    engine.send({ type: 'say', text: 'word '.repeat(100) });
+    const said = engine.getSnapshot().speech!;
+    expect(said.length).toBeLessThanOrEqual(140);
+    expect(said.endsWith('…')).toBe(true);
+    engine.send({ type: 'hush' });
+    engine.send({ type: 'say', text: '   ' });
+    engine.send({ type: 'say', text: 42 as never });
+    engine.send({ type: 'say' } as never);
+    expect(engine.getSnapshot().speech).toBeNull();
+    expect(problems).toEqual(['say needs some text', 'say needs some text', 'say needs some text']);
+  });
+
+  it('wakes it, like any attention would', () => {
+    const { engine, state, advance } = setup({ sleepAfterMs: 10_000 });
+    advance(11_000);
+    expect(state()).toBe('sleeping');
+    engine.send({ type: 'say', text: 'Morning' });
+    advance(400);
+    expect(state()).not.toBe('sleeping');
+  });
+});

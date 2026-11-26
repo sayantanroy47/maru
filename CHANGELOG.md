@@ -1,0 +1,66 @@
+# Changelog
+
+This project follows [Semantic Versioning](https://semver.org/). While the version is 0.x, a minor release may change the API.
+
+## [Unreleased]
+
+### Added
+
+- Talking with it: `createConversation(engine, { listen, answer, ... })` runs a voice-in, answer-out exchange through the engine, with phases, interruption, timeouts, errors, history, `ask`, `toggle` and `subscribe`. The host supplies `listen` (speech to words) and `answer` (words to an answer). `<Maru conversation={...} />` adds "Talk" to the action menu and shows what is heard and answered over the avatar. `examples/talk.ts` has a browser speech-recognition `listen` and an endpoint `answer`.
+- The talk events `listen_start`, `listen_level`, `heard`, `listen_end`, `answer_start`, `answer`, `answer_end` and `talk_end`, for hosts that drive the exchange themselves. Snapshot fields `talk`, `talkText` and `talkStreaming`, view fields `talkSince` and `talkLevel`, `explain().talk`, and the `listenTimeoutMs` (15 000) and `answerTimeoutMs` (30 000) engine options.
+- Packs: `registerPack(pack)` adds wearables, feelings, pastimes, drawings and superpowers from a `MaruPack` in one call. `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames` and `isPackName` are exported with their definition types. `examples/pack-example.ts` is the template for a pack published as its own package.
+- `behavior.jelly`, a soft body (default 1): it squashes on landing, ripples from a poke, stretches when dragged or thrown and settles in about a second and a half. Set it to 0 for a rigid body. The settings panel calls it Softness.
+- `look.trailing`, something that trails and swings behind the body: `none` (default), `scarf`, `cape`, `tail` or `ribbon`. Exported with `TRAILING`, `TrailingName`, `Frame.trails`, `TrailFrame` and `MAX_TRAILS`.
+- `say` takes an optional `emotion`, which it acts out as it speaks. The `maru-buddy/dom` handle's `say` takes `number | { ms?, emotion? }`.
+- Superpowers load on demand. `loadSuperpowers()` fetches them the first time they are wanted, `registerSuperpowers()` takes a library you carry in your own bundle, and `superpowersLoaded()` reports whether they are in.
+- `maru-buddy/superpowers` entry point exporting `SUPERPOWER_LIBRARY`, for bundling the superpowers with the application instead of fetching them.
+- More than 200 staged superpower moves, with physics, a pinned camera that glides between stages, and a guard against a move repeating itself.
+- `maru-buddy/dom` entry point with `mount(container, options)` for pages not written in React. It returns a handle with `engine`, `send`, `say`, `hush`, `update` and `unmount`. React and React DOM are still needed.
+- `say` and `hush` events: a few words over the avatar's head, at most `MAX_SPEECH_CHARS` (140) characters, optionally with a length in `ms`. The snapshot carries `speech`, and the view carries `speechSince` and `speechUntil`. The `speech` prop on `Maru` and the `speech` setting turn the bubble off.
+- `npm run size` checks the built bundle against the gzip limits in `tools/size-budget.json`, and `npm run check` runs it too. A new chunk that matches no group fails the check.
+- Two GitHub workflows, `check` and `release`. Both run only when started by hand. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
+- `stuckAfterMs` engine option and `onStuck` callback. When a turn, tool call or subagent stays open with nothing heard from the agent for that long, it is closed quietly and `onStuck` is told what was open. Off by default. The snapshot counts these in `gaveUp`.
+- `reactionMs` engine option, to set how long each reaction plays (100 ms to 10 s).
+- Engine timing options: `typingHalfLifeMs`, `energyPerEvent`, `verdictDedupeMs`, `drowsyMs`, `pokesForDizzy` and `pokeWindowMs`. Their defaults match the previous fixed values.
+- `announce` prop on `Maru` and `announce` setting. When on, the avatar announces to screen readers, politely, when it needs the user, when a turn ends or fails, and when it goes offline.
+- Settings carry a `version` (`SETTINGS_VERSION`, currently 1). `sanitizeSettings` migrates stored settings from older shapes, one version at a time.
+- Stored life records carry a version (currently 1). A record written by a version this code does not know is ignored rather than guessed at.
+- `LICENSE` (Apache-2.0) and `NOTICE` are shipped in the package, along with this changelog.
+
+### Changed
+
+- **Breaking:** `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty until the superpowers are loaded. Call `loadSuperpowers()` or `registerSuperpowers()` before reading them.
+- **Breaking:** `AvatarSettings` has four new fields, `version`, `announce`, `speech` and `trailing`. Build settings from `DEFAULT_SETTINGS` or pass them through `sanitizeSettings`, rather than writing the object out in full.
+- **Breaking (TypeScript only):** `EmotionId`, `PastimeId` and `WearableId` now accept pack names as well as the built-in ones, and the engine's events and view and the settings use them. The built-in types `Emotion`, `PastimeName` and `WearableName` are unchanged. Code that switches exhaustively over a feeling, pastime or wearable read from the engine or the settings needs a default case.
+- The default look now wobbles, because `behavior.jelly` defaults to 1. Set `behavior={{ jelly: 0 }}` for the rigid body of earlier versions.
+- The action menu lists "Talk" first when a `conversation` is given. Its other items are unchanged.
+- The superpowers are a separate chunk, fetched when first wanted: 2.66 MB raw, 722 kB gzipped. What an application loads up front is 743 kB raw, 199 kB gzipped.
+- The type declarations in `dist/` total about 0.28 MB, down from 1.45 MB.
+- The package is published under Apache-2.0 with an author field, and `private` is removed so it can be published.
+- The `src/` folder and its test files are no longer in the package. The package ships `dist/`, the examples (without their tests), the documentation, `LICENSE` and `NOTICE`.
+- React and React DOM 18 or later are optional peer dependencies. `maru-buddy/core` needs neither.
+- The package is ES modules only, with type declarations built into `dist/`. `engines` requires Node 18 or later.
+- The action menu is text-only, follows the avatar while it is open, and closes when the avatar leaves the view.
+- The avatar sleeps after 30 minutes without activity by default (sooner when it is tired), wakes early for a pastime, and wakes when hovered.
+- Superpower names are shown as readable titles (`superpowerTitle`).
+- Engine options are validated against floors and ceilings, and `maxTools` and `maxSubagents` are capped at 512.
+- Settings panel: the preview is no longer read out to screen readers.
+
+### Fixed
+
+- A clock set back was applied twice to times the engine works out from its own clock. A time read from the engine and handed back now means the same moment.
+- Engine and config values outside their allowed range are clamped, rather than used as given.
+- An unknown personality name falls back to the balanced preset instead of throwing during render.
+- Overrides read from stored JSON that are `null` are treated as no overrides.
+- The settings panel's try-it buttons no longer reset a host's engine. Only the panel's own engine is wiped, so a real turn on the host's engine survives a try-it.
+- The action menu no longer stays where the avatar was after the page scrolls or resizes.
+- The action menu does not animate under the system's reduced-motion setting when it opens below the avatar.
+- Superpower staging: the wash, zoom and shake of each stage use that stage's own scale, and the hair of Destroyer's Pride Form, the arm and the fingertip stop in Silver-Eyed Dodge are corrected.
+
+### Removed
+
+- The `src/` folder is no longer part of the published package. Import from the documented entry points only.
+
+## [0.1.0]
+
+The first version, as committed before these changes.

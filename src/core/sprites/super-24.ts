@@ -12,7 +12,7 @@
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, rays, star, sunburst, tilted } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, rays, spritePack, star, sunburst, tilted } from '../shape-kit';
 
 /** A rectangle as path data. */
 const rect = (x: number, y: number, w: number, h: number): string => `M${x} ${y}h${w}v${h}h${-w}Z`;
@@ -537,4 +537,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_24: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_24 = /* @__PURE__ */ spritePack(sprites);

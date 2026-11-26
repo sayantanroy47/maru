@@ -7,6 +7,7 @@
  *   node bench/run.mjs --superpowers-leak [--passes 3]
  */
 import { writeHeapSnapshot } from 'node:v8';
+import './all-superpowers';
 import { SUPERPOWERS, SUPERPOWER_NAMES } from '../src/core/superpowers';
 import { createPaintCache, paintFrame, type PaintNodes } from '../src/react/Maru';
 import { FakeElement, fakeNodes, installFakeDocument } from './fake-dom';

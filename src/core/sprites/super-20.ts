@@ -14,7 +14,7 @@
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star, tilted } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star, tilted } from '../shape-kit';
 
 /** An invisible speck: a corner for a gradient's box. */
 const speck = (x: number, y: number): string => `M${x} ${y}h0.01v0.01h-0.01Z`;
@@ -880,4 +880,4 @@ const sprites = {
 
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_20: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_20 = /* @__PURE__ */ spritePack(sprites);

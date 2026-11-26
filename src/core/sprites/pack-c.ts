@@ -8,7 +8,7 @@
  * in the core set.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, tilted } from '../shape-kit';
+import { circle, ellipse, O, spritePack, tilted } from '../shape-kit';
 
 const RAINBOW_BANDS = (r: number): string => `M${-r} 0A${r} ${r} 0 0 1 ${r} 0`;
 
@@ -220,7 +220,7 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_C: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_C = /* @__PURE__ */ spritePack(sprites);
 
 /** Every name in this pack, for tests. */
 export const PACK_C_NAMES = Object.keys(sprites) as (keyof typeof sprites)[];

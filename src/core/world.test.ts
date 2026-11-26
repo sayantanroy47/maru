@@ -173,4 +173,80 @@ describe('World', () => {
     expect(frame.x).toBeLessThanOrEqual(400);
     expect(frame.y).toBe(600);
   });
+
+  it('a landing well inside the ledge produces the same frames as before', () => {
+    const scene = setup();
+    scene.run(0.1);
+    scene.world.grab();
+    scene.world.dragTo(300, 560);
+    scene.world.release(0, 0);
+    const frames: WorldFrame[] = [];
+    for (let i = 0; i < 12; i++) {
+      scene.world.setLedges([composer], 'composer', BOUNDS);
+      frames.push(scene.world.step(1 / 60));
+    }
+    // [mode, x, y, vy, landed, homeChanged] for each frame, pinned from the code before the edge-margin walk-in.
+    const expected: [string, number, number, number, number, number | null][] = [
+      ['airborne', 300, 560.7222222222222, 43.333333333333336, 0, null],
+      ['airborne', 300, 562.1666666666666, 86.66666666666667, 0, null],
+      ['airborne', 300, 564.3333333333333, 130, 0, null],
+      ['airborne', 300, 567.2222222222222, 173.33333333333334, 0, null],
+      ['airborne', 300, 570.8333333333333, 216.66666666666669, 0, null],
+      ['airborne', 300, 575.1666666666666, 260, 0, null],
+      ['airborne', 300, 580.2222222222222, 303.3333333333333, 0, null],
+      ['airborne', 300, 586, 346.66666666666663, 0, null],
+      ['airborne', 300, 592.5, 389.99999999999994, 0, null],
+      ['airborne', 300, 599.7222222222222, 433.33333333333326, 0, null],
+      ['perched', 300, 600, 0, 476.6666666666666, 0.32566248256624825],
+      ['perched', 300, 600, 0, 0, null],
+    ];
+    expect(frames.length).toBe(expected.length);
+    frames.forEach((frame, i) => {
+      const [mode, x, y, vy, landed, homeChanged] = expected[i]!;
+      expect(frame.mode).toBe(mode);
+      expect(frame.x).toBeCloseTo(x, 9);
+      expect(frame.y).toBeCloseTo(y, 9);
+      expect(frame.vy).toBeCloseTo(vy, 9);
+      expect(frame.landed).toBeCloseTo(landed, 9);
+      if (homeChanged === null) expect(frame.homeChanged).toBeNull();
+      else expect(frame.homeChanged).toBeCloseTo(homeChanged, 9);
+    });
+  });
+
+  it('a landing in the edge margin walks in from where it landed, without a sideways jump', () => {
+    // Walking speed default in World; one frame at 60 fps moves at most this far.
+    const WALK_SPEED = 90;
+    const scene = setup();
+    scene.run(0.1);
+    scene.world.grab();
+    // Over the composer, but inside the 0.6 × radius inset of its left edge.
+    scene.world.dragTo(106, 560);
+    scene.world.release(0, 0);
+    const frames: WorldFrame[] = [];
+    for (let i = 0; i < 180; i++) {
+      scene.world.setLedges([composer], 'composer', BOUNDS);
+      frames.push(scene.world.step(1 / 60));
+    }
+
+    const landing = frames.findIndex((frame) => frame.landed > 0);
+    expect(landing).toBeGreaterThan(0);
+    const landed = frames[landing]!;
+    expect(landed.x).toBe(106);
+    expect(landed.landed).toBeGreaterThan(0);
+    expect(landed.homeChanged).toBeCloseTo(0, 9);
+
+    const settled = frames.findIndex((frame, i) => i > landing && frame.mode === 'perched');
+    expect(settled).toBeGreaterThan(landing);
+    for (let i = landing; i < frames.length; i++) expect(frames[i]!.mode).not.toBe('airborne');
+    for (let i = 1; i <= settled; i++) {
+      expect(Math.abs(frames[i]!.x - frames[i - 1]!.x)).toBeLessThanOrEqual((WALK_SPEED * (1 / 60)) + 1e-9);
+    }
+
+    // It ends standing on the same ledge, inside the inset, and the home is the clamped spot.
+    const end = frames[frames.length - 1]!;
+    expect(end.mode).toBe('perched');
+    expect(end.y).toBe(600);
+    expect(end.x).toBeCloseTo(100 + 22 * 0.6, 9);
+    expect(scene.world.home).toBeCloseTo(0, 9);
+  });
 });

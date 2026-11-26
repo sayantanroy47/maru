@@ -16,6 +16,7 @@
  */
 // Heap marks: these must evaluate before and after the superpower packs.
 import { heapBefore } from './heap-start';
+import './all-superpowers';
 import { SUPERPOWERS, SUPERPOWER_NAMES } from '../src/core/superpowers';
 import { heapAfter } from './heap-end';
 import { writeFileSync } from 'node:fs';

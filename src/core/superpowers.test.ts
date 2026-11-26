@@ -88,18 +88,19 @@ describe('superpowers', () => {
     expect(after.bodySy).toBeCloseTo(1, 1);
   });
 
-  it('play a different one each time until all have played', () => {
+  it('play a different one each time until all have played', { timeout: 300_000 }, () => {
     const s = setup();
     const played: string[] = [];
     for (let round = 0; round < SUPERPOWER_NAMES.length * 2; round++) {
       s.engine.send({ type: 'superpower' });
       let name: string | null = null;
-      s.run(400, (frame) => {
+      s.run(16, (frame) => {
         name = frame.superpower ?? name;
       });
       expect(name).not.toBeNull();
       played.push(name!);
-      // A new request while one plays starts the next at once.
+      // Let it play out in full: a request made while one plays waits for it to fade.
+      for (let guard = 0; s.frame().superpower !== null && guard < 2_000; guard++) s.run(16);
     }
     const first = played.slice(0, SUPERPOWER_NAMES.length);
     expect(new Set(first).size).toBe(SUPERPOWER_NAMES.length);
@@ -166,6 +167,68 @@ describe('superpowers', () => {
     const s = setup({ superpowers: true }, true);
     s.engine.send({ type: 'superpower' });
     s.run(1_500, (frame) => expect(frame.superpower).toBeNull());
+  });
+});
+
+describe('a request made during a move', () => {
+  it('waits for the move to fade rather than replacing it on the spot', () => {
+    const s = setup({ superpowers: true, fidgets: 0 });
+    const first = SUPERPOWER_NAMES[0]!;
+    const second = SUPERPOWER_NAMES[1]!;
+    s.engine.send({ type: 'superpower', name: first });
+    s.run(800);
+    expect(s.frame().superpower).toBe(first);
+    s.engine.send({ type: 'superpower', name: second });
+    expect(s.run(16).superpower).toBe(first);
+    let leftAt = -1;
+    let elapsed = 0;
+    s.run(1_000, (frame) => {
+      elapsed += 16;
+      if (leftAt < 0 && frame.superpower !== first) leftAt = elapsed;
+    });
+    expect(leftAt).toBeGreaterThan(0);
+    expect(leftAt).toBeLessThan(1_000);
+    expect(s.frame().superpower).toBe(second);
+  });
+
+  it('glides the camera from one move into the next rather than cutting it', { timeout: 60_000 }, () => {
+    const s = setup({ superpowers: true, fidgets: 0 });
+    let lastZoom = 1;
+    let worst = 0;
+    const play = (ms: number): void => {
+      s.run(ms, (frame) => {
+        const zoom = frame.camera?.zoom ?? 1;
+        // Only a move's own hard cut may jump the picture.
+        if (!frame.camera?.cut) worst = Math.max(worst, Math.abs(Math.log(zoom / lastZoom)));
+        lastZoom = zoom;
+      });
+    };
+    // Neither of these calls `cut()`. The first pushes in, so the hand-over happens with the camera on it.
+    s.engine.send({ type: 'superpower', name: 'goldenTransformation' });
+    for (let guard = 0; (s.frame().camera?.zoom ?? 1) < 1.1 && guard < 400; guard++) play(16);
+    expect(s.frame().camera?.zoom ?? 1).toBeGreaterThan(1.1);
+    s.engine.send({ type: 'superpower', name: 'gatheredEnergySphere' });
+    for (let guard = 0; s.frame().superpower !== 'gatheredEnergySphere' && guard < 800; guard++) play(16);
+    expect(s.frame().superpower).toBe('gatheredEnergySphere');
+    play(SUPERPOWERS.gatheredEnergySphere!.ms + 1_500);
+    // Measured: the glide moves at most about 0.02 a frame here, while the old instant hand-over snapped back by about 0.1.
+    expect(worst).toBeLessThan(0.05);
+  });
+
+  it('plays the first of three quick requests and then only the last', () => {
+    const s = setup({ superpowers: true, fidgets: 0 });
+    const [a, b, c] = [SUPERPOWER_NAMES[2]!, SUPERPOWER_NAMES[3]!, SUPERPOWER_NAMES[4]!];
+    const seen: string[] = [];
+    const note = (frame: Frame): void => {
+      if (frame.superpower !== null && frame.superpower !== seen[seen.length - 1]) seen.push(frame.superpower);
+    };
+    s.engine.send({ type: 'superpower', name: a });
+    s.run(400, note);
+    s.engine.send({ type: 'superpower', name: b });
+    s.run(16, note);
+    s.engine.send({ type: 'superpower', name: c });
+    s.run(SUPERPOWERS[a]!.ms + SUPERPOWERS[c]!.ms + 2_000, note);
+    expect(seen).toEqual([a, c]);
   });
 });
 

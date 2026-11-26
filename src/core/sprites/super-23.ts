@@ -13,7 +13,7 @@
  * strikes, a cape and a red-eyed command, a smug little grin, and a bored
  * floating psychic.
  */
-import { O, circle, ellipse, star } from '../shape-kit';
+import { circle, ellipse, O, spritePack, star } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 /** The covers of the open black notebook, lying on a desk and seen at a slant. */
@@ -377,4 +377,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_23: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_23 = /* @__PURE__ */ spritePack(sprites);

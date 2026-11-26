@@ -14,7 +14,7 @@
  * superpower can turn them with `rot` and stretch them with `sx`.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, star } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star } from '../shape-kit';
 
 // ── the giant at the wall ────────────────────────────────────────────────────
 // A bolt out of a clear sky, drawn from the point it strikes (the origin) up.
@@ -836,4 +836,4 @@ const sprites = {
   twitchMarks: [{ d: 'M0 0Q3.4 -1.6 2.6 -5.4M3.6 3Q7.6 1.4 7 -3.4', stroke: 'ink', width: 1.3 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_04: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_04 = /* @__PURE__ */ spritePack(sprites);

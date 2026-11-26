@@ -15,7 +15,7 @@
  * stretch them with `sx`.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, star, tilted } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star, tilted } from '../shape-kit';
 
 // ── the half-demon's look ────────────────────────────────────────────────────
 // Dog ears on top of the head, in body coordinates.
@@ -823,4 +823,4 @@ const sprites = {
   p34Iris: [{ d: ellipse(0, 0, 2.2, 3.4), fill: 'fxCyan', stroke: 'outline', width: 0.6 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_34: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_34 = /* @__PURE__ */ spritePack(sprites);

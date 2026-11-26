@@ -12,7 +12,7 @@
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, sunburst } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, sunburst } from '../shape-kit';
 
 type Pt = readonly [number, number];
 
@@ -586,4 +586,4 @@ const sprites = {
   p19FlameB: flame(27, 1.4),
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_19: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_19 = /* @__PURE__ */ spritePack(sprites);

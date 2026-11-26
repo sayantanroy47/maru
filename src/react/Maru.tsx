@@ -11,6 +11,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
+  type ReactNode,
   type RefObject,
 } from 'react';
 import { createPortal } from 'react-dom';
@@ -43,13 +44,17 @@ import {
   type PersonalityName,
 } from '../core/config';
 import { AvatarEngine, createAvatarEngine, describeSnapshot, type EngineOptions } from '../core/engine';
+import type { AvatarSnapshot } from '../core/events';
+import type { Conversation, ConversationPhase } from '../core/talk';
 import { stageZoom } from '../core/superpowers';
 import type { SpriteFrame, WorldInput } from '../core/flair';
 import { MAX_PROP_SHAPES, fitProp, type PropDef, type PropRegistry, type PropShape } from '../core/props';
 import { FX_NAMES, SPRITES, type Paint, type Shape, type SpriteKind } from '../core/shapes';
 import { ageStoredLife } from '../core/life';
 import { World, type Ledge } from '../core/world';
+import { MAX_TRAILS, type TrailFrame } from '../core/trails';
 import { ActionMenu, type MaruAction } from './ActionMenu';
+import { SpeechBubble } from './SpeechBubble';
 
 /** Preset sizes in CSS pixels. */
 export const AVATAR_SIZES = { small: 32, medium: 44, large: 60 } as const;
@@ -76,6 +81,17 @@ export interface AvatarPerch {
   /** z-index of the floating layer. Default 40. */
   zIndex?: number;
 }
+
+/**
+ * What `useSyncExternalStore` is given to subscribe to when there is no
+ * conversation: one stable function, so the hook is always called the same way.
+ */
+const subscribeToNothing = (): (() => void) => () => undefined;
+/** The phase when there is no conversation: always idle. */
+const idlePhase = (): ConversationPhase => 'idle';
+
+/** A layout effect in the browser; on a server, where there is no layout and React 18 warns about one, a plain effect. */
+const useBrowserLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
 export interface MaruProps {
   /** The engine to mirror. Create one with `useAvatarEngine()`. */
@@ -135,20 +151,40 @@ export interface MaruProps {
   onOpenMenu?: (position: { x: number; y: number }) => void;
   /**
    * The small text bubble that opens just above its head on a right-click (or
-   * the context-menu key). On by default. It lists a side chat (when
-   * `onSideChat` is given), a superpower (when those are on), your `actions`,
-   * and "More…" (when `onOpenMenu` is given). Off, a right-click goes straight
-   * to `onOpenMenu`, or asks for a superpower.
+   * the context-menu key). On by default. It lists talking (when `conversation`
+   * is given), a side chat (when `onSideChat` is given), a superpower (when those
+   * are on), your `actions`, and "More…" (when `onOpenMenu` is given). Off, a
+   * right-click goes straight to `onOpenMenu`, or asks for a superpower.
    */
   actionMenu?: boolean;
   /**
    * Choices of your own for the menu. A list is added after the built-in ones
-   * and before "More…"; a function is given the built-in ones and returns the
-   * whole menu, to reorder, drop or replace them.
+   * and before "More…"; a function is given the built-in ones, with "More…"
+   * last when `onOpenMenu` is given, and returns the whole menu, to reorder,
+   * drop or replace them.
    */
   actions?: readonly MaruAction[] | ((builtIn: readonly MaruAction[]) => readonly MaruAction[]);
+  /**
+   * A conversation made with `createConversation` (see `talk.ts`). Given, the
+   * action menu offers to talk to it as its first choice, and what is heard and
+   * answered shows in a bubble over its head. The exchange shows whether or not
+   * `speech` is on, and also when the host drives the engine's talk events itself.
+   */
+  conversation?: Conversation;
+  /**
+   * What the host tells it to say (the `say` event) shows in a small bubble just
+   * above its head, and is read out to screen readers as it changes. Off, nothing
+   * is shown or read; the engine still carries the text. On by default.
+   */
+  speech?: boolean;
   /** Name used in the accessible label. */
   label?: string;
+  /**
+   * Announce important changes to screen readers, politely: it needs your
+   * answer or approval, a turn failed or finished, or it went offline, or it says
+   * something (see `speech`). Nothing else is announced. On by default.
+   */
+  announce?: boolean;
   /**
    * A nonce for the stylesheet the avatar injects. Needed only if your
    * Content Security Policy does not allow inline styles.
@@ -183,6 +219,32 @@ const OFFSCREEN_TICK_MS = 500;
  * picture, and has no battery to save: there, nothing is paused.
  */
 const HEADLESS = typeof navigator !== 'undefined' && /HeadlessChrome/.test(navigator.userAgent ?? '');
+/** Hidden from sight, but still read out by a screen reader. */
+const VISUALLY_HIDDEN: CSSProperties = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  margin: 0,
+  padding: 0,
+  border: 0,
+  overflow: 'hidden',
+  clip: 'rect(0 0 0 0)',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+};
+
+/**
+ * What a screen reader is told about the avatar, or null when nothing
+ * important has happened. `describeSnapshot` gives a reaction precedence over
+ * the state, so for a question or an outage it is asked with no reaction.
+ */
+function importantNotice(snapshot: AvatarSnapshot, label: string): string | null {
+  if (snapshot.reaction === 'failed') return `${label}: ${describeSnapshot(snapshot)}.`;
+  if (snapshot.state === 'needs_input') return `${label}: ${describeSnapshot({ ...snapshot, reaction: null })}.`;
+  if (snapshot.reaction === 'done') return `${label}: ${describeSnapshot(snapshot)}.`;
+  if (snapshot.state === 'offline') return `${label}: ${describeSnapshot({ ...snapshot, reaction: null })}.`;
+  return null;
+}
 
 /**
  * The avatar. All per-frame work writes straight to the DOM through refs, so
@@ -209,7 +271,10 @@ export function Maru({
   onOpenMenu,
   actionMenu = true,
   actions,
+  conversation,
+  speech = true,
   label = 'Maru',
+  announce = true,
   styleNonce,
   className,
   style,
@@ -257,7 +322,9 @@ export function Maru({
   const root = useRef<HTMLDivElement>(null);
   const nodes = useRef<Record<string, SVGElement | null>>({});
   const node = (name: string) => (el: SVGElement | null) => void (nodes.current[name] = el);
-  const cache = useRef(createPaintCache());
+  // Made on first use: the factory allocates arrays, and a render should not throw a fresh set away.
+  const cache = useRef<PaintCache | null>(null);
+  if (cache.current === null) cache.current = createPaintCache();
   const pointerRef = useRef({ x: 0, y: 0, inside: false, lastActiveAt: 0 });
   const ledgeIds = useRef(new WeakMap<Element, string>());
   const nextLedgeId = useRef(1);
@@ -269,11 +336,28 @@ export function Maru({
 
   const paint = useCallback((frame: Frame) => {
     const rootEl = root.current;
-    if (!rootEl) return;
-    cache.current.size = live.current.size;
-    cache.current.stage = live.current.stage;
-    paintFrame(rootEl, nodes.current, cache.current, frame);
+    const seen = cache.current;
+    if (!rootEl || !seen) return;
+    seen.size = live.current.size;
+    seen.stage = live.current.stage;
+    paintFrame(rootEl, nodes.current, seen, frame);
   }, []);
+
+  // The portal is taken only once mounted: the server has no document to portal
+  // into, so the first client render has to match the server's HTML. A layout
+  // effect, so in the browser it has moved before anything is painted.
+  const [mounted, setMounted] = useState(false);
+  useBrowserLayoutEffect(() => {
+    setMounted(true);
+  }, []);
+  const portaled = floating && mounted;
+
+  // What is painted lives on the root element. A new root (the avatar moved
+  // between the portal and its place) has nothing painted yet, so the cache
+  // starts afresh. A layout effect runs before the browser paints the new one.
+  useBrowserLayoutEffect(() => {
+    cache.current = createPaintCache();
+  }, [portaled]);
 
   useEffect(() => {
     animator.setConfig(config);
@@ -292,17 +376,67 @@ export function Maru({
     engine.send({ type: powered ? 'power_up' : 'power_down' });
   }, [engine, powered, isPowered]);
 
+  // Where the conversation with the user is, if there is one. Read through a store, so it renders only when the phase changes.
+  const talking = useSyncExternalStore(conversation ? conversation.subscribe : subscribeToNothing, () => (conversation ? conversation.phase : 'idle'), idlePhase);
+
+  // What the screen reader hears. It follows the snapshot only, so nothing runs per
+  // frame. The notice on mount is not announced: only a change to one is.
+  const [spoken, setSpoken] = useState<{ text: string; turn: boolean } | null>(null);
+  // What it is saying, as a screen reader hears it: read when the words appear or change, not on mount.
+  const saying = announce && speech ? snapshot.speech : null;
+  const heardSaying = useRef(saying);
+  useEffect(() => {
+    const was = heardSaying.current;
+    heardSaying.current = saying;
+    if (saying === null || saying === was) return;
+    setSpoken((prev) => ({ text: `${label} says: ${saying}`, turn: !prev?.turn }));
+  }, [saying, label]);
+
+  // A conversation is announced at two moments only, each once: that it has started listening, and an answer
+  // once it is whole. Words heard while listening, and an answer's words as they arrive, are not read out.
+  const listening = announce && snapshot.talk === 'listening';
+  const heardListening = useRef(listening);
+  useEffect(() => {
+    const was = heardListening.current;
+    heardListening.current = listening;
+    if (!listening || was) return;
+    setSpoken((prev) => ({ text: `${label} is listening`, turn: !prev?.turn }));
+  }, [listening, label]);
+
+  const whole = announce && snapshot.talk === 'speaking' && !snapshot.talkStreaming && snapshot.talkText ? snapshot.talkText : null;
+  const heardWhole = useRef(whole);
+  useEffect(() => {
+    const was = heardWhole.current;
+    heardWhole.current = whole;
+    if (whole === null || whole === was) return;
+    setSpoken((prev) => ({ text: `${label} says: ${whole}`, turn: !prev?.turn }));
+  }, [whole, label]);
+
+  // Declared after the speech on purpose: when both change in one commit, this update is queued last
+  // and so is what the region reads. The speech is then not read for that commit, but follows on its own change.
+  const notice = announce ? importantNotice(snapshot, label) : null;
+  const heard = useRef(notice);
+  useEffect(() => {
+    const was = heard.current;
+    heard.current = notice;
+    if (notice === null || notice === was) return;
+    // Flipped each time, so a repeat of the same words still changes the region and is read out.
+    setSpoken((prev) => ({ text: notice, turn: !prev?.turn }));
+  }, [notice]);
+
   useEffect(() => {
     world.radius = size / 2;
   }, [world, size]);
 
-  // An avatar that is scrolled out of view does no work until it comes back.
+  // An avatar that is scrolled out of view does no work until it comes back. Inline
+  // that is the avatar itself; perched, it is the composer it stands on.
   const onScreen = useRef(true);
   /** Brings the frame loop back to full rate at once: set by the loop, called on input. */
   const wakeRef = useRef<(() => void) | null>(null);
+  const home = perch?.home;
   useEffect(() => {
-    const el = root.current;
-    if (!el || floating || typeof IntersectionObserver === 'undefined' || HEADLESS) return;
+    const el = floating ? resolve(home) : root.current;
+    if (!el || typeof IntersectionObserver === 'undefined' || HEADLESS) return;
     const observer = new IntersectionObserver(
       (entries) => {
         onScreen.current = entries[entries.length - 1]?.isIntersecting ?? true;
@@ -315,7 +449,7 @@ export function Maru({
       observer.disconnect();
       onScreen.current = true;
     };
-  }, [floating]);
+  }, [floating, home]);
   const align = perch?.align;
   useEffect(() => {
     if (typeof align === 'number' && Number.isFinite(align)) world.home = Math.min(1, Math.max(0, align));
@@ -434,14 +568,20 @@ export function Maru({
 
     let wake = true;
     if (still) {
-      const tick = () => drawSafely(performance.now());
+      // Hidden, nothing is drawn; the page is drawn again as soon as it is seen.
+      const hidden = () => typeof document !== 'undefined' && document.hidden;
+      const tick = () => {
+        if (!hidden()) drawSafely(performance.now());
+      };
       tick();
       const unsubscribe = engine.subscribe(tick);
       // Faster than strictly needed for state, so it keeps up with moving panels.
       const timer = window.setInterval(tick, live.current.perch ? 120 : 400);
+      document.addEventListener('visibilitychange', tick);
       return () => {
         unsubscribe();
         window.clearInterval(timer);
+        document.removeEventListener('visibilitychange', tick);
       };
     }
 
@@ -493,7 +633,10 @@ export function Maru({
         if (--probing === 0 && probeMin < Infinity) vsync = probeMin;
       }
       lastFrameAt = time;
-      if (!onScreen.current && !live.current.perch && lastDrawAt !== 0) {
+      // A perched avatar rests only while it stands on a ledge: walking, falling or
+      // held, it keeps the full rate. An avatar still in view is found so below.
+      const mayRest = !live.current.perch || worldInput.mode === 'perched';
+      if (!onScreen.current && mayRest && lastDrawAt !== 0) {
         // The observer can be late, or wrong (a page laid out after it looked,
         // a headless browser whose viewport is not the one shot): check for
         // ourselves now and then.
@@ -547,8 +690,10 @@ export function Maru({
       if (wakeRef.current === wakeUp) wakeRef.current = null;
       document.removeEventListener('visibilitychange', start);
     };
-    // `config` is here so a still avatar repaints when its look changes.
-  }, [animator, engine, world, paint, still, config, floating]);
+    // Not `config`: its look reaches the animator in the effect above, and a
+    // still avatar picks it up on its next tick. `portaled` is here because a
+    // new root element needs the layer position and the cached values starting afresh.
+  }, [animator, engine, world, paint, still, floating, portaled]);
 
   // Pointer position anywhere in the window, for the eyes and for staying awake.
   useEffect(() => {
@@ -688,17 +833,21 @@ export function Maru({
     focusFirst: boolean;
   } | null>(null);
 
+  /** The first choice when there is a conversation: it follows the phase, and one choice does the next thing. */
+  const talkLabel = talking === 'idle' ? 'Talk' : talking === 'listening' ? 'Stop listening' : 'Stop answer';
+
   /** What the menu would hold right now, built-in choices first. */
   const menuActions = (at: { x: number; y: number }): MaruAction[] => {
     const builtIn: MaruAction[] = [];
+    if (conversation) builtIn.push({ id: 'talk', label: talkLabel, onSelect: () => conversation.toggle() });
     if (onSideChat) builtIn.push({ id: 'chat', label: 'Open side chat', onSelect: onSideChat });
     if (playful && config.behavior.superpowers) {
       builtIn.push({ id: 'superpower', label: 'Play a superpower', onSelect: () => engine.send({ type: 'superpower' }) });
     }
-    let list: readonly MaruAction[] = typeof actions === 'function' ? actions(builtIn) : [...builtIn, ...(actions ?? [])];
-    if (typeof actions !== 'function' && onOpenMenu) {
-      list = [...list, { id: 'more', label: 'More…', onSelect: () => onOpenMenu(at) }];
-    }
+    // "More…" is last, and a function is given it with the built-in ones, so the
+    // host can keep it, move it or drop it.
+    const more: MaruAction[] = onOpenMenu ? [{ id: 'more', label: 'More…', onSelect: () => onOpenMenu(at) }] : [];
+    const list: readonly MaruAction[] = typeof actions === 'function' ? actions([...builtIn, ...more]) : [...builtIn, ...(actions ?? []), ...more];
     return list.slice(0, 12);
   };
 
@@ -718,7 +867,8 @@ export function Maru({
 
   const closeMenu = useCallback((returnFocus: boolean) => {
     setMenu(null);
-    if (returnFocus) root.current?.focus();
+    // Without preventScroll, returning focus to an avatar scrolled away would jump the page to it.
+    if (returnFocus) root.current?.focus({ preventScroll: true });
   }, []);
 
   const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
@@ -734,6 +884,16 @@ export function Maru({
     }
   };
 
+  /**
+   * Takes away what is on screen of an exchange, as a click on its bubble does: an answer still arriving is
+   * called off, and a finished one is taken away. A host that drives the engine itself gets `talk_end`.
+   */
+  const endTalk = (): void => {
+    if (snapshot.talk === 'speaking' && !snapshot.talkStreaming) engine.send({ type: 'hush' });
+    else if (conversation) conversation.cancel();
+    else engine.send({ type: 'talk_end' });
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault();
@@ -741,6 +901,9 @@ export function Maru({
     } else if (event.key === ' ') {
       event.preventDefault();
       if (playful) engine.send({ type: 'poke' });
+    } else if (event.key === 'Escape' && snapshot.talk !== null) {
+      event.preventDefault();
+      endTalk();
     } else if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) {
       const rect = event.currentTarget.getBoundingClientRect();
       const at = { x: rect.left + rect.width / 2, y: rect.top };
@@ -819,6 +982,11 @@ export function Maru({
           <DotPool register={node} layer="back" />
         </g>
   
+        {/* The cloth behind the body: after the shadow and the rings, so the body covers it. */}
+        {Array.from({ length: MAX_TRAILS }, (_, i) => (
+          <path key={`trail-back-${i}`} ref={node(`trailBack-${i}`)} opacity={0} />
+        ))}
+
         <g ref={node('body')}>
           <path ref={node('shadePath')} className="maru-shade" />
           <g clipPath={`url(#${uid}-body)`}>
@@ -862,6 +1030,11 @@ export function Maru({
           ))}
         </g>
   
+        {/* The cloth in front of the body and its face, and behind the props held beside it. */}
+        {Array.from({ length: MAX_TRAILS }, (_, i) => (
+          <path key={`trail-front-${i}`} ref={node(`trailFront-${i}`)} opacity={0} />
+        ))}
+
         <g ref={node('held')}>
           {Array.from({ length: MAX_HELD }, (_, i) => (
             <g key={i} ref={node(`held-${i}`)} opacity={0} />
@@ -899,16 +1072,19 @@ export function Maru({
     [uid, size, soft, styleNonce],
   );
 
+  // With nothing left for a key to do it is an image; otherwise a button that can be reached.
+  const operable = interactive || onSideChat !== undefined || onOpenMenu !== undefined || (actionMenu && actions !== undefined);
   const avatar = (
     <div
       ref={root}
       className={className ? `maru-root ${className}` : 'maru-root'}
       style={{ width: size, height: size, ...layerStyle, ...colorStyle, ...style }}
-      role="button"
-      tabIndex={0}
+      role={operable ? 'button' : 'img'}
+      tabIndex={operable ? 0 : undefined}
       aria-label={`${label}: ${describeSnapshot(snapshot)}.${hint}`}
       data-state={snapshot.state}
       data-reaction={snapshot.reaction ?? undefined}
+      data-talk={snapshot.talk ?? undefined}
       data-powered={snapshot.powered || undefined}
       data-mood={snapshot.mood}
       data-eyes={config.look.eyeStyle}
@@ -934,23 +1110,65 @@ export function Maru({
     </div>
   );
 
+  /** Where the avatar's box is now, so an open menu can follow it. */
+  const avatarBox = () => {
+    const el = root.current;
+    if (!el) return null;
+    const rect = el.getBoundingClientRect();
+    return { left: rect.left, top: rect.top, width: rect.width, height: rect.height };
+  };
+
   const menuLayer = menu ? (
     <ActionMenu
       items={menuActions(menu.at)}
       anchor={menu.anchor}
+      getAnchor={avatarBox}
       focusFirst={menu.focusFirst}
       still={still}
       colorStyle={colorStyle as CSSProperties}
       styleNonce={styleNonce}
+      label={label}
       onClose={closeMenu}
     />
   ) : null;
 
+  // What it is hearing, thinking or saying, over its head. An exchange has that spot first; what the host
+  // says (`say`) comes back when the exchange ends, if it is still being said. The action menu takes the
+  // spot while it is open, and the bubble comes back when the menu closes, if the words are still there.
+  let bubble: ReactNode = null;
+  if (mounted && !menu) {
+    const shared = { getAnchor: avatarBox, still, colorStyle: colorStyle as CSSProperties, styleNonce };
+    if (snapshot.talk === 'listening') {
+      bubble = <SpeechBubble {...shared} text={snapshot.talkText || 'Listening…'} tone="muted" onDismiss={endTalk} />;
+    } else if (snapshot.talk === 'thinking') {
+      bubble = <SpeechBubble {...shared} text="" pending onDismiss={endTalk} />;
+    } else if (snapshot.talk === 'speaking') {
+      bubble = (
+        <SpeechBubble
+          {...shared}
+          text={snapshot.talkText ?? ''}
+          lines={6}
+          wide
+          follow={snapshot.talkStreaming}
+          onDismiss={endTalk}
+        />
+      );
+    } else if (speech && snapshot.speech !== null) {
+      bubble = <SpeechBubble {...shared} text={snapshot.speech} onDismiss={() => engine.send({ type: 'hush' })} />;
+    }
+  }
+
   // Standing on the host's UI means living outside it, in a layer of its own.
   return (
     <>
-      {floating && typeof document !== 'undefined' ? createPortal(avatar, document.body) : avatar}
+      {portaled ? createPortal(avatar, document.body) : avatar}
+      {announce && (
+        <span role="status" aria-live="polite" style={VISUALLY_HIDDEN}>
+          {spoken ? spoken.text + (spoken.turn ? ' ' : '') : ''}
+        </span>
+      )}
       {menuLayer}
+      {bubble}
     </>
   );
 }
@@ -997,7 +1215,7 @@ export function MaruSprite({
   const view = onBody ? '-36 -52 72 82' : '-30 -30 60 60';
   const svgRef = useRef<SVGSVGElement>(null);
   const drawnRef = useRef<SVGGElement>(null);
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     if (!fill || !svgRef.current || !drawnRef.current) return;
     try {
       const b = drawnRef.current.getBBox();
@@ -1013,7 +1231,7 @@ export function MaruSprite({
     }
   }, [fill, kind, prop]);
   const fit = prop ? fitProp(prop) : null;
-  const shapes: readonly (Shape | PropShape)[] = prop ? prop.shapes.slice(0, MAX_PROP_SHAPES) : kind ? SPRITES[kind] : [];
+  const shapes: readonly (Shape | PropShape)[] = prop ? prop.shapes.slice(0, MAX_PROP_SHAPES) : kind ? ((SPRITES as Partial<Record<string, readonly Shape[]>>)[kind] ?? []) : [];
   return (
     <span
       className={className ? `maru-root ${className}` : 'maru-root'}
@@ -1056,7 +1274,7 @@ export function useAvatarEngine(options?: EngineOptions & { persistKey?: string 
   });
   useEffect(() => {
     if (!key || typeof window === 'undefined') return;
-    const save = () => writeStored(key, { ...engine.getLife(), savedAt: Date.now() });
+    const save = () => writeStored(key, { ...engine.getLife(), v: LIFE_STORAGE_VERSION, savedAt: Date.now() });
     const timer = window.setInterval(save, 15_000);
     window.addEventListener('pagehide', save);
     return () => {
@@ -1068,6 +1286,12 @@ export function useAvatarEngine(options?: EngineOptions & { persistKey?: string 
   return engine;
 }
 
+/**
+ * The shape of what is stored under a persist key. Records written before this
+ * had no version, and count as version 1. Bump it with a migration when the shape changes.
+ */
+const LIFE_STORAGE_VERSION = 1;
+
 /** Whatever was saved under the key. The engine makes sense of it, or ignores it. */
 function readStored(key: string | undefined): Record<string, unknown> | undefined {
   if (!key || typeof window === 'undefined') return undefined;
@@ -1075,6 +1299,9 @@ function readStored(key: string | undefined): Record<string, unknown> | undefine
     const stored: unknown = JSON.parse(window.localStorage.getItem(key) ?? 'null');
     if (!stored || typeof stored !== 'object') return undefined;
     const life = { ...(stored as Record<string, unknown>) };
+    // Written by a version this code does not know: half-understood, so ignored rather than guessed at.
+    if (life.v !== undefined && life.v !== LIFE_STORAGE_VERSION) return undefined;
+    delete life.v;
     // Age it by the time it was put away, so yesterday's tiredness has slept off.
     const { savedAt, spirits, stress, fatigue } = life;
     delete life.savedAt;
@@ -1140,6 +1367,8 @@ export interface PaintCache {
   arcs: number;
   /** How many sprites each layer showed last frame: slots past that are already hidden. */
   shown: Record<'backdrop' | 'worn' | 'held' | 'emotes', number>;
+  /** How many cloth slots were given last frame: the ones past that are already hidden. */
+  trailsShown: number;
   /** Per sprite slot: what its children were built for, and whether it is showing. */
   identity: (string | null)[];
   visible: Uint8Array;
@@ -1182,6 +1411,8 @@ const BACKDROP_NODES = names('backdrop', MAX_BACKDROP);
 const WORN_NODES = names('worn', MAX_WORN);
 const HELD_NODES = names('held', MAX_HELD);
 const EMOTE_NODES = names('emote', MAX_EMOTES);
+const TRAIL_BACK_NODES = names('trailBack', MAX_TRAILS);
+const TRAIL_FRONT_NODES = names('trailFront', MAX_TRAILS);
 const RIPPLE_NODES = names('ripple', MAX_RIPPLES);
 const ARC_NODES = names('arc', MAX_ARCS);
 const ARC_GLOW_NODES = names('arcGlow', MAX_ARCS);
@@ -1212,6 +1443,7 @@ export function createPaintCache(): PaintCache {
     shift: '',
     arcs: -1,
     shown: { backdrop: MAX_BACKDROP, worn: MAX_WORN, held: MAX_HELD, emotes: MAX_EMOTES },
+    trailsShown: 0,
     identity: Array.from({ length: SPRITE_SLOTS }, () => null),
     visible: new Uint8Array(SPRITE_SLOTS).fill(1),
     dots: new Uint8Array(DOT_SLOTS).fill(1),
@@ -1481,6 +1713,49 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
   seen.shown.worn = paintLayer(el, seen, WORN_NODES, S_WORN, frame.worn, seen.shown.worn);
   seen.shown.held = paintLayer(el, seen, HELD_NODES, S_HELD, frame.held, seen.shown.held);
   seen.shown.emotes = paintLayer(el, seen, EMOTE_NODES, S_EMOTE, frame.emotes, seen.shown.emotes);
+  paintTrails(el, seen, frame.trails);
+}
+
+/**
+ * The cloth the look wears. Each slot is drawn in the layer it asks for and hidden in the other.
+ * Slots past this frame's and last frame's are already hidden, so they are not visited.
+ */
+function paintTrails(el: PaintNodes, seen: PaintCache, trails: readonly TrailFrame[]): void {
+  const upTo = Math.min(MAX_TRAILS, Math.max(trails.length, seen.trailsShown));
+  seen.trailsShown = trails.length;
+  for (let i = 0; i < upTo; i++) {
+    const trail = i < trails.length ? trails[i] : undefined;
+    const live = trail !== undefined && trail.shown ? trail : null;
+    paintTrail(el[TRAIL_BACK_NODES[i] as string], live !== null && live.layer === 'back' ? live : null);
+    paintTrail(el[TRAIL_FRONT_NODES[i] as string], live !== null && live.layer === 'front' ? live : null);
+  }
+}
+
+/** One cloth path: its shape, paints and outline weight, or hidden when there is nothing to show. */
+function paintTrail(node: SVGElement | null | undefined, trail: TrailFrame | null): void {
+  if (!node) return;
+  if (trail === null) {
+    set(node, 'opacity', '0');
+    return;
+  }
+  set(node, 'd', trail.d);
+  set(node, 'opacity', '1');
+  setStyle(node, 'fill', paintOf(trail.fill ?? undefined));
+  setStyle(node, 'stroke', paintOf(trail.stroke ?? undefined));
+  set(node, 'stroke-width', n(trail.width));
+}
+
+/** A CSS property of an element, set only when it changed: the same cache as the attributes. */
+function setStyle(el: SVGElement, prop: 'fill' | 'stroke', value: string): void {
+  let seen = written.get(el);
+  if (!seen) {
+    seen = {};
+    written.set(el, seen);
+  }
+  const key = `style.${prop}`;
+  if (seen[key] === value) return;
+  seen[key] = value;
+  el.style[prop] = value;
 }
 
 /**

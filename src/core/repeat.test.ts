@@ -57,6 +57,33 @@ describe('repeating effects', () => {
     REPEAT_DOUBTS.clear();
   });
 
+  it('never fires a timer whose interval is not a positive number', () => {
+    const timers = new RepeatTimers();
+    timers.reset('bad intervals');
+    let fired = 0;
+    frames(timers, 20, (at) => {
+      if (timers.due(0, at, true)) fired++;
+      if (timers.due(-5, at, true, 'negative')) fired++;
+      if (timers.due(Number.NaN, at, true, 'nan')) fired++;
+    });
+    expect(fired).toBe(0);
+  });
+
+  it('keeps unnamed timers apart when their intervals are a million milliseconds or more', () => {
+    const timers = new RepeatTimers();
+    timers.reset('long intervals');
+    let short = 0;
+    let long = 0;
+    // The second 5 ms call is number 1 for its interval; the old key for it was the same as the first call of 1 000 005 ms.
+    frames(timers, 40, (at) => {
+      if (timers.due(5, at, true)) short++;
+      if (timers.due(5, at, true)) short++;
+      if (timers.due(1_000_005, at, true)) long++;
+    });
+    expect(short).toBe(80);
+    expect(long).toBe(1);
+  });
+
   it('give every pastime, in every version, a timer of its own for each repeating effect', { timeout: 120_000 }, () => {
     let t = 1_000;
     let seed = 3;

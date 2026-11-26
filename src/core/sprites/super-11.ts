@@ -15,7 +15,7 @@
  * one unit shape (50) long along +x, so the superpower can stretch them with
  * `sx`.
  */
-import { O, circle, ellipse, noise, r2, star, tilted } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, star, tilted } from '../shape-kit';
 import type { Paint, Shape } from '../shapes';
 
 /** A polyline through points made by `at(t)` for t in 0..1. */
@@ -569,4 +569,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_11: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_11 = /* @__PURE__ */ spritePack(sprites);

@@ -11,7 +11,7 @@
  * in the core set.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, star } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star } from '../shape-kit';
 
 // ── hands ─────────────────────────────────────────────────────────────────
 // Body-coloured like its own round hands, with fingers drawn as a thick
@@ -409,4 +409,4 @@ const sprites = {
   meterShard: [{ d: 'M-2.8 -1.8L2.6 -2.8L1.8 2.4L-2.2 2Z', fill: 'fxGreen', stroke: 'outline', width: 0.9, opacity: 0.9 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_01: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_01 = /* @__PURE__ */ spritePack(sprites);

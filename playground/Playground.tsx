@@ -10,9 +10,11 @@ import {
   superpowerTitle,
   PALETTES,
   PERSONALITIES,
+  TRAILING,
   WEARABLES,
   describeSnapshot,
   resolveConfig,
+  createConversation,
   useAvatarEngine,
   type AvatarBehavior,
   type AvatarColors,
@@ -24,6 +26,7 @@ import {
   type PaletteName,
   type PersonalityName,
   type ToolKind,
+  type TrailingName,
   type WearableName,
 } from '../src';
 import { WORK_PROPS } from '../examples/props';
@@ -175,6 +178,9 @@ export function Playground() {
   const say = (who: Line['who'], text: string, failed = false) =>
     setLines((all) => [...all.slice(-40), { id: nextId.current++, who, text, failed }]);
   const send = (event: AvatarEvent) => engine.send(event);
+  // A conversation with a pretend microphone and a pretend model, so talking can be tried with neither.
+  const talk = useMemo(() => createConversation(engine, { listen: pretendToListen, answer: pretendToAnswer }), [engine]);
+  useEffect(() => () => talk.dispose(), [talk]);
 
   const stop = () => {
     run.current?.cancel();
@@ -397,6 +403,7 @@ export function Playground() {
                 getCaretPoint={caretPoint}
                 onSideChat={() => setSideChat(true)}
                 onOpenMenu={setMenu}
+                conversation={talk}
                 actions={[
                   // A choice of the host's own in the right-click menu.
                   { id: 'break', label: 'Take a break', onSelect: () => engine.send({ type: 'pastime' }) },
@@ -479,6 +486,24 @@ export function Playground() {
             <button onClick={() => send({ type: 'needs_input', reason: 'approval' })}>Needs approval</button>
             <button onClick={() => send({ type: 'needs_input', reason: 'question' })}>Asks a question</button>
             <button onClick={() => send({ type: 'input_resolved' })}>Resolved</button>
+          </Group>
+          <Group title="Says (a message over its head)">
+            <button onClick={() => send({ type: 'say', text: 'Tests passed' })}>Tests passed</button>
+            <button onClick={() => send({ type: 'say', text: '3 files changed, 2 tests failing' })}>A result</button>
+            <button
+              onClick={() =>
+                send({ type: 'say', text: 'The build took four minutes and finished with twelve warnings, none of them new, so it is safe to carry on with the release.' })
+              }
+            >
+              A long one
+            </button>
+            <button onClick={() => send({ type: 'say', text: 'Staying until hushed', ms: 60_000 })}>For a minute</button>
+            <button onClick={() => send({ type: 'hush' })}>Hush</button>
+          </Group>
+          <Group title="Talks (a pretend microphone and model; also in its right-click menu)">
+            <button onClick={() => talk.toggle()}>Talk, or stop</button>
+            <button onClick={() => void talk.ask('How did the build go?')}>Ask a typed question</button>
+            <button onClick={() => talk.cancel()}>Call it off</button>
           </Group>
           <Group title="Panels above the composer">
             <button onClick={() => addPanel('note')}>+ notification</button>
@@ -679,7 +704,7 @@ const LOOK_TOGGLES: { key: keyof AvatarLook; label: string }[] = [
 ];
 
 const BEHAVIOR_SLIDERS: {
-  key: 'attention' | 'motion' | 'bounce' | 'snap' | 'fidgets' | 'blinkRate' | 'roam';
+  key: 'attention' | 'motion' | 'bounce' | 'jelly' | 'snap' | 'fidgets' | 'blinkRate' | 'roam';
   label: string;
   max: number;
 }[] = [
@@ -688,6 +713,7 @@ const BEHAVIOR_SLIDERS: {
   { key: 'roam', label: 'Roaming', max: 3 },
   { key: 'motion', label: 'Motion', max: 1.5 },
   { key: 'bounce', label: 'Bounce', max: 1.5 },
+  { key: 'jelly', label: 'Softness (0 rigid, 1.5 water balloon)', max: 1.5 },
   { key: 'fidgets', label: 'Fidgets', max: 3 },
   { key: 'blinkRate', label: 'Blinking', max: 3 },
 ];
@@ -793,6 +819,19 @@ function Customizer({
               onChange={(event) => setLook({ wearable: event.target.value as WearableName })}
             >
               {WEARABLES.map((name) => (
+                <option key={name} value={name}>
+                  {capitalize(name)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            Trailing
+            <select
+              value={resolved.look.trailing}
+              onChange={(event) => setLook({ trailing: event.target.value as TrailingName })}
+            >
+              {TRAILING.map((name) => (
                 <option key={name} value={name}>
                   {capitalize(name)}
                 </option>
@@ -1073,7 +1112,7 @@ const Held = memo(function Held({
       onClick={replay ? () => play(engine, item) : undefined}
     >
       <div className="cell-stage">
-        <Maru engine={engine} size={76} trackCursor={false} label={item.name} {...avatarProps} />
+        <Maru engine={engine} size={76} trackCursor={false} announce={false} label={item.name} {...avatarProps} />
       </div>
       <figcaption>
         <strong>{item.name}</strong>
@@ -1103,6 +1142,7 @@ const Wearing = memo(function Wearing({
           engine={engine}
           size={76}
           trackCursor={false}
+          announce={false}
           label={name}
           {...avatarProps}
           look={{ ...avatarProps.look, wearable: name }}
@@ -1183,4 +1223,56 @@ function Slider({
       />
     </label>
   );
+}
+
+// ── a pretend microphone and model, for trying a conversation ───────────────
+
+const PRETEND_WORDS = 'How did the build go and are the tests green'.split(' ');
+const PRETEND_REPLY =
+  'The build passed on the main branch in four minutes. All three hundred and twelve tests are green, and there are two new warnings, neither of them in your change.';
+
+/** Hears a made-up sentence, a word every third of a second, with a voice that rises and falls; stops when asked to. */
+function pretendToListen({ signal, finish, heard, level }: { signal: AbortSignal; finish: AbortSignal; heard(text: string): void; level(level: number): void }): Promise<string> {
+  return new Promise((resolve) => {
+    let said = '';
+    let word = 0;
+    let ticks = 0;
+    const timer = window.setInterval(() => {
+      ticks++;
+      // Loud on a word, quieter between them.
+      level(0.35 + 0.45 * Math.abs(Math.sin(ticks * 0.9)) + (ticks % 7 === 0 ? 0.15 : 0));
+      if (ticks % 7 === 0 && word < PRETEND_WORDS.length) {
+        said = PRETEND_WORDS.slice(0, ++word).join(' ');
+        heard(said);
+      }
+      if (word >= PRETEND_WORDS.length && ticks % 7 === 6) done();
+    }, 50);
+    const done = (): void => {
+      window.clearInterval(timer);
+      resolve(said);
+    };
+    finish.addEventListener('abort', done, { once: true });
+    signal.addEventListener('abort', done, { once: true });
+  });
+}
+
+/** Thinks for a moment, then gives a made-up answer a few characters at a time. */
+function pretendToAnswer(_question: string, { signal, add }: { signal: AbortSignal; add(delta: string): void }): Promise<void> {
+  return new Promise((resolve) => {
+    let at = 0;
+    const begin = window.setTimeout(() => {
+      const timer = window.setInterval(() => {
+        if (signal.aborted || at >= PRETEND_REPLY.length) {
+          window.clearInterval(timer);
+          resolve();
+          return;
+        }
+        // In small uneven pieces, the way a model sends them.
+        const piece = 2 + ((at * 7) % 5);
+        add(PRETEND_REPLY.slice(at, at + piece));
+        at += piece;
+      }, 70);
+    }, 900);
+    signal.addEventListener('abort', () => window.clearTimeout(begin), { once: true });
+  });
 }

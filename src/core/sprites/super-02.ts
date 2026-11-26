@@ -9,7 +9,7 @@
  * in the core set.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, rays, star, sunburst } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, rays, spritePack, star, sunburst } from '../shape-kit';
 
 // ── hands with fingers: a round palm and capsule fingers, outlined like the kit's own hand ──
 // Each finger is drawn twice: a fat outline stroke, then a thinner body-coloured stroke on top.
@@ -719,4 +719,4 @@ const sprites = {
   p02Star: [{ d: 'M0 -5L1.4 -1.4L5 0L1.4 1.4L0 5L-1.4 1.4L-5 0L-1.4 -1.4Z', fill: 'fxGold', stroke: 'outline', width: 1 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_02: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_02 = /* @__PURE__ */ spritePack(sprites);

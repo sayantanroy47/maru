@@ -1,0 +1,198 @@
+/**
+ * What packs have added to the built-in wearables, pastimes and feelings: the
+ * names, and the definitions behind them. Everything is filled in by the
+ * `register…` functions in `packs.ts`; nothing is added at import.
+ *
+ * This module is deliberately light. The engine checks event names against it,
+ * so it imports no drawing code: only the built-in name lists from
+ * `events.ts`, and types. A lookup is one `Map` read, so the renderer can make
+ * it every frame.
+ */
+import type { AvatarEmotes } from './config';
+import { EMOTIONS, PASTIMES, type Emotion, type EmotionId, type PastimeId } from './events';
+import type { Targets } from './expressions';
+import type { ParticleSpec } from './flair';
+import type { PackPastimeDef } from './pastime-kit';
+import type { Shape } from './shapes';
+
+// ── the naming rule ─────────────────────────────────────────────────────────
+
+/**
+ * The form every name a pack adds must take: the pack's own prefix, a dot, and
+ * the name, as in `acme.headband`. The prefix is lowercase letters, digits and
+ * hyphens, starting with a letter; the name is letters, digits and hyphens,
+ * starting with a letter. No built-in name has a dot, so a pack's names can
+ * never clash with one, and a stored setting that names something from a pack
+ * can be told apart from junk even when that pack is not loaded.
+ */
+export const PACK_NAME_PATTERN = /^[a-z][a-z0-9-]*\.[A-Za-z][A-Za-z0-9-]*$/;
+/** The longest name a pack may use. */
+export const MAX_PACK_NAME = 64;
+
+/** Whether `name` has the form a pack's names must take (see `PACK_NAME_PATTERN`). */
+export function isPackName(name: unknown): name is string {
+  return typeof name === 'string' && name.length <= MAX_PACK_NAME && PACK_NAME_PATTERN.test(name);
+}
+
+// ── the definitions ─────────────────────────────────────────────────────────
+
+/** Where a wearable sits. */
+export type WearablePlace = 'top' | 'face' | 'head';
+
+/** A wearable a pack adds: what it looks like, and where it sits. */
+export interface WearableDef {
+  /**
+   * The drawing, in body units (the body is a circle of radius 26 around the
+   * origin), painted back to front. At most `MAX_SPRITE_SHAPES` shapes. For a
+   * `face` wearable the origin is between the eyes.
+   */
+  sprite: readonly Shape[];
+  /**
+   * Where it sits. `top`: on top of the head, turning with it, and making way
+   * for a party hat or a nightcap. `face`: on the eyes, following them and
+   * fitted to their size and spacing (drawn for eyes 8.8 apart). `head`
+   * (the default): elsewhere on the head, turning with it, always worn.
+   */
+  place?: WearablePlace;
+  /** What a settings panel calls it. Left out, a name is made from the id. */
+  title?: string;
+}
+
+/** Where a feeling is in its act, for its `pose`, `mouth` and `hands`. */
+export interface FeelingMoment {
+  /** Milliseconds since it began. With motion reduced it is held at a moment early in the act. */
+  e: number;
+  /** 0..1 through the act. */
+  q: number;
+  /** 0..1: how fully it is played. It eases in, holds, and eases out over the end; scale every change by it. */
+  k: number;
+  /** Motion is reduced: hold a pose, with no wobbles or hops. */
+  still: boolean;
+  /** The clock, in milliseconds. */
+  now: number;
+}
+
+/** What a feeling can do once, as it begins: marks, particles, lettering. */
+export interface FeelingKit {
+  now: number;
+  /** Which emotes are switched on. Check before spawning a symbol of that kind. */
+  emotes: AvatarEmotes;
+  /** Let a particle go. `x`, `y` are in body units around its resting place; it drifts and fades by itself. */
+  spawn(particle: Partial<ParticleSpec> & Pick<ParticleSpec, 'kind' | 'life'>): void;
+  /** A lettered sound effect. Does nothing when lettering is switched off. */
+  letter(text: string, x: number, y: number, rot: number): void;
+  /** 0..1, from the avatar's own source of chance. */
+  random(): number;
+}
+
+/** A feeling a pack adds: how long it takes, and how it is acted. */
+export interface FeelingDef {
+  /** How long it takes to act out, in milliseconds, unless the event says otherwise. Kept within 200..10 000. */
+  ms: number;
+  /** Shape the face and body (`Targets`, the same targets the built-in feelings move). Called every frame while it plays. */
+  pose(p: Targets, at: FeelingMoment): void;
+  /** How the mouth is held: how far open (0..1), how wide a grin (0..1) and, optionally, how lopsided (-1..1). Left out, it stays shut. */
+  mouth?(at: FeelingMoment): readonly [number, number] | readonly [number, number, number] | null;
+  /** Where its hands go, in body units around the body's centre; empty or null for none. */
+  hands?(at: FeelingMoment): readonly { x: number; y: number; wx?: number; wy?: number }[] | null;
+  /** Marks and particles, fired once as it begins. */
+  begin?(kit: FeelingKit): void;
+  /** What it does to its inner life, as joy (`cheer`) or sadness (`sadden`) does. Left out, nothing. */
+  lifts?: 'cheer' | 'sadden';
+  /** What a menu calls it. Left out, a name is made from the id. */
+  title?: string;
+}
+
+// ── the store ───────────────────────────────────────────────────────────────
+
+const wearables = new Map<string, WearableDef>();
+const pastimes = new Map<string, PackPastimeDef>();
+const feelings = new Map<string, FeelingDef>();
+/** A registered feeling's length, already brought within range. */
+const feelingLengths = new Map<string, number>();
+
+let wearableList: readonly string[] = [];
+let pastimeList: readonly PastimeId[] = PASTIMES;
+let feelingList: readonly EmotionId[] = EMOTIONS;
+
+/** A wearable a pack added, or undefined. Built-in wearables are not in here. */
+export function addedWearable(name: unknown): WearableDef | undefined {
+  return wearables.get(name as string);
+}
+
+/** A pastime a pack added, or undefined. Built-in pastimes are not in here. */
+export function addedPastime(name: unknown): PackPastimeDef | undefined {
+  return pastimes.get(name as string);
+}
+
+/** A feeling a pack added, or undefined. Built-in feelings are not in here. */
+export function addedFeeling(name: unknown): FeelingDef | undefined {
+  return feelings.get(name as string);
+}
+
+/** Whether `name` is a feeling it can act: a built-in one or one a pack added. */
+export function isFeeling(name: unknown): name is EmotionId {
+  return (EMOTIONS as readonly unknown[]).includes(name) || feelings.has(name as string);
+}
+
+/** Whether `name` is a pastime it can play: a built-in one or one a pack added. */
+export function isPastime(name: unknown): name is PastimeId {
+  return (PASTIMES as readonly unknown[]).includes(name) || pastimes.has(name as string);
+}
+
+/** How long a feeling a pack added takes, or undefined for any other name. */
+export function addedFeelingMs(name: EmotionId): number | undefined {
+  return feelingLengths.get(name);
+}
+
+/** What a feeling a pack added does to its inner life, if anything. */
+export function addedFeelingLift(name: EmotionId): 'cheer' | 'sadden' | undefined {
+  return feelings.get(name)?.lifts;
+}
+
+/** The wearables packs have added, in the order they were registered. The same array until one is added. */
+export function addedWearableNames(): readonly string[] {
+  return wearableList;
+}
+
+/**
+ * Every pastime there is: the built-in ones in `PASTIMES` order, then those
+ * packs added, in the order they were registered. The same array until one is
+ * added, so a UI can compare it cheaply.
+ */
+export function pastimeNames(): readonly PastimeId[] {
+  return pastimeList;
+}
+
+/**
+ * Every feeling there is: the built-in ones in `EMOTIONS` order, then those
+ * packs added, in the order they were registered. The same array until one is
+ * added, so a UI can compare it cheaply.
+ */
+export function feelingNames(): readonly EmotionId[] {
+  return feelingList;
+}
+
+/** Store a wearable. The caller has checked the name and the definition. */
+export function storeWearable(name: string, def: WearableDef): void {
+  wearables.set(name, def);
+  wearableList = [...wearableList, name];
+}
+
+/** Store a pastime. The caller has checked the name and the definition. */
+export function storePastime(name: string, def: PackPastimeDef): void {
+  pastimes.set(name, def);
+  pastimeList = [...pastimeList, name];
+}
+
+/** Store a feeling. The caller has checked the name and the definition. */
+export function storeFeeling(name: string, def: FeelingDef): void {
+  feelings.set(name, def);
+  feelingLengths.set(name, Math.min(10_000, Math.max(200, def.ms)));
+  feelingList = [...feelingList, name];
+}
+
+/** Whether a built-in feeling has this name. */
+export function isBuiltInFeeling(name: unknown): name is Emotion {
+  return (EMOTIONS as readonly unknown[]).includes(name);
+}

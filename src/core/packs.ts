@@ -1,0 +1,263 @@
+/**
+ * Packs: content for the avatar that lives outside this library, usually as an
+ * npm package of its own. A pack is one plain value (`MaruPack`) holding any
+ * of drawings, superpowers, wearables, pastimes and feelings, and
+ * `registerPack` adds all of it at once. Each kind can also be added on its
+ * own (`registerWearables`, `registerPastimes`, `registerFeelings`).
+ *
+ * Registering is safe at any time and any number of times: before or after an
+ * avatar is drawn, twice with the same pack, or with junk. Nothing here
+ * throws. A name that already exists keeps what it has, and whatever was
+ * skipped is reported once, through `console.warn`, naming the pack.
+ *
+ * Every name a pack adds takes the form `prefix.name` (see
+ * `PACK_NAME_PATTERN`): it can never clash with a built-in name, and it is
+ * safe everywhere a name is used, as an object key, a stored setting or an
+ * attribute value.
+ */
+import { MAX_SPRITE_SHAPES, SPRITES, addWearable, isWearableName, registerSprites, type Shape } from './shapes';
+import { PACK_NAME_PATTERN, MAX_PACK_NAME, isFeeling, isPackName, isPastime, storeFeeling, storePastime, type FeelingDef, type WearableDef } from './registry';
+import { SUPERPOWERS, registerPackSuperpowers } from './superpowers';
+import type { PackPastimeDef } from './pastime-kit';
+import type { SuperpowerDef } from './superpower-kit';
+
+/** Everything one pack brings. Every part is optional except the name. */
+export interface MaruPack {
+  /** A name for the pack, used in messages. Registering a second pack with the same name does nothing. */
+  name: string;
+  /** Drawings, by name: props for its pastimes and superpowers, marks for its feelings. */
+  sprites?: Readonly<Record<string, readonly Shape[]>>;
+  /** Superpowers, by name. */
+  superpowers?: Readonly<Record<string, SuperpowerDef>>;
+  /** Things to wear, by name. */
+  wearables?: Readonly<Record<string, WearableDef>>;
+  /** Little things it does for itself, by name. */
+  pastimes?: Readonly<Record<string, PackPastimeDef>>;
+  /** Feelings it can act out, by name. */
+  feelings?: Readonly<Record<string, FeelingDef>>;
+}
+
+const packs = new Map<string, MaruPack>();
+let packList: readonly string[] = [];
+
+/** The names of the packs registered so far, in the order they were registered. */
+export function registeredPacks(): readonly string[] {
+  return packList;
+}
+
+/**
+ * Register everything in a pack: its drawings first, then its feelings (its
+ * pastimes may end on them), wearables, pastimes and superpowers. Returns
+ * nothing and never throws. A pack whose name is already registered is
+ * ignored; anything in it that cannot be used, or whose name is taken, is
+ * skipped and reported once through `console.warn`.
+ */
+export function registerPack(pack: MaruPack): void {
+  try {
+    if (pack === null || typeof pack !== 'object') return;
+    const name = pack.name;
+    if (typeof name !== 'string' || name.trim() === '' || name.length > 100) {
+      warn('registerPack', ['the pack has no name (a short text), so nothing in it was registered']);
+      return;
+    }
+    const known = packs.get(name);
+    if (known) {
+      if (known !== pack) warn(`pack "${name}"`, ['a pack with this name is already registered, so this one was ignored']);
+      return;
+    }
+    packs.set(name, pack);
+    packList = [...packList, name];
+    const source = `pack "${name}"`;
+    const skipped: string[] = [];
+    addSprites(pack.sprites, skipped);
+    addFeelings(pack.feelings, skipped);
+    addWearables(pack.wearables, skipped);
+    addPastimes(pack.pastimes, skipped);
+    addSuperpowers(pack.superpowers, skipped);
+    warn(source, skipped);
+  } catch (error) {
+    warn('registerPack', [`it could not be read (${String(error)})`]);
+  }
+}
+
+/**
+ * Add wearables, by name. Each is then a choice for `look.wearable` and in the
+ * settings panel's wardrobe. A name that is taken, or a drawing that cannot be
+ * drawn, is skipped with a warning. Never throws.
+ */
+export function registerWearables(wearables: Readonly<Record<string, WearableDef>>): void {
+  registerAlone('registerWearables', addWearables, wearables);
+}
+
+/**
+ * Add pastimes, by name. Each then plays by itself now and then, can be asked
+ * for with the `pastime` event, and can be switched off in
+ * `behavior.pastimeKinds` (it is on unless set to false there). Never throws.
+ */
+export function registerPastimes(pastimes: Readonly<Record<string, PackPastimeDef>>): void {
+  registerAlone('registerPastimes', addPastimes, pastimes);
+}
+
+/** Add feelings, by name. Each can then be asked for with `express`, `say` and `answer_end`, and a pastime may end on it. Never throws. */
+export function registerFeelings(feelings: Readonly<Record<string, FeelingDef>>): void {
+  registerAlone('registerFeelings', addFeelings, feelings);
+}
+
+function registerAlone<T>(source: string, add: (entries: T, skipped: string[]) => void, entries: T): void {
+  try {
+    const skipped: string[] = [];
+    add(entries, skipped);
+    warn(source, skipped);
+  } catch (error) {
+    warn(source, [`it could not be read (${String(error)})`]);
+  }
+}
+
+// ── each kind ───────────────────────────────────────────────────────────────
+
+/** The entries of a record handed in, or none when it is not one. */
+function entriesOf<T>(record: Readonly<Record<string, T>> | undefined): [string, T][] {
+  if (record === null || typeof record !== 'object' || Array.isArray(record)) return [];
+  return Object.entries(record);
+}
+
+const NAME_RULE = `names take the form prefix.name (${PACK_NAME_PATTERN.source}), at most ${MAX_PACK_NAME} characters`;
+
+/** Why a name cannot be used, or null if it can. */
+function nameProblem(name: string, taken: boolean): string | null {
+  if (taken) return 'the name is taken';
+  if (!isPackName(name)) return NAME_RULE;
+  return null;
+}
+
+function addSprites(sprites: MaruPack['sprites'], skipped: string[]): void {
+  const fine: Record<string, readonly Shape[]> = {};
+  for (const [name, shapes] of entriesOf(sprites)) {
+    const problem = nameProblem(name, Object.hasOwn(SPRITES, name) || Object.hasOwn(fine, name)) ?? spriteProblem(shapes);
+    if (problem) skipped.push(`${name} (drawing): ${problem}`);
+    else fine[name] = shapes;
+  }
+  registerSprites(fine);
+}
+
+function addWearables(wearables: MaruPack['wearables'], skipped: string[]): void {
+  for (const [name, def] of entriesOf(wearables)) {
+    const taken = isWearableName(name) || Object.hasOwn(SPRITES, name);
+    const problem = nameProblem(name, taken) ?? wearableProblem(def);
+    if (problem) skipped.push(`${name} (wearable): ${problem}`);
+    else addWearable(name, def);
+  }
+}
+
+function addFeelings(feelings: MaruPack['feelings'], skipped: string[]): void {
+  for (const [name, def] of entriesOf(feelings)) {
+    const problem = nameProblem(name, isFeeling(name)) ?? feelingProblem(def);
+    if (problem) skipped.push(`${name} (feeling): ${problem}`);
+    else storeFeeling(name, def);
+  }
+}
+
+function addPastimes(pastimes: MaruPack['pastimes'], skipped: string[]): void {
+  for (const [name, def] of entriesOf(pastimes)) {
+    const problem = nameProblem(name, isPastime(name)) ?? pastimeProblem(def);
+    if (problem) skipped.push(`${name} (pastime): ${problem}`);
+    else storePastime(name, def);
+  }
+}
+
+function addSuperpowers(superpowers: MaruPack['superpowers'], skipped: string[]): void {
+  const fine: Record<string, SuperpowerDef> = {};
+  for (const [name, def] of entriesOf(superpowers)) {
+    const problem = nameProblem(name, Object.hasOwn(SUPERPOWERS, name) || Object.hasOwn(fine, name)) ?? superpowerProblem(def);
+    if (problem) skipped.push(`${name} (superpower): ${problem}`);
+    else fine[name] = def;
+  }
+  if (Object.keys(fine).length > 0) registerPackSuperpowers(fine);
+}
+
+// ── what each definition needs ──────────────────────────────────────────────
+
+const isObject = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === 'object';
+const isFunction = (value: unknown): boolean => typeof value === 'function';
+const optionalFunction = (value: unknown): boolean => value === undefined || typeof value === 'function';
+const optionalText = (value: unknown): boolean => value === undefined || typeof value === 'string';
+const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const optionalFinite = (value: unknown): boolean => value === undefined || finite(value);
+
+/** Why a drawing could not be drawn, or null if it can. */
+function spriteProblem(shapes: unknown): string | null {
+  if (!Array.isArray(shapes) || shapes.length === 0) return 'a drawing is a list of shapes';
+  if (shapes.length > MAX_SPRITE_SHAPES) return `a drawing has at most ${MAX_SPRITE_SHAPES} shapes`;
+  for (const shape of shapes as unknown[]) {
+    if (!isObject(shape) || typeof shape.d !== 'string' || shape.d === '') return 'every shape needs its path data, `d`';
+    if (!optionalFinite(shape.width) || !optionalFinite(shape.opacity)) return 'a shape\'s width and opacity are numbers';
+    if (!optionalText(shape.fill) || !optionalText(shape.stroke)) return 'a shape\'s fill and stroke are paint names';
+  }
+  return null;
+}
+
+function wearableProblem(def: unknown): string | null {
+  if (!isObject(def)) return 'not a wearable';
+  const place = def.place;
+  if (place !== undefined && place !== 'top' && place !== 'face' && place !== 'head') return 'place is top, face or head';
+  if (!optionalText(def.title)) return 'title is text';
+  return spriteProblem(def.sprite);
+}
+
+function feelingProblem(def: unknown): string | null {
+  if (!isObject(def)) return 'not a feeling';
+  if (!finite(def.ms) || def.ms <= 0) return 'ms is a length in milliseconds';
+  if (!isFunction(def.pose)) return 'pose is a function';
+  if (!optionalFunction(def.mouth) || !optionalFunction(def.hands) || !optionalFunction(def.begin)) return 'mouth, hands and begin are functions';
+  if (def.lifts !== undefined && def.lifts !== 'cheer' && def.lifts !== 'sadden') return 'lifts is cheer or sadden';
+  if (!optionalText(def.title)) return 'title is text';
+  return null;
+}
+
+/** The shortest and longest a pastime may run: the scheduler holds everything else back while one plays. */
+const PASTIME_MS_RANGE = [500, 60_000] as const;
+const DAY_PARTS: readonly unknown[] = ['morning', 'day', 'evening', 'night'];
+
+function pastimeProblem(def: unknown): string | null {
+  if (!isObject(def)) return 'not a pastime';
+  if (!finite(def.ms) || def.ms < PASTIME_MS_RANGE[0] || def.ms > PASTIME_MS_RANGE[1]) {
+    return `ms is a length from ${PASTIME_MS_RANGE[0]} to ${PASTIME_MS_RANGE[1]} milliseconds`;
+  }
+  if (!isFunction(def.pose) || !isFunction(def.stage)) return 'pose and stage are functions';
+  const versions = def.versions;
+  if (!Array.isArray(versions) || versions.length === 0) return 'versions lists at least one way it can turn out';
+  for (const version of versions as unknown[]) {
+    if (!isObject(version) || typeof version.name !== 'string' || version.name === '') return 'every version has a name';
+    if (!Array.isArray(version.feelings)) return 'every version lists its feelings (which may be none)';
+    for (const feeling of version.feelings as unknown[]) {
+      if (!isFeeling(feeling)) return `no feeling called "${String(feeling)}" (register a pack's feelings with it, or before it)`;
+    }
+    if (version.weight !== undefined && (!finite(version.weight) || version.weight < 0)) return 'a version\'s weight is a number, 0 or more';
+  }
+  if (def.leans !== undefined && (!isObject(def.leans) || !Object.values(def.leans).every(finite))) return 'leans holds numbers';
+  if (def.greets !== undefined && (!Array.isArray(def.greets) || !def.greets.every((part) => DAY_PARTS.includes(part)))) {
+    return 'greets lists times of day: morning, day, evening, night';
+  }
+  if (def.rests !== undefined && (!isObject(def.rests) || !optionalFinite(def.rests.fatigue) || !optionalFinite(def.rests.stress))) {
+    return 'rests holds numbers for fatigue and stress';
+  }
+  if (!optionalText(def.title)) return 'title is text';
+  return null;
+}
+
+function superpowerProblem(def: unknown): string | null {
+  if (!isObject(def)) return 'not a superpower';
+  if (typeof def.title !== 'string') return 'title is text';
+  if (!finite(def.ms) || def.ms <= 0) return 'ms is a length in milliseconds';
+  if (!isFunction(def.pose) || !isFunction(def.stage)) return 'pose and stage are functions';
+  return null;
+}
+
+// ── telling the pack's author ───────────────────────────────────────────────
+
+/** One warning for everything a registration skipped, so a pack's author sees each clash. Quiet when nothing was skipped. */
+function warn(source: string, skipped: readonly string[]): void {
+  if (skipped.length === 0) return;
+  if (typeof console === 'undefined' || typeof console.warn !== 'function') return;
+  console.warn(`[maru] ${source}: skipped ${skipped.join('; ')}`);
+}

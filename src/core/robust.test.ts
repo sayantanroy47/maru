@@ -446,6 +446,27 @@ describe('an engine that keeps going whatever it is fed', () => {
     assertSane(engine);
   });
 
+  it('means the same moment by a time read from it and handed back, after its clock was set back', () => {
+    for (const rewind of [5_000, 30_000, 3_600_000]) {
+      let t = 10_000_000;
+      const engine = new AvatarEngine({ now: () => t, ...AFTERNOON });
+      const animator = new Animator({ random: seeded(5) });
+      animator.step(engine);
+      const before = engine.now();
+      t -= rewind;
+      // Two seconds of frames, each stepped at the engine's own `now()`.
+      for (let i = 0; i < 120; i++) {
+        t += 16;
+        animator.step(engine);
+        engine.send({ type: 'activity' }, engine.now());
+      }
+      const elapsed = engine.now() - before;
+      expect(elapsed).toBeGreaterThan(1_800);
+      expect(elapsed).toBeLessThan(2_100);
+      assertSane(engine);
+    }
+  });
+
   it('does not let a time from another clock freeze it for years', () => {
     let t = 5_000;
     const engine = new AvatarEngine({ now: () => t, ...AFTERNOON });

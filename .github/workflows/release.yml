@@ -1,0 +1,113 @@
+# Release: publish maru-buddy to the npm registry.
+#
+# This workflow runs only when someone starts it by hand (Actions tab, "Run
+# workflow", or `gh workflow run release.yml`). Nothing starts it automatically.
+#
+# It is safe by default: `dry_run` is true unless you turn it off. A dry run
+# runs every check, lists the package contents with `npm pack --dry-run`, and
+# runs `npm publish --dry-run`. It publishes nothing.
+#
+# One-time setup:
+#   1. Create an npm automation token (npmjs.com, Access Tokens, Generate New
+#      Token, Granular or Automation, with publish rights to maru-buddy).
+#   2. Store it in this repository as the Actions secret NPM_TOKEN
+#      (Settings, Secrets and variables, Actions, New repository secret).
+#
+# Release routine:
+#   1. Update `version` in package.json and move the Unreleased entries in
+#      CHANGELOG.md under the new version heading.
+#   2. Commit those changes.
+#   3. Run this workflow with dry_run left on, and read the package listing.
+#   4. Run it again with dry_run turned off to publish.
+#   The workflow refuses to publish a version that already exists on the
+#   registry. It does not create git tags or GitHub releases; do that yourself
+#   if you want them.
+#
+# Provenance is off. `npm publish --provenance` needs the package to come from
+# a public source repository. If the repository is made public, add
+# `id-token: write` under `permissions:` below, and add `--provenance` to the
+# publish command in the last step.
+
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Check and list the package without publishing (turn off to publish)"
+        type: boolean
+        default: true
+      tag:
+        description: "npm dist-tag to publish under"
+        type: string
+        default: latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: ${{ inputs.dry_run && 'release (dry run)' || 'release (publish)' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ inputs.tag }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run the checks
+        run: npm run check
+
+      - name: Refuse a version that is already published
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          set +e
+          OUT=$(npm view "$NAME@$VERSION" version 2>&1)
+          CODE=$?
+          set -e
+          if [ "$CODE" -eq 0 ] && [ -n "$OUT" ]; then
+            echo "::error::$NAME@$VERSION is already on the npm registry. Bump the version in package.json before releasing."
+            exit 1
+          fi
+          if [ "$CODE" -eq 0 ]; then
+            echo "$NAME@$VERSION is not on the registry yet."
+            exit 0
+          fi
+          # npm exits non-zero with E404 when the package or this version does not exist.
+          if echo "$OUT" | grep -q 'E404'; then
+            echo "$NAME@$VERSION is not on the registry yet."
+            exit 0
+          fi
+          echo "::error::Could not ask the registry about $NAME@$VERSION (npm exit $CODE). Output:"
+          echo "$OUT"
+          exit 1
+
+      - name: List the package contents
+        run: npm pack --dry-run
+
+      - name: Publish dry run
+        if: ${{ inputs.dry_run }}
+        run: npm publish --dry-run --access public --tag "$TAG"
+
+      - name: Publish
+        if: ${{ !inputs.dry_run }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public --tag "$TAG"

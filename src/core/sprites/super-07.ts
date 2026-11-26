@@ -10,7 +10,7 @@
  * drawing needs more detail. Names must not repeat a name in another pack or
  * in the core set.
  */
-import { O, circle, ellipse, star, sunburst, tilted } from '../shape-kit';
+import { circle, ellipse, O, spritePack, star, sunburst, tilted } from '../shape-kit';
 import type { Paint, Shape } from '../shapes';
 
 // ── the shadow hounds ────────────────────────────────────────────────────────
@@ -813,4 +813,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_07: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_07 = /* @__PURE__ */ spritePack(sprites);

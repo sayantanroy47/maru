@@ -1,6 +1,7 @@
 /**
  * What a pastime is made of. A pastime written against this kit lives in a
- * file of its own under `pastimes/` and is registered in `pastimes/index.ts`.
+ * file of its own under `pastimes/` and is registered in `pastimes/index.ts`;
+ * one from a pack is registered with `registerPastimes` or `registerPack`.
  *
  * A pastime is a short story. It runs for `ms`, turns out one of several
  * ways (`versions`), and is drawn by two functions called every frame:
@@ -8,7 +9,7 @@
  * one-shot effects.
  */
 import type { AvatarConfig, AvatarEmotes } from './config';
-import type { Emotion, PastimeMood } from './events';
+import type { Emotion, EmotionId, PastimeMood } from './events';
 import type { Targets } from './expressions';
 import type { BodyState, FlairContext, ParticleSpec } from './flair';
 import type { DayPart, LifeMood } from './life';
@@ -114,4 +115,43 @@ export interface PastimeDef {
   pose(p: Targets, at: PoseMoment): void;
   /** Place props and hands, fire effects, and say what the mouth does. Called every frame. */
   stage(kit: StageKit): PastimeStage | null;
+}
+
+// ── pastimes from packs ─────────────────────────────────────────────────────
+
+/** One way a pastime from a pack can turn out: as `PastimeVersion`, but it may end on a feeling a pack added too. */
+export interface PackPastimeVersion {
+  name: string;
+  /** How it may feel about it afterwards: built-in feelings, or ones a pack registered. One is picked at random each time. */
+  feelings: readonly EmotionId[];
+  /** How often it is picked, relative to the others. Default 1. */
+  weight?: number;
+}
+
+/** What `stage` is given in a pastime from a pack: the same kit, whose `put` also draws what a pack registered. */
+export interface PackStageKit extends Omit<StageKit, 'put'> {
+  /** Draw a prop: a built-in drawing, or one a pack registered. It comes out from behind the body and goes back the same way. */
+  put(kind: SpriteKind | (string & {}), x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
+}
+
+/**
+ * A pastime a pack adds (`registerPastimes`, `registerPack`): a `PastimeDef`,
+ * written against the same kit as the built-in ones, which may also end on a
+ * pack's own feelings, draw a pack's own props, and say what it does for its
+ * inner life.
+ */
+export interface PackPastimeDef extends Omit<PastimeDef, 'versions' | 'stage'> {
+  /** The ways it can turn out. The first is the one where things go well. At least one. */
+  versions: readonly PackPastimeVersion[];
+  /** Place props and hands, fire effects, and say what the mouth does. Called every frame. */
+  stage(kit: PackStageKit): PastimeStage | null;
+  /**
+   * What finishing it well does for its inner life (the built-in ones have
+   * theirs in `afterPastime`): how far it eases fatigue and stress toward
+   * nothing, 0..1 each. A negative amount pushes that one up instead, as a
+   * workout tires it.
+   */
+  rests?: { fatigue?: number; stress?: number };
+  /** What a settings panel calls it. Left out, a name is made from the id. */
+  title?: string;
 }

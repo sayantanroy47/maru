@@ -9,7 +9,7 @@
  * MAX_SPRITE_SHAPES (8) shapes each.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, noise, r2, sunburst } from '../shape-kit';
+import { circle, ellipse, noise, O, r2, spritePack, sunburst } from '../shape-kit';
 
 /** Every point of an absolute path (M, L, Q, C, Z only) moved by `fn`. Built once, at load. */
 function morph(d: string, fn: (x: number, y: number) => readonly [number, number]): string {
@@ -834,4 +834,4 @@ const sprites = {
   dizzyStar: [{ d: 'M0 -4.6L1.3 -1.3L4.6 0L1.3 1.3L0 4.6L-1.3 1.3L-4.6 0L-1.3 -1.3Z', fill: 'fxGold', stroke: 'outline', width: 1 }],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_03: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_03 = /* @__PURE__ */ spritePack(sprites);

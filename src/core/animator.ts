@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, type AvatarConfig } from './config';
+import { DEFAULT_CONFIG, type AvatarConfig, TRAILING, type TrailingName } from './config';
 import type { AvatarEngine } from './engine';
 import type { AvatarView, BaseState, Tracked, ReactionType } from './events';
 import {
@@ -23,10 +23,12 @@ import {
   type SpriteFrame,
   type WorldInput,
 } from './flair';
-import type { Paint, SpriteKind } from './shapes';
+import { WEARABLE_CHOICES, type Paint, type SpriteKind } from './shapes';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
 import { tossAt, type Flight, type Toss } from './physics';
 import { idleCalm } from './life';
+import { JellyBody, silhouetteHandles } from './jelly';
+import { Trailing, type TrailAnchor, type TrailFrame, type TrailWind } from './trails';
 
 /**
  * Turns the engine's state into a drawing, every frame. Framework-free: it
@@ -167,6 +169,11 @@ export interface Frame {
   pastimeVersion: string | null;
   pastimeMood: string | null;
   pastimeFeeling: string | null;
+  /**
+   * The cloth the look wears (a scarf, cape, tail or ribbon), in the body's drawing space. Each frame says
+   * whether it is shown and whether it is drawn behind the body or in front of it. Empty unless the look has one.
+   */
+  trails: readonly TrailFrame[];
 }
 
 export interface AnimatorOptions {
@@ -260,6 +267,25 @@ const GAZE_REACH_Y = 6;
 const RAD = Math.PI / 180;
 /** Where the light sits by default: the lit region shifts up and left. */
 const REST_SHADE = { x: -3.2, y: -3.6 } as const;
+/** Pixels a second at which a held or thrown body stretches by its full amount. */
+const THROW_SPEED = 800;
+/** The stretch along the way it is flying at that speed, for a jelly of 1. */
+const THROW_STRETCH = 0.14;
+/** The longest any stretch is held, as a share of the radius, so the ring cannot fold. */
+const MAX_STRETCH = 0.25;
+/** Pixels per avatar unit at the medium size: 44 px across the 60-unit view. Only sets how speeds read. */
+const PX_PER_UNIT = 44 / 60;
+/** A drop in speed this sharp, in pixels a second per second, counts as a stop. */
+const STOP_DECEL = 6_000;
+/** Only a body moving at least this fast, in pixels a second, can stop sharply. */
+const STOP_FROM = 300;
+/** How hard a stop squashes it, for a jelly of 1 and a throw's speed. */
+const STOP_SQUASH = 0.5;
+/** The cloth is pushed back by the body's travel: this many units a second squared per unit a second of travel, and no more than the cap. */
+const CLOTH_WIND = 0.25;
+const MAX_CLOTH_WIND = 400;
+/** A landing sends the cloth down by this many units a second: enough to swing it, not to throw it. */
+const LANDING_KICK = 70;
 
 interface ElectronRecord {
   id: string;
@@ -361,6 +387,21 @@ export class Animator {
   private path = bodyPath(0, 0);
   private readonly flair: Flair;
   private dt = 0;
+  /** The outline as a ring of springs. It is reset, and still, while the jelly is off. */
+  private readonly jelly = new JellyBody(BODY_RADIUS);
+  /** Where the body was last frame, and how fast and which way it was going, for the stretch and the stop. */
+  private bodySeen = false;
+  private bodyX = 0;
+  private bodyY = 0;
+  private bodySpeed = 0;
+  private bodyHeading = 0;
+  /** The body's travel this frame, in pixels a second, from `estimateTravel`. */
+  private travelX = 0;
+  private travelY = 0;
+  /** The cloth, and the anchor and wind it is stepped with, reused every frame. */
+  private readonly trailing = new Trailing();
+  private readonly trailAnchor: TrailAnchor = { x: 0, y: 0, rot: 0, scaleX: 1, scaleY: 1 };
+  private readonly trailWind: TrailWind = { x: 0, y: 0 };
 
   // Reused every frame, so a frame at rest makes as little garbage as it can.
   /** The springs that shape the face, which share one stiffness. */
@@ -379,7 +420,8 @@ export class Animator {
   private lastFrame: Frame | null = null;
   /** How many frames in a row nothing has moved. */
   private restFrames = 0;
-  private flairFailed: unknown = null;
+  /** Whether the flair layer has thrown, and been reported, yet. */
+  private flairFailed = false;
 
   constructor(options: AnimatorOptions = {}) {
     this.config = sanitizeConfig(options.config ?? DEFAULT_CONFIG);
@@ -422,6 +464,12 @@ export class Animator {
   /** The body just landed on a ledge. `impact` is 0 (a step) to 1 (a hard fall). */
   land(impact: number): void {
     this.flair.land(impact, this.last ?? 0, this.config.behavior.emotes.sfx);
+    // The soft body flattens where it lands, by the more the harder the fall.
+    if (!this.still && Number.isFinite(impact) && impact > 0) {
+      this.jelly.squash(Math.PI / 2, clamp(impact, 0, 1) * this.config.behavior.jelly);
+      // The cloth swings on after the landing, and is not still under the jolt.
+      this.trailing.kick(0, LANDING_KICK * clamp(impact, 0, 1));
+    }
   }
 
   /** Something appeared in the UI in that direction (CSS pixels): glance at it. */
@@ -484,9 +532,10 @@ export class Animator {
       this.toolPhase = (this.toolPhase + s.toolSpeed.step(dt) * dt) % TURN;
       this.subagentPhase = (this.subagentPhase - s.subagentSpeed.step(dt) * dt) % TURN;
     }
-    const toolFrames: ElectronFrame[] = [];
-    const toolTrails: ElectronFrame[] = [];
-    const subagentFrames: ElectronFrame[] = [];
+    // A list is made only where something is about to go into it: most frames have no electrons, and the shared empty list stands in for the rest.
+    const toolFrames: ElectronFrame[] = look.electrons && tools.length > 0 ? [] : NONE;
+    const toolTrails: ElectronFrame[] = look.electrons && look.trails && tools.length > 0 ? [] : NONE;
+    const subagentFrames: ElectronFrame[] = look.electrons && subagents.length > 0 ? [] : NONE;
     if (look.electrons) {
       // Trails only appear at speed, and speed only comes from real events.
       const speed = still ? 0 : clamp((s.toolSpeed.value - 1.2) / 2.2, 0, 1);
@@ -619,6 +668,9 @@ export class Animator {
       this.pathPear = pathPear;
       this.path = bodyPath(square, pear);
     }
+    // The ring is fed the body's motion and stepped. While it is moving, its own outline is drawn.
+    this.estimateTravel(x, y);
+    const outline = this.jellyFrame(x, y) ? this.jelly.outline(square, pear) : this.path;
 
     const body = this.body;
     body.x = x;
@@ -641,6 +693,9 @@ export class Animator {
     const own = this.emotes(view);
     if (own.length > 0) emotes = emotes.concat(own);
     const ripples = this.rippleFrames(now);
+    const bodySx = (1 - stretch * 0.75) * flair.bodyScale;
+    const bodySy = (1 + stretch) * flair.bodyScale;
+    this.stepCloth(look.trailing, x, y, bodySx, bodySy);
 
     this.noteRest(view, ripples.length, toolFrames.length + subagentFrames.length, emotes, flair, blink);
 
@@ -649,9 +704,9 @@ export class Animator {
       bodyX: x,
       bodyY: y,
       bodyRot: rot,
-      bodySx: (1 - stretch * 0.75) * flair.bodyScale,
-      bodySy: (1 + stretch) * flair.bodyScale,
-      bodyPath: this.path,
+      bodySx,
+      bodySy,
+      bodyPath: outline,
       shadeX,
       shadeY,
       lit: clamp(lit, 0, 1),
@@ -693,7 +748,47 @@ export class Animator {
       eyeShine: look.eyeStyle === 'anime' ? shine : NONE,
       stroll: flair.stroll,
       goHome: flair.goHome,
+      trails: this.trailing.frames(),
     };
+  }
+
+  /**
+   * Steps the cloth with the body's drawn pose, or puts it at rest on the body
+   * when the motion is reduced. Dragged or thrown, the body's travel streams the
+   * cloth out behind it.
+   */
+  private stepCloth(kind: TrailingName, x: number, y: number, sx: number, sy: number): void {
+    const trailing = this.trailing;
+    trailing.set(kind);
+    if (kind === 'none') return;
+    const anchor = this.trailAnchor;
+    // The body pivots on the ground line, so its centre rises and falls as it squashes.
+    anchor.x = x;
+    anchor.y = y + BODY_RADIUS * (1 - sy);
+    anchor.scaleX = sx;
+    anchor.scaleY = sy;
+    if (this.still) {
+      trailing.snap(anchor);
+      return;
+    }
+    const world = this.inputs.world;
+    const moving = this.inputs.drag !== null || (world !== null && world.mode === 'airborne');
+    const wind = this.trailWind;
+    wind.x = 0;
+    wind.y = 0;
+    if (moving) {
+      // The travel is in pixels a second: in units it is pushed back the other way, and capped.
+      let wx = -(this.travelX / PX_PER_UNIT) * CLOTH_WIND;
+      let wy = -(this.travelY / PX_PER_UNIT) * CLOTH_WIND;
+      const pull = Math.hypot(wx, wy);
+      if (pull > MAX_CLOTH_WIND) {
+        wx *= MAX_CLOTH_WIND / pull;
+        wy *= MAX_CLOTH_WIND / pull;
+      }
+      wind.x = wx;
+      wind.y = wy;
+    }
+    trailing.step(this.dt, anchor, wind);
   }
 
   /**
@@ -754,13 +849,13 @@ export class Animator {
       return this.flair.decorate(this.flairContext(view), body);
     } catch (error) {
       this.reportFlair(error);
-      return emptyFlair();
+      return EMPTY_FLAIR;
     }
   }
 
   private reportFlair(error: unknown): void {
-    if (this.flairFailed !== null) return;
-    this.flairFailed = error;
+    if (this.flairFailed) return;
+    this.flairFailed = true;
     if (typeof console !== 'undefined') console.error('[maru] the flair layer threw; drawing without it:', error);
   }
 
@@ -778,6 +873,8 @@ export class Animator {
       view.reaction === null &&
       this.fidget === null &&
       this.inputs.drag === null &&
+      this.jelly.atRest &&
+      this.trailing.atRest &&
       ripples === 0 &&
       electrons === 0 &&
       blink === 1 &&
@@ -806,6 +903,98 @@ export class Animator {
     this.restFrames = calm ? this.restFrames + 1 : 0;
   }
 
+  // ── the soft body: the outline as a ring of springs ─────────────────────
+
+  /**
+   * A reaction puts its motion into the ring: a poke dents the side it came
+   * from, a pet presses down from the top, a dizzy or startled moment shakes it.
+   */
+  private jellyReaction(reaction: ReactionType, pokeDir: number): void {
+    const softness = this.config.behavior.jelly;
+    if (this.still || !(softness > 0)) return;
+    switch (reaction) {
+      case 'poke':
+        // The side the poke came from: the right for +1, the left for -1.
+        this.jelly.poke(pokeDir < 0 ? Math.PI : 0, softness);
+        break;
+      case 'pet':
+        this.jelly.squash(-Math.PI / 2, 0.4 * softness);
+        break;
+      case 'dizzy':
+        this.jelly.shake(softness);
+        break;
+      case 'wake':
+        this.jelly.shake(0.5 * softness);
+        break;
+      default:
+        break;
+    }
+  }
+
+  /**
+   * The body's travel this frame, into `travelX` and `travelY` in pixels a second.
+   * A held body is followed by its drawn position, a flying one by the perch's own
+   * velocity; a body that is only posing needs neither. Read by the ring and the cloth.
+   */
+  private estimateTravel(x: number, y: number): void {
+    const world = this.inputs.world;
+    const dragging = this.inputs.drag !== null;
+    const dt = this.dt;
+    let vx = 0;
+    let vy = 0;
+    if (dragging || world === null) {
+      if (this.bodySeen && dt > 0) {
+        vx = ((x - this.bodyX) / dt) * PX_PER_UNIT;
+        vy = ((y - this.bodyY) / dt) * PX_PER_UNIT;
+      }
+    } else {
+      vx = world.vx;
+      vy = world.vy;
+    }
+    this.travelX = vx;
+    this.travelY = vy;
+  }
+
+  /**
+   * Feeds the ring what the body did since the last frame, then steps it. A
+   * held or thrown body stretches along its travel, in proportion to its speed,
+   * and a sharp stop squashes it along the way it was going. Returns whether the
+   * ring is moving, in which case its outline is drawn instead of the silhouette.
+   */
+  private jellyFrame(x: number, y: number): boolean {
+    const jelly = this.jelly;
+    const softness = this.config.behavior.jelly;
+    const dt = this.dt;
+    if (this.still || !(softness > 0)) {
+      jelly.reset();
+      this.bodySeen = false;
+      return false;
+    }
+    // Speeds are in pixels a second, as `estimateTravel` left them for this frame.
+    const world = this.inputs.world;
+    const dragging = this.inputs.drag !== null;
+    const vx = this.travelX;
+    const vy = this.travelY;
+    const speed = Math.hypot(vx, vy);
+    const flying = world !== null && world.mode === 'airborne';
+    if ((dragging || flying) && speed > 0) {
+      const amount = clamp(speed / THROW_SPEED, 0, 1.25) * THROW_STRETCH * softness;
+      jelly.stretch(Math.atan2(vy, vx), Math.min(amount, MAX_STRETCH));
+    } else {
+      jelly.stretch(0, 0);
+    }
+    if (this.bodySeen && dt > 0 && this.bodySpeed >= STOP_FROM && this.bodySpeed - speed > STOP_DECEL * dt) {
+      jelly.squash(this.bodyHeading, clamp(this.bodySpeed / THROW_SPEED, 0, 1) * STOP_SQUASH * softness);
+    }
+    jelly.step(dt);
+    this.bodySeen = true;
+    this.bodyX = x;
+    this.bodyY = y;
+    this.bodySpeed = speed;
+    if (speed > 0) this.bodyHeading = Math.atan2(vy, vx);
+    return !jelly.atRest;
+  }
+
   // ── noticing changes: emotes, ripples, small acknowledgements ────────────
 
   private notice(view: AvatarView): void {
@@ -815,11 +1004,16 @@ export class Animator {
     if (view.reaction !== null && view.reactionSince !== this.seenReactionSince) {
       this.seenReactionSince = view.reactionSince;
       this.onReaction(view.reaction, now);
+      this.jellyReaction(view.reaction, view.pokeDir);
     }
 
     if (view.state !== this.seenState) {
       // A blink covers the change of expression, the way an animator hides a cut.
-      if (this.seenState !== null && view.state !== 'sleeping' && !this.still) this.blinkStart = now;
+      // It is a single blink: a second one that was scheduled would land in the middle of this one.
+      if (this.seenState !== null && view.state !== 'sleeping' && !this.still) {
+        this.blinkStart = now;
+        this.blinkDouble = false;
+      }
       this.seenState = view.state;
       if (view.state === 'needs_input') this.ripple(now, 28, 48, 0.8, 900);
       if (view.state === 'sleeping') this.nextZAt = now + 700;
@@ -970,6 +1164,7 @@ export class Animator {
     let kept = 0;
     for (const ripple of this.ripples) if (now - ripple.born < ripple.life) this.ripples[kept++] = ripple;
     this.ripples.length = kept;
+    if (kept === 0) return NONE;
     const frames: RippleFrame[] = [];
     for (const ripple of this.ripples) {
       const q = (now - ripple.born) / ripple.life;
@@ -1033,7 +1228,7 @@ export class Animator {
     // Stars going round while dizzy.
     if (view.reaction === 'dizzy' && emotes.dizzy && !this.still) {
       const elapsed = now - view.reactionSince;
-      const fade = 1 - smoothstep(0.75, 1, elapsed / (view.reactionUntil - view.reactionSince));
+      const fade = 1 - smoothstep(0.75, 1, elapsed / Math.max(1, view.reactionUntil - view.reactionSince));
       for (let i = 0; i < 3; i++) {
         const angle = elapsed / 240 + (i * Math.PI * 2) / 3;
         frames.push({
@@ -1317,15 +1512,17 @@ export class Animator {
     // throughout keeps it engaged; a long wait with nothing arriving does not.
     // Quiet time builds while no events come in and drains three times as
     // fast once they do, so the odd heartbeat is enough to hold its interest.
-    if (!busy) this.quietMs = 0;
+    // While an exchange is on, it is paying attention to the user: no boredom builds up, and no idle fidget plays.
+    const talking = view.talk !== null;
+    if (!busy || talking) this.quietMs = 0;
     else if (view.energy < QUIET_BELOW) this.quietMs += this.dt * 1000;
     else this.quietMs = Math.max(0, this.quietMs - this.dt * 3000);
     const boredom =
-      busy && behavior.boredom
+      busy && behavior.boredom && !talking
         ? smoothstep(behavior.boredAfterMs, behavior.boredAfterMs * 3, this.quietMs)
         : 0;
     const mode: 'idle' | 'bored' | 'none' =
-      behavior.fidgets <= 0 || view.reaction !== null || this.inputs.drag !== null
+      behavior.fidgets <= 0 || talking || view.reaction !== null || this.inputs.drag !== null
         ? 'none'
         : view.state === 'idle' && view.drowsiness < 0.3 && !this.inputs.hover
           ? 'idle'
@@ -1638,9 +1835,11 @@ export class Animator {
   private scheduleBlink(view: AvatarView, now: number): void {
     // People blink less when concentrating; so does this.
     const focused = view.state === 'working' || view.state === 'thinking';
+    // Someone listening keeps their eyes on you: far fewer blinks while the voice is being heard.
+    const listening = view.talk === 'listening' ? 2.4 : 1;
     const rate = Math.max(0.05, this.config.behavior.blinkRate);
-    const min = (focused ? 4_000 : 2_600) / rate;
-    const max = (focused ? 9_000 : 6_000) / rate;
+    const min = ((focused ? 4_000 : 2_600) * listening) / rate;
+    const max = ((focused ? 9_000 : 6_000) * listening) / rate;
     this.nextBlinkAt = now + min + this.random() * (max - min);
   }
 
@@ -1907,19 +2106,21 @@ class EyesCache {
   };
 }
 
+/** Where the silhouette's handles are written, so the path builder allocates nothing. */
+const handles = new Float64Array(5);
+
 /**
  * The silhouette: four curves. `square` pushes it toward a rounded square;
  * `pear` moves the widest point down (positive) or up (negative).
  */
-function bodyPath(square: number, pear: number): string {
+export function bodyPath(square: number, pear: number): string {
   const R = BODY_RADIUS;
-  const k = lerp(0.5523, 0.8, clamp(square, 0, 1));
-  const lean = clamp(pear, -1, 1);
-  const widest = lean * R * 0.34;
-  const kTopY = k * (R + widest);
-  const kBottomY = k * (R - widest);
-  const kTopX = k * R * (1 - 0.3 * lean);
-  const kBottomX = k * R * (1 + 0.3 * lean);
+  silhouetteHandles(square, pear, R, handles);
+  const kTopX = handles[0] as number;
+  const kTopY = handles[1] as number;
+  const kBottomX = handles[2] as number;
+  const kBottomY = handles[3] as number;
+  const widest = handles[4] as number;
   return (
     `M0 ${-R}` +
     `C${f(kTopX)} ${-R} ${R} ${f(widest - kTopY)} ${R} ${f(widest)}` +
@@ -1997,55 +2198,122 @@ function restingTargets(): Targets {
   return resetTargets({} as Targets, 0);
 }
 
-/** What the flair layer would draw if it had nothing to add. */
-function emptyFlair(): FlairFrame {
-  return {
-    emotes: [],
-    backdrop: [],
-    worn: [],
-    held: [],
-    eyeGlyph: null,
-    mouth: { d: '', opacity: 0 },
-    aura: { outer: '', mid: '', inner: '', opacity: 0 },
-    arcs: [],
-    flash: 0,
-    tint: null,
-    eyePaint: null,
-    camera: null,
-    bodyScale: 1,
-    bodyOpacity: 1,
-    powered: false,
-    stroll: null,
-    goHome: false,
-  };
-}
+/**
+ * What the flair layer would draw if it had nothing to add. Made once and
+ * frozen: it is what a frame gets every time the flair layer throws, and
+ * nothing that receives a frame writes into it.
+ */
+const EMPTY_FLAIR: FlairFrame = Object.freeze({
+  emotes: NONE,
+  backdrop: NONE,
+  worn: NONE,
+  held: NONE,
+  eyeGlyph: null,
+  mouth: Object.freeze({ d: '', opacity: 0 }),
+  aura: Object.freeze({ outer: '', mid: '', inner: '', opacity: 0 }),
+  arcs: NONE,
+  flash: 0,
+  tint: null,
+  eyePaint: null,
+  camera: null,
+  bodyScale: 1,
+  bodyOpacity: 1,
+  powered: false,
+  stroll: null,
+  goHome: false,
+});
+
+const DAY_MS = 86_400_000;
+
+/** The `[min, max]` the animator accepts for a numeric setting. */
+type Bounds = Readonly<Record<string, readonly [number, number]>>;
+/** The names a string setting may take. */
+type Choices = Readonly<Record<string, readonly unknown[]>>;
+
+/**
+ * The widest values the animator accepts for each numeric setting of `look`
+ * and `behavior`. Every slider in the settings panel fits inside its range
+ * (converted to the stored unit), and so does every preset and the defaults.
+ * The upper ends are several times a slider's top: they stop absurd values,
+ * not a host that wants more. Durations are in milliseconds, with the floor
+ * the code already gives them where it has one.
+ */
+export const CONFIG_RANGES = {
+  look: {
+    shadeDepth: [0, 8],
+    morph: [0, 4],
+    eyeWidth: [0, 40],
+    eyeHeight: [0, 88],
+    eyeSpacing: [0, 52],
+    eyeY: [-40, 24],
+    eyeLean: [-100, 100],
+    eyeReach: [0, 6],
+    propScale: [0.1, 6],
+  },
+  behavior: {
+    motion: [0, 6],
+    bounce: [0, 6],
+    snap: [0, 4],
+    fidgets: [0, 12],
+    blinkRate: [0, 12],
+    attention: [0, 6],
+    roam: [0, 12],
+    pastimeEveryMs: [5_000, DAY_MS],
+    pastimeWakeMs: [0, DAY_MS],
+    pastimeJitterMs: [0, DAY_MS],
+    boredAfterMs: [0, DAY_MS],
+    needsFirstWaveMs: [0, DAY_MS],
+    needsRepeatFromMs: [0, DAY_MS],
+    needsRepeatEveryMs: [1_500, DAY_MS],
+    superpowerStage: [0, 800],
+    jelly: [0, 4],
+  },
+} as const;
+
+/** The names each string setting of `look` may take. */
+const LOOK_CHOICES: Choices = {
+  shading: ['cel', 'flat', 'soft'],
+  eyeStyle: ['anime', 'glow'],
+  wearable: WEARABLE_CHOICES,
+  trailing: TRAILING,
+};
 
 /**
  * The configuration with every number it uses made usable. A setting that is
  * not a finite number (NaN from a bad slider, a string from storage) would
  * otherwise reach a spring and leave the face as NaN for good; it falls back
- * to the default instead. A configuration with nothing wrong is returned as is.
+ * to the default instead. A number outside its range (see CONFIG_RANGES) is
+ * brought to the nearest end of it, so a negative size cannot flip a drawing
+ * and a huge blink rate cannot blink every frame. A configuration with nothing
+ * wrong is returned as is.
  */
 export function sanitizeConfig(config: AvatarConfig): AvatarConfig {
   if (config === null || typeof config !== 'object') return DEFAULT_CONFIG;
-  const look = fixNumbers(config.look, DEFAULT_CONFIG.look);
-  const behavior = fixNumbers(config.behavior, DEFAULT_CONFIG.behavior);
+  const look = fixValues(config.look, DEFAULT_CONFIG.look, CONFIG_RANGES.look, LOOK_CHOICES);
+  const behavior = fixValues(config.behavior, DEFAULT_CONFIG.behavior, CONFIG_RANGES.behavior, {});
   const emotes =
     behavior.emotes !== null && typeof behavior.emotes === 'object' ? behavior.emotes : DEFAULT_CONFIG.behavior.emotes;
   if (look === config.look && behavior === config.behavior && emotes === config.behavior.emotes) return config;
   return { ...config, look, behavior: emotes === behavior.emotes ? behavior : { ...behavior, emotes } };
 }
 
-function fixNumbers<T extends object>(given: T, defaults: T): T {
+function fixValues<T extends object>(given: T, defaults: T, bounds: Bounds, choices: Choices): T {
   if (given === null || typeof given !== 'object') return defaults;
   let fixed: T | null = null;
-  for (const key of Object.keys(defaults) as (keyof T)[]) {
+  for (const key of Object.keys(defaults) as (keyof T & string)[]) {
     const fallback = defaults[key];
-    if (typeof fallback !== 'number') continue;
-    const value = given[key];
-    if (typeof value === 'number' && Number.isFinite(value)) continue;
+    const value: unknown = given[key];
+    let next: unknown = value;
+    if (typeof fallback === 'number') {
+      const range = bounds[key];
+      if (typeof value !== 'number' || !Number.isFinite(value)) next = fallback;
+      else if (range) next = clamp(value, range[0], range[1]);
+    } else if (choices[key] && !choices[key].includes(value)) {
+      next = fallback;
+    }
+    if (next === value) continue;
     fixed ??= { ...given };
-    fixed[key] = fallback;
+    fixed[key] = next as T[keyof T & string];
   }
   return fixed ?? given;
 }

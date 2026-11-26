@@ -8,7 +8,7 @@
  * MAX_SPRITE_SHAPES (16) shapes each; put several sub-paths in one `d` when a
  * drawing needs more detail.
  */
-import { O, circle, ellipse } from '../shape-kit';
+import { circle, ellipse, O, spritePack } from '../shape-kit';
 import type { Shape } from '../shapes';
 
 /** Moves and scales a path written about the origin: every number pair in it. */
@@ -797,4 +797,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_37: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_37 = /* @__PURE__ */ spritePack(sprites);

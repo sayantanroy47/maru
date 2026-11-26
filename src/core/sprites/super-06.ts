@@ -10,7 +10,7 @@
  * in the core set.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, star } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star } from '../shape-kit';
 
 // ── the bite and the bolt ────────────────────────────────────────────────────
 
@@ -694,4 +694,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_06: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_06 = /* @__PURE__ */ spritePack(sprites);

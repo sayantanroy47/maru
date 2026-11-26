@@ -7,5 +7,5 @@ export default defineConfig({
   server: { port: 5183 },
   build: { outDir: 'playground-dist' },
   // Some tests play every pastime from start to finish: slow machines need the room.
-  test: { testTimeout: 30_000 },
+  test: { testTimeout: 30_000, setupFiles: ['./vitest.setup.ts'] },
 });

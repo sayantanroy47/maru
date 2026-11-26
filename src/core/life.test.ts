@@ -155,6 +155,10 @@ describe('its inner life', () => {
     // Whatever comes back from storage is made whole and kept in range.
     expect(sanitizeLife({ spirits: 9, stress: -4, fatigue: 'lots', turns: -3.5 })).toEqual({ spirits: 1, stress: 0, fatigue: 0, turns: 0, greeted: null });
     expect(sanitizeLife('garbage').spirits).toBeCloseTo(0.1, 2);
+    // The greeting is stored as a local date, so only that shape survives a round trip.
+    expect(sanitizeLife({ greeted: '2026-01-15' }).greeted).toBe('2026-01-15');
+    expect(sanitizeLife({ greeted: 'yesterday' }).greeted).toBe(NEUTRAL_LIFE.greeted);
+    expect(sanitizeLife({ greeted: '2026-1-5' }, { ...NEUTRAL_LIFE, greeted: '2026-01-14' }).greeted).toBe('2026-01-14');
     second.send({ type: 'life', set: { stress: 7 } });
     expect(second.life().stress).toBe(1);
   });

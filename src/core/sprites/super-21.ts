@@ -14,7 +14,7 @@
  * reads on the dark theme.
  */
 import type { Shape } from '../shapes';
-import { O, circle, ellipse, r2, star } from '../shape-kit';
+import { circle, ellipse, O, r2, spritePack, star } from '../shape-kit';
 
 // ── helpers, run once at load ────────────────────────────────────────────────
 
@@ -894,4 +894,4 @@ const sprites = {
   ],
 } satisfies Record<string, readonly Shape[]>;
 
-export const SPRITES_SUPER_21: Record<keyof typeof sprites, readonly Shape[]> = sprites;
+export const SPRITES_SUPER_21 = /* @__PURE__ */ spritePack(sprites);

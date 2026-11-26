@@ -1,6 +1,6 @@
 # Maru API reference
 
-Maru is an animated SVG mascot that mirrors the state of an AI coding tool. It is published as the npm package `maru-buddy`, with a headless TypeScript engine and React components. This page documents every public export of both entry points.
+Maru is an animated SVG mascot that mirrors the state of an AI coding tool. It is published as the npm package `maru-buddy`, with a headless TypeScript engine and React components. This page documents every public export of all four entry points. They are ES modules only: there is no `require` build.
 
 For narrative guides, see [README.md](README.md) (overview and guides), [INTEGRATION.md](INTEGRATION.md) (step-by-step wiring) and [SETTINGS.md](SETTINGS.md) (the settings panel and every control). Signatures here are condensed from `src/core` and `src/react`; the source is the authority.
 
@@ -8,7 +8,7 @@ For narrative guides, see [README.md](README.md) (overview and guides), [INTEGRA
 
 ### `maru-buddy`
 
-The React components and hooks. It also re-exports everything from `maru-buddy/core`. React 18 or later is a peer dependency.
+The React components and hooks. It also re-exports everything from `maru-buddy/core`. React and React DOM 18 or later are optional peer dependencies: this entry point needs them, and `maru-buddy/core` needs neither.
 
 ```ts
 import { Maru, useAvatarEngine, createAvatarEngine, resolveConfig } from 'maru-buddy';
@@ -22,24 +22,81 @@ The headless engine. It has no React dependency and can be used from any framewo
 import { createAvatarEngine, describeSnapshot, guessToolKind } from 'maru-buddy/core';
 ```
 
+### `maru-buddy/dom`
+
+Draws the avatar on a page that is not written in React. Its entry point is `src/dom.ts`. The drawing is done by the React component, so `react` and `react-dom` 18 or later must be installed; the application writes no React of its own. The README's [Without React in your app](README.md#without-react-in-your-app) shows the same thing in context.
+
+```ts
+import { mount, type MaruHandle, type MountOptions, type MountProps } from 'maru-buddy/dom';
+
+const maru: MaruHandle = mount(document.getElementById('avatar')!, { size: 'medium' });
+maru.say('Build passed');
+maru.unmount();
+```
+
+`mount(container: Element, options?: MountOptions): MaruHandle` draws the avatar inside `container`. It throws a `TypeError` if `container` is not an element. Call `unmount()` before the element is removed.
+
+```ts
+type MountProps = Omit<MaruProps, 'engine'>;
+
+interface MountOptions extends MountProps {
+  engine?: AvatarEngine;          // an engine of your own; left out, one is made from engineOptions
+  engineOptions?: EngineOptions;  // for the engine mount makes; ignored when engine is given
+}
+
+interface MaruHandle {
+  readonly engine: AvatarEngine;
+  send(event: AvatarEvent): void;
+  say(text: string, options?: number | { ms?: number; emotion?: Emotion }): void;
+  hush(): void;
+  update(props: Partial<MountProps>): void;
+  unmount(): void;
+}
+```
+
+| Member | Description |
+|---|---|
+| `engine` | The `AvatarEngine` behind the avatar. |
+| `send(event)` | The same as `engine.send(event)`. |
+| `say(text, options?)` | The same as sending a `say` event. `options` is a length in milliseconds, or `{ ms?, emotion? }`: with an `emotion` (one of `EMOTIONS`) it acts the feeling out as it speaks. See [`AvatarEvent`](#avatarevent). |
+| `hush()` | The same as sending a `hush` event. |
+| `update(props)` | Changes some props. Those not named keep their value; `undefined` goes back to the default. Ignored after `unmount()`. |
+| `unmount()` | Takes the avatar off the page and stops its work. The engine is left as it is. |
+
+`mount` stores nothing. The `persistKey` option of `useAvatarEngine` is not available here. To keep the avatar's inner life across sessions, save `handle.engine.getLife()` yourself and pass it back on the next start as `engineOptions: { life }`. [`ageStoredLife`](#agestoredlife) ages a saved record by the time that has passed, which is what `useAvatarEngine` does with a `persistKey`.
+
+### `maru-buddy/superpowers`
+
+The special moves as one module, for an application that wants them in its own bundle from the start rather than fetched when first wanted. It exports `SUPERPOWER_LIBRARY`. See [Superpowers](#superpowers).
+
+```ts
+import { registerSuperpowers } from 'maru-buddy';
+import { SUPERPOWER_LIBRARY } from 'maru-buddy/superpowers';
+
+registerSuperpowers(SUPERPOWER_LIBRARY);
+```
+
 ## Contents
 
-- [React components and hooks](#react-components-and-hooks): `Maru`, `MaruProps`, `MaruSprite`, `MaruSpriteProps`, `MaruSettings`, `MaruSettingsProps`, `useAvatarEngine`, `AVATAR_SIZES`, `AvatarSize`, `AvatarPerch`, `ElementLike`
+- [Entry points](#entry-points): `maru-buddy`, `maru-buddy/core`, `maru-buddy/dom` (`mount`, `MountOptions`, `MountProps`, `MaruHandle`), `maru-buddy/superpowers`
+- [React components and hooks](#react-components-and-hooks): `Maru`, `MaruProps`, `MaruSprite`, `MaruSpriteProps`, `MaruSettings`, `MaruSettingsProps`, `useAvatarEngine`, `AVATAR_SIZES`, `AvatarSize`, `AvatarPerch`, `ElementLike`, `MaruAction`
 - [The engine](#the-engine): `AvatarEngine`, `createAvatarEngine`, `EngineOptions`, `EngineDiagnosis`, `describeSnapshot`, `guessToolKind`
-- [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EMOTIONS`, `EMOTION_MS`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeMood`
-- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`
-- [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
+- [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EmotionId`, `EMOTIONS`, `EMOTION_MS`, `MAX_SPEECH_CHARS`, `MAX_ANSWER_CHARS`, `TalkPhase`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeId`, `PastimeMood`
+- [Talking with it](#talking-with-it): `createConversation`, `Conversation`, `ConversationOptions`, `ConversationPhase`, `ListenIO`, `AnswerIO`, `AnswerResult`, `TalkTurn`
+- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`
+- [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `SETTINGS_VERSION`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
 - [Tools and props](#tools-and-props): `defineTools`, `ToolLook`, `ToolTableOptions`, `ToolTable`, `defineProps`, `PropDef`, `PropShape`, `PropPoint`, `PropHold`, `PropMotion`, `PropEmit`, `PropPaint`, `PropRegistry`, `BUILT_IN_PROPS`, `BuiltInProp`, `isBuiltInProp`, `MAX_PROP_SHAPES`, `DEFAULT_PROP_SIZE`, `checkProp`, `fitProp`, `PropFit`
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `pastimeFeelings`
-- [Superpowers](#superpowers): `SuperpowerDef`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`
+- [Superpowers](#superpowers): `SuperpowerDef`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
+- [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
-- [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`
+- [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`, `ageStoredLife`
 - [World and ledges](#world-and-ledges): `World`, `Ledge`, `WorldMode`, `WorldOptions`, `WorldFrame`
-- [Rendering your own (low level)](#rendering-your-own-low-level): `Animator`, `AnimatorOptions`, `AnimatorInputs`, `Frame`, `ElectronFrame`, `EyeFrame`, `RippleFrame`, `EmoteKind`, `EmoteFrame`, `Tone`, `SpriteFrame`, `ParticleSpec`, `WorldInput`, `FlairFrame`, `BODY_RADIUS`, `TOOL_RING`, `SUBAGENT_RING`, `MAX_TOOL_ELECTRONS`, `MAX_SUBAGENT_ELECTRONS`, `TRAIL_GHOSTS`, `MAX_EMOTES`, `MAX_BACKDROP`, `MAX_ARCS`, `MAX_WORN`, `MAX_HELD`, `MAX_RIPPLES`, `MAX_SPRITE_SHAPES`, `SPRITES`, `SpriteKind`, `Shape`, `Paint`, `FxName`, `FX_NAMES`, `WEARABLES`, `WearableName`, `TOOL_PROPS`, `TOP_WEARABLES`, `FACE_WEARABLES`
+- [Rendering your own (low level)](#rendering-your-own-low-level): `Animator`, `AnimatorOptions`, `AnimatorInputs`, `Frame`, `ElectronFrame`, `EyeFrame`, `RippleFrame`, `EmoteKind`, `EmoteFrame`, `Tone`, `SpriteFrame`, `ParticleSpec`, `WorldInput`, `FlairFrame`, `BODY_RADIUS`, `TOOL_RING`, `SUBAGENT_RING`, `MAX_TOOL_ELECTRONS`, `MAX_SUBAGENT_ELECTRONS`, `TRAIL_GHOSTS`, `MAX_EMOTES`, `MAX_BACKDROP`, `MAX_ARCS`, `MAX_WORN`, `MAX_HELD`, `MAX_RIPPLES`, `MAX_SPRITE_SHAPES`, `SPRITES`, `registerSprites`, `SpriteKind`, `Shape`, `Paint`, `FxName`, `FX_NAMES`, `WEARABLES`, `WearableName`, `TOOL_PROPS`, `TOP_WEARABLES`, `FACE_WEARABLES`, `TrailFrame`, `MAX_TRAILS`
 
 ## React components and hooks
 
-Imported from `maru-buddy`. These need React 18 or later.
+Imported from `maru-buddy`. These need React and React DOM 18 or later.
 
 ### `Maru`
 
@@ -71,7 +128,12 @@ interface MaruProps {
   getCaretPoint?: () => { x: number; y: number } | null;
   onSideChat?: () => void;
   onOpenMenu?: (position: { x: number; y: number }) => void;
+  actionMenu?: boolean;
+  actions?: readonly MaruAction[] | ((builtIn: readonly MaruAction[]) => readonly MaruAction[]);
+  conversation?: Conversation;
   label?: string;
+  announce?: boolean;
+  speech?: boolean;
   styleNonce?: string;
   className?: string;
   style?: CSSProperties;
@@ -84,7 +146,7 @@ Only `engine` is required. The defaults below are the values the component uses 
 |---|---|---|---|
 | `engine` | `AvatarEngine` | required | The engine to mirror. Create one with `useAvatarEngine()` or `createAvatarEngine()`. |
 | `size` | `AvatarSize` | `'medium'` | Width and height of the body's box: a preset name or CSS pixels. Rings, props and symbols paint outside it. A non-numeric or non-positive number falls back to 44. |
-| `perch` | `AvatarPerch` | none | Stand on the host's UI and follow it. Without it the avatar renders in place. |
+| `perch` | `AvatarPerch` | none | Stand on the host's UI and follow it. Without it the avatar renders in place. On the server, and on the first client render, it is drawn in place and moves to its own layer once mounted, so it is safe to server-render. |
 | `attentionTarget` | `ElementLike` | none | The element that needs the user's answer. When blocked, the avatar looks between it and the user. |
 | `palette` | `PaletteName` | none | A ready-made colour set. `colors` overrides individual entries. |
 | `colors` | `Partial<AvatarColors>` | none | Any CSS colours. Unset ones fall back to the palette, then to the `--maru-*` custom properties. |
@@ -96,13 +158,16 @@ Only `engine` is required. The defaults below are the values the component uses 
 | `calm` | `boolean` | `false` | Status only: the `calm` personality, no cursor tracking, no play. |
 | `reducedMotion` | `boolean \| 'auto'` | `'auto'` | Still poses instead of animation. `'auto'` follows the operating system setting. |
 | `trackCursor` | `boolean` | `true` | Follow the pointer with the eyes, and treat pointer movement as user activity. |
-| `interactive` | `boolean` | `true` | Poke, pet, drag and flick. |
+| `interactive` | `boolean` | `true` | Poke, pet, drag and flick. Off, with no `onSideChat`, `onOpenMenu` or `actions` to open, the root is an image (`role="img"`) and is not focusable. |
 | `getCaretPoint` | `() => { x: number; y: number } \| null` | none | Viewport coordinates of the text caret, so the avatar can watch typing. |
 | `onSideChat` | `() => void` | none | Called on double-click, or on Enter when focused. |
 | `onOpenMenu` | `(position: { x: number; y: number }) => void` | none | Your own menu. With the action menu on it is the menu's last item, "More…"; with `actionMenu={false}`, it is called on right-click or on the context-menu key when focused. |
-| `actionMenu` | `boolean` | `true` | A right-click, the context-menu key or Shift+F10 opens a small text-only bubble just above its head: "Open side chat" (with `onSideChat`), "Play a superpower" (while those are on), your `actions`, and "More…" (with `onOpenMenu`). With only one item, a right-click does that one. Colours: `--maru-menu-bg`, `-fg`, `-muted`, `-border`, `-hover`, `-focus`. |
-| `actions` | `readonly MaruAction[] \| ((builtIn: readonly MaruAction[]) => readonly MaruAction[])` | none | Choices of your own for the menu, each `{ id, label, onSelect, disabled? }`. A list goes after the built-in ones and before "More…"; a function gets the built-in ones and returns the whole menu (at most twelve). |
+| `conversation` | `Conversation` | none | A conversation made with [`createConversation`](#createconversation). Given, the action menu offers "Talk" first (reading "Stop listening" or "Stop answer" while one is going on), and what is heard and answered shows in a bubble over the avatar. The exchange shows whether or not `speech` is on, and also when the host drives the talk events itself. A click on the bubble or Escape calls it off. |
+| `actionMenu` | `boolean` | `true` | A right-click, the context-menu key or Shift+F10 opens a small text-only bubble just above its head: "Talk" (with `conversation`), "Open side chat" (with `onSideChat`), "Play a superpower" (while `interactive` is on, the avatar is not in calm mode and `behavior.superpowers` is on), your `actions`, and "More…" (with `onOpenMenu`). With only one item, a right-click does that one. It follows the avatar as the page scrolls or resizes, and closes once the avatar leaves the window. Colours: `--maru-menu-bg`, `-fg`, `-muted`, `-border`, `-hover`, `-focus`. |
+| `actions` | `readonly MaruAction[] \| ((builtIn: readonly MaruAction[]) => readonly MaruAction[])` | none | Choices of your own for the menu, each `{ id, label, onSelect, disabled? }`. A list goes after the built-in ones and before "More…"; a function is given the built-in ones, with "More…" last when `onOpenMenu` is given, and returns the whole menu (at most twelve). |
 | `label` | `string` | `'Maru'` | The name used in the accessible label. |
+| `announce` | `boolean` | `true` | Announces important changes to screen readers, politely, through a visually hidden live region: the avatar needs an answer or approval, a turn fails or finishes, or it goes offline. Nothing else is announced, and the state on mount is not. |
+| `speech` | `boolean` | `true` | Shows what the host tells the avatar to say (the `say` event) in a small text bubble just above its head, and, with `announce` on, reads it out to screen readers as it changes. Off, nothing is shown or read. The bubble hides while the action menu is open and while the avatar is out of view. Colours: `--maru-say-bg`, `--maru-say-fg`, `--maru-say-muted` (the quieter text of what is heard, and of placeholders), `--maru-say-border`, each falling back to the matching `--maru-menu-*` variable. |
 | `styleNonce` | `string` | none | A nonce for the stylesheet the avatar injects. Needed only if the Content Security Policy does not allow inline styles. |
 | `className` | `string` | none | Class name added to the root element. |
 | `style` | `CSSProperties` | none | Inline style for the root element. |
@@ -147,7 +212,7 @@ interface MaruSpriteProps {
 function useAvatarEngine(options?: EngineOptions & { persistKey?: string }): AvatarEngine
 ```
 
-Creates one engine for the lifetime of the component that calls it. `options` are passed to `createAvatarEngine`, except `persistKey`. With `persistKey`, the engine's inner life is read from `localStorage` under that key when it is created, and saved every 15 seconds, on `pagehide` and on unmount, so the avatar keeps the same character after a restart. Storage errors are ignored, and the avatar starts fresh.
+Creates one engine for the lifetime of the component that calls it. `options` are passed to `createAvatarEngine`, except `persistKey`. With `persistKey`, the engine's inner life is read from `localStorage` under that key when it is created, and saved every 15 seconds, on `pagehide` and on unmount, so the avatar keeps the same character after a restart. Storage errors are ignored, and the avatar starts fresh. The stored record carries a version field, `v`: a record with no `v` is read as before, and one with a different version is ignored, so the avatar starts fresh.
 
 ### `AVATAR_SIZES`
 
@@ -224,12 +289,25 @@ interface MaruSettingsProps {
 |---|---|---|---|
 | `value` | `AvatarSettings` | required | The whole settings object. |
 | `onChange` | `(next: AvatarSettings) => void` | required | Called with the whole object every time a setting changes. |
-| `engine` | `AvatarEngine` | own engine | The engine the preview mirrors. Without it the panel keeps an engine of its own, so trying things never touches the real avatar. |
+| `engine` | `AvatarEngine` | own engine | The engine the preview mirrors. Without it the panel keeps an engine of its own, so trying things never touches the real avatar. With a host's engine, the try-it buttons are disabled while a real turn, tool call, subagent or request is open; the panel never sends `reset` to that engine, and it closes anything it started when it unmounts. |
 | `name` | `string` | `'Maru'` | The name shown in the header and labels. |
 | `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | `'auto'` follows the system's light or dark setting. |
 | `styleNonce` | `string` | none | A nonce for the injected stylesheet, if the Content Security Policy needs one. |
 | `className` | `string` | none | Class name added to the root element. |
 | `style` | `CSSProperties` | none | Inline style for the root element. |
+
+### `MaruAction`
+
+```ts
+interface MaruAction {
+  id: string;
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+}
+```
+
+One item of the [`Maru`](#maru) action menu, as given in `actions`. `id` is unique within the menu; the built-in items are `talk` (with a `conversation`), `chat` (side chat), `superpower` and `more` ("More…"). `label` is shown and read aloud, so keep it short. `onSelect` is called after the menu closes. A `disabled` item is shown greyed and skipped by the keyboard.
 
 ## The engine
 
@@ -247,7 +325,8 @@ class AvatarEngine {
   explain(at?: number): EngineDiagnosis;
   getSnapshot: () => AvatarSnapshot;
   getLife(): AvatarLife;
-  setOptions(options: Omit<EngineOptions, 'now' | 'wallClock' | 'life' | 'onInvalid'>): void;
+  stir(at?: number): void;
+  setOptions(options: Omit<EngineOptions, 'now' | 'wallClock' | 'life' | 'onInvalid' | 'onStuck'>): void;
   subscribe: (listener: () => void) => () => void;
 }
 ```
@@ -264,32 +343,35 @@ Returns the engine's clock in milliseconds. Renderers should use this, so that t
 
 #### `send(event, at?)`
 
-Tells the engine that something happened. `at` is the event's time on the engine's clock, in milliseconds; leave it out to use the current time. Time never runs backwards: an earlier `at` is taken as the last time seen. An event the engine cannot use is ignored and reported through `onInvalid`, and `send` never throws. An event sent from inside a listener is queued and handled, in order, once the current event is done.
+Tells the engine that something happened. `at` is the event's time on the engine's clock, in milliseconds; leave it out to use the current time. Time never runs backwards: an earlier `at` is taken as the last time seen. An event the engine cannot use is ignored and reported through `onInvalid`, and `send` never throws. An event sent from inside a listener is queued and handled, in order, once the current event is done. The times in this section, `at` for `send`, `tick`, `read`, `stir` and [`Animator.step`](#animator), are on the engine's own time line: the one [`now()`](#now) and `view.now` return. A time read from the engine and handed back means the same moment. A time more than a minute ahead of the clock is taken as the clock's time.
 
 The engine rejects these, and reports each through `onInvalid`:
 
 - a value that is not an object, or has no `type`, or has a `type` it does not know;
 - `tool_start`, `tool_end`, `subagent_start` or `subagent_end` without an `id` (a non-empty string or a number);
-- `express` with an `emotion` that is not in `EMOTIONS`;
+- `express` with an `emotion` that is neither in `EMOTIONS` nor a feeling a pack registered (see [Packs](#packs));
 - `superpower` with a `name` that is not text;
-- `pastime` or `pastime_end` with a `name` not in `PASTIMES`, a `mood` not in `PASTIME_MOODS`, or a `feeling` that is neither in `EMOTIONS` nor `'none'`; `pastime_end` also needs a `name`;
+- `pastime` or `pastime_end` with a `name` that is neither in `PASTIMES` nor a pastime a pack registered, a `mood` not in `PASTIME_MOODS`, or a `feeling` that is neither a feeling (built in or from a pack) nor `'none'`; `pastime_end` also needs a `name`;
+- `say` with no text once trimmed, or with an `emotion` that is not a feeling; `answer_end` with an `emotion` that is not a feeling;
+- `heard` or `answer` without a `text`;
+- a talk event (`listen_start` to `talk_end`) with an `id` that is not a non-empty string;
 - `life` without a `set` object.
 
 #### `stir(at?)`
 
-Wakes it from a nap of its own accord. The animator calls this when a pastime is due while it sleeps from inactivity (see `behavior.pastimeWakeMs`); a host has no need to. It is not activity: `lastActivityAt` stays where it was, so it dozes off again on the usual timer. Ignored unless it is asleep from inactivity, and never overrides a `sleep` request.
+Wakes it from a nap of its own accord. The animator calls this when a pastime is due while it sleeps from inactivity (see `behavior.pastimeWakeMs`); a host has no need to. Its `at` is on the engine's time line (see [`send`](#sendevent-at)). It is not activity: `lastActivityAt` stays where it was, so it dozes off again on the usual timer. Ignored unless it is asleep from inactivity, and never overrides a `sleep` request.
 
 #### `tick(at?)`
 
-Advances everything that changes with time: reactions expire, held states release, finished tools leave, and it falls asleep. Call it regularly. The React component does so on every frame. It does nothing while an event is being handled.
+Advances everything that changes with time: reactions expire, held states release, finished tools leave, and it falls asleep. Call it regularly. The React component does so on every frame. It does nothing while an event is being handled. `at` is on the engine's time line (see [`send`](#sendevent-at)).
 
 #### `read(at?)`
 
-Returns the full [`AvatarView`](#avatarview) for one frame. It does not change the engine, so call `tick` first.
+Returns the full [`AvatarView`](#avatarview) for one frame. It does not change the engine, so call `tick` first. `at` is on the engine's time line (see [`send`](#sendevent-at)).
 
 #### `explain(at?)`
 
-Returns an [`EngineDiagnosis`](#enginediagnosis): the shown state, the reason for it, how long the current turn has been open, and what is still running or waiting. Use it when the avatar looks stuck. A turn that never ends is the usual cause.
+Returns an [`EngineDiagnosis`](#enginediagnosis): the shown state, the reason for it, how long the current turn has been open, and what is still running or waiting. Use it when the avatar looks stuck. A turn that never ends is the usual cause; [`stuckAfterMs`](#engineoptions) can close one on its own. A turn that never ends is the usual cause.
 
 #### `getSnapshot`
 
@@ -309,7 +391,7 @@ Returns a copy of the engine's inner life. Save it, and pass it back as the `lif
 
 #### `setOptions(options)`
 
-Changes the timing options: any [`EngineOptions`](#engineoptions) except `now`, `wallClock`, `life` and `onInvalid`. Values that are not finite numbers are ignored. Each value is raised to a minimum: `sleepAfterMs` to 1000, `energyHalfLifeMs` to 50, `maxTools` and `maxSubagents` to 1, and the rest to 0. It then re-evaluates the state. Its use with the settings panel is described in [SETTINGS.md](SETTINGS.md).
+Changes the timing options: any [`EngineOptions`](#engineoptions) except `now`, `wallClock`, `life`, `onInvalid` and `onStuck`. Values that are not finite numbers are ignored. Each value is brought into its range: raised to its minimum (`sleepAfterMs` 1000, `energyHalfLifeMs` 50, `typingHalfLifeMs` 50, `drowsyMs` 1, `pokeWindowMs` 100, `maxTools` and `maxSubagents` 1, `pokesForDizzy` 2, and the rest, `listenTimeoutMs` and `answerTimeoutMs` among them, 0) and cut to its maximum (`maxTools` and `maxSubagents` 512, `energyPerEvent` 1, `verdictDedupeMs` 5000, `pokesForDizzy` 50). `pokesForDizzy` is rounded to a whole number, and `reactionMs` lengths are kept between 100 and 10 000 ms. It then re-evaluates the state. Its use with the settings panel is described in [SETTINGS.md](SETTINGS.md).
 
 #### `subscribe`
 
@@ -341,8 +423,19 @@ interface EngineOptions {
   energyHalfLifeMs?: number;
   maxTools?: number;
   maxSubagents?: number;
+  typingHalfLifeMs?: number;
+  energyPerEvent?: number;
+  verdictDedupeMs?: number;
+  drowsyMs?: number;
+  pokesForDizzy?: number;
+  pokeWindowMs?: number;
+  stuckAfterMs?: number;
+  reactionMs?: Partial<Record<Exclude<ReactionType, 'express'>, number>>;
+  listenTimeoutMs?: number;
+  answerTimeoutMs?: number;
   life?: Partial<AvatarLife>;
   onInvalid?: (event: unknown, problem: string) => void;
+  onStuck?: (diagnosis: EngineDiagnosis) => void;
 }
 ```
 
@@ -356,10 +449,23 @@ interface EngineOptions {
 | `minToolMs` | `450` | A tool's electron stays at least this long, so short calls are still seen. |
 | `failedToolMs` | `700` | A failed tool's electron lingers this long after it ends. |
 | `energyHalfLifeMs` | `3000` | The half-life of the activity energy. |
-| `maxTools` | `64` | The most tool calls tracked at once. Beyond that, the oldest is dropped. |
-| `maxSubagents` | `32` | The most subagents tracked at once. Beyond that, the oldest is dropped. |
+| `maxTools` | `64` | The most tool calls tracked at once, 1 to 512. Beyond that, the oldest is dropped. |
+| `maxSubagents` | `32` | The most subagents tracked at once, 1 to 512. Beyond that, the oldest is dropped. |
+| `typingHalfLifeMs` | `500` | The half-life of how hard the user is typing. At least 50. |
+| `energyPerEvent` | `0.6` | How much each sign of life from the agent adds to the activity energy, 0 to 1. |
+| `verdictDedupeMs` | `800` | A `turn_done`, `turn_failed` or `turn_stopped` sent again this soon after a turn ended, with no turn open, is the same verdict sent twice and counts once. 0 counts every one. 0 to 5000. |
+| `drowsyMs` | `60000` | How long it looks drowsy before it drops off: the last stretch of `sleepAfterMs`, and never more than 30% of it. |
+| `pokesForDizzy` | `4` | This many pokes within `pokeWindowMs` make it dizzy. 2 to 50, rounded to a whole number. |
+| `pokeWindowMs` | `2500` | The window `pokesForDizzy` is counted in. At least 100. |
+| `stuckAfterMs` | `0` | How long the harness may stay silent with a turn still open before the engine gives up on it. 0 never gives up. Above 0, at least 1000. See below. |
+| `reactionMs` | the built-in lengths | How long each reaction plays, in ms, 100 to 10 000, for every reaction except `express`, which takes its length from the event. The built-in lengths are `ack` 450, `poke` 550, `pet` 700, `tool_failed` 650, `wake` 700, `dizzy` 1800, `done` 1500, `celebrate` 3000 and `failed` 1900 (see [`ReactionType`](#reactiontype)). |
+| `listenTimeoutMs` | `15000` | Stops listening by itself when the microphone has been open this long with nothing heard and no loudness reported (the conversation's heartbeat counts as a report). 0 never stops. A recogniser that died must not leave it listening for ever. See [Talking with it](#talking-with-it). |
+| `answerTimeoutMs` | `30000` | Gives up on an answer that has not moved for this long, whether it is still being worked out or part-way through. A finished answer is not given up on: it goes once it has been read. 0 never gives up. The avatar then shows that something went wrong. |
+| `onStuck` | none | Called with the [`EngineDiagnosis`](#enginediagnosis) of what it believed was still open when it gave up. See `stuckAfterMs`. |
 | `life` | neutral | The inner life to start from: what `getLife()` returned last time. |
 | `onInvalid` | none | Called with each event the engine could not use, and the reason. |
+
+**Giving up on a stuck turn.** `stuckAfterMs` is the watchdog for a harness that never ends a turn. "Heard from the agent" means any event from the agent: `thinking_start` or `thinking_end`, `stream_start`, `stream_delta` or `stream_end`, `activity`, `tool_start`, `tool_progress` or `tool_end`, `subagent_start` or `subagent_end`, `needs_input`, `input_resolved`, `compact_start` or `compact_end`, and `online`. `message_sent`, which opens a turn, counts as well. When more than `stuckAfterMs` passes with nothing heard, and a turn, a tool call or a subagent is still open, the engine gives up: it closes the turn, the tool calls and the subagents quietly, as `turn_stopped` would (no reaction plays), and calls `onStuck` with what it believed was open at that moment. It never gives up while it is waiting on the user or offline. Each time it gives up, `explain().gaveUp` goes up by one. To choose a value, use longer than the longest silence the harness can have while it is really working: a tool that runs for ten minutes without a `tool_progress` needs more than ten minutes.
 
 ### `EngineDiagnosis`
 
@@ -371,8 +477,10 @@ interface EngineDiagnosis {
   runningTools: string[];
   runningSubagents: string[];
   pendingRequests: string[];
+  talk: { phase: TalkPhase; id: string; forMs: number } | null;
   lastEvent: string | null;
   ignoredEvents: number;
+  gaveUp: number;
 }
 ```
 
@@ -386,8 +494,10 @@ Returned by [`explain`](#explainat). It describes what the engine believes is st
 | `runningTools` | Ids of tool calls that have not ended. |
 | `runningSubagents` | Ids of subagents that have not ended. |
 | `pendingRequests` | Ids of requests waiting on the user. An unnamed request is counted as `(unnamed)`. |
+| `talk` | The exchange with the user that is going on, with its `phase` (`listening`, `thinking` or `speaking`), its `id` and how long that phase has lasted (`forMs`); `null` when there is none. A conversation that seems stuck shows here. |
 | `lastEvent` | The type of the last event accepted, or `null`. |
 | `ignoredEvents` | How many events have been ignored because they could not be used. |
+| `gaveUp` | How many times it gave up on a turn that had gone quiet for `stuckAfterMs`. |
 
 ### `describeSnapshot`
 
@@ -413,7 +523,7 @@ Imported from `maru-buddy/core`. Events go in through [`send`](#sendevent-at), a
 
 ```ts
 type AvatarEvent =
-  | { type: 'user_typing' } | { type: 'user_active' } | { type: 'message_sent' }
+  | { type: 'user_typing' } | { type: 'user_active' } | { type: 'wake' } | { type: 'message_sent' }
   | { type: 'thinking_start' } | { type: 'thinking_end' }
   | { type: 'stream_start' } | { type: 'stream_delta' } | { type: 'stream_end' }
   | { type: 'activity' } | { type: 'turn_done' } | { type: 'turn_failed' } | { type: 'turn_stopped' }
@@ -426,16 +536,21 @@ type AvatarEvent =
   | { type: 'input_resolved'; id?: string }
   | { type: 'compact_start' } | { type: 'compact_end' }
   | { type: 'offline' } | { type: 'online' } | { type: 'celebrate' }
-  | { type: 'express'; emotion: Emotion; ms?: number }
-  | { type: 'pastime'; name?: PastimeName; version?: string; mood?: PastimeMood; feeling?: Emotion | 'none' }
+  | { type: 'express'; emotion: EmotionId; ms?: number }
+  | { type: 'pastime'; name?: PastimeId; version?: string; mood?: PastimeMood; feeling?: EmotionId | 'none' }
   | { type: 'superpower'; name?: string }
-  | { type: 'pastime_end'; name: PastimeName; good?: boolean; greeting?: boolean }
+  | { type: 'pastime_end'; name: PastimeId; good?: boolean; greeting?: boolean }
   | { type: 'life'; set: Partial<AvatarLife> }
+  | { type: 'say'; text: string; ms?: number; emotion?: EmotionId } | { type: 'hush' }
+  | { type: 'listen_start'; id?: string } | { type: 'listen_level'; level: number; id?: string }
+  | { type: 'heard'; text: string; id?: string } | { type: 'listen_end'; text?: string; id?: string }
+  | { type: 'answer_start'; id?: string } | { type: 'answer'; text: string; id?: string }
+  | { type: 'answer_end'; text?: string; emotion?: EmotionId; id?: string } | { type: 'talk_end'; id?: string; problem?: boolean }
   | { type: 'power_up' } | { type: 'power_down' } | { type: 'sleep' } | { type: 'reset' }
   | { type: 'poke'; dir?: number } | { type: 'pet' } | { type: 'flick' };
 ```
 
-The union of every event the engine accepts: 36 variants, listed in the table below. Events that name a tool call or subagent need an `id`, and the same `id` must be used to end it.
+The union of every event the engine accepts, listed in the table below. Events that name a tool call or subagent need an `id`, and the same `id` must be used to end it. The talk events take an optional `id` that names their exchange; see [Talking with it](#talking-with-it).
 
 | `type` | Payload | Meaning |
 |---|---|---|
@@ -464,11 +579,21 @@ The union of every event the engine accepts: 36 variants, listed in the table be
 | `offline` | none | The network is down, or the agent is rate limited. |
 | `online` | none | The network is back. |
 | `celebrate` | none | A real success worth marking, such as tests passing or a pull request merging. |
-| `express` | `emotion: Emotion`, `ms?: number` | Acts out a feeling now, whatever the agent is doing. `ms` is clamped to 200 to 10000. Without it, the feeling's own length from [`EMOTION_MS`](#emotion_ms) is used. |
+| `express` | `emotion: EmotionId`, `ms?: number` | Acts out a feeling now, whatever the agent is doing. The feeling is one of `EMOTIONS` or one a pack registered (see [`EmotionId`](#emotionid)). `ms` is clamped to 200 to 10000. Without it, the feeling's own length from [`EMOTION_MS`](#emotion_ms) is used, or the length the pack gave it. |
 | `pastime` | `name?`, `version?`, `mood?`, `feeling?` | Plays a pastime now, waking it if it is asleep. It acts only while the avatar is idle. Any part left out is picked at random. |
 | `superpower` | `name?: string` | Performs a superpower now: the one named, or one at random. Does nothing unless `behavior.superpowers` is on. |
-| `pastime_end` | `name: PastimeName`, `good?: boolean`, `greeting?: boolean` | A pastime ran to its end. The component sends this itself. `greeting: true` marks the day's hello as done. |
+| `pastime_end` | `name: PastimeId`, `good?: boolean`, `greeting?: boolean` | A pastime ran to its end. The component sends this itself. `greeting: true` marks the day's hello as done. |
 | `life` | `set: Partial<AvatarLife>` | Sets the inner life directly, to restore a saved one or to try things out. Fields left out are kept. |
+| `say` | `text: string`, `ms?: number`, `emotion?: EmotionId` | Says a few words over the avatar's head: plain text, made one line and cut past [`MAX_SPEECH_CHARS`](#max_speech_chars). It stays for `ms`, clamped to 800 to 60 000, or, left out, for as long as the text takes to read (2.5 to 10 seconds). With an `emotion` it acts that feeling out as it speaks; without one it perks up. The latest one replaces the one before. It is not a state, and it wakes a sleeping avatar. Text that is empty once trimmed, or an `emotion` that is not a feeling, makes the event invalid: it is ignored and reported through `onInvalid`. |
+| `hush` | none | Takes away what it is saying, or a finished answer. An answer still arriving is left to its exchange. Clicking the bubble does the same. |
+| `listen_start` | `id?: string` | The microphone is open: it turns to the user and listens. Begins a new exchange, ending any before it. See [Talking with it](#talking-with-it). |
+| `listen_level` | `level: number`, `id?: string` | How loud the voice is right now, 0 to 1 (clamped). Sent as often as wanted while it listens; the level falls away quickly once they stop. |
+| `heard` | `text: string`, `id?: string` | What has been heard so far: the whole of it each time. Shown in a muted colour while listening. Needs its text. |
+| `listen_end` | `text?: string`, `id?: string` | The microphone is closed. `text` is what was heard in the end; an empty text ends the exchange, since nothing was said. Without a `text`, the exchange carries on to the answer. |
+| `answer_start` | `id?: string` | An answer is being worked out: it thinks. It also begins an exchange that was never listened to, such as a typed question. |
+| `answer` | `text: string`, `id?: string` | The answer so far: the whole of it each time, not only what is new. It starts the answer showing. Needs its text. |
+| `answer_end` | `text?: string`, `emotion?: EmotionId`, `id?: string` | The answer is complete; `text` is the whole of it, if it was not all sent already. An empty answer ends the exchange. The answer stays for as long as it takes to read (4 to 30 seconds). An `emotion` is acted out as it finishes; a name that is not a feeling is invalid. |
+| `talk_end` | `id?: string`, `problem?: boolean` | The exchange is over without an answer: it was cancelled, or (`problem: true`) something went wrong, and the avatar shows that. With an `id`, only that exchange ends; one that is over already stays over. |
 | `power_up` | none | Enters the powered-up form. |
 | `power_down` | none | Leaves the powered-up form. |
 | `sleep` | none | Puts the avatar to sleep now. |
@@ -501,6 +626,14 @@ type Emotion = (typeof EMOTIONS)[number];
 
 One of the thirty feelings in [`EMOTIONS`](#emotions).
 
+### `EmotionId`
+
+```ts
+type EmotionId = Emotion | (string & {});
+```
+
+A feeling as a host names it: one of `EMOTIONS`, or one a pack registered with `registerFeelings` (see [Packs](#packs)). It is the type the engine's events and snapshots use, so a switch over the feelings it reports needs a default case.
+
 ### `EMOTIONS`
 
 ```ts
@@ -520,6 +653,30 @@ const EMOTION_MS: Record<Emotion, number>;
 ```
 
 How long each feeling takes to act out, in milliseconds, unless the `express` event gives its own `ms`. The values are: joy 1700, laugh 2000, love 2300, proud 2000, determined 1800, greet 1700, yes 1000, no 1100, shock 1400, confused 2200, nervous 2200, embarrassed 2200, sad 2400, cry 2600, angry 2200, sleepy 2500, relieved 2400, smug 2200, curious 2400, bored 2800, awe 2600, disgust 2000, mischief 2400, grateful 2400, excited 2000, scared 2000, sulk 2600, shy 2400, exhausted 2800, panic 2000.
+
+### `MAX_SPEECH_CHARS`
+
+```ts
+const MAX_SPEECH_CHARS = 140;
+```
+
+The longest text a `say` event keeps, in characters. The text has its whitespace collapsed to single spaces and is trimmed first. Text that is cut ends with an ellipsis, and the result, ellipsis included, is no longer than this.
+
+### `MAX_ANSWER_CHARS`
+
+```ts
+const MAX_ANSWER_CHARS = 600;
+```
+
+The longest answer the avatar keeps for its bubble, in characters, cut the same way as `MAX_SPEECH_CHARS`. An answer from a model may be longer; the host has the whole of it, from what its `answer` function resolved with and from `onTurn`.
+
+### `TalkPhase`
+
+```ts
+type TalkPhase = 'listening' | 'thinking' | 'speaking';
+```
+
+Where an exchange with the user has got to, as the engine shows it: `snapshot.talk` and `explain().talk` report it. The conversation's own phases, which add `idle`, are [`ConversationPhase`](#talking-with-it).
 
 ### `PASTIMES`
 
@@ -549,6 +706,14 @@ type PastimeName = (typeof PASTIMES)[number];
 ```
 
 One of the thirty-nine names in [`PASTIMES`](#pastimes).
+
+### `PastimeId`
+
+```ts
+type PastimeId = PastimeName | (string & {});
+```
+
+A pastime as a host names it: one of `PASTIMES`, or one a pack registered with `registerPastimes` (see [Packs](#packs)). The engine's events, the settings object's `pastimesOff` and the configuration's pastime switches use this type.
 
 ### `PastimeMood`
 
@@ -626,6 +791,10 @@ interface AvatarSnapshot {
   needsReason: NeedsReason | null;
   powered: boolean;
   mood: LifeMood;
+  speech: string | null;
+  talk: TalkPhase | null;
+  talkText: string | null;
+  talkStreaming: boolean;
 }
 ```
 
@@ -640,12 +809,20 @@ The discrete state. It changes identity only when something in it changes, so it
 | `needsReason` | Why it is blocked on the user, or `null`. |
 | `powered` | Whether it is in the powered-up form. It sits on top of whatever state it is in. |
 | `mood` | The [`LifeMood`](#lifemood): how it is, in one word. |
+| `speech` | What it is saying over its head (see the [`say`](#avatarevent) event), or `null`. |
+| `talk` | Where an exchange with the user has got to ([`TalkPhase`](#talkphase)), or `null` when there is none. |
+| `talkText` | The words of that exchange to show: what has been heard while it listens, the answer while it speaks. `null` when there is nothing yet. |
+| `talkStreaming` | `true` while an answer is still arriving; `false` once it is whole, and when there is no answer. |
 
 ### `AvatarView`
 
 ```ts
 interface AvatarView extends AvatarSnapshot {
   now: number;
+  speechSince: number;
+  speechUntil: number;
+  talkSince: number;
+  talkLevel: number;
   stateSince: number;
   reactionSince: number;
   reactionUntil: number;
@@ -675,6 +852,9 @@ Everything the renderer needs for one frame, including the continuous values. It
 | Field | Description |
 |---|---|
 | `now` | The engine's time for this frame, in milliseconds. |
+| `speechSince`, `speechUntil` | When what it is saying began and when it goes; `0` when it is saying nothing. |
+| `talkSince` | When the present part of the exchange began (the start of the current phase); `0` when there is none. |
+| `talkLevel` | 0 to 1: how loud the voice is, falling away quickly once the levels stop coming. |
 | `stateSince`, `reactionSince`, `reactionUntil` | When the shown state began, and when the reaction began and ends. |
 | `tools`, `subagents` | The tool calls and subagents tracked, including recently finished ones. |
 | `toolKind`, `toolProp` | The kind and prop of the newest running tool call, or `null`. |
@@ -692,6 +872,145 @@ Everything the renderer needs for one frame, including the continuous values. It
 | `life` | The inner life as it stands now: see [`AvatarLife`](#avatarlife). |
 | `hour` | The local time of day, 0 to 24. |
 | `day` | The local date as `yyyy-mm-dd`. |
+
+## Talking with it
+
+Imported from `maru-buddy/core`. The avatar neither hears nor thinks: the host supplies a `listen` function (speech to words) and an `answer` function (words to an answer), and `createConversation` drives the engine through the exchange in between. The README section [Talking with it](README.md#talking-with-it) explains the whole, with an example. The implementation is `src/core/talk.ts`; the browser's speech recognition and an endpoint that streams answers are written in `examples/talk.ts`.
+
+### `createConversation`
+
+```ts
+function createConversation(engine: AvatarEngine, options: ConversationOptions): Conversation
+```
+
+Makes a conversation with the avatar, driven through `engine`. It never throws: a hook that throws or rejects ends the exchange and is reported through `onError`, and a callback that throws is logged and ignored. Nothing happens until `start`, `toggle` or `ask` is called.
+
+Each exchange sends the engine these events, all with the same `id`: `listen_start`, then `listen_level` and `heard` while `listen` runs, `listen_end`, then `answer_start`, `answer` (the whole text so far, each time) and `answer_end`, with `express` sent after `answer_end` when the answer has an `emotion`. An exchange that ends without an answer sends `talk_end`, with `problem: true` when something went wrong. A new exchange ends the one before it.
+
+### `ConversationOptions`
+
+```ts
+interface ConversationOptions {
+  listen?: (io: ListenIO) => Promise<string>;
+  answer: (question: string, io: AnswerIO) => Promise<AnswerResult>;
+  remember?: number;
+  maxListenMs?: number;
+  maxAnswerMs?: number;
+  onTurn?: (turn: TalkTurn) => void;
+  onError?: (error: unknown, during: 'listening' | 'answering') => void;
+  timers?: { set(run: () => void, ms: number): unknown; clear(handle: unknown): void };
+}
+```
+
+| Option | Default | Description |
+|---|---|---|
+| `listen` | none | Speech to words. It opens the microphone, reports `heard` and `level` as it goes if it can, and resolves with what was said (an empty text when nothing was). Left out, there is no microphone and only `ask` works; `start` then reports an error through `onError`. |
+| `answer` | required | Words to an answer. It sends the answer through `io.add` or `io.set` as it comes, resolves with the whole of it, or both. It may resolve with an [`AnswerResult`](#answerresult). |
+| `remember` | `8` | How many past exchanges are kept and handed to `answer` as `io.history`. `0` keeps none. A whole number from 0 up. |
+| `maxListenMs` | `30000` | The longest it listens to one utterance before it takes what it has. `0` has no limit. When the limit passes, `listen`'s `finish` signal is aborted. |
+| `maxAnswerMs` | `60000` | The longest it waits for an answer to arrive, or to carry on after the last of it. `0` has no limit. |
+| `onTurn` | none | Called with each finished exchange, as a [`TalkTurn`](#talkturn). |
+| `onError` | none | Called with what was thrown or rejected, and whether it was `'listening'` or `'answering'`. The conversation is back to `idle` by then. Also called with the reason when a timeout ends an exchange. |
+| `timers` | `setTimeout` and `clearTimeout` | The timers to use, in place of the global ones. For tests. |
+
+The recogniser has a fixed 8 seconds, once the user has finished speaking, to hand over its words; after that the exchange fails. Its heartbeat, which keeps the engine from giving up on a recogniser that is only quiet, is sent every 2 seconds.
+
+### `Conversation`
+
+```ts
+interface Conversation {
+  readonly phase: ConversationPhase;
+  readonly history: readonly TalkTurn[];
+  start(): void;
+  stop(): void;
+  cancel(): void;
+  toggle(): void;
+  ask(question: string): Promise<void>;
+  forget(): void;
+  subscribe(listener: () => void): () => void;
+  dispose(): void;
+}
+```
+
+| Member | Description |
+|---|---|
+| `phase` | Where the conversation is: [`ConversationPhase`](#conversationphase). |
+| `history` | The exchanges so far, oldest first, as many as `remember` keeps. |
+| `start()` | Starts listening. Anything going on (an answer still arriving, an earlier utterance) is called off first. |
+| `stop()` | The user has finished speaking: aborts `listen`'s `finish` signal, so the words heard are answered. Does nothing unless it is listening. |
+| `cancel()` | Calls the exchange off: `listen`'s or `answer`'s `signal` is aborted, and nothing more of it is shown. |
+| `toggle()` | One button for all of it: starts when idle, stops when listening, and calls off an answer that is on its way. |
+| `ask(question)` | Answers a question that was typed rather than spoken, with no microphone. Resolves when the answer is complete or called off. Blank text resolves at once. |
+| `forget()` | Forgets the exchanges so far. |
+| `subscribe(listener)` | Calls `listener` when `phase` or `history` changes. Returns the function that stops it. |
+| `dispose()` | Calls off anything going on, and stops for good: later calls do nothing. |
+
+### `ListenIO`
+
+```ts
+interface ListenIO {
+  signal: AbortSignal;
+  finish: AbortSignal;
+  heard(text: string): void;
+  level(level: number): void;
+}
+```
+
+What `listen` is given.
+
+| Member | Description |
+|---|---|
+| `signal` | Aborted when the exchange is called off (`cancel()`, a new `start()`, `dispose()`). Stop at once and let go of the microphone. Whatever `listen` resolves with afterwards is ignored. |
+| `finish` | Aborted when the user has finished speaking (`stop()`, or `maxListenMs` has passed). Stop recording and resolve with what was heard. |
+| `heard(text)` | The words recognised so far, the whole of them each time. Optional: it shows them as they come. |
+| `level(level)` | How loud the voice is, 0 to 1 (clamped; other values count as 0). Optional. |
+
+### `AnswerIO`
+
+```ts
+interface AnswerIO {
+  signal: AbortSignal;
+  add(delta: string): void;
+  set(text: string): void;
+  history: readonly TalkTurn[];
+}
+```
+
+What `answer` is given.
+
+| Member | Description |
+|---|---|
+| `signal` | Aborted when the exchange is called off: stop generating. Whatever arrives afterwards is ignored. |
+| `add(delta)` | More of the answer, as it is generated, added to what there is. |
+| `set(text)` | The whole answer so far, in place of what there is. For a model that sends its text whole each time. |
+| `history` | The exchanges before this one, oldest first, as many as `remember` keeps. |
+
+### `AnswerResult`
+
+```ts
+type AnswerResult = string | void | { text?: string; emotion?: EmotionId };
+```
+
+What `answer` may resolve with: the whole answer; nothing, when all of it was sent through `add` or `set`; or the answer with a feeling to act out as it finishes. An empty answer ends the exchange quietly. The feeling goes out as a separate `express` event, so a feeling the engine does not know costs the feeling and keeps the answer.
+
+### `TalkTurn`
+
+```ts
+interface TalkTurn {
+  question: string;
+  answer: string;
+}
+```
+
+One finished exchange, as `onTurn` is given it and as `history` keeps it. `question` is what was heard or typed, after its whitespace is made single spaces; `answer` is the whole answer, trimmed.
+
+### `ConversationPhase`
+
+```ts
+type ConversationPhase = 'idle' | 'listening' | 'thinking' | 'speaking';
+```
+
+Where the conversation is: waiting, hearing the user out, working on the answer, or giving it. The engine's view of the same exchange is [`TalkPhase`](#talkphase), which has no `idle`.
 
 ## Configuration
 
@@ -736,7 +1055,8 @@ interface AvatarLook {
   eyeLean: number;
   eyeReach: number;
   eyeStyle: 'anime' | 'glow';
-  wearable: WearableName;
+  wearable: WearableId;
+  trailing: TrailingName;
   propScale: number;
   activityProps: boolean;
   kindProps: Partial<Record<ToolKind, string>>;
@@ -768,7 +1088,8 @@ How the avatar is drawn. Each field is a dial, and the defaults are the designed
 | `eyeLean` | `number` | `7` | Degrees both eyes lean at rest. |
 | `eyeReach` | `number` | `1` | How far the eyes travel when looking around. 1 is the designed amount. |
 | `eyeStyle` | `'anime' \| 'glow'` | `'anime'` | `anime` is dark glossy eyes with white glints. `glow` is solid light eyes, like a screen. |
-| `wearable` | `WearableName` | `'none'` | One thing for it to wear. Its eyes always stay readable. |
+| `wearable` | `WearableId` | `'none'` | One thing for it to wear: one of `WEARABLES`, or one a pack registered. Its eyes always stay readable. A pack's wearable that is not loaded is worn as nothing. |
+| `trailing` | `TrailingName` | `'none'` | Something that trails behind it and swings as it moves: `'none'`, `'scarf'`, `'cape'`, `'tail'` or `'ribbon'` (see [`TRAILING`](#trailing)). It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later. Its drawing is in `Frame.trails`. |
 | `propScale` | `number` | `1` | Size of held props. 1 is the designed size. |
 | `activityProps` | `boolean` | `true` | Holds a prop for what the agent is doing: book, magnifier, pencil, wrench or globe. |
 | `kindProps` | `Partial<Record<ToolKind, string>>` | `{}` | Which prop goes with each kind of tool, where you want something other than the usual. For example `{ other: 'gear' }`. |
@@ -783,6 +1104,7 @@ How the avatar is drawn. Each field is a dial, and the defaults are the designed
 interface AvatarBehavior {
   motion: number;
   bounce: number;
+  jelly: number;
   snap: number;
   fidgets: number;
   boredom: boolean;
@@ -816,6 +1138,7 @@ How the avatar moves and what it reacts to.
 |---|---|---|---|
 | `motion` | `number` | `1` | The size of every movement. 0 is nearly still, 1 is designed, up to about 1.5. |
 | `bounce` | `number` | `1` | Springiness. 0 settles without overshoot, 1 is designed, 1.5 is rubbery. |
+| `jelly` | `number` | `1` | How soft the body is (the settings panel's "Softness"). 0 is a rigid ball, 1 is designed, 1.5 is a water balloon; the engine accepts 0 to 4. It squashes when it lands, ripples from a poke on the side it was poked, stretches when dragged or thrown, and a sharp stop squashes it along its way. Reduced motion holds it still. The personalities set it: `calm` 0.35, `playful` 1.3, `balanced` 1. |
 | `snap` | `number` | `0.35` | How quickly the face moves from one expression to the next. 0 eases over about half a second with no overshoot; 1 snaps. |
 | `fidgets` | `number` | `1` | How often it fidgets when idle or bored. 0 never, 1 designed, 2 twice as often. |
 | `boredom` | `boolean` | `true` | Gets visibly bored when the agent is busy but nothing arrives for a long while. |
@@ -991,6 +1314,22 @@ type PersonalityName = keyof typeof PERSONALITIES;
 
 One of `'calm'`, `'balanced'` or `'playful'`.
 
+### `TRAILING`
+
+```ts
+const TRAILING = ['none', 'scarf', 'cape', 'tail', 'ribbon'] as const;
+```
+
+The things `look.trailing` may be. `none` is the default and draws nothing.
+
+### `TrailingName`
+
+```ts
+type TrailingName = (typeof TRAILING)[number];
+```
+
+One of the names in [`TRAILING`](#trailing).
+
 ### `DEFAULT_CONFIG`
 
 ```ts
@@ -1005,7 +1344,7 @@ The designed character: every field of `look` and `behavior` at its default, and
 function resolveConfig(personality?: PersonalityName, overrides?: ConfigOverrides): AvatarConfig
 ```
 
-Builds a full configuration: [`DEFAULT_CONFIG`](#default_config), then the named personality (default `'balanced'`), then `overrides`. Within `behavior`, the `emotes` and `pastimeKinds` maps are merged field by field. Overrides left as `undefined` are ignored.
+Builds a full configuration: [`DEFAULT_CONFIG`](#default_config), then the named personality (default `'balanced'`), then `overrides`. Within `behavior`, the `emotes` and `pastimeKinds` maps are merged field by field. Overrides left as `undefined` are ignored. An unknown `personality` falls back to `'balanced'`, and an `overrides` value of `null` counts as none.
 
 ### `DeepPartial`
 
@@ -1031,6 +1370,7 @@ Imported from `maru-buddy/core`. These are the choices a person makes about thei
 
 ```ts
 interface AvatarSettings {
+  version: number;
   enabled: boolean;
   size: number;
   calm: boolean;
@@ -1038,7 +1378,8 @@ interface AvatarSettings {
   personality: PersonalityName;
   eyeStyle: AvatarLook['eyeStyle'];
   shading: AvatarLook['shading'];
-  wearable: WearableName;
+  wearable: WearableId;
+  trailing: TrailingName;
   loudness: number;
   motion: number;
   wander: boolean;
@@ -1047,7 +1388,7 @@ interface AvatarSettings {
   stories: boolean;
   life: boolean;
   dayNight: boolean;
-  pastimesOff: PastimeName[];
+  pastimesOff: PastimeId[];
   lettering: boolean;
   marks: boolean;
   powerUp: boolean;
@@ -1055,6 +1396,8 @@ interface AvatarSettings {
   reducedMotion: 'auto' | 'on' | 'off';
   followPointer: boolean;
   touchable: boolean;
+  announce: boolean;
+  speech: boolean;
   sleepAfterMin: number;
   fine: AvatarFineTuning;
   align: number;
@@ -1065,6 +1408,7 @@ The whole settings object. [`sanitizeSettings`](#sanitizesettings) makes a store
 
 | Field | Default | Range or choices | Description |
 |---|---|---|---|
+| `version` | `1` | the current shape | The shape the object is stored in. `sanitizeSettings` writes it, so hosts need not set it. See [`SETTINGS_VERSION`](#settings_version). |
 | `enabled` | `true` | | Shows the avatar at all. |
 | `size` | `44` | 28 to 96, rounded | Body size in CSS pixels. |
 | `calm` | `false` | | Status only: no play, no pastimes, quiet. |
@@ -1072,7 +1416,8 @@ The whole settings object. [`sanitizeSettings`](#sanitizesettings) makes a store
 | `personality` | `'balanced'` | a [`PersonalityName`](#personalityname) | The temperament. |
 | `eyeStyle` | `'anime'` | `'anime'`, `'glow'` | The eye style. |
 | `shading` | `'cel'` | `'cel'`, `'flat'`, `'soft'` | How the body is shaded. |
-| `wearable` | `'none'` | a [`WearableName`](#wearablename) | What it wears. |
+| `wearable` | `'none'` | a [`WearableId`](#wearableid), one of `WEARABLES` or a pack's | What it wears. A pack's wearable is kept while that pack is not loaded, and is worn as nothing until it is. |
+| `trailing` | `'none'` | `'none'`, `'scarf'`, `'cape'`, `'tail'`, `'ribbon'` | What trails behind it (`look.trailing`). Shown as "Trailing" in the settings panel's Character group. Applies in calm mode too. |
 | `loudness` | `1` | 0.4 to 1.5 | How loud "needs you" is. 0.4 is quiet, 1 is loud, 1.5 is theatrical. |
 | `motion` | `1` | 0.4 to 1.4 | How much it moves: subtle to lively. |
 | `wander` | `true` | | Strolls along the composer when idle. |
@@ -1081,7 +1426,7 @@ The whole settings object. [`sanitizeSettings`](#sanitizesettings) makes a store
 | `stories` | `true` | | Pastimes have outcomes, moods and feelings. Off, each plays the same way. |
 | `life` | `true` | | Its mood follows how the session has been going. |
 | `dayNight` | `true` | | It follows the time of day. |
-| `pastimesOff` | `[]` | names from [`PASTIMES`](#pastimes) | Pastimes switched off one by one. Unknown names are dropped. |
+| `pastimesOff` | `[]` | names from [`PASTIMES`](#pastimes), or a pack's pastime | Pastimes switched off one by one. Built-in names that are unknown are dropped; a pack's name is kept while its pack is not loaded. |
 | `lettering` | `true` | | Lettered sound effects. |
 | `marks` | `true` | | Manga marks: sweat drops, anger veins, the big `!` and `?`. |
 | `powerUp` | `true` | | The powered-up form for a max-effort mode. |
@@ -1089,7 +1434,9 @@ The whole settings object. [`sanitizeSettings`](#sanitizesettings) makes a store
 | `reducedMotion` | `'auto'` | `'auto'`, `'on'`, `'off'` | Still poses instead of animation: follow the system, always, or never. |
 | `followPointer` | `true` | | Its eyes follow the pointer. |
 | `touchable` | `true` | | It can be poked, petted, dragged and flicked. |
-| `sleepAfterMin` | `1.5` | 0.5 to 30 | Minutes of nothing before it falls asleep. It is passed to the engine by [`settingsToEngineOptions`](#settingstoengineoptions). |
+| `announce` | `true` | | Important changes are read out politely to screen readers: it needs an answer or approval, a turn fails or finishes, or it goes offline. Also in calm mode, since it is accessibility rather than play. |
+| `speech` | `true` | | Shows what the host tells the avatar to say (the `say` event) in a bubble over its head. Also in calm mode, since a message from the host is information rather than play. |
+| `sleepAfterMin` | `30` | 1 to 120, rounded | Minutes of nothing before it falls asleep. It is passed to the engine by [`settingsToEngineOptions`](#settingstoengineoptions). |
 | `fine` | all empty | see [`AvatarFineTuning`](#avatarfinetuning) | Everything else, changed one dial at a time. |
 | `align` | `0.08` | 0 to 1 | Position along the composer. Saved when the avatar is dragged somewhere new, and passed to the perch as `align`. |
 
@@ -1109,7 +1456,7 @@ The fine-tuning values. Only what the person has changed is stored: a key that i
 ### `FineLook`
 
 ```ts
-type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wearable' | 'kindProps'>;
+type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wearable' | 'trailing' | 'kindProps'>;
 ```
 
 The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. The other four are set at the top level of the settings object.
@@ -1118,11 +1465,11 @@ The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. The other 
 
 ```ts
 type FineBehavior = Pick<AvatarBehavior,
-  'bounce' | 'snap' | 'fidgets' | 'boredom' | 'blinkRate' | 'hover' | 'saccades' | 'roam'
+  'bounce' | 'jelly' | 'snap' | 'fidgets' | 'boredom' | 'blinkRate' | 'hover' | 'saccades' | 'roam'
   | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
 ```
 
-The parts of [`AvatarBehavior`](#avatarbehavior) that fine tuning can change. The rest are set by the top-level settings, such as `motion`, `attention` and the pastime switches.
+The parts of [`AvatarBehavior`](#avatarbehavior) that fine tuning can change. The rest are set by the top-level settings, such as `motion`, `attention` and the pastime switches. `jelly` is the "Softness" control, 0 to 1.5 in steps of 0.05, with 1 as the default. `trailing` is not a fine control: it is the top-level `trailing` setting.
 
 ### `FineEmotes`
 
@@ -1139,6 +1486,14 @@ const DEFAULT_SETTINGS: AvatarSettings;
 ```
 
 The settings a new person starts with. The values are the defaults in the [`AvatarSettings`](#avatarsettings) table above, with `fine` holding four empty maps.
+
+### `SETTINGS_VERSION`
+
+```ts
+const SETTINGS_VERSION: 1;
+```
+
+The shape the settings are written in: `sanitizeSettings` sets `version` to it on every object it returns. It goes up when a stored object would otherwise be read wrongly; an object saved by an older build is brought up to it first (see [`sanitizeSettings`](#sanitizesettings)).
 
 ### `FineSectionName`
 
@@ -1215,7 +1570,9 @@ Every fine-tuning control, in the order a panel renders them, section by section
 function sanitizeSettings(value: unknown): AvatarSettings
 ```
 
-Makes stored settings whole. Anything missing, non-numeric or unknown falls back to its default. Numbers are clamped to their range. Unknown keys are dropped, and `pastimesOff` keeps only the known pastime names. Pass whatever was read from storage; it never throws on bad input.
+Makes stored settings whole. Anything missing, non-numeric or unknown falls back to its default. Numbers are clamped to their range. Unknown keys are dropped, and `pastimesOff` keeps only the known pastime names. `sleepAfterMin` is rounded to a whole number of minutes. Pass whatever was read from storage; it never throws on bad input.
+
+It also migrates. A stored object with no `version`, or with a `version` that is not a finite number, is read as version 0, the shape from before versions existed, and is brought up to the current one first. A `version` newer than this build is kept as far as its known keys go, and the rest fall back to defaults. The result always carries `version: SETTINGS_VERSION`, so store it as it comes back.
 
 ### `SettingsProps`
 
@@ -1231,10 +1588,12 @@ interface SettingsProps {
   reducedMotion: boolean | 'auto';
   trackCursor: boolean;
   interactive: boolean;
+  announce: boolean;
+  speech: boolean;
 }
 ```
 
-The props of the avatar component, as [`settingsToProps`](#settingstoprops) returns them. They can be spread onto `<Maru>`. The fields map onto `MaruProps` as follows: `trackCursor` is `followPointer`, `interactive` is `touchable`, and `reducedMotion` is `'auto'`, `true` or `false` from the `reducedMotion` setting.
+The props of the avatar component, as [`settingsToProps`](#settingstoprops) returns them. They can be spread onto `<Maru>`. The fields map onto `MaruProps` as follows: `trackCursor` is `followPointer`, `interactive` is `touchable`, `announce` and `speech` keep their names, and `reducedMotion` is `'auto'`, `true` or `false` from the `reducedMotion` setting.
 
 ### `settingsToProps`
 
@@ -1568,7 +1927,14 @@ The length of the longer side of a `viewBox` drawing, in body units, unless the 
 function checkProp(def: PropDef): string[]
 ```
 
-Returns what is wrong with a prop, in plain words. An empty list means nothing is wrong. It checks that each drawing has shapes and at most `MAX_PROP_SHAPES`, that each `d` is valid path data starting with `M`, that each shape has a fill or a stroke with a width, that a `viewBox` has a positive width and height, that `hold`, `motion` and `emits` are known names, and that `grip` has one or two points.
+Returns what is wrong with a prop, in plain words. An empty list means nothing is wrong. It checks that:
+
+- each drawing has shapes, and no more than `MAX_PROP_SHAPES` (any beyond that are not drawn);
+- each shape's `d` is valid path data starting with `M`, and each shape has a `fill` or a `stroke` (a stroke needs a positive `width`), so it is not invisible;
+- each shape's `width` is finite and its `opacity` is between 0 and 1;
+- `frameMs`, `size` and `scale` are positive, and a `viewBox` has a positive width and height and a finite origin;
+- `hold`, `motion` and `emits` are known names, and an `emits` position and `everyMs` are finite;
+- `grip` has one or two points, with finite coordinates, and `offset` has finite coordinates.
 
 ### `fitProp`
 
@@ -1576,7 +1942,7 @@ Returns what is wrong with a prop, in plain words. An empty list means nothing i
 function fitProp(def: PropDef): PropFit
 ```
 
-Works out how a prop's drawing maps onto the avatar: its scale and the point that becomes its origin. Without a `viewBox`, the drawing is in body units and the bounds are taken as plus or minus 15.
+Works out how a prop's drawing maps onto the avatar: its scale and the point that becomes its origin. Without a `viewBox`, the drawing is in body units and the bounds are taken as plus or minus 15. A `size` or `scale` that is not positive falls back to its default, so the result is always finite.
 
 ### `PropFit`
 
@@ -1781,7 +2147,7 @@ The feelings one version of a pastime may end on. An unknown or missing version 
 
 ## Superpowers
 
-Imported from `maru-buddy/core`. A superpower is a short, spectacular move, about six to eight seconds long, that the avatar performs when asked. It is switched on by `behavior.superpowers` and started by a `superpower` event, or by a right-click or Alt+click on the avatar. Each one is written as a [`SuperpowerDef`](#superpowerdef) in a pack file under `src/core/superpowers/`. The packs are merged into [`SUPERPOWERS`](#superpowers-1) by name. The README section [Superpowers](README.md#superpowers) describes the moves and their staging.
+Imported from `maru-buddy/core`. A superpower is a short, spectacular move, about six to eight seconds long, that the avatar performs when asked. It is switched on by `behavior.superpowers` and started by a `superpower` event, or by a right-click or Alt+click on the avatar. Each one is written as a [`SuperpowerDef`](#superpowerdef) in a pack file under `src/core/superpowers/`. The packs are merged into [`SUPERPOWERS`](#superpowers-1) by name. The moves are not part of the base library: they are fetched the first time an avatar with `behavior.superpowers` on is drawn (see [`loadSuperpowers`](#loadsuperpowers)). Until they are loaded, `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty, and a request waits for them, for up to 15 seconds, before it is forgotten. The README section [Superpowers](README.md#superpowers) describes the moves and their staging. A request made while one is playing is held: the one playing ends and fades out, then the requested one starts, and only the latest request is kept.
 
 ### `SuperpowerDef`
 
@@ -1848,7 +2214,7 @@ What a superpower's `stage` receives: everything in [`StageKit`](#stagekit), plu
 const SUPERPOWERS: Record<string, SuperpowerDef>;
 ```
 
-Every superpower, keyed by its name, merged from the pack files in `src/core/superpowers/`. A `superpower` event names one of these keys.
+Every superpower that has been loaded, keyed by its name. It is empty until [`loadSuperpowers`](#loadsuperpowers) has finished or [`registerSuperpowers`](#registersuperpowers) has been called, then it fills in place, so read it when you need it rather than copying it at start-up. The built-in moves are merged from the pack files in `src/core/superpowers/`. A `superpower` event names one of these keys.
 
 ### `SUPERPOWER_NAMES`
 
@@ -1856,7 +2222,7 @@ Every superpower, keyed by its name, merged from the pack files in `src/core/sup
 const SUPERPOWER_NAMES: readonly string[];
 ```
 
-The keys of [`SUPERPOWERS`](#superpowers-1), in the order the packs list them.
+The keys of [`SUPERPOWERS`](#superpowers-1), in the order the packs list them. Empty until the superpowers are loaded, then filled in place.
 
 ### `superpowerTitle`
 
@@ -1864,7 +2230,7 @@ The keys of [`SUPERPOWERS`](#superpowers-1), in the order the packs list them.
 function superpowerTitle(id: string): string
 ```
 
-What people see for a superpower: its `title`, such as "Golden Transformation" for `goldenTransformation`. An id that is not a superpower gives itself back.
+What people see for a superpower: its `title`, such as "Golden Transformation" for `goldenTransformation`. An id that is not a superpower gives itself back, and so does every id until the superpowers are loaded.
 
 ### `stageZoom`
 
@@ -1873,6 +2239,320 @@ function stageZoom(zoom: number, size: number, stage: number): number
 ```
 
 The zoom to draw a superpower's camera at, for an avatar `size` pixels wide, when the moves were framed for one `stage` pixels wide (see `behavior.superpowerStage`). A close-up (a zoom of 1 or more) is returned as it is. On a smaller avatar, a pull-back keeps the picture as big on screen as it was framed, but never shrinks the avatar below its own size. A renderer applies it to `frame.camera.zoom`. If the avatar is not smaller than `stage`, or `size` or `stage` is not usable, `zoom` is returned unchanged.
+
+### `loadSuperpowers`
+
+```ts
+function loadSuperpowers(): Promise<void>
+```
+
+Fetches the built-in superpowers, once, and makes them available with [`registerSuperpowers`](#registersuperpowers). It happens by itself the first time an avatar with `behavior.superpowers` on is drawn. Call it earlier, when the setting is switched on, to have them ready before the first one is asked for. It resolves at once if they are already here. A fetch that fails rejects the promise, and the next call tries again; the automatic fetch reports the failure to the console.
+
+### `registerSuperpowers`
+
+```ts
+function registerSuperpowers(library: SuperpowerLibrary): void
+```
+
+Makes a library of superpowers available: its moves, and the drawings they use (through [`registerSprites`](#registersprites)). A name already there keeps the move it has. [`loadSuperpowers`](#loadsuperpowers) calls this with the built-in library. Call it yourself with [`SUPERPOWER_LIBRARY`](#superpower_library) to carry the moves in your own bundle from the start.
+
+### `superpowersLoaded`
+
+```ts
+function superpowersLoaded(): boolean
+```
+
+Whether any superpower is loaded and ready to be played.
+
+### `SuperpowerLibrary`
+
+```ts
+interface SuperpowerLibrary {
+  moves: Readonly<Record<string, SuperpowerDef>>;
+  sprites: Readonly<Record<string, readonly Shape[]>>;
+}
+```
+
+What [`registerSuperpowers`](#registersuperpowers) takes: the moves by name, and the drawings they use by name.
+
+### `SUPERPOWER_LIBRARY`
+
+Imported from `maru-buddy/superpowers`, not from `maru-buddy/core`.
+
+```ts
+const SUPERPOWER_LIBRARY: SuperpowerLibrary;
+```
+
+The built-in library: all 208 moves and their drawings. Import it to carry the superpowers in your own bundle, as shown in [`maru-buddy/superpowers`](#maru-buddysuperpowers) above. A bundler that cannot split code, an offline app that must not fetch a chunk late, and server-side lists of the moves all want this.
+
+## Packs
+
+Imported from `maru-buddy` or `maru-buddy/core`. A pack is content the avatar does not have built in, usually published as an npm package of its own; the README section [Packs: adding your own](README.md#packs-adding-your-own) explains how one is made and published. Nothing is registered at import. Every registration function here is safe at any time and any number of times, never throws, and reports what it skipped once, through `console.warn`, naming the pack or the call.
+
+### `MaruPack`
+
+```ts
+interface MaruPack {
+  name: string;
+  sprites?: Readonly<Record<string, readonly Shape[]>>;
+  superpowers?: Readonly<Record<string, SuperpowerDef>>;
+  wearables?: Readonly<Record<string, WearableDef>>;
+  pastimes?: Readonly<Record<string, PackPastimeDef>>;
+  feelings?: Readonly<Record<string, FeelingDef>>;
+}
+```
+
+Everything one pack brings. Every part is optional except `name`.
+
+| Field | Description |
+|---|---|
+| `name` | A name for the pack, used in messages: a non-empty text of at most 100 characters. A second pack with the same name is ignored, and a different object with that name is reported. |
+| `sprites` | Drawings, by name: props for its pastimes and superpowers. Each name takes the form `prefix.name` (see [`isPackName`](#ispackname)), and a drawing has at most [`MAX_SPRITE_SHAPES`](#max_sprite_shapes) shapes. |
+| `superpowers` | Superpowers, by name, each a [`SuperpowerDef`](#superpowerdef). Performed while `behavior.superpowers` is on. |
+| `wearables` | Things to wear, by name, each a [`WearableDef`](#wearabledef). |
+| `pastimes` | Little things it does for itself, by name, each a [`PackPastimeDef`](#packpastimedef). |
+| `feelings` | Feelings it can act out, by name, each a [`FeelingDef`](#feelingdef). |
+
+### `registerPack`
+
+```ts
+function registerPack(pack: MaruPack): void
+```
+
+Registers everything in a pack, in this order: its drawings, its feelings (so a pastime may end on one of them), its wearables, its pastimes and its superpowers. A pack whose `name` is already registered is ignored, and registering the same object twice is silent. Anything in the pack that cannot be used, or whose name is taken, is skipped and reported in one warning for the call, naming the pack. A pack that is not an object, or has no usable name, registers nothing.
+
+### `registerWearables`
+
+```ts
+function registerWearables(wearables: Readonly<Record<string, WearableDef>>): void
+```
+
+Adds wearables by name, without a pack. Each is then a choice for `look.wearable` and in the settings panel's wardrobe. A name that is taken, or a drawing that cannot be drawn, is skipped with a warning.
+
+### `registerPastimes`
+
+```ts
+function registerPastimes(pastimes: Readonly<Record<string, PackPastimeDef>>): void
+```
+
+Adds pastimes by name. Each then plays by itself now and then, can be asked for with the `pastime` event, and can be switched off in `behavior.pastimeKinds` (on unless set to `false` there).
+
+### `registerFeelings`
+
+```ts
+function registerFeelings(feelings: Readonly<Record<string, FeelingDef>>): void
+```
+
+Adds feelings by name. Each can then be asked for with `express`, `say` and `answer_end`, and a pastime may end on it.
+
+### `registeredPacks`
+
+```ts
+function registeredPacks(): readonly string[]
+```
+
+The names of the packs registered so far, in the order they were registered.
+
+### `wearableNames`
+
+```ts
+function wearableNames(): readonly WearableId[]
+```
+
+Every wearable there is: `WEARABLES`, then those packs registered, in the order they were registered. It is the same array until one is registered, so a UI can compare it cheaply and redraws when it changes.
+
+### `WEARABLE_CHOICES`
+
+```ts
+const WEARABLE_CHOICES: readonly WearableId[];
+```
+
+The wearables the configuration accepts for `look.wearable`. It is the same array throughout and grows in place as packs register, so a check made against it stays current. A component that redraws when the list changes wants `wearableNames()` instead, whose identity changes.
+
+### `pastimeNames`
+
+```ts
+function pastimeNames(): readonly PastimeId[]
+```
+
+Every pastime there is: `PASTIMES` in their order, then those packs added, in the order they were registered. The same array until one is added.
+
+### `feelingNames`
+
+```ts
+function feelingNames(): readonly EmotionId[]
+```
+
+Every feeling there is: `EMOTIONS` in their order, then those packs added, in the order they were registered. The same array until one is added.
+
+### `WearableDef`
+
+```ts
+interface WearableDef {
+  sprite: readonly Shape[];
+  place?: WearablePlace;
+  title?: string;
+}
+```
+
+A wearable a pack adds.
+
+| Field | Description |
+|---|---|
+| `sprite` | The drawing, in body units (the body is a circle of radius 26 around the origin), painted back to front. At most `MAX_SPRITE_SHAPES` shapes. For a `face` wearable the origin is between the eyes. |
+| `place` | Where it sits: `top` (on top of the head, turning with it, making way for a party hat or nightcap), `face` (on the eyes, following them, fitted to their size and spacing, drawn for eyes 8.8 apart), or `head` (the default: elsewhere on the head, turning with it). |
+| `title` | What a settings panel calls it. Left out, a name is made from the id. |
+
+### `WearablePlace`
+
+```ts
+type WearablePlace = 'top' | 'face' | 'head';
+```
+
+The places a wearable may take: see `WearableDef.place`.
+
+### `FeelingDef`
+
+```ts
+interface FeelingDef {
+  ms: number;
+  pose(p: Targets, at: FeelingMoment): void;
+  mouth?(at: FeelingMoment): readonly [number, number] | readonly [number, number, number] | null;
+  hands?(at: FeelingMoment): readonly { x: number; y: number; wx?: number; wy?: number }[] | null;
+  begin?(kit: FeelingKit): void;
+  lifts?: 'cheer' | 'sadden';
+  title?: string;
+}
+```
+
+A feeling a pack adds.
+
+| Field | Description |
+|---|---|
+| `ms` | How long it takes to act out, in milliseconds, unless the event says otherwise. Kept within 200 to 10 000. Must be a positive number. |
+| `pose(p, at)` | Shapes the face and body, with the same targets the built-in feelings move (`Targets`, internal to the library). Called every frame while it plays; `at` is a [`FeelingMoment`](#feelingmoment). |
+| `mouth(at)` | How the mouth is held: how far open (0 to 1), how wide a grin (0 to 1) and, optionally, how lopsided (-1 to 1). Left out, or `null`, it stays shut. |
+| `hands(at)` | Where its hands go, in body units around the body's centre. Empty or `null` for none. |
+| `begin(kit)` | Marks and particles, fired once as it begins. See [`FeelingKit`](#feelingkit). |
+| `lifts` | What it does to its inner life, as joy (`'cheer'`) or sadness (`'sadden'`) does. Left out, nothing. |
+| `title` | What a menu calls it. Left out, a name is made from the id. |
+
+### `FeelingMoment`
+
+```ts
+interface FeelingMoment {
+  e: number;
+  q: number;
+  k: number;
+  still: boolean;
+  now: number;
+}
+```
+
+Where a feeling is in its act, for its `pose`, `mouth` and `hands`.
+
+| Field | Description |
+|---|---|
+| `e` | Milliseconds since it began. With motion reduced it is held at a moment early in the act. |
+| `q` | 0 to 1 through the act. |
+| `k` | 0 to 1: how fully it is played. It eases in, holds and eases out over the end, so scale every change by it. |
+| `still` | Motion is reduced: hold a pose, with no wobbles or hops. |
+| `now` | The clock, in milliseconds. |
+
+### `FeelingKit`
+
+```ts
+interface FeelingKit {
+  now: number;
+  emotes: AvatarEmotes;
+  spawn(particle: Partial<ParticleSpec> & Pick<ParticleSpec, 'kind' | 'life'>): void;
+  letter(text: string, x: number, y: number, rot: number): void;
+  random(): number;
+}
+```
+
+What a feeling can do once, as it begins.
+
+| Member | Description |
+|---|---|
+| `now` | The clock, in milliseconds. |
+| `emotes` | Which [`AvatarEmotes`](#avataremotes) are switched on. Check before spawning a symbol of that kind. |
+| `spawn(particle)` | Lets a particle go. `x` and `y` are in body units around its resting place; it drifts and fades by itself. The particle's fields are a [`ParticleSpec`](#particlespec). |
+| `letter(text, x, y, rot)` | A lettered sound effect. Does nothing when lettering is switched off. |
+| `random()` | A number from 0 to 1, from the avatar's own source of chance. |
+
+### `PackPastimeDef`
+
+```ts
+interface PackPastimeDef extends Omit<PastimeDef, 'versions' | 'stage'> {
+  versions: readonly PackPastimeVersion[];
+  stage(kit: PackStageKit): PastimeStage | null;
+  rests?: { fatigue?: number; stress?: number };
+  title?: string;
+}
+```
+
+A pastime a pack adds. It takes the members of [`PastimeDef`](#pastimedef) (`ms`, `leans`, `greets`, `pose`), with these differences:
+
+| Field | Description |
+|---|---|
+| `ms` | How long it takes, in an easy mood. Must be from 500 to 60 000 milliseconds. |
+| `versions` | The ways it can turn out, as [`PackPastimeVersion`](#packpastimeversion) entries. The first is the one where things go well. At least one. Its feelings must be feelings the engine knows, built in or from a pack. |
+| `stage(kit)` | Places props and hands, fires effects, and says what the mouth does. Called every frame. It receives a [`PackStageKit`](#packstagekit) and returns a [`PastimeStage`](#pastimestage) or `null`. |
+| `pose` | As in `PastimeDef`: shapes the face and body for the moment, every frame. |
+| `leans`, `greets` | As in `PastimeDef`: what it suits, and the times of day when it may be how it says hello. |
+| `rests` | What finishing it well does for its inner life: how far it eases fatigue and stress toward nothing, 0 to 1 each. A negative amount pushes that one up instead, as a workout tires it. |
+| `title` | What a settings panel calls it. Left out, a name is made from the id. |
+
+### `PackPastimeVersion`
+
+```ts
+interface PackPastimeVersion {
+  name: string;
+  feelings: readonly EmotionId[];
+  weight?: number;
+}
+```
+
+One way a pack's pastime can turn out. `feelings` lists the feelings it may end on, built in or from a pack, and one is picked at random each time; `weight` is how often this version is picked, relative to the others (default 1, 0 or more). `name` is what a `version` in the `pastime` event is matched against.
+
+### `PackStageKit`
+
+```ts
+interface PackStageKit extends Omit<StageKit, 'put'> {
+  put(kind: SpriteKind | (string & {}), x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
+}
+```
+
+What a pack pastime's `stage` receives each frame: every member of [`StageKit`](#stagekit) except that `put` also takes a drawing a pack registered, by its name. The members are described in the `StageKit` table.
+
+### `PACK_NAME_PATTERN`
+
+```ts
+const PACK_NAME_PATTERN = /^[a-z][a-z0-9-]*\.[A-Za-z][A-Za-z0-9-]*$/;
+```
+
+The form every name a pack adds must take: a prefix, a dot, and the name. The prefix is lowercase letters, digits and hyphens, starting with a letter; the name is letters, digits and hyphens, starting with a letter. No built-in name has a dot.
+
+### `MAX_PACK_NAME`
+
+```ts
+const MAX_PACK_NAME = 64;
+```
+
+The longest name a pack may use, in characters.
+
+### `isPackName`
+
+```ts
+function isPackName(name: unknown): name is string
+```
+
+Whether `name` has the form a pack's names must take (`PACK_NAME_PATTERN`) and is at most `MAX_PACK_NAME` characters. `acme.headband` is one; `Acme.headband`, `headband` and `acme.head_band` are not.
+
+### `WearableId`
+
+See [`WearableId`](#wearableid), the name type a pack's wearables take. `PastimeId` and `EmotionId` are the matching types for pastimes and feelings; both are described in [Events and state](#events-and-state).
 
 ## Physics
 
@@ -2033,7 +2713,15 @@ The part of the day for a local `hour` from 0 to 24. Morning is from 5 up to 11,
 function sanitizeLife(value: unknown, base?: AvatarLife): AvatarLife
 ```
 
-Makes a stored inner life whole and in range. Each field that is missing or not a usable value falls back to the same field of `base`, which defaults to [`NEUTRAL_LIFE`](#neutral_life). Numbers are clamped: `spirits` to -1 to 1, `stress` and `fatigue` to 0 to 1, and `turns` is rounded down to a whole number, at least 0. `greeted` keeps a string or `null`. The engine uses it on the `life` option and on `life` events.
+Makes a stored inner life whole and in range. Each field that is missing or not a usable value falls back to the same field of `base`, which defaults to [`NEUTRAL_LIFE`](#neutral_life). Numbers are clamped: `spirits` to -1 to 1, `stress` and `fatigue` to 0 to 1, and `turns` is rounded down to a whole number, at least 0. `greeted` keeps a `yyyy-mm-dd` date or `null`; anything else falls back to the same field of `base`. The engine uses it on the `life` option and on `life` events.
+
+### `ageStoredLife`
+
+```ts
+function ageStoredLife(life: AvatarLife, awayMs: number): void;
+```
+
+Ages a saved life, in place, by the time that has passed since it was put away: tiredness and stress fade and spirits drift back, as they do while the avatar rests. At most a day counts, and a clock that went backwards ages nothing. Use it on a saved life before passing the life to the engine. `useAvatarEngine` does this for a `persistKey`.
 
 ## World and ledges
 
@@ -2185,7 +2873,7 @@ Turns the engine's state into a drawing, every frame. It owns the body and eyes,
 | `atRest` | `true` once nothing has visibly moved for a few frames, and nothing is due to. A renderer may draw less often while this holds. It turns `false` on the first frame anything starts. |
 | `land(impact)` | The body has just landed on a ledge. `impact` is 0 for a step to 1 for a hard fall. |
 | `noticeAt(dx, dy)` | Something appeared in the UI in that direction, in CSS pixels. The avatar glances at it. |
-| `setConfig(config)` | Replaces the configuration. A numeric field that is not a usable number falls back to its default. |
+| `setConfig(config)` | Replaces the configuration, made usable first, as the `config` option is. A numeric field that is not a finite number falls back to its default, and one outside its range is brought to the nearest end of it. An unknown `shading`, `eyeStyle` or `wearable` name falls back to its default. |
 | `step(engine, at?)` | Advances to `at` (the engine clock, in milliseconds; defaults to `engine.now()`) and returns the [`Frame`](#frame) to draw. Called again from inside its own step, it returns the last frame. |
 
 ### `AnimatorOptions`
@@ -2281,6 +2969,7 @@ interface Frame {
   pastimeVersion: string | null;
   pastimeMood: string | null;
   pastimeFeeling: string | null;
+  trails: readonly TrailFrame[];
 }
 ```
 
@@ -2322,6 +3011,7 @@ One frame of drawing, as [`Animator.step`](#animator) returns it. Each field is 
 | `stroll` | One-shot: stroll this many pixels along the ledge, or `null`. |
 | `goHome` | One-shot: walk back to the home spot. |
 | `pastime`, `pastimeVersion`, `pastimeMood`, `pastimeFeeling` | The pastime playing now, the version and mood it is played in, and the feeling it is ending on. Each is `null` when none applies. |
+| `trails` | The cloth the look wears (`look.trailing`): at most `MAX_TRAILS` paths, each a [`TrailFrame`](#trailframe). Empty unless the look has one. |
 
 ### `EyeFrame`
 
@@ -2507,6 +3197,31 @@ interface FlairFrame {
 
 The extra drawings for one frame, made by the flair layer and merged into the [`Frame`](#frame) by the animator. Most fields share their names and meaning with the matching fields of `Frame`. `bodyScale` is the whole body's size from where it stands (1 is its own size). `powered` says whether the avatar is powered up.
 
+### `TrailFrame`
+
+```ts
+interface TrailFrame {
+  d: string;
+  fill: Paint | null;
+  stroke: Paint | null;
+  width: number;
+  layer: 'back' | 'front';
+  shown: boolean;
+}
+```
+
+One path of the cloth from `look.trailing` (a scarf, cape, tail or ribbon), as [`Frame.trails`](#frame) lists them. `d` is the outline as path data, `fill` and `stroke` are paints (or `null`), and `width` is the outline weight in avatar units. `layer` says whether the path goes behind the body or in front of it and its face. Draw nothing for a frame whose `shown` is false, and `d` is empty then.
+
+The paths are in the drawing's own space, not in the body's transformed group: the body's centre is the anchor, and every point already includes the body's offset and squash. A renderer therefore draws each `back` path before the body (after the shadow and the rings, so the body covers it) and each `front` path after the body and its face, and before any prop held beside it. The component does this with two pools of `MAX_TRAILS` paths, `paintTrails` in [`Maru.tsx`](src/react/Maru.tsx).
+
+### `MAX_TRAILS`
+
+```ts
+const MAX_TRAILS = 6;
+```
+
+The most paths one accessory draws: the ribbon has five. A renderer should keep this many slots for `Frame.trails`.
+
 ### `BODY_RADIUS`
 
 ```ts
@@ -2617,7 +3332,7 @@ The most shapes any one built-in sprite may have.
 const SPRITES: Record<SpriteKind, readonly Shape[]>;
 ```
 
-Every drawing the avatar uses besides its body and eyes, keyed by name: manga symbols and backdrops, lettering, props, wearables, hands and feet, and the drawings for the pastimes and superpowers. Each sprite is a short list of [`Shape`](#shape) values around its own origin, painted back to front. The core set is defined in `src/core/shapes.ts`, and the packs under `src/core/sprites/` add to it. Drawings are drawn in body units. Props are oversized on purpose, and wearables sit on the body with no offset.
+Every drawing the avatar uses besides its body and eyes, keyed by name: manga symbols and backdrops, lettering, props, wearables, hands and feet, and the drawings for the pastimes and superpowers. Each sprite is a short list of [`Shape`](#shape) values around its own origin, painted back to front. The base set, 253 drawings, is here from the start. The superpowers' drawings (2 504 more, 2 757 in all) are added when the superpowers load (see [`registerSprites`](#registersprites)); until then `SPRITES` does not have them, so a renderer should draw nothing for a name it does not find. Drawings are drawn in body units. Props are oversized on purpose, and wearables sit on the body with no offset.
 
 ### `SpriteKind`
 
@@ -2625,7 +3340,15 @@ Every drawing the avatar uses besides its body and eyes, keyed by name: manga sy
 type SpriteKind = keyof typeof SPRITES;
 ```
 
-The name of any drawing in [`SPRITES`](#sprites). Symbols include `spark`, `heart`, `drop`, `note` and `bang`. Held props include `book`, `pencil` and `wrench`. The wearable names from [`WEARABLES`](#wearables) are also sprite kinds.
+The name of any drawing in [`SPRITES`](#sprites), including the superpowers' drawings before they are loaded. Symbols include `spark`, `heart`, `drop`, `note` and `bang`. Held props include `book`, `pencil` and `wrench`. The wearable names from [`WEARABLES`](#wearables) are also sprite kinds.
+
+### `registerSprites`
+
+```ts
+function registerSprites(more: Readonly<Record<string, readonly Shape[]>>): void
+```
+
+Adds drawings to [`SPRITES`](#sprites). A name already there keeps the drawing it has. [`registerSuperpowers`](#registersuperpowers) calls this for the superpowers' drawings.
 
 ### `Shape`
 
@@ -2697,6 +3420,14 @@ type WearableName = (typeof WEARABLES)[number];
 ```
 
 One of the names in [`WEARABLES`](#wearables).
+
+### `WearableId`
+
+```ts
+type WearableId = WearableName | (string & {});
+```
+
+A wearable as a host names it: one of `WEARABLES`, or one a pack registered with `registerWearables` (see [Packs](#packs)). The configuration's `look.wearable` and the settings object use this type, so a switch over the wearables they report needs a default case.
 
 ### `TOOL_PROPS`
 
