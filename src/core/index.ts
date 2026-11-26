@@ -25,7 +25,7 @@ export type {
   RippleFrame,
   Tone,
 } from './animator';
-export { MAX_ARCS, MAX_BACKDROP, MAX_HELD, MAX_WORN } from './animator';
+export { MAX_ARCS, MAX_BACKDROP, MAX_BEHIND, MAX_CLOTHES, MAX_HELD, MAX_WORN } from './animator';
 export { MAX_TRAILS } from './trails';
 export type { TrailFrame } from './trails';
 export type { FlairFrame, ParticleSpec, SpriteFrame, WorldInput } from './flair';
@@ -35,7 +35,10 @@ export type { FxName, Paint, Shape, SpriteKind, WearableId, WearableName } from 
 export { registerFeelings, registerPack, registerPastimes, registerWearables, registeredPacks } from './packs';
 export type { MaruPack } from './packs';
 export { MAX_PACK_NAME, PACK_NAME_PATTERN, feelingNames, isPackName, pastimeNames } from './registry';
+export { WEARABLE_PLACES } from './registry';
 export type { FeelingDef, FeelingKit, FeelingMoment, WearableDef, WearablePlace } from './registry';
+export { NOTHING_WORN, OUTFITS, OUTFIT_NAMES, WARDROBE, WEAR_SLOTS, outfitNamed, outfitOf, slotOf, wearChoices, wearInfo, wearing, wornIn } from './wardrobe';
+export type { Outfit, OutfitName, WearId, WearInfo, WearName, WearSlot, Wearing } from './wardrobe';
 export { arcAt, jitter, springAt, tossAt } from './physics';
 export type { Flight, Toss } from './physics';
 export { PASTIME_LEANINGS, PASTIME_MS, PASTIME_VERSIONS, pastimeFeelings } from './pastimes';
@@ -69,7 +72,9 @@ export {
   settingsToEngineOptions,
   settingsToProps,
   withPalette,
+  withOutfit,
   withPersonality,
+  withWear,
 } from './settings';
 export type {
   AvatarFineTuning,
@@ -114,6 +119,7 @@ export type {
   AvatarConfig,
   AvatarEmotes,
   AvatarLook,
+  LookOverrides,
   ConfigOverrides,
   DeepPartial,
   PaletteName,

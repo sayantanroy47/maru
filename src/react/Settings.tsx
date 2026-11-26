@@ -15,13 +15,16 @@ import {
   setFine,
   settingsToProps,
   withPalette,
+  withOutfit,
   withPersonality,
+  withWear,
   type AvatarSettings,
   type FineControl,
   type FineSectionName,
 } from '../core/settings';
 import { addedPastime, addedWearable, pastimeNames } from '../core/registry';
-import { wearableNames, type SpriteKind } from '../core/shapes';
+import type { SpriteKind } from '../core/shapes';
+import { OUTFIT_NAMES, WEAR_SLOTS, outfitOf, wearChoices, type OutfitName, type WearSlot } from '../core/wardrobe';
 import { Maru, MaruSprite, useAvatarEngine } from './Maru';
 
 const PERSONALITY_NAMES: readonly PersonalityName[] = ['calm', 'balanced', 'playful'];
@@ -32,6 +35,14 @@ const TRAILING_OPTIONS: readonly { value: TrailingName; label: string }[] = [
   { value: 'cape', label: 'Cape' },
   { value: 'tail', label: 'Tail' },
   { value: 'ribbon', label: 'Ribbon' },
+];
+
+/** What the panel calls each place to wear something. */
+const SLOT_OPTIONS: readonly { value: WearSlot; label: string }[] = [
+  { value: 'head', label: 'Head' },
+  { value: 'face', label: 'Face' },
+  { value: 'body', label: 'Body' },
+  { value: 'back', label: 'Back' },
 ];
 
 export interface MaruSettingsProps {
@@ -94,6 +105,8 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   // The trial the panel started and has not ended yet: its closing events, and the engine they belong to.
   const running = useRef<{ engine: AvatarEngine; end: readonly AvatarEvent[] } | null>(null);
   const [trialing, setTrialing] = useState(false);
+  // Which place of the wardrobe the grid is showing.
+  const [slot, setSlot] = useState<WearSlot>('head');
   const set = <K extends keyof AvatarSettings>(key: K, next: AvatarSettings[K]) => onChange({ ...value, [key]: next });
 
   /** Sends the closing events of the running trial, if there is one, and forgets it. */
@@ -168,10 +181,14 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   const busyTitle = 'Busy with a real turn';
   // Each radio group takes one Tab stop: its checked option, or the first when none is checked.
   const colourStop = Math.max(0, PALETTE_NAMES.indexOf(value.palette));
-  // The built-in wearables and pastimes, then any that packs registered.
-  const wearables = wearableNames();
+  // The built-in things for the slot being dressed, and the built-in pastimes, then any that packs registered.
+  const wearables = wearChoices(slot);
   const pastimeList = pastimeNames();
-  const wearStop = Math.max(0, wearables.indexOf(value.wearable));
+  const wearStop = Math.max(0, wearables.indexOf(value.wear[slot]));
+  // The ready-made outfit it is wearing, slot for slot; none when the slots are a mix of its own.
+  const outfit = outfitOf(value.wear, value.trailing);
+  const bare = value.trailing === 'none' && WEAR_SLOTS.every((each) => value.wear[each] === 'none');
+  const outfitStop = outfit ? OUTFIT_NAMES.indexOf(outfit) + 1 : 0;
 
   const togglePastime = (pastime: PastimeId) => {
     const next = new Set(off);
@@ -343,24 +360,46 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
               onChange={(next) => set('shading', next)}
             />
           </Row>
-          <Row label="Wearing" stacked>
-            <div className="maru-s-wardrobe" role="radiogroup" aria-label="Wearing" onKeyDown={onRadioKey}>
+          <Row label="Outfit" hint="Dresses every slot at once; change single pieces below" stacked>
+            <div className="maru-s-cloud" role="radiogroup" aria-label="Outfit" onKeyDown={onRadioKey}>
+              {(['none', ...OUTFIT_NAMES] as const).map((name, at) => {
+                const on = name === 'none' ? bare : outfit === name;
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    tabIndex={at === outfitStop ? 0 : -1}
+                    className="maru-s-chip"
+                    data-on={on || undefined}
+                    onClick={() => onChange(withOutfit(value, name as OutfitName | 'none'))}
+                  >
+                    {name === 'none' ? 'None' : name === 'dj' ? 'DJ' : titleCase(name)}
+                  </button>
+                );
+              })}
+            </div>
+          </Row>
+          <Row label="Wearing" hint="One thing in each place" stacked>
+            <Segmented label="Place" value={slot} options={SLOT_OPTIONS} onChange={setSlot} />
+            <div className="maru-s-wardrobe" role="radiogroup" aria-label={`Wearing: ${SLOT_OPTIONS.find((option) => option.value === slot)?.label ?? slot}`} onKeyDown={onRadioKey}>
               {wearables.map((entry, at) => (
                 <button
                   key={entry}
                   type="button"
                   role="radio"
-                  aria-checked={value.wearable === entry}
+                  aria-checked={value.wear[slot] === entry}
                   tabIndex={at === wearStop ? 0 : -1}
                   aria-label={entry === 'none' ? 'Nothing' : nameOf(entry, addedWearable(entry)?.title)}
                   title={entry === 'none' ? 'Nothing' : nameOf(entry, addedWearable(entry)?.title)}
                   className="maru-s-wear"
-                  onClick={() => set('wearable', entry)}
+                  onClick={() => onChange(withWear(value, slot, entry))}
                 >
                   {entry === 'none' ? (
                     <span className="maru-s-none" aria-hidden="true" />
                   ) : (
-                    <MaruSprite kind={entry as SpriteKind} size={38} onBody palette={value.palette} colors={value.fine.colors} styleNonce={styleNonce} />
+                    <MaruSprite kind={entry as SpriteKind} size={38} slot={slot} palette={value.palette} colors={value.fine.colors} styleNonce={styleNonce} />
                   )}
                 </button>
               ))}
@@ -896,6 +935,8 @@ const PANEL_CSS = `
 .maru-s-chip[aria-pressed="true"] { background: color-mix(in oklab, var(--mr-s-accent) 16%, var(--mr-s-bg)); border-color: color-mix(in oklab, var(--mr-s-accent) 50%, transparent); }
 .maru-s-cloud .maru-s-chip[aria-pressed="false"] { color: var(--mr-s-muted); text-decoration: line-through; background: transparent; }
 .maru-s-chip:disabled { opacity: 0.45; cursor: default; }
+.maru-s-chip[data-on] { background: color-mix(in oklab, var(--mr-s-accent) 16%, var(--mr-s-bg)); border-color: color-mix(in oklab, var(--mr-s-accent) 50%, transparent); }
+.maru-s-seg + .maru-s-wardrobe { margin-top: 8px; }
 
 /* Groups and rows. */
 .maru-s-body { padding: 4px 12px 8px; max-height: min(60vh, 560px); overflow: auto; transition: opacity 200ms ease; }

@@ -96,7 +96,7 @@ describe('the settings object', () => {
 
 describe('the version of the stored shape', () => {
   it('is stamped on every object, and a current object comes back unchanged', () => {
-    expect(SETTINGS_VERSION).toBe(1);
+    expect(SETTINGS_VERSION).toBe(2);
     expect(DEFAULT_SETTINGS.version).toBe(SETTINGS_VERSION);
     const current = { ...fresh(), size: 50, shading: 'soft' as const };
     expect(sanitizeSettings(current)).toEqual(current);
@@ -104,16 +104,16 @@ describe('the version of the stored shape', () => {
   });
 
   it('moves an object with no version up to the current one, shading included', () => {
-    expect(sanitizeSettings({ size: 50 })).toMatchObject({ version: 1, size: 50 });
+    expect(sanitizeSettings({ size: 50 })).toMatchObject({ version: 2, size: 50 });
     // Before versions, shading was a fine-tuning control: its value is kept.
-    expect(sanitizeSettings({ fine: { look: { shading: 'flat' } } })).toMatchObject({ version: 1, shading: 'flat', fine: { look: {} } });
+    expect(sanitizeSettings({ fine: { look: { shading: 'flat' } } })).toMatchObject({ version: 2, shading: 'flat', fine: { look: {} } });
     // A top-level shading wins over the old place.
     expect(sanitizeSettings({ shading: 'soft', fine: { look: { shading: 'flat' } } }).shading).toBe('soft');
   });
 
   it('reads a version that is not a finite number as the oldest one', () => {
     for (const junk of ['2', Number.NaN, null]) {
-      expect(sanitizeSettings({ version: junk, fine: { look: { shading: 'flat' } } }), String(junk)).toMatchObject({ version: 1, shading: 'flat' });
+      expect(sanitizeSettings({ version: junk, fine: { look: { shading: 'flat' } } }), String(junk)).toMatchObject({ version: 2, shading: 'flat' });
     }
   });
 
@@ -167,7 +167,7 @@ describe('the control table', () => {
   it('leaves nothing in the configuration without a control', () => {
     const has = (id: string) => FINE_CONTROLS.some((entry) => entry.id === id);
     // Chosen by the main controls, or wiring that belongs in code.
-    const lookElsewhere = ['eyeStyle', 'shading', 'wearable', 'trailing', 'kindProps'];
+    const lookElsewhere = ['eyeStyle', 'shading', 'wear', 'outfit', 'wearable', 'trailing', 'kindProps'];
     for (const key of Object.keys(DEFAULT_CONFIG.look)) {
       if (!lookElsewhere.includes(key)) expect(has(`fine.look.${key}`), `look.${key}`).toBe(true);
     }
@@ -248,8 +248,9 @@ describe('applying settings', () => {
     s = setFine(s, control('fine.behavior.bounce'), 1.5);
     s = setFine(s, control('fine.emotes.confetti'), false);
     s = setFine(s, control('fine.colors.blush'), '#ff0000');
-    const props = settingsToProps({ ...s, wearable: 'cap', loudness: 1.3, lettering: false });
-    expect(props.look).toEqual({ eyeWidth: 5, eyeStyle: 'anime', shading: 'cel', wearable: 'cap', trailing: 'none' });
+    const wear = { ...s.wear, head: 'cap', body: 'robe' };
+    const props = settingsToProps({ ...s, wear, loudness: 1.3, lettering: false });
+    expect(props.look).toEqual({ eyeWidth: 5, eyeStyle: 'anime', shading: 'cel', wear, trailing: 'none' });
     expect(settingsToProps({ ...s, shading: 'soft' }).look.shading).toBe('soft');
     // Saved while shading was a fine-tuning control.
     expect(sanitizeSettings({ fine: { look: { shading: 'flat' } } })).toMatchObject({ shading: 'flat', fine: { look: {} } });

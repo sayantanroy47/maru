@@ -20,6 +20,8 @@ import {
   BODY_RADIUS,
   MAX_ARCS,
   MAX_BACKDROP,
+  MAX_BEHIND,
+  MAX_CLOTHES,
   MAX_EMOTES,
   MAX_HELD,
   MAX_RIPPLES,
@@ -38,7 +40,7 @@ import {
   resolveConfig,
   type AvatarBehavior,
   type AvatarColors,
-  type AvatarLook,
+  type LookOverrides,
   type DeepPartial,
   type PaletteName,
   type PersonalityName,
@@ -53,6 +55,7 @@ import { FX_NAMES, SPRITES, type Paint, type Shape, type SpriteKind } from '../c
 import { ageStoredLife } from '../core/life';
 import { World, type Ledge } from '../core/world';
 import { MAX_TRAILS, type TrailFrame } from '../core/trails';
+import { wearInfo, type WearSlot } from '../core/wardrobe';
 import { ActionMenu, type MaruAction } from './ActionMenu';
 import { SpeechBubble } from './SpeechBubble';
 
@@ -115,7 +118,7 @@ export interface MaruProps {
   /** Any CSS colours. Unset ones fall back to the palette, then to `--maru-*` variables. */
   colors?: Partial<AvatarColors>;
   /** How it is drawn: shading, eye proportions, wearable, which parts show. */
-  look?: Partial<AvatarLook>;
+  look?: LookOverrides;
   /** A named temperament to start `behavior` from. */
   personality?: PersonalityName;
   /** How it moves and what it reacts to. Overrides the personality. */
@@ -987,6 +990,13 @@ export function Maru({
           <path key={`trail-back-${i}`} ref={node(`trailBack-${i}`)} opacity={0} />
         ))}
 
+        {/* What it wears on its back: over the cloth behind it, under the body. */}
+        <g ref={node('behind')}>
+          {Array.from({ length: MAX_BEHIND }, (_, i) => (
+            <g key={i} ref={node(`behind-${i}`)} opacity={0} />
+          ))}
+        </g>
+
         <g ref={node('body')}>
           <path ref={node('shadePath')} className="maru-shade" />
           <g clipPath={`url(#${uid}-body)`}>
@@ -1011,6 +1021,12 @@ export function Maru({
             fill={`url(#${uid}-soft)`}
             style={{ display: soft ? undefined : 'none' }}
           />
+          {/* Its clothes: over the body's colour whatever the shading, cut to its outline, under a wash of colour and the face. */}
+          <g clipPath={`url(#${uid}-body)`}>
+            {Array.from({ length: MAX_CLOTHES }, (_, i) => (
+              <g key={i} ref={node(`clothes-${i}`)} opacity={0} />
+            ))}
+          </g>
           <path ref={node('tintPath')} className="maru-tint" opacity={0} />
           <path ref={node('flashPath')} className="maru-flash" opacity={0} />
           <g ref={node('eyes')}>
@@ -1182,6 +1198,12 @@ export interface MaruSpriteProps {
   size?: number;
   /** Draw the body underneath: for wearables, which are drawn to sit on it. */
   onBody?: boolean;
+  /**
+   * Draw it as it is worn in that slot of the wardrobe: on the body, where
+   * that slot puts it (clothes cut to the body, a thing for its back behind
+   * it). For a wardrobe picker.
+   */
+  slot?: WearSlot;
   /** Zoom in on the drawing so it fills the box: for icons, whatever the drawing's own size. */
   fill?: boolean;
   palette?: PaletteName;
@@ -1189,6 +1211,25 @@ export interface MaruSpriteProps {
   /** See `MaruProps.styleNonce`. */
   styleNonce?: string;
   className?: string;
+}
+
+/**
+ * Where a still drawing sits when it is shown as worn: the box to frame, how
+ * the drawing is placed in it, and whether it is cut to the body or drawn
+ * behind it. The numbers match how the animator wears each slot at rest.
+ */
+function wornPlace(slot: WearSlot, kind: string | undefined): { view: string; transform?: string; clip: boolean; behind: boolean } {
+  const info = wearInfo(kind);
+  switch (slot) {
+    case 'face':
+      return { view: '-30 -30 60 60', transform: 'translate(0 -2.5) scale(1.18)', clip: info.wraps === true, behind: false };
+    case 'body':
+      return { view: '-30 -30 60 60', clip: true, behind: false };
+    case 'back':
+      return { view: '-52 -62 104 94', clip: false, behind: true };
+    default:
+      return { view: '-36 -60 72 90', clip: false, behind: false };
+  }
 }
 
 /**
@@ -1200,19 +1241,22 @@ export function MaruSprite({
   prop,
   size = 48,
   onBody = false,
+  slot,
   fill = false,
   palette,
   colors,
   styleNonce,
   className,
 }: MaruSpriteProps) {
+  const clipId = useId();
   const merged: Partial<AvatarColors> = { ...(palette ? PALETTES[palette] : null), ...colors };
   const vars: Record<string, string> = {};
   for (const key of Object.keys(merged) as (keyof AvatarColors)[]) {
     const value = merged[key];
     if (value) vars[COLOR_VARIABLES[key]] = value;
   }
-  const view = onBody ? '-36 -52 72 82' : '-30 -30 60 60';
+  const worn = slot ? wornPlace(slot, kind) : null;
+  const view = worn ? worn.view : onBody ? '-36 -52 72 82' : '-30 -30 60 60';
   const svgRef = useRef<SVGSVGElement>(null);
   const drawnRef = useRef<SVGGElement>(null);
   useBrowserLayoutEffect(() => {
@@ -1239,21 +1283,29 @@ export function MaruSprite({
     >
       <svg ref={svgRef} className="maru-svg" viewBox={view} width={size} height={size} aria-hidden="true" focusable="false">
         <style nonce={styleNonce}>{CSS}</style>
-        {onBody && <circle className="maru-body" r={BODY_RADIUS} />}
-        <g ref={drawnRef} transform={fit ? `scale(${fit.k}) translate(${-fit.ox} ${-fit.oy})` : undefined}>
-          {shapes.map((shape, index) => (
-            <path
-              key={index}
-              d={shape.d}
-              style={{
-                fill: paintOf(shape.fill),
-                stroke: paintOf(shape.stroke),
-                strokeWidth: shape.width ?? 0,
-                opacity: shape.opacity ?? 1,
-              }}
-            />
-          ))}
+        {worn?.clip && (
+          <clipPath id={clipId}>
+            <circle r={BODY_RADIUS} />
+          </clipPath>
+        )}
+        {(onBody || worn) && !worn?.behind && <circle className="maru-body" r={BODY_RADIUS} />}
+        <g clipPath={worn?.clip ? `url(#${clipId})` : undefined}>
+          <g ref={drawnRef} transform={worn ? worn.transform : fit ? `scale(${fit.k}) translate(${-fit.ox} ${-fit.oy})` : undefined}>
+            {shapes.map((shape, index) => (
+              <path
+                key={index}
+                d={shape.d}
+                style={{
+                  fill: paintOf(shape.fill),
+                  stroke: paintOf(shape.stroke),
+                  strokeWidth: shape.width ?? 0,
+                  opacity: shape.opacity ?? 1,
+                }}
+              />
+            ))}
+          </g>
         </g>
+        {worn?.behind && <circle className="maru-body" r={BODY_RADIUS} />}
       </svg>
     </span>
   );
@@ -1366,7 +1418,7 @@ export interface PaintCache {
   shift: string;
   arcs: number;
   /** How many sprites each layer showed last frame: slots past that are already hidden. */
-  shown: Record<'backdrop' | 'worn' | 'held' | 'emotes', number>;
+  shown: Record<'backdrop' | 'worn' | 'clothes' | 'behind' | 'held' | 'emotes', number>;
   /** How many cloth slots were given last frame: the ones past that are already hidden. */
   trailsShown: number;
   /** Per sprite slot: what its children were built for, and whether it is showing. */
@@ -1399,7 +1451,9 @@ const G_SPRITE = G_DOT + DOT_SLOTS;
 const S_GLYPH = 0;
 const S_BACKDROP = S_GLYPH + 2;
 const S_WORN = S_BACKDROP + MAX_BACKDROP;
-const S_HELD = S_WORN + MAX_WORN;
+const S_CLOTHES = S_WORN + MAX_WORN;
+const S_BEHIND = S_CLOTHES + MAX_CLOTHES;
+const S_HELD = S_BEHIND + MAX_BEHIND;
 const S_EMOTE = S_HELD + MAX_HELD;
 const SPRITE_SLOTS = S_EMOTE + MAX_EMOTES;
 
@@ -1409,6 +1463,8 @@ const GLYPH_NODES = names('eyeGlyph', 2);
 const SHINE_NODES = names('shine', 4);
 const BACKDROP_NODES = names('backdrop', MAX_BACKDROP);
 const WORN_NODES = names('worn', MAX_WORN);
+const CLOTHES_NODES = names('clothes', MAX_CLOTHES);
+const BEHIND_NODES = names('behind', MAX_BEHIND);
 const HELD_NODES = names('held', MAX_HELD);
 const EMOTE_NODES = names('emote', MAX_EMOTES);
 const TRAIL_BACK_NODES = names('trailBack', MAX_TRAILS);
@@ -1442,7 +1498,7 @@ export function createPaintCache(): PaintCache {
     aura: false,
     shift: '',
     arcs: -1,
-    shown: { backdrop: MAX_BACKDROP, worn: MAX_WORN, held: MAX_HELD, emotes: MAX_EMOTES },
+    shown: { backdrop: MAX_BACKDROP, worn: MAX_WORN, clothes: MAX_CLOTHES, behind: MAX_BEHIND, held: MAX_HELD, emotes: MAX_EMOTES },
     trailsShown: 0,
     identity: Array.from({ length: SPRITE_SLOTS }, () => null),
     visible: new Uint8Array(SPRITE_SLOTS).fill(1),
@@ -1558,6 +1614,8 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
   if (frame.bodyOpacity !== seen.bodyOpacity) {
     seen.bodyOpacity = frame.bodyOpacity;
     set(el.body, 'opacity', n(frame.bodyOpacity));
+    // What is on its back goes with it.
+    set(el.behind, 'opacity', n(frame.bodyOpacity));
   }
   // A superpower may pull the camera back, push it in, lean it or shake it.
   const cam = frame.camera;
@@ -1711,6 +1769,8 @@ export function paintFrame(rootEl: HTMLElement, el: PaintNodes, seen: PaintCache
   }
 
   seen.shown.worn = paintLayer(el, seen, WORN_NODES, S_WORN, frame.worn, seen.shown.worn);
+  seen.shown.clothes = paintLayer(el, seen, CLOTHES_NODES, S_CLOTHES, frame.clothes, seen.shown.clothes);
+  seen.shown.behind = paintLayer(el, seen, BEHIND_NODES, S_BEHIND, frame.behind, seen.shown.behind);
   seen.shown.held = paintLayer(el, seen, HELD_NODES, S_HELD, frame.held, seen.shown.held);
   seen.shown.emotes = paintLayer(el, seen, EMOTE_NODES, S_EMOTE, frame.emotes, seen.shown.emotes);
   paintTrails(el, seen, frame.trails);

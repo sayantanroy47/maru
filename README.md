@@ -30,7 +30,7 @@ npm run bench                                    # speed, garbage per frame, an 
 node tools/look.mjs "pastime=game&version=ragequit&feeling=angry&at=0.2,0.5,0.8,1.07" out.png
 ```
 
-`tools/look.mjs` photographs the playground's `#look` page with a headless browser (the dev server has to be running). The page freezes each avatar on a clock of its own at exactly the moment asked for, so a drawing, a moment of a pastime (`at` is the fraction of its length; past 1 is the feeling after it), a feeling (`feeling=sulk&at=300,900,1500`) or a wearable (`wear=beanie,scope&state=working&hour=23`) can be judged from a picture in about two seconds. [playground/Look.tsx](playground/Look.tsx) lists every option.
+`tools/look.mjs` photographs the playground's `#look` page with a headless browser (the dev server has to be running). The page freezes each avatar on a clock of its own at exactly the moment asked for, so a drawing, a moment of a pastime (`at` is the fraction of its length; past 1 is the feeling after it), a feeling (`feeling=sulk&at=300,900,1500`) or a wearable (`wear=beanie,scope&state=working&hour=23`) can be judged from a picture in about two seconds. `outfit=wizard,chef` (or `outfit=all`) shows the whole avatar in each ready-made outfit, and `item=robe,pendant` shows each thing from the wardrobe worn alone in its own slot. [playground/Look.tsx](playground/Look.tsx) lists every option.
 
 ## Distributing it
 
@@ -62,13 +62,13 @@ The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready 
    npm install /path/to/maru-buddy-0.1.0.tgz
    ```
 
-   This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 142 files, 1.1 MB packed, 4.1 MB unpacked.
+   This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 147 files, 1.2 MB packed, 4.2 MB unpacked.
 
 `npm run check` runs the typecheck, the tests, the build and the bundle-size budget (`npm run size`). The budget's limits are in `tools/size-budget.json`; the size check fails if a group grows past its limit, or if a file in `dist` matches no group. The repository has two GitHub workflows, `check` (the same checks) and `release` (publishing). Both run only when someone starts them by hand: from the Actions tab with "Run workflow", or with `gh workflow run check.yml` or `gh workflow run release.yml`. Nothing runs on push. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
 
 It has four entry points: `maru-buddy` (the React components and everything else), `maru-buddy/core` (the headless engine, with no React), `maru-buddy/dom` (the avatar mounted with `mount` on a page not written in React) and `maru-buddy/superpowers` (the special moves, for carrying them in your own bundle). It is ES modules only, with type declarations and no `require` build. React and React DOM 18 or later are optional peer dependencies: `maru-buddy` and `maru-buddy/dom` need them, and `maru-buddy/core` uses neither. `engines.node` is 18 or later.
 
-Sizes, as built (your bundler minifies further): an application loads 743 kB raw (199 kB gzipped) up front, in eight files: the core, the React layer, the `dom` entry and the shared chunks. The superpowers are a separate 2.66 MB chunk (722 kB gzipped), fetched only once superpowers are switched on. Before they were split out, everything was one 3.24 MB chunk (868 kB gzipped). The type declarations in `dist` total about 0.28 MB. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
+Sizes, as built (your bundler minifies further): an application loads 789 kB raw (210 kB gzipped) up front, in eight files: the core, the React layer, the `dom` entry and the shared chunks. The superpowers are a separate 2.66 MB chunk (722 kB gzipped), fetched only once superpowers are switched on. Before they were split out, everything was one 3.24 MB chunk (868 kB gzipped). The type declarations in `dist` total about 0.28 MB. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
 
 ## Use it
 
@@ -89,7 +89,7 @@ function Composer() {
       engine={avatar}
       size={settings.avatarSize}        // 'small' | 'medium' | 'large' | pixels
       palette="classic"
-      look={{ wearable: settings.avatarWearable }}
+      look={{ wear: settings.wear }}
       behavior={{ attention: settings.avatarLoudness }}
       perch={{
         home: composerRef,               // the composer element
@@ -761,12 +761,12 @@ const examplePack: MaruPack = {
 };
 
 registerPack(examplePack);
-// Now `look={{ wearable: 'example.headband' }}` works, as does a built-in wearable.
+// Now `look={{ wear: { head: 'example.headband' } }}` works, as does a built-in wearable.
 ```
 
 | Part | What it adds | Where it is used |
 |---|---|---|
-| `wearables` | Things to wear, each a drawing in body units, with `place` (`top`, `face` or `head`) | `look.wearable`, the settings panel's wardrobe |
+| `wearables` | Things to wear, each a drawing in body units, with `place` (`top`, `face`, `head`, `body` or `back`) | `look.wear` in its slot, `look.wearable`, the settings panel's wardrobe under its place |
 | `feelings` | Feelings it can act out, each with `ms` and a `pose` | `express`, `say` and `answer_end` with `emotion`, and the ending of a pastime |
 | `pastimes` | Short stories it plays by itself, each with `versions` and a `stage` | The `pastime` event, the pastimes it picks by itself, `behavior.pastimeKinds` and the settings panel's pastime list |
 | `sprites` | Named drawings, for props and superpowers | The `stage` of a pastime, and the superpowers |
@@ -775,6 +775,8 @@ registerPack(examplePack);
 **Registering.** Call `registerPack` once, at start-up. It may come before or after the avatar is mounted. Registration never throws, and it is safe at any time and any number of times: a second call with the same pack does nothing. A name that is already taken keeps what it has. Anything in a pack that cannot be used, or whose name is taken, is skipped, and the skipped items are reported in one `console.warn` naming the pack. Inside `registerPack` the order is drawings, feelings, wearables, pastimes, superpowers, so a pastime may end on a feeling in the same pack. `registerWearables`, `registerPastimes` and `registerFeelings` add one kind on its own, and `registeredPacks()` lists the packs registered so far.
 
 A wearable is a choice the configuration makes. Register the pack before the configuration that wears it is first applied, or apply that configuration again afterwards.
+
+**Where a wearable sits.** Its `place` names the slot it is worn in. `top` and `head` both use the `head` slot; `face`, `body` and `back` are slots of their own (see "Wardrobe and outfits" below). The drawing is laid out from the origin its place uses: for `face`, the point between the eyes; for `body`, the body's centre, clipped to the body's outline, so draw past the circle (out to about 36) and keep the face clear; for `back`, the body's centre, drawn behind the body; and for `head` and `top`, the body's centre, like the hats. A pack's wearables appear in each slot's choices and in the settings panel under their place.
 
 **Names.** Every name a pack adds takes the form `prefix.name`: the prefix is lowercase letters, digits and hyphens, starting with a letter; the name after the dot is letters, digits and hyphens, starting with a letter; the whole is at most 64 characters. `acme.headband` is valid. `Acme.headband`, `headband` (no prefix) and `acme.head_band` (an underscore) are not, and are skipped with a warning. No built-in name has a dot, so a pack's names never clash with one. The pack's own `name` is a label of 1 to 100 characters, used in messages, and it need not follow the rule.
 
@@ -945,7 +947,9 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 | `eyeLean` | `7` | Degrees both eyes lean at rest |
 | `eyeReach` | `1` | How far the eyes travel when looking around |
 | `eyeStyle` | `'anime'` | `anime`: dark glossy eyes with white glints. `glow`: solid light eyes, like a screen |
-| `wearable` | `'none'` | `glasses`, `halfGlasses`, `bow`, `antenna`, `cap`, `beanie`, `headphones`, `visor`, `hardhat`, `propeller`, `dish`, `headband`, `catEars`, `sprout`, `scope`, `shades`, `monocle`, `goggles`, `crown`, `topHat`, `wizardHat`, `strawHat`, `chefHat`, `halo`, `flowerCrown`, `bunnyEars`, `earmuffs`, `headlamp`. `WEARABLES` exports the list. Some have a life of their own: the propeller spins faster the busier the agent is, the `scope`'s readout flickers while it works and overloads on power-up, the `shades` catch the light, the `headlamp` comes on when it works after dark. A pack can add more (see "Packs: adding your own") |
+| `wear` | every slot `'none'` | What it wears, slot by slot: `head`, `face`, `body` and `back`, each one thing or `'none'`. Give only the slots you change, for example `{ body: 'robe', back: 'staff' }`. Each takes a name from its slot's list in "Wardrobe and outfits" below, or a pack's. A name that does not belong in its slot is worn as nothing |
+| `outfit` | `'none'` | A ready-made outfit: `wizard`, `chef`, `astronaut`, `ninja`, `detective`, `pirate`, `samurai`, `scientist`, `pyjamas`, `knight`, `viking`, `royal`, `angel`, `superhero`, `cowboy`, `builder`, `farmer`, `sailor`, `artist`, `bee`, `cat`, `dj`, `winter`, `graduate`, `magician` or `fairy`. It dresses every slot and sets `trailing` in one go; `wear` and `trailing` given beside it change single pieces of it |
+| `wearable` | `'none'` | The older single choice: one of `glasses`, `halfGlasses`, `bow`, `antenna`, `cap`, `beanie`, `headphones`, `visor`, `hardhat`, `propeller`, `dish`, `headband`, `catEars`, `sprout`, `scope`, `shades`, `monocle`, `goggles`, `crown`, `topHat`, `wizardHat`, `strawHat`, `chefHat`, `halo`, `flowerCrown`, `bunnyEars`, `earmuffs` or `headlamp` (`WEARABLES` exports the list), or a pack's. It fills its own slot when `wear` leaves that slot empty. Some have a life of their own: the propeller spins faster the busier the agent is, the `scope`'s readout flickers while it works and overloads on power-up, the `shades` catch the light, the `headlamp` comes on when it works after dark. A pack can add more (see "Packs: adding your own") |
 | `trailing` | `'none'` | Something that trails behind it and swings as it moves: `none`, `scarf`, `cape`, `tail` or `ribbon`. It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later |
 | `propScale` | `1` | Size of held props. They are oversized on purpose |
 | `activityProps` | `true` | Acts out the running tool with a big prop: reads a book with both hands, peers through a magnifier with one huge eye, scribbles with a pencil, ratchets a wrench, holds up a globe with a paper plane circling; sweeps with a broom while compacting, holds an unplugged plug when offline |
@@ -1008,6 +1012,19 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 
 **Trailing cloth.** `look.trailing` gives it a scarf, a cape, a tail or a ribbon. The cloth hangs from the body on a short chain, so it swings with every move and settles after each one. Reduced motion holds it still. Set `behavior.jelly` to `0` for a rigid body.
 
+**Wardrobe and outfits.** `look.wear` puts one thing in each of four slots: `head`, `face`, `body` and `back`. `look.outfit` dresses all four at once, and `look.trailing` is the fifth piece; `wear` or `trailing` given beside an outfit changes single pieces of it. There are 73 built-in things, 45 more than the original 28 wearables, and 26 outfits: `wizard`, `chef`, `astronaut`, `ninja`, `detective`, `pirate`, `samurai`, `scientist`, `pyjamas`, `knight`, `viking`, `royal`, `angel`, `superhero`, `cowboy`, `builder`, `farmer`, `sailor`, `artist`, `bee`, `cat`, `dj`, `winter`, `graduate`, `magician` and `fairy`. What it wears is dress and nothing more: it changes how the avatar looks, never what it does. Its hands stay free, because they belong to what it is doing (a tool's prop, a pastime, a wave). The built-in things by slot:
+
+| Slot | Things (`none` first in each list) |
+|---|---|
+| `head` | `bow`, `antenna`, `cap`, `beanie`, `headphones`, `visor`, `hardhat`, `propeller`, `dish`, `headband`, `catEars`, `sprout`, `goggles`, `crown`, `topHat`, `wizardHat`, `strawHat`, `chefHat`, `halo`, `flowerCrown`, `bunnyEars`, `earmuffs`, `headlamp`, `spaceHelmet`, `deerstalker`, `tricorn`, `kabuto`, `nightcap`, `knightHelm`, `vikingHelm`, `cowboyHat`, `sailorCap`, `beret`, `mortarboard` (34) |
+| `face` | `glasses`, `halfGlasses`, `scope`, `shades`, `monocle`, `moustache`, `ninjaMask`, `eyepatch`, `heroMask` (9) |
+| `body` | `robe`, `apron`, `spacesuit`, `gi`, `trenchCoat`, `pirateCoat`, `armour`, `labCoat`, `pyjamas`, `hoodie`, `plateArmour`, `furTunic`, `royalRobe`, `toga`, `heroSuit`, `vest`, `hiVisVest`, `overalls`, `sailorTop`, `smock`, `beeSuit`, `jumper`, `gown`, `tuxedo`, `petalDress` (25) |
+| `back` | `staff`, `jetpack`, `katana`, `backpack`, `wings` (5) |
+
+Body clothes are cut to the body's outline, so they squash and wobble with it, and a mask that wraps the face is cut the same way. A thing on the back is drawn behind the body. A hat on top makes way for a party hat or a nightcap, and a nightcap already worn stays on. Reduced motion holds everything still: nothing flutters or glints.
+
+The settings panel's Character group has an Outfit row, which dresses every slot at once, and a Wearing row, where a control picks the slot to change and a grid of tiles picks what goes in it.
+
 **Lettering** is manga sound effects in katakana, used as drawing rather than speech: ゴゴゴゴ (rumbling), ドンッ (boom), やったー (did it!), ガーン (despair), イラッ (irritation), ピコーン (idea), ハッ (gasp), ぷに (squish), ぐるぐる (spinning), ドスン (thud), キラーン (glint). It needs a Japanese font, which Windows and macOS have; switch it off with `emotes.sfx`.
 
 **`<MaruSprite kind="cap" onBody />`** draws any single sprite in the avatar's colours, for a wardrobe picker or a legend. **Idle life**: winks, double takes, eye rolls, stretches, a skeptical look. **Boredom** during long quiet waits: sighs, yawns, a sideways look at you, whistling.
@@ -1063,7 +1080,7 @@ From the research (web research by subagents; product details are from secondary
 ## Not done yet
 
 - Not tried inside a real Electron app, and the Copilot SDK bridge has not been run against a live session. It compiles against the SDK's 2.0.1 type definitions and passes its tests with a stand-in session, so the order events really arrive in (for example `session.error` before `session.idle`) is taken from the SDK's types and docs, not observed.
-- Looked at as frozen moments with `tools/look.mjs`, in the dark theme at 96 px: all 157 versions of the 39 pastimes at six moments each, the thirty feelings at 44 px, and the 28 wearables while working, asleep and at night. That is stills, not motion: timing and the feel of a movement were judged only for the handful watched live in the playground. Moods other than `easy`, and each ending's other feelings, are covered by tests for bad numbers, not by eye.
+- Looked at as frozen moments with `tools/look.mjs`, in the dark theme at 96 px: all 157 versions of the 39 pastimes at six moments each, the thirty feelings at 44 px, and the 28 original wearables while working, asleep and at night. That is stills, not motion: timing and the feel of a movement were judged only for the handful watched live in the playground. Moods other than `easy`, and each ending's other feelings, are covered by tests for bad numbers, not by eye.
 - The hands are mittens with a thumb, turned to point away from the body, and the mouth can be lopsided (a smirk for `smug` and `mischief`, a curl for `disgust`). Both were judged in stills at 200 to 260 px, not yet at 44 px or in motion. Hands drawn by a superpower itself are not turned.
 - The right-click menu was tried in the playground with a mouse and the keyboard, not yet with a screen reader or inside a real Electron window.
 - Not watched end to end by eye: the daily hello at each time of day, the tired and glum looks, strolling, the 20 s wave, boredom, each fidget, petting and heart eyes, the lens flash. The tests run those paths but cannot judge how they look.

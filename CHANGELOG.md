@@ -11,6 +11,14 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 - Packs: `registerPack(pack)` adds wearables, feelings, pastimes, drawings and superpowers from a `MaruPack` in one call. `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames` and `isPackName` are exported with their definition types. `examples/pack-example.ts` is the template for a pack published as its own package.
 - `behavior.jelly`, a soft body (default 1): it squashes on landing, ripples from a poke, stretches when dragged or thrown and settles in about a second and a half. Set it to 0 for a rigid body. The settings panel calls it Softness.
 - `look.trailing`, something that trails and swings behind the body: `none` (default), `scarf`, `cape`, `tail` or `ribbon`. Exported with `TRAILING`, `TrailingName`, `Frame.trails`, `TrailFrame` and `MAX_TRAILS`.
+- Wardrobe slots: `look.wear` puts one thing in each of four slots, `head`, `face`, `body` and `back`, and `look.trailing` is a fifth piece of cloth. Each takes a name from `WARDROBE` for its slot, or one a pack registered there. Exported with `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `wearing`, `WEARABLE_PLACES`, `withWear` and `LookOverrides`.
+- Forty-five new things to wear across the four slots, 73 built-in in all, against the 28 original wearables.
+- Outfits: `look.outfit` dresses every slot and `trailing` in one go, with 26 outfits: `wizard`, `chef`, `astronaut`, `ninja`, `detective`, `pirate`, `samurai`, `scientist`, `pyjamas`, `knight`, `viking`, `royal`, `angel`, `superhero`, `cowboy`, `builder`, `farmer`, `sailor`, `artist`, `bee`, `cat`, `dj`, `winter`, `graduate`, `magician` and `fairy`. Exported with `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf` and `withOutfit`.
+- `Frame.clothes` and `Frame.behind`, two new layers of a frame (also on `FlairFrame`): clothes on the body and things on the back. Capped at `MAX_CLOTHES` and `MAX_BEHIND`, both 4.
+- `MaruSprite` takes `slot`, to draw an item as it is worn in that slot.
+- Settings panel: an Outfit row, a Wearing row with a control for each slot and a grid of tiles, and pack wearables listed under their places.
+- Packs: a wearable's `place` may be `body` or `back` as well as `top`, `face` and `head`. `wearChoices(slot)` lists what can be worn in a slot.
+- The look tool takes `outfit=` (or `outfit=all`), `item=` and a `dress=` extra in its query: `dress=` dresses the avatar in an outfit for any other view.
 - `say` takes an optional `emotion`, which it acts out as it speaks. The `maru-buddy/dom` handle's `say` takes `number | { ms?, emotion? }`.
 - Superpowers load on demand. `loadSuperpowers()` fetches them the first time they are wanted, `registerSuperpowers()` takes a library you carry in your own bundle, and `superpowersLoaded()` reports whether they are in.
 - `maru-buddy/superpowers` entry point exporting `SUPERPOWER_LIBRARY`, for bundling the superpowers with the application instead of fetching them.
@@ -23,7 +31,7 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 - `reactionMs` engine option, to set how long each reaction plays (100 ms to 10 s).
 - Engine timing options: `typingHalfLifeMs`, `energyPerEvent`, `verdictDedupeMs`, `drowsyMs`, `pokesForDizzy` and `pokeWindowMs`. Their defaults match the previous fixed values.
 - `announce` prop on `Maru` and `announce` setting. When on, the avatar announces to screen readers, politely, when it needs the user, when a turn ends or fails, and when it goes offline.
-- Settings carry a `version` (`SETTINGS_VERSION`, currently 1). `sanitizeSettings` migrates stored settings from older shapes, one version at a time.
+- Settings carry a `version` (`SETTINGS_VERSION`, currently 2). `sanitizeSettings` migrates stored settings from older shapes, one version at a time.
 - Stored life records carry a version (currently 1). A record written by a version this code does not know is ignored rather than guessed at.
 - `LICENSE` (Apache-2.0) and `NOTICE` are shipped in the package, along with this changelog.
 
@@ -34,7 +42,7 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 - **Breaking (TypeScript only):** `EmotionId`, `PastimeId` and `WearableId` now accept pack names as well as the built-in ones, and the engine's events and view and the settings use them. The built-in types `Emotion`, `PastimeName` and `WearableName` are unchanged. Code that switches exhaustively over a feeling, pastime or wearable read from the engine or the settings needs a default case.
 - The default look now wobbles, because `behavior.jelly` defaults to 1. Set `behavior={{ jelly: 0 }}` for the rigid body of earlier versions.
 - The action menu lists "Talk" first when a `conversation` is given. Its other items are unchanged.
-- The superpowers are a separate chunk, fetched when first wanted: 2.66 MB raw, 722 kB gzipped. What an application loads up front is 743 kB raw, 199 kB gzipped.
+- The superpowers are a separate chunk, fetched when first wanted: 2.66 MB raw, 722 kB gzipped. What an application loads up front is 789 kB raw, 210 kB gzipped.
 - The type declarations in `dist/` total about 0.28 MB, down from 1.45 MB.
 - The package is published under Apache-2.0 with an author field, and `private` is removed so it can be published.
 - The `src/` folder and its test files are no longer in the package. The package ships `dist/`, the examples (without their tests), the documentation, `LICENSE` and `NOTICE`.
@@ -45,6 +53,10 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 - Superpower names are shown as readable titles (`superpowerTitle`).
 - Engine options are validated against floors and ceilings, and `maxTools` and `maxSubagents` are capped at 512.
 - Settings panel: the preview is no longer read out to screen readers.
+- `MAX_WORN` is 10, up from 6.
+- `SETTINGS_VERSION` is 2, up from 1. `sanitizeSettings` migrates a version 1 object: its `wearable` moves into `wear` in the slot it belongs to.
+- `MaruProps.look` is typed `LookOverrides`: any look setting, and any slot of `wear`. `AvatarLook` gains `wear` and `outfit`, and `WearablePlace` gains `body` and `back`.
+- **Breaking:** `AvatarSettings.wearable` is replaced by `AvatarSettings.wear`. Stored settings are migrated by `sanitizeSettings`; code that reads or writes `settings.wearable` must use `settings.wear`. A renderer of your own must draw the two new frame layers, `Frame.clothes` and `Frame.behind`, to show clothes and back items.
 
 ### Fixed
 

@@ -7,6 +7,7 @@
 import { PASTIMES, type PastimeName, type ToolKind } from './events';
 import type { PropRegistry } from './props';
 import type { WearableId } from './shapes';
+import { NOTHING_WORN, WEAR_SLOTS, outfitNamed, type OutfitName, type Wearing } from './wardrobe';
 
 /** What can trail behind it. */
 export const TRAILING = ['none', 'scarf', 'cape', 'tail', 'ribbon'] as const;
@@ -146,9 +147,23 @@ export interface AvatarLook {
    */
   eyeStyle: 'anime' | 'glow';
   /**
-   * Something each person picks for it to wear: one of `WEARABLES`, or one a
-   * pack registered (`registerWearables`). A name that is neither is worn as
-   * nothing. Its eyes always stay readable.
+   * What it wears, slot by slot: one thing, or `none`, on its `head`, its
+   * `face`, over its `body` and on its `back`. Each takes
+   * a name from `WARDROBE` for that slot, or one a pack
+   * registered there (`registerWearables`); a name that does not belong in
+   * the slot is worn as nothing. Set only the slots you mean to change.
+   */
+  wear: Wearing;
+  /**
+   * A ready-made outfit (`OUTFITS`): one pick for every slot and for what
+   * trails behind. It is where the slots start from, so `wear` and
+   * `trailing` given beside it change single pieces of it.
+   */
+  outfit: OutfitName | 'none';
+  /**
+   * The older single choice: one thing to wear, worn in the slot it belongs
+   * to. It fills that slot when `wear` leaves it empty. Its eyes always stay
+   * readable.
    */
   wearable: WearableId;
   /**
@@ -324,6 +339,9 @@ export interface AvatarConfig {
   customProps: PropRegistry;
 }
 
+/** Changes to the look: any of its settings, and any of the slots of `wear`. */
+export type LookOverrides = Partial<Omit<AvatarLook, 'wear'>> & { wear?: Partial<Wearing> };
+
 /** What `resolveConfig` accepts on top of a personality. */
 export type ConfigOverrides = DeepPartial<Omit<AvatarConfig, 'customProps'>> & { customProps?: PropRegistry };
 
@@ -347,6 +365,8 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     eyeLean: 7,
     eyeReach: 1,
     eyeStyle: 'anime',
+    wear: NOTHING_WORN,
+    outfit: 'none',
     wearable: 'none',
     trailing: 'none',
     propScale: 1,
@@ -464,7 +484,7 @@ export function resolveConfig(
   const own: ConfigOverrides = overrides && typeof overrides === 'object' ? overrides : {};
   return {
     customProps: own.customProps ?? DEFAULT_CONFIG.customProps,
-    look: { ...DEFAULT_CONFIG.look, ...defined(preset.look), ...defined(own.look) },
+    look: resolveLook(preset.look, own.look),
     behavior: {
       ...DEFAULT_CONFIG.behavior,
       ...defined(preset.behavior),
@@ -481,6 +501,36 @@ export function resolveConfig(
       },
     },
   };
+}
+
+/**
+ * The look: defaults, then the outfit asked for, then the choices of the
+ * preset and of the caller. An outfit is only where the slots start from, so
+ * a slot or a `trailing` given beside it wins.
+ */
+function resolveLook(preset: ConfigOverrides['look'], own: ConfigOverrides['look']): AvatarLook {
+  const mine = defined(own);
+  const base = defined(preset);
+  const name = mine.outfit ?? base.outfit ?? DEFAULT_CONFIG.look.outfit;
+  const outfit = outfitNamed(name);
+  const wear: Wearing = { ...NOTHING_WORN };
+  if (outfit) for (const slot of WEAR_SLOTS) wear[slot] = outfit[slot];
+  for (const given of [base.wear, mine.wear]) {
+    // Stored JSON may hold anything here: only the string slots of an object count.
+    if (given === null || typeof given !== 'object') continue;
+    for (const slot of WEAR_SLOTS) {
+      const value = (given as Partial<Wearing>)[slot];
+      if (typeof value === 'string') wear[slot] = value;
+    }
+  }
+  return {
+    ...DEFAULT_CONFIG.look,
+    ...(outfit ? { trailing: outfit.trailing } : null),
+    ...base,
+    ...mine,
+    outfit: outfit ? (name as OutfitName) : 'none',
+    wear,
+  } as AvatarLook;
 }
 
 function defined<T extends object>(value: T | undefined | null): Partial<T> {

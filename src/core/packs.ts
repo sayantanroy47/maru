@@ -16,7 +16,7 @@
  * attribute value.
  */
 import { MAX_SPRITE_SHAPES, SPRITES, addWearable, isWearableName, registerSprites, type Shape } from './shapes';
-import { PACK_NAME_PATTERN, MAX_PACK_NAME, isFeeling, isPackName, isPastime, storeFeeling, storePastime, type FeelingDef, type WearableDef } from './registry';
+import { PACK_NAME_PATTERN, MAX_PACK_NAME, WEARABLE_PLACES, isFeeling, isPackName, isPastime, storeFeeling, storePastime, type FeelingDef, type WearableDef, type WearablePlace } from './registry';
 import { SUPERPOWERS, registerPackSuperpowers } from './superpowers';
 import type { PackPastimeDef } from './pastime-kit';
 import type { SuperpowerDef } from './superpower-kit';
@@ -81,8 +81,9 @@ export function registerPack(pack: MaruPack): void {
 }
 
 /**
- * Add wearables, by name. Each is then a choice for `look.wearable` and in the
- * settings panel's wardrobe. A name that is taken, or a drawing that cannot be
+ * Add wearables, by name. Each is then a choice for its slot of `look.wear`
+ * (and, on the head or face, for `look.wearable`) and in the settings panel's
+ * wardrobe. A name that is taken, or a drawing that cannot be
  * drawn, is skipped with a warning. Never throws.
  */
 export function registerWearables(wearables: Readonly<Record<string, WearableDef>>): void {
@@ -199,7 +200,7 @@ function spriteProblem(shapes: unknown): string | null {
 function wearableProblem(def: unknown): string | null {
   if (!isObject(def)) return 'not a wearable';
   const place = def.place;
-  if (place !== undefined && place !== 'top' && place !== 'face' && place !== 'head') return 'place is top, face or head';
+  if (place !== undefined && !WEARABLE_PLACES.includes(place as WearablePlace)) return `place is one of ${WEARABLE_PLACES.join(', ')}`;
   if (!optionalText(def.title)) return 'title is text';
   return spriteProblem(def.sprite);
 }

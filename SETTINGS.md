@@ -39,7 +39,7 @@ A rebuilt panel must produce the same object. Reuse these functions from `maru-b
 
 | Key | Type | Range | Default | Becomes |
 |---|---|---|---|---|
-| `version` | number | the current shape, `1` | `1` | nothing: `sanitizeSettings` writes it, and hosts need not set it. See the versions paragraph below |
+| `version` | number | the current shape, `2` | `2` | nothing: `sanitizeSettings` writes it, and hosts need not set it. See the versions paragraph below |
 | `enabled` | boolean | | `true` | whether `<Maru>` is rendered |
 | `size` | number, px | 28 to 96, whole | `44` | `size` |
 | `calm` | boolean | | `false` | `calm` |
@@ -47,7 +47,7 @@ A rebuilt panel must produce the same object. Reuse these functions from `maru-b
 | `personality` | string | `calm`, `balanced`, `playful` | `balanced` | `personality` |
 | `eyeStyle` | string | `anime`, `glow` | `anime` | `look.eyeStyle` |
 | `shading` | string | `cel`, `flat`, `soft` | `cel` | `look.shading` |
-| `wearable` | string | any of `WEARABLES` | `none` | `look.wearable` |
+| `wear` | object | one name per slot: `head`, `face`, `body`, `back`. Each is `none`, a name from `WARDROBE` for that slot, or one a pack registered there | every slot `none` | `look.wear`. Applies in calm mode too. Dress every slot at once with `withOutfit`, one slot with `withWear` |
 | `trailing` | string | `none`, `scarf`, `cape`, `tail`, `ribbon` | `none` | `look.trailing`. Applies in calm mode too |
 | `loudness` | number | 0.4 to 1.5 | `1` | `behavior.attention` |
 | `motion` | number | 0.4 to 1.4 | `1` | `behavior.motion` |
@@ -77,7 +77,7 @@ A switch that is **on** sends nothing for that key, so the chosen temperament ke
 
 **Calm mode** (`calm: true`) sends the `calm` temperament with only `behavior.powerUp` on top: no other behaviour setting and no fine-tuned behaviour or emote is sent while it is on. The look and the colours still apply. Nothing in the object changes, so switching calm mode off brings every dial back.
 
-**Versions.** `version` is the shape the object was stored in, so an object saved by an older build keeps its meaning when the shape changes. `sanitizeSettings` brings an older object up to the current version first: one with no `version`, or with a version that is not a finite number, is read as version 0, the shape from before versions existed, and its `fine.look.shading` becomes the top-level `shading`. A stored object from a newer build is not migrated: its known keys are read as usual and the rest are dropped. The result is always the current version, so a host that saves what `sanitizeSettings` returns stores the new shape.
+**Versions.** `version` is the shape the object was stored in, so an object saved by an older build keeps its meaning when the shape changes. `sanitizeSettings` brings an older object up to the current version first: one with no `version`, or with a version that is not a finite number, is read as version 0, the shape from before versions existed, and its `fine.look.shading` becomes the top-level `shading`. An object from before version 2 had one thing to wear, `wearable`: it moves to the slot it belongs in (`wear.head` or `wear.face`). A stored object from a newer build is not migrated: its known keys are read as usual and the rest are dropped. The result is always the current version, so a host that saves what `sanitizeSettings` returns stores the new shape.
 
 ## 3. Layout
 
@@ -133,7 +133,8 @@ One column, 420 px at most, fluid below that. Three bands, top to bottom:
 | Character | Colour | 6 round swatches | `palette` | The selected one has a ring in its own colour. Apply it with `withPalette` |
 | Character | Eyes | segmented, 2 | `eyeStyle` | Labelled Glossy (`anime`) and Glowing (`glow`) |
 | Character | Shading | segmented, 3 | `shading` | Labelled Two-tone (`cel`), Flat (`flat`) and Soft (`soft`) |
-| Character | Wearing | grid of 29 tiles (one per name in `WEARABLES`) | `wearable` | Each tile draws the avatar's body wearing the item, in the chosen colour (`<MaruSprite kind onBody />`). The first tile is "nothing" |
+| Character | Outfit | row of 27 text chips: None, then one per name in `OUTFITS` (26) | `wear` and `trailing` | A ready-made outfit dresses every slot and the trailing cloth at once (`withOutfit`). The chip of the outfit being worn, slot for slot, is selected; none is selected when the slots are a mix. Hint: "Dresses every slot at once; change single pieces below" |
+| Character | Wearing | segmented, 4 (Head, Face, Body, Back), then a grid of tiles for the chosen place (one per name in `WARDROBE` for that slot, then any from packs) | `wear` | The segmented control only chooses which place the grid shows; it is not stored. Each tile draws the item as it is worn (`<MaruSprite kind slot />`): clothes cut to the body, a thing for its back behind it, a mask or hat where it sits. The first tile is "nothing". Hint: "One thing in each place" |
 | Character | Trailing | segmented, 5 | `trailing` | Labelled None, Scarf, Cape, Tail and Ribbon. Hint: "Cloth that swings as it moves". Applies in calm mode too, like Wearing |
 | A life of its own | Pastimes | switch | `pastimes` | |
 | A life of its own | How often | slider 5–60, step 1 | `pastimeEveryMin` | Hint: "About every {n} min". Ends labelled Often and Rarely. Disabled when pastimes are off |

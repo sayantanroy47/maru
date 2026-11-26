@@ -22,12 +22,12 @@ import {
 import type { EngineOptions } from './engine';
 import { PASTIMES, type PastimeId } from './events';
 import { isPackName } from './registry';
-import { WEARABLES, type WearableId } from './shapes';
+import { NOTHING_WORN, WARDROBE, WEAR_SLOTS, outfitNamed, slotOf, type OutfitName, type WearId, type WearSlot, type Wearing } from './wardrobe';
 
 // ── the object ──────────────────────────────────────────────────────────────
 
 /** The parts of the look that fine tuning can change. */
-export type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wearable' | 'trailing' | 'kindProps'>;
+export type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wear' | 'outfit' | 'wearable' | 'trailing' | 'kindProps'>;
 /** The parts of the behaviour that fine tuning can change. */
 export type FineBehavior = Pick<
   AvatarBehavior,
@@ -77,10 +77,12 @@ export interface AvatarSettings {
   /** How the body is shaded: two-tone, one flat colour, or a soft gradient. */
   shading: AvatarLook['shading'];
   /**
-   * What it wears: one of `WEARABLES`, or one a pack registered. A pack's
-   * wearable is kept while that pack is not loaded, and worn as nothing until it is.
+   * What it wears, slot by slot: on its head, its face, over its body and
+   * on its back. Each is a name from `WARDROBE`
+   * for that slot, or one a pack registered there. A pack's wearable is kept
+   * while that pack is not loaded, and worn as nothing until it is.
    */
-  wearable: WearableId;
+  wear: Wearing;
   /** What trails behind it and swings as it moves: none, a scarf, a cape, a tail or a ribbon. */
   trailing: TrailingName;
   /** How loud "needs you" is: 0.4 quiet, 1 loud, 1.5 theatrical. */
@@ -131,7 +133,7 @@ export interface AvatarSettings {
  * The shape of the stored settings. It goes up when a stored object would
  * otherwise be read wrongly, and `migrateSettings` brings older ones up to it.
  */
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 export const DEFAULT_SETTINGS: AvatarSettings = {
   version: SETTINGS_VERSION,
@@ -142,7 +144,7 @@ export const DEFAULT_SETTINGS: AvatarSettings = {
   personality: 'balanced',
   eyeStyle: 'anime',
   shading: 'cel',
-  wearable: 'none',
+  wear: { ...NOTHING_WORN },
   trailing: 'none',
   loudness: 1,
   motion: 1,
@@ -463,6 +465,36 @@ function sanitizeFine(value: unknown): AvatarFineTuning {
   return out as unknown as AvatarFineTuning;
 }
 
+/** What is worn, read from storage: each slot a name that belongs there, or one from a pack, or nothing. */
+function wornFrom(value: unknown): Wearing {
+  const stored = record(value);
+  const out: Wearing = { ...NOTHING_WORN };
+  for (const slot of WEAR_SLOTS) {
+    const name = stored[slot];
+    out[slot] = isPackName(name) ? name : oneOf<WearId>(name, WARDROBE[slot], 'none');
+  }
+  return out;
+}
+
+/**
+ * These settings dressed in a ready-made outfit (`OUTFITS`): every slot and
+ * what trails behind, in one go. `none` takes everything off. A name that is
+ * no outfit changes nothing.
+ */
+export function withOutfit(settings: AvatarSettings, name: OutfitName | 'none'): AvatarSettings {
+  if (name === 'none') return { ...settings, wear: { ...NOTHING_WORN }, trailing: 'none' };
+  const outfit = outfitNamed(name);
+  if (!outfit) return settings;
+  const wear = { ...NOTHING_WORN };
+  for (const slot of WEAR_SLOTS) wear[slot] = outfit[slot];
+  return { ...settings, wear, trailing: outfit.trailing };
+}
+
+/** These settings with one slot changed. */
+export function withWear(settings: AvatarSettings, slot: WearSlot, name: WearId): AvatarSettings {
+  return { ...settings, wear: { ...settings.wear, [slot]: name } };
+}
+
 /**
  * Brings a stored object up to the current shape, one version at a time. A
  * stored object with no version, or one whose version is not a finite number,
@@ -475,6 +507,15 @@ function migrateSettings(from: Record<string, unknown>, fromVersion: number): Re
   if (fromVersion < 1) {
     // It was a fine-tuning control for a while: honour a value saved there, unless a top-level one is set.
     if (out.shading == null) out.shading = record(record(out.fine).look).shading;
+  }
+  if (fromVersion < 2) {
+    // There was one thing to wear, on the head or the face: it goes to the slot it belongs in.
+    const single = out.wearable;
+    if (out.wear == null && typeof single === 'string' && single !== 'none') {
+      // A wearable from a pack that is not loaded says nothing of where it sits: the head, as packs default to.
+      const slot = slotOf(single) ?? (isPackName(single) ? 'head' : null);
+      if (slot) out.wear = { [slot]: single };
+    }
   }
   return out;
 }
@@ -499,7 +540,7 @@ export function sanitizeSettings(value: unknown): AvatarSettings {
     personality: oneOf(from.personality, PERSONALITY_NAMES, d.personality),
     eyeStyle: oneOf(from.eyeStyle, EYE_STYLES, d.eyeStyle),
     shading: oneOf(from.shading, SHADINGS, d.shading),
-    wearable: isPackName(from.wearable) ? from.wearable : oneOf(from.wearable, WEARABLES, d.wearable),
+    wear: wornFrom(from.wear),
     trailing: oneOf(from.trailing, TRAILING, d.trailing),
     loudness: within(from.loudness, 0.4, 1.5, d.loudness),
     motion: within(from.motion, 0.4, 1.4, d.motion),
@@ -555,7 +596,7 @@ export function settingsToProps(settings: AvatarSettings): SettingsProps {
     ...fine.look,
     eyeStyle: settings.eyeStyle,
     shading: settings.shading,
-    wearable: settings.wearable,
+    wear: settings.wear,
     trailing: settings.trailing,
   };
   // Calm mode is the calm temperament and nothing on top of it: the person's

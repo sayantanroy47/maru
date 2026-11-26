@@ -128,6 +128,52 @@ describe('MaruSettings', () => {
     expect(next.trailing).toBe('scarf');
   });
 
+  it('dresses every slot with an outfit chip, and marks the outfit being worn', () => {
+    const onChange = vi.fn();
+    const r = render(<MaruSettings value={DEFAULT_SETTINGS} onChange={onChange} />);
+    const chips = () => findRole(must(findRole(r.container, 'radiogroup', 'Outfit')[0], 'the outfit group'), 'radio');
+    const named = (name: string) => must(chips().find((el) => el.textContent?.trim() === name), `the ${name} chip`);
+
+    // Wearing nothing: None is the checked one.
+    expect(chips().filter((el) => el.getAttribute('aria-checked') === 'true').map((el) => el.textContent)).toEqual(['None']);
+
+    act(() => named('Wizard').click());
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const wizard = onChange.mock.calls[0]?.[0] as AvatarSettings;
+    expect(changedKeys(DEFAULT_SETTINGS, wizard).sort()).toEqual(['trailing', 'wear']);
+    expect(wizard.wear).toEqual({ head: 'wizardHat', face: 'halfGlasses', body: 'robe', back: 'staff' });
+    expect(wizard.trailing).toBe('cape');
+
+    r.rerender(<MaruSettings value={wizard} onChange={onChange} />);
+    expect(chips().filter((el) => el.getAttribute('aria-checked') === 'true').map((el) => el.textContent)).toEqual(['Wizard']);
+
+    // One piece changed: it is a mix of its own, and no chip is checked.
+    r.rerender(<MaruSettings value={{ ...wizard, wear: { ...wizard.wear, back: 'wings' } }} onChange={onChange} />);
+    expect(chips().filter((el) => el.getAttribute('aria-checked') === 'true')).toEqual([]);
+  });
+
+  it('shows the wardrobe one place at a time, and changes only that slot', () => {
+    const onChange = vi.fn();
+    const r = render(<MaruSettings value={DEFAULT_SETTINGS} onChange={onChange} />);
+    const place = (name: string) =>
+      must(findRole(must(findRole(r.container, 'radiogroup', 'Place')[0], 'the place control'), 'radio').find((el) => el.textContent?.trim() === name), `the ${name} place`);
+    const tiles = (label: string) => findRole(must(findRole(r.container, 'radiogroup', `Wearing: ${label}`)[0], `the ${label} wardrobe`), 'radio');
+
+    // It opens on the head; the first tile is "nothing".
+    expect(tiles('Head')[0]?.getAttribute('aria-label')).toBe('Nothing');
+    expect(tiles('Head').map((el) => el.getAttribute('aria-label'))).toContain('Wizard hat');
+
+    // Choosing a place is not a setting: nothing is reported.
+    act(() => place('Body').click());
+    expect(onChange).not.toHaveBeenCalled();
+    const robe = must(tiles('Body').find((el) => el.getAttribute('aria-label') === 'Robe'), 'the Robe tile');
+    act(() => robe.click());
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const next = onChange.mock.calls[0]?.[0] as AvatarSettings;
+    expect(changedKeys(DEFAULT_SETTINGS, next)).toEqual(['wear']);
+    expect(next.wear).toEqual({ ...DEFAULT_SETTINGS.wear, body: 'robe' });
+  });
+
   it('has a softness slider in the motion section of fine tuning', () => {
     const r = render(<MaruSettings value={DEFAULT_SETTINGS} onChange={vi.fn()} />);
     const motion = must(

@@ -16,6 +16,10 @@ import { SPRITES_B } from './sprites/pack-b';
 import { SPRITES_C } from './sprites/pack-c';
 import { SPRITES_F } from './sprites/pack-f';
 import type { SuperSpriteKind } from './sprites/super';
+import { WARDROBE_HEAD } from './sprites/wardrobe/head';
+import { WARDROBE_FACE } from './sprites/wardrobe/face';
+import { WARDROBE_BODY } from './sprites/wardrobe/body';
+import { WARDROBE_BACK } from './sprites/wardrobe/back';
 import { addedWearable, addedWearableNames, storeWearable, type WearableDef } from './registry';
 
 /** A named colour. Renderers map these to the `--maru-*` colours. */
@@ -1110,6 +1114,10 @@ const BASE_SPRITES = {
   ...SPRITES_B,
   ...SPRITES_C,
   ...SPRITES_F,
+  ...WARDROBE_HEAD,
+  ...WARDROBE_FACE,
+  ...WARDROBE_BODY,
+  ...WARDROBE_BACK,
 } satisfies Record<string, readonly Shape[]>;
 
 /** Every drawing's name: the base set, and the ones that arrive with the superpowers. */

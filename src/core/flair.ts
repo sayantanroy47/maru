@@ -17,7 +17,8 @@ import { Pastimes } from './pastimes';
 import { Superpowers } from './superpowers';
 import { emitKind, fitProp, isBuiltInProp, type PropDef, type PropHold, type PropPoint, type PropShape } from './props';
 import { FACE_WEARABLES, TOOL_PROPS, TOP_WEARABLES, type Paint, type SpriteKind, type WearableName } from './shapes';
-import { addedFeeling, addedWearable, type FeelingKit, type FeelingMoment } from './registry';
+import { addedFeeling, addedWearable, addedWearableNames, type FeelingKit, type FeelingMoment } from './registry';
+import { NOTHING_WORN, wearInfo, wearing, type WearInfo, type Wearing } from './wardrobe';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
 import type { WorldMode } from './world';
 
@@ -127,6 +128,10 @@ export interface FlairFrame {
   backdrop: SpriteFrame[];
   /** On the body: wearables and moment props. Drawn inside the body's squash. */
   worn: SpriteFrame[];
+  /** Clothing on the body, clipped to its outline: the body slot, and a mask that wraps the face. */
+  clothes: SpriteFrame[];
+  /** Behind the body: what it wears on its back. */
+  behind: SpriteFrame[];
   /** Beside the body: props, hands, feet. They follow the body but do not squash. */
   held: SpriteFrame[];
   /** A symbol that replaces both eyes for a moment. */
@@ -212,6 +217,10 @@ export class Flair {
   private readonly propScale = new Spring(0, 300, 20);
   private head: Slot = { shown: null, target: null };
   private readonly headScale = new Spring(0, 300, 20);
+  /** What it wears, slot by slot: worked out again only when the look or the packs change. */
+  private wearFor: unknown = null;
+  private wearPacks: readonly string[] | null = null;
+  private wearNow: Wearing = NOTHING_WORN;
   private partyUntil = -Infinity;
   private bandageUntil = -Infinity;
   private readonly bandage = new Spring(0, 200, 22);
@@ -926,6 +935,8 @@ export class Flair {
     const emotes: SpriteFrame[] = [];
     const backdrop: SpriteFrame[] = [];
     const worn: SpriteFrame[] = [];
+    const clothes: SpriteFrame[] = [];
+    const behind: SpriteFrame[] = [];
     const held: SpriteFrame[] = [];
     let stroll: number | null = null;
     let goHome = false;
@@ -1243,19 +1254,22 @@ export class Flair {
     const play = this.supers.active ? show : pastimeStage;
 
     // ── what it is wearing ────────────────────────────────────────────────
-    const wantHead: SpriteKind | null = !look.momentProps
+    const wear = this.wardrobe(look);
+    const momentHead: SpriteKind | null = !look.momentProps
       ? null
       : view.state === 'sleeping'
         ? 'nightcap'
         : now < this.partyUntil
           ? 'partyHat'
           : (play.head ?? propWear);
+    // Already wearing the very thing: it stays on rather than swapping for itself.
+    const wantHead = momentHead === wear.head ? null : momentHead;
     const headScale = this.swap(this.head, this.headScale, wantHead, step);
     const gust = clamp(this.power.value, 0, 1) * (still ? 0 : 5 * Math.sin(now / 37));
     this.wornLag.target = clamp(-(body.vx * 0.22 + (ctx.world?.vx ?? 0) * 0.03) + gust, -18, 18);
     const lag = step(this.wornLag);
     const headRot = body.rot * 0.85 + lag;
-    this.dress(ctx, body, worn, headScale, headRot, lag, sfx);
+    this.dress(ctx, body, wear, worn, clothes, behind, headScale, headRot, lag, sfx);
     if (this.head.shown && headScale > 0.02) {
       // Grows out of the top of the head.
       worn.push({
@@ -1500,6 +1514,8 @@ export class Flair {
       emotes,
       backdrop,
       worn,
+      clothes,
+      behind,
       held,
       eyeGlyph,
       mouth,
@@ -1810,40 +1826,116 @@ export class Flair {
   private dress(
     ctx: FlairContext,
     body: BodyState,
+    wear: Wearing,
     worn: SpriteFrame[],
+    clothes: SpriteFrame[],
+    behind: SpriteFrame[],
     headScale: number,
     headRot: number,
     lag: number,
     sfx: boolean,
   ): void {
-    const { view, now, t, still, config } = ctx;
+    const { now, t, still, config } = ctx;
     const { look } = config;
-    const wearable = look.wearable;
-    if (wearable === 'none') return;
-    // A wearable from a pack says where it sits; a built-in one is known by name.
-    const added = addedWearable(wearable);
-    const place = added ? (added.place ?? 'head') : null;
-    const top = place === null ? TOP_WEARABLES.has(wearable as WearableName) : place === 'top';
-    const makesWay = top ? 1 - clamp(headScale, 0, 1) : 1;
-    if (makesWay <= 0.02) return;
-    const kind = wearable as SpriteKind;
 
-    if (place === 'face' || (place === null && FACE_WEARABLES.has(wearable as WearableName))) {
-      const low = wearable === 'halfGlasses' ? look.eyeHeight * 0.26 : 0;
+    // On its back: behind the body, leaning with the head, so only what reaches past the body shows.
+    if (wear.back !== 'none') {
+      const info = wearInfo(wear.back);
+      const rot = headRot * 0.6;
+      // Wings and the like beat faster in the air.
+      const flying = ctx.world?.mode === 'airborne';
+      const beat = !info.flutter || still ? 0 : flying ? 0.16 * Math.sin(now / 45) : (info.flutter / 100) * osc(t, 1.9);
+      behind.push({ kind: wear.back as SpriteKind, x: body.x, y: body.y, scale: 1, sx: info.flutter ? 1 + beat : undefined, rot, opacity: 1 });
+      this.glint(behind, info, now, still, body.x, body.y, rot, 1, 1, 1);
+    }
+
+    // Over its body: clipped to the outline, turning with the face.
+    if (wear.body !== 'none') clothes.push({ kind: wear.body as SpriteKind, x: 0, y: 0, scale: 1, rot: body.rot, opacity: 1 });
+
+    // On its face: following the eyes, and fitted to them.
+    if (wear.face !== 'none') {
+      const face = wear.face;
+      const info = wearInfo(face);
+      const low = face === 'halfGlasses' ? look.eyeHeight * 0.26 : 0;
       const fx = body.eyeShiftX;
       const fy = look.eyeY + body.eyeShiftY + low;
       // Drawn for eyes 8.8 apart; keep them fitted to whatever the eyes are.
       const fit = Math.max(look.eyeSpacing / 8.8, look.eyeHeight / 16.4);
-      worn.push({ kind, x: fx, y: fy, scale: fit, rot: body.rot, opacity: makesWay });
-      if (wearable === 'scope') this.scopeReadout(ctx, body, worn, fx, fy, fit, makesWay, sfx);
-      else if (wearable === 'shades') this.shadesSweep(ctx, worn, fx, fy, fit, body.rot, makesWay);
-      else if (place === null) this.lensGlint(ctx, worn, fx, fy, sfx);
-      return;
+      // A mask that wraps the face is cloth on the body: clipped to it, under the eyes.
+      (info.wraps ? clothes : worn).push({ kind: face as SpriteKind, x: fx, y: fy, scale: fit, rot: body.rot, opacity: 1 });
+      if (face === 'scope') this.scopeReadout(ctx, body, worn, fx, fy, fit, 1, sfx);
+      else if (face === 'shades') this.shadesSweep(ctx, worn, fx, fy, fit, body.rot, 1);
+      else if (FACE_WEARABLES.has(face as WearableName)) this.lensGlint(ctx, worn, fx, fy, sfx);
     }
+
+    if (wear.head !== 'none') this.wearHead(ctx, body, wear.head, worn, headScale, headRot, lag);
+  }
+
+  /**
+   * What the look comes to, slot by slot. Worked out again only when the
+   * look itself or the wearables packs have registered change.
+   */
+  private wardrobe(look: FlairContext['config']['look']): Wearing {
+    const packs = addedWearableNames();
+    if (look !== this.wearFor || packs !== this.wearPacks) {
+      this.wearFor = look;
+      this.wearPacks = packs;
+      this.wearNow = wearing(look);
+    }
+    return this.wearNow;
+  }
+
+  /** A glint on a worn thing, at one of its points in turn, every few seconds. Each slot has its own beat. */
+  private glint(
+    into: SpriteFrame[],
+    info: WearInfo,
+    now: number,
+    still: boolean,
+    ox: number,
+    oy: number,
+    rot: number,
+    scale: number,
+    opacity: number,
+    beat: number,
+  ): void {
+    const points = info.glints;
+    if (!points || points.length === 0 || still) return;
+    const every = 3_900 + beat * 800;
+    const clock = now + beat * 1_300;
+    const k = (clock % every) / 480;
+    if (k >= 1) return;
+    const point = points[Math.floor(clock / every) % points.length];
+    if (!point) return;
+    const at = this.turnWorn(point[0], point[1], rot, scale, ox, oy);
+    into.push({ kind: 'glint', x: at.x, y: at.y, scale: 1.5 * scale * Math.sin(Math.PI * k), rot: 90 * k, opacity });
+  }
+
+  /**
+   * What it wears on its head, and the parts of it that move. A hat on top
+   * makes way for a party hat or a nightcap.
+   */
+  private wearHead(
+    ctx: FlairContext,
+    body: BodyState,
+    wearable: string,
+    worn: SpriteFrame[],
+    headScale: number,
+    headRot: number,
+    lag: number,
+  ): void {
+    const { view, now, t, still } = ctx;
+    // A wearable from a pack says where it sits; a built-in one is known by name.
+    const added = addedWearable(wearable);
+    const info = wearInfo(wearable);
+    const top = added ? added.place === 'top' : TOP_WEARABLES.has(wearable as WearableName) || info.top === true;
+    const makesWay = top ? 1 - clamp(headScale, 0, 1) : 1;
+    if (makesWay <= 0.02) return;
+    const kind = wearable as SpriteKind;
 
     // A halo floats, so it bobs on its own.
     const bob = wearable === 'halo' && !still ? 1.8 * osc(t, 2.6) : 0;
     worn.push({ kind, x: 0, y: bob, scale: 1, rot: headRot, opacity: makesWay });
+    this.glint(worn, info, now, still, 0, 0, headRot, 1, makesWay, 0);
 
     switch (wearable) {
       case 'propeller': {

@@ -11,7 +11,12 @@ import {
   PALETTES,
   PERSONALITIES,
   TRAILING,
-  WEARABLES,
+  NOTHING_WORN,
+  OUTFITS,
+  OUTFIT_NAMES,
+  WEAR_SLOTS,
+  outfitOf,
+  wearChoices,
   describeSnapshot,
   resolveConfig,
   createConversation,
@@ -26,8 +31,10 @@ import {
   type PaletteName,
   type PersonalityName,
   type ToolKind,
+  type OutfitName,
   type TrailingName,
-  type WearableName,
+  type WearSlot,
+  type Wearing,
 } from '../src';
 import { WORK_PROPS } from '../examples/props';
 
@@ -326,8 +333,11 @@ export function Playground() {
   };
 
   // Stable between renders, so typing in the composer does not redraw the gallery.
-  const pickWearable = useRef((name: WearableName) =>
-    setCustom((c) => ({ ...c, look: { ...c.look, wearable: name } })),
+  const pickWear = useRef((slot: WearSlot, name: string) =>
+    setCustom((c) => ({ ...c, look: { ...c.look, wear: { ...NOTHING_WORN, ...c.look.wear, [slot]: name } } })),
+  ).current;
+  const pickOutfit = useRef((name: OutfitName | 'none') =>
+    setCustom((c) => ({ ...c, look: { ...c.look, ...dressedAs(name) } })),
   ).current;
   const avatarProps = useMemo(
     () => ({
@@ -450,128 +460,99 @@ export function Playground() {
         </section>
 
         <aside className="controls" aria-label="Controls">
-          <Group title="Turn">
-            <button onClick={() => send({ type: 'message_sent' })}>Message sent</button>
-            <button onClick={() => send({ type: 'thinking_start' })}>Thinking</button>
-            <button onClick={() => send({ type: 'thinking_end' })}>Stop thinking</button>
-            <button onClick={() => send({ type: 'stream_start' })}>Streaming</button>
-            <button onClick={() => send({ type: 'stream_end' })}>Stop streaming</button>
-            <button onClick={() => send({ type: 'turn_done' })}>Turn done</button>
-            <button onClick={() => send({ type: 'turn_failed' })}>Turn failed</button>
-            <button onClick={() => send({ type: 'celebrate' })}>Celebrate</button>
-          </Group>
-          <Group title="Tools (electrons)">
-            {(['read', 'search', 'edit', 'shell', 'web'] as const).map((kind) => (
-              <button key={kind} onClick={() => startTool(kind)}>
-                + {kind}
+          <Section title="Session" open>
+            <Group title="Turn">
+              <button onClick={() => send({ type: 'message_sent' })}>Message sent</button>
+              <button onClick={() => send({ type: 'thinking_start' })}>Thinking</button>
+              <button onClick={() => send({ type: 'thinking_end' })}>Stop thinking</button>
+              <button onClick={() => send({ type: 'stream_start' })}>Streaming</button>
+              <button onClick={() => send({ type: 'stream_end' })}>Stop streaming</button>
+              <button onClick={() => send({ type: 'turn_done' })}>Turn done</button>
+              <button onClick={() => send({ type: 'turn_failed' })}>Turn failed</button>
+              <button onClick={() => send({ type: 'celebrate' })}>Celebrate</button>
+            </Group>
+            <Group title="Tools" tip="Tool calls, drawn as electrons">
+              {(['read', 'search', 'edit', 'shell', 'web'] as const).map((kind) => (
+                <button key={kind} onClick={() => startTool(kind)}>
+                  + {kind}
+                </button>
+              ))}
+              <button onClick={() => endTool(true)}>End oldest</button>
+              <button onClick={() => endTool(false)}>Fail oldest</button>
+              <button onClick={() => void blips()}>Six 50 ms calls</button>
+            </Group>
+            <Group title="Props" tip="Tool calls drawn with one of your props">
+              <PropPicker onStart={(name) => startTool('other', name)} />
+              <button onClick={() => endTool(true)}>End oldest</button>
+            </Group>
+            <Group title="Subagents" tip="Satellites round the avatar">
+              <button onClick={startSubagent}>+ subagent</button>
+              <button onClick={endSubagent}>End oldest</button>
+            </Group>
+            <Group title="Needs you">
+              <button onClick={() => send({ type: 'needs_input', reason: 'approval' })}>Needs approval</button>
+              <button onClick={() => send({ type: 'needs_input', reason: 'question' })}>Asks a question</button>
+              <button onClick={() => send({ type: 'input_resolved' })}>Resolved</button>
+            </Group>
+            <Group title="Panels" tip="Panels above the composer">
+              <button onClick={() => addPanel('note')}>+ notification</button>
+              <button onClick={() => addPanel('tall')}>+ tall panel</button>
+              <button onClick={() => addPanel('narrow')}>+ narrow panel</button>
+              <button onClick={() => removePanel()}>Remove newest</button>
+            </Group>
+            <Group title="System">
+              <button
+                onClick={() => {
+                  send({ type: 'compact_start' });
+                  window.setTimeout(() => send({ type: 'compact_end' }), 1_600);
+                }}
+              >
+                Compact
               </button>
-            ))}
-            <button onClick={() => endTool(true)}>End oldest</button>
-            <button onClick={() => endTool(false)}>Fail oldest</button>
-            <button onClick={() => void blips()}>Six 50 ms calls</button>
-          </Group>
-          <Group title="Props for your tools">
-            {Object.keys(WORK_PROPS).map((name) => (
-              <button key={name} onClick={() => startTool('other', name)}>
-                + {name}
-              </button>
-            ))}
-            <button onClick={() => endTool(true)}>End oldest</button>
-          </Group>
-          <Group title="Subagents (satellites)">
-            <button onClick={startSubagent}>+ subagent</button>
-            <button onClick={endSubagent}>End oldest</button>
-          </Group>
-          <Group title="Needs you">
-            <button onClick={() => send({ type: 'needs_input', reason: 'approval' })}>Needs approval</button>
-            <button onClick={() => send({ type: 'needs_input', reason: 'question' })}>Asks a question</button>
-            <button onClick={() => send({ type: 'input_resolved' })}>Resolved</button>
-          </Group>
-          <Group title="Says (a message over its head)">
-            <button onClick={() => send({ type: 'say', text: 'Tests passed' })}>Tests passed</button>
-            <button onClick={() => send({ type: 'say', text: '3 files changed, 2 tests failing' })}>A result</button>
-            <button
-              onClick={() =>
-                send({ type: 'say', text: 'The build took four minutes and finished with twelve warnings, none of them new, so it is safe to carry on with the release.' })
-              }
-            >
-              A long one
-            </button>
-            <button onClick={() => send({ type: 'say', text: 'Staying until hushed', ms: 60_000 })}>For a minute</button>
-            <button onClick={() => send({ type: 'hush' })}>Hush</button>
-          </Group>
-          <Group title="Talks (a pretend microphone and model; also in its right-click menu)">
-            <button onClick={() => talk.toggle()}>Talk, or stop</button>
-            <button onClick={() => void talk.ask('How did the build go?')}>Ask a typed question</button>
-            <button onClick={() => talk.cancel()}>Call it off</button>
-          </Group>
-          <Group title="Panels above the composer">
-            <button onClick={() => addPanel('note')}>+ notification</button>
-            <button onClick={() => addPanel('tall')}>+ tall panel</button>
-            <button onClick={() => addPanel('narrow')}>+ narrow panel</button>
-            <button onClick={() => removePanel()}>Remove newest</button>
-          </Group>
-          <Group title="Feelings, on demand">
-            {EMOTIONS.map((emotion) => (
-              <button key={emotion} onClick={() => send({ type: 'express', emotion })}>
-                {emotion}
-              </button>
-            ))}
-          </Group>
-          <Group title="Its life: how the session has gone, and the hour">
-            <button onClick={() => send({ type: 'life', set: { spirits: 0.9, stress: 0, fatigue: 0 } })}>Happy</button>
-            <button onClick={() => send({ type: 'life', set: { spirits: -0.3, stress: 0.9, fatigue: 0.2 } })}>Stressed</button>
-            <button onClick={() => send({ type: 'life', set: { spirits: 0, stress: 0.1, fatigue: 0.95 } })}>Worn out</button>
-            <button onClick={() => send({ type: 'life', set: { spirits: -0.8, stress: 0.1, fatigue: 0.1 } })}>Glum</button>
-            <button onClick={() => send({ type: 'life', set: { spirits: 0.1, stress: 0, fatigue: 0 } })}>Content</button>
-            <button onClick={() => setHour(8)}>8 am</button>
-            <button onClick={() => setHour(13)}>1 pm</button>
-            <button onClick={() => setHour(19)}>7 pm</button>
-            <button onClick={() => setHour(23)}>11 pm</button>
-            <button onClick={() => setHour(null)}>Real time</button>
-            <button onClick={() => send({ type: 'life', set: { greeted: null } })}>Forget today&apos;s hello</button>
-            <span className="mood">mood: {snapshot.mood}</span>
-          </Group>
-          <Group title="Pastimes: every version of every story (they also play by themselves)">
-            {PASTIMES.map((name) => (
-              <span key={name} className="versions">
-                <b>{name}</b>
-                {PASTIME_VERSIONS[name].map((version) => (
-                  <button key={version.name} onClick={() => send({ type: 'pastime', name, version: version.name })}>
-                    {version.name}
-                  </button>
-                ))}
-              </span>
-            ))}
-            <button onClick={() => send({ type: 'pastime' })}>Surprise me</button>
-          </Group>
-          <Group title="Power">
-            <button onClick={() => send({ type: 'power_up' })}>Power up</button>
-            <button onClick={() => send({ type: 'power_down' })}>Power down</button>
-          </Group>
-          <Group title="Superpowers: right-click or Alt+click it, or pick one">
-            <button onClick={() => send({ type: 'superpower' })}>Surprise me</button>
-            {SUPERPOWER_NAMES.map((name) => (
-              <button key={name} title={name} onClick={() => send({ type: 'superpower', name })}>
-                {superpowerTitle(name)}
-              </button>
-            ))}
-          </Group>
-          <Group title="System">
-            <button
-              onClick={() => {
-                send({ type: 'compact_start' });
-                window.setTimeout(() => send({ type: 'compact_end' }), 1_600);
-              }}
-            >
-              Compact
-            </button>
-            <button onClick={() => send({ type: 'offline' })}>Offline</button>
-            <button onClick={() => send({ type: 'online' })}>Online</button>
-            <button onClick={() => send({ type: 'sleep' })}>Sleep now</button>
-            <button onClick={reset}>Reset</button>
-          </Group>
-          <Group title="Playground">
+              <button onClick={() => send({ type: 'offline' })}>Offline</button>
+              <button onClick={() => send({ type: 'online' })}>Online</button>
+              <button onClick={() => send({ type: 'sleep' })}>Sleep now</button>
+              <button onClick={reset}>Reset</button>
+            </Group>
+            <Group title="Power">
+              <button onClick={() => send({ type: 'power_up' })}>Power up</button>
+              <button onClick={() => send({ type: 'power_down' })}>Power down</button>
+            </Group>
+          </Section>
+
+          <Section title="Speech">
+            <Group title="Says" hint="A message over its head.">
+              <SayPicker send={send} />
+              <button onClick={() => send({ type: 'hush' })}>Hush</button>
+            </Group>
+            <Group title="Talks" hint="A pretend microphone and model; also in its right-click menu.">
+              <button onClick={() => talk.toggle()}>Talk, or stop</button>
+              <button onClick={() => void talk.ask('How did the build go?')}>Ask a typed question</button>
+              <button onClick={() => talk.cancel()}>Call it off</button>
+            </Group>
+          </Section>
+
+          <Section title="Mood and feelings">
+            <Group title="Feelings">
+              <EmotionPicker send={send} />
+            </Group>
+            <Group title="Its life" hint="How the session has gone, and the hour.">
+              <LifeControls send={send} setHour={setHour} mood={snapshot.mood} />
+            </Group>
+          </Section>
+
+          <Section title="Shows">
+            <Group title="Pastimes" hint="Every version of every story. They also play by themselves.">
+              <PastimePicker send={send} />
+              <button onClick={() => send({ type: 'pastime' })}>Surprise me</button>
+            </Group>
+            <Group title="Superpowers" hint="Right-click or Alt+click the avatar, or pick one here.">
+              <SuperpowerPicker send={send} />
+              <button onClick={() => send({ type: 'superpower' })}>Surprise me</button>
+            </Group>
+          </Section>
+
+          <Section title="Playground">
             <Toggle label="Dark theme" value={dark} onChange={setDark} />
             <Toggle label="Agent heartbeat" value={heartbeat} onChange={setHeartbeat} />
             <Toggle label="Calm mode" value={calm} onChange={setCalm} />
@@ -585,35 +566,21 @@ export function Playground() {
                 <option value={90}>90 seconds</option>
               </select>
             </label>
-          </Group>
+          </Section>
         </aside>
       </main>
 
       <Customizer custom={custom} onChange={setCustom} size={size} onSize={setSize} />
 
-      <section className="gallery" aria-label="Wardrobe">
-        <h2>Wardrobe: click one to wear it</h2>
-        <div className="grid">
-          {WEARABLES.map((name) => (
-            <Wearing
-              key={name}
-              name={name}
-              active={(custom.look.wearable ?? 'none') === name}
-              avatarProps={avatarProps}
-              onPick={pickWearable}
-            />
-          ))}
-        </div>
-      </section>
+      <Wardrobe
+        wear={{ ...NOTHING_WORN, ...custom.look.wear }}
+        trailing={custom.look.trailing ?? 'none'}
+        avatarProps={avatarProps}
+        onWear={pickWear}
+        onOutfit={pickOutfit}
+      />
 
-      <section className="gallery" aria-label="Every state">
-        <h2>Every state, held</h2>
-        <div className="grid">
-          {GALLERY.map((item) => (
-            <Held key={item.name} item={item} avatarProps={avatarProps} />
-          ))}
-        </div>
-      </section>
+      <HeldGallery avatarProps={avatarProps} />
 
       {menu && (
         <>
@@ -769,7 +736,7 @@ function Customizer({
         <button onClick={() => onChange(() => INITIAL)}>Reset to defaults</button>
       </div>
       <div className="customizer-grid">
-        <Group title="Size and colour">
+        <Section title="Size and colour" open>
           <label className="field">
             Size {size}px
             <input
@@ -809,22 +776,43 @@ function Customizer({
               />
             </label>
           ))}
-        </Group>
+        </Section>
 
-        <Group title="Look">
+        <Section title="Look">
           <label className="field">
-            Wearing
+            Outfit
             <select
-              value={resolved.look.wearable}
-              onChange={(event) => setLook({ wearable: event.target.value as WearableName })}
+              value={outfitOf(resolved.look.wear, resolved.look.trailing) ?? (isBare(resolved.look.wear, resolved.look.trailing) ? 'none' : 'mixed')}
+              onChange={(event) => {
+                if (event.target.value !== 'mixed') setLook(dressedAs(event.target.value as OutfitName | 'none'));
+              }}
             >
-              {WEARABLES.map((name) => (
+              <option value="none">None</option>
+              {OUTFIT_NAMES.map((name) => (
                 <option key={name} value={name}>
-                  {capitalize(name)}
+                  {name === 'dj' ? 'DJ' : capitalize(name)}
                 </option>
               ))}
+              <option value="mixed" disabled>
+                A mix of its own
+              </option>
             </select>
           </label>
+          {WEAR_SLOTS.map((slot) => (
+            <label key={slot} className="field">
+              {SLOT_LABELS[slot]}
+              <select
+                value={resolved.look.wear[slot]}
+                onChange={(event) => setLook({ wear: { ...resolved.look.wear, [slot]: event.target.value } })}
+              >
+                {wearChoices(slot).map((name) => (
+                  <option key={name} value={name}>
+                    {pretty(name)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
           <label className="field">
             Trailing
             <select
@@ -878,9 +866,9 @@ function Customizer({
               onChange={(value) => setLook({ [key]: value })}
             />
           ))}
-        </Group>
+        </Section>
 
-        <Group title="Behaviour">
+        <Section title="Behaviour">
           <label className="field">
             Personality
             <select
@@ -930,9 +918,9 @@ function Customizer({
               }
             />
           ))}
-        </Group>
+        </Section>
 
-        <Group title="Your props">
+        <Section title="Your props">
           <pre className="code">{code}</pre>
           <button
             onClick={() => {
@@ -944,7 +932,7 @@ function Customizer({
           >
             {copied ? 'Copied' : 'Copy'}
           </button>
-        </Group>
+        </Section>
       </div>
     </section>
   );
@@ -1122,34 +1110,142 @@ const Held = memo(function Held({
   );
 });
 
-/** One wearable on an idle avatar. */
-const Wearing = memo(function Wearing({
-  name,
+/** A name as a label: `pirateCoat` reads "Pirate coat". */
+const pretty = (name: string): string => capitalize(name.replace(/([A-Z])/g, ' $1').toLowerCase());
+
+const SLOT_LABELS: Record<WearSlot, string> = {
+  head: 'On its head',
+  face: 'On its face',
+  body: 'Over its body',
+  back: 'On its back',
+};
+
+/** The look for an outfit: every slot and the trailing cloth, said outright so single slots can be changed after. */
+function dressedAs(name: OutfitName | 'none'): Pick<AvatarLook, 'wear' | 'trailing'> {
+  if (name === 'none') return { wear: NOTHING_WORN, trailing: 'none' };
+  const { trailing, ...wear } = OUTFITS[name];
+  return { wear, trailing };
+}
+
+function isBare(wear: Wearing, trailing: TrailingName): boolean {
+  return trailing === 'none' && WEAR_SLOTS.every((slot) => wear[slot] === 'none');
+}
+
+type AvatarProps = Omit<React.ComponentProps<typeof Maru>, 'engine'>;
+
+/** The wardrobe: the ready-made outfits, then every thing there is for each slot. Click one to wear it. */
+function Wardrobe({
+  wear,
+  trailing,
+  avatarProps,
+  onWear,
+  onOutfit,
+}: {
+  wear: Wearing;
+  trailing: TrailingName;
+  avatarProps: AvatarProps;
+  onWear: (slot: WearSlot, name: string) => void;
+  onOutfit: (name: OutfitName | 'none') => void;
+}) {
+  const wearing = outfitOf(wear, trailing);
+  return (
+    <>
+      <details className="fold gallery" open>
+        <summary>
+          <h2>Outfits: click one to wear all of it</h2>
+        </summary>
+        <div className="grid">
+          <Dressed label="None" look={BARE} active={isBare(wear, trailing)} avatarProps={avatarProps} onPick={() => onOutfit('none')} />
+          {OUTFIT_NAMES.map((name) => (
+            <Dressed
+              key={name}
+              label={name === 'dj' ? 'DJ' : capitalize(name)}
+              look={OUTFIT_LOOKS[name]}
+              active={wearing === name}
+              avatarProps={avatarProps}
+              onPick={() => onOutfit(name)}
+            />
+          ))}
+        </div>
+      </details>
+      {WEAR_SLOTS.map((slot) => (
+        <SlotGallery key={slot} slot={slot} worn={wear[slot]} avatarProps={avatarProps} onWear={onWear} />
+      ))}
+    </>
+  );
+}
+
+const BARE: Partial<AvatarLook> = { wear: NOTHING_WORN, trailing: 'none', wearable: 'none' };
+const OUTFIT_LOOKS = Object.fromEntries(OUTFIT_NAMES.map((name) => [name, { ...dressedAs(name), wearable: 'none' }])) as Record<
+  OutfitName,
+  Partial<AvatarLook>
+>;
+
+/** Every thing for one slot, each on an avatar wearing only that. Its avatars are mounted only while it is open. */
+function SlotGallery({
+  slot,
+  worn,
+  avatarProps,
+  onWear,
+}: {
+  slot: WearSlot;
+  worn: string;
+  avatarProps: AvatarProps;
+  onWear: (slot: WearSlot, name: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const looks = useMemo(
+    () => wearChoices(slot).map((name) => ({ name, look: { ...BARE, wear: { ...NOTHING_WORN, [slot]: name } } as Partial<AvatarLook> })),
+    [slot],
+  );
+  return (
+    <details className="fold gallery" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        <h2>
+          {SLOT_LABELS[slot]}: {pretty(worn)}
+        </h2>
+      </summary>
+      {open && (
+        <div className="grid">
+          {looks.map(({ name, look }) => (
+            <Dressed
+              key={name}
+              label={pretty(name)}
+              look={look}
+              active={worn === name}
+              avatarProps={avatarProps}
+              onPick={() => onWear(slot, name)}
+            />
+          ))}
+        </div>
+      )}
+    </details>
+  );
+}
+
+/** One idle avatar dressed a given way. */
+const Dressed = memo(function Dressed({
+  label,
+  look,
   active,
   avatarProps,
   onPick,
 }: {
-  name: WearableName;
+  label: string;
+  look: Partial<AvatarLook>;
   active: boolean;
-  avatarProps: Omit<React.ComponentProps<typeof Maru>, 'engine'>;
-  onPick: (name: WearableName) => void;
+  avatarProps: AvatarProps;
+  onPick: () => void;
 }) {
   const engine = useAvatarEngine({ sleepAfterMs: 3_600_000, life: { greeted: today() } });
+  const dressed = useMemo(() => ({ ...avatarProps.look, ...look }), [avatarProps.look, look]);
   return (
-    <figure className={active ? 'cell replay active' : 'cell replay'} onClick={() => onPick(name)}>
+    <figure className={active ? 'cell replay active' : 'cell replay'} onClick={onPick}>
       <div className="cell-stage">
-        <Maru
-          engine={engine}
-          size={76}
-          trackCursor={false}
-          announce={false}
-          label={name}
-          {...avatarProps}
-          look={{ ...avatarProps.look, wearable: name }}
-        />
+        <Maru engine={engine} size={76} trackCursor={false} announce={false} label={label} {...avatarProps} look={dressed} />
       </div>
       <figcaption>
-        <strong>{capitalize(name)}</strong>
+        <strong>{label}</strong>
       </figcaption>
     </figure>
   );
@@ -1167,12 +1263,294 @@ function play(engine: AvatarEngine, item: GalleryItem) {
 
 // ── small parts ─────────────────────────────────────────────────────────────
 
-function Group({ title, children }: { title: string; children: ReactNode }) {
+/** A collapsible part of the page: closed unless `open` is set. */
+function Section({ title, open = false, children }: { title: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details className="fold section" open={open}>
+      <summary>{title}</summary>
+      <div className="section-body">{children}</div>
+    </details>
+  );
+}
+
+function Group({ title, tip, hint, children }: { title: string; tip?: string; hint?: string; children: ReactNode }) {
   return (
     <fieldset className="group">
-      <legend>{title}</legend>
+      <legend title={tip}>{title}</legend>
+      {hint && <p className="group-hint">{hint}</p>}
       <div className="group-body">{children}</div>
     </fieldset>
+  );
+}
+
+// ── pickers: a dropdown and one action, for lists too long for buttons ─────
+
+/** A row of choices and the button that acts on them. Enter in any select or filter in the row acts too. */
+function Picker({
+  action,
+  disabled = false,
+  onAct,
+  children,
+}: {
+  action?: string;
+  disabled?: boolean;
+  onAct?: () => void;
+  children: ReactNode;
+}) {
+  const act = () => {
+    if (!disabled) onAct?.();
+  };
+  return (
+    <div
+      className="picker"
+      onKeyDown={(event) => {
+        if (event.key !== 'Enter') return;
+        if (!(event.target instanceof HTMLSelectElement || event.target instanceof HTMLInputElement)) return;
+        event.preventDefault();
+        act();
+      }}
+    >
+      {children}
+      {action !== undefined && (
+        <button disabled={disabled} onClick={act}>
+          {action}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** A dropdown over a list, with an accessible name. Options are told apart by position, so any item type works. */
+function Select<T>({
+  label,
+  items,
+  value,
+  labelOf,
+  onChange,
+}: {
+  label: string;
+  items: readonly T[];
+  value: T | undefined;
+  labelOf: (item: T) => string;
+  onChange: (item: T) => void;
+}) {
+  const index = value === undefined ? -1 : items.indexOf(value);
+  return (
+    <select
+      aria-label={label}
+      disabled={items.length === 0}
+      value={index < 0 ? '' : String(index)}
+      onChange={(event) => {
+        const next = items[Number(event.target.value)];
+        if (next !== undefined) onChange(next);
+      }}
+    >
+      {items.map((item, i) => (
+        <option key={i} value={i}>
+          {labelOf(item)}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** What is chosen from a list: the last pick while it is still listed, otherwise the first item. */
+function useChoice<T>(items: readonly T[]): [T | undefined, (item: T) => void] {
+  const [pick, setPick] = useState<T | undefined>(undefined);
+  const chosen = pick !== undefined && items.includes(pick) ? pick : items[0];
+  return [chosen, setPick];
+}
+
+const PROP_NAMES = Object.keys(WORK_PROPS);
+
+const SAYS: { label: string; event: AvatarEvent }[] = [
+  { label: 'Tests passed', event: { type: 'say', text: 'Tests passed' } },
+  { label: 'A result: 3 files changed, 2 tests failing', event: { type: 'say', text: '3 files changed, 2 tests failing' } },
+  {
+    label: 'A long one: a build with twelve warnings',
+    event: {
+      type: 'say',
+      text: 'The build took four minutes and finished with twelve warnings, none of them new, so it is safe to carry on with the release.',
+    },
+  },
+  { label: 'For a minute: staying until hushed', event: { type: 'say', text: 'Staying until hushed', ms: 60_000 } },
+];
+
+const MOODS: { label: string; event: AvatarEvent }[] = [
+  { label: 'Happy', event: { type: 'life', set: { spirits: 0.9, stress: 0, fatigue: 0 } } },
+  { label: 'Stressed', event: { type: 'life', set: { spirits: -0.3, stress: 0.9, fatigue: 0.2 } } },
+  { label: 'Worn out', event: { type: 'life', set: { spirits: 0, stress: 0.1, fatigue: 0.95 } } },
+  { label: 'Glum', event: { type: 'life', set: { spirits: -0.8, stress: 0.1, fatigue: 0.1 } } },
+  { label: 'Content', event: { type: 'life', set: { spirits: 0.1, stress: 0, fatigue: 0 } } },
+];
+
+interface Hour {
+  label: string;
+  /** null hands the clock back to the real one. */
+  hour: number | null;
+}
+const REAL_TIME: Hour = { label: 'Real time', hour: null };
+const HOURS: Hour[] = [
+  { label: '8 am', hour: 8 },
+  { label: '1 pm', hour: 13 },
+  { label: '7 pm', hour: 19 },
+  { label: '11 pm', hour: 23 },
+  REAL_TIME,
+];
+
+/** Feelings: one dropdown and a Show. */
+function EmotionPicker({ send }: { send: (event: AvatarEvent) => void }) {
+  const [emotion, chooseEmotion] = useChoice(EMOTIONS);
+  return (
+    <Picker
+      action="Show"
+      disabled={emotion === undefined}
+      onAct={() => {
+        if (emotion !== undefined) send({ type: 'express', emotion });
+      }}
+    >
+      <Select label="Feeling" items={EMOTIONS} value={emotion} labelOf={(item) => item} onChange={chooseEmotion} />
+    </Picker>
+  );
+}
+
+/** Tool props: one dropdown and a Start. */
+function PropPicker({ onStart }: { onStart: (name: string) => void }) {
+  const [prop, chooseProp] = useChoice(PROP_NAMES);
+  return (
+    <Picker
+      action="Start"
+      disabled={prop === undefined}
+      onAct={() => {
+        if (prop !== undefined) onStart(prop);
+      }}
+    >
+      <Select label="Tool prop" items={PROP_NAMES} value={prop} labelOf={(item) => item} onChange={chooseProp} />
+    </Picker>
+  );
+}
+
+/** Says: one dropdown and a Say. */
+function SayPicker({ send }: { send: (event: AvatarEvent) => void }) {
+  const [saying, chooseSaying] = useChoice(SAYS);
+  return (
+    <Picker
+      action="Say"
+      disabled={saying === undefined}
+      onAct={() => {
+        if (saying !== undefined) send(saying.event);
+      }}
+    >
+      <Select label="Message" items={SAYS} value={saying} labelOf={(item) => item.label} onChange={chooseSaying} />
+    </Picker>
+  );
+}
+
+/** Pastimes: a pastime, then its version, and a Play. */
+function PastimePicker({ send }: { send: (event: AvatarEvent) => void }) {
+  const [name, chooseName] = useChoice(PASTIMES);
+  const versions = name === undefined ? [] : PASTIME_VERSIONS[name];
+  const [version, chooseVersion] = useChoice(versions);
+  return (
+    <Picker
+      action="Play"
+      disabled={name === undefined || version === undefined}
+      onAct={() => {
+        if (name !== undefined && version !== undefined) send({ type: 'pastime', name, version: version.name });
+      }}
+    >
+      <Select label="Pastime" items={PASTIMES} value={name} labelOf={(item) => item} onChange={chooseName} />
+      <Select label="Version" items={versions} value={version} labelOf={(item) => item.name} onChange={chooseVersion} />
+    </Picker>
+  );
+}
+
+/** Superpowers: a filter by name or title, a dropdown of what is left, and a Play. */
+function SuperpowerPicker({ send }: { send: (event: AvatarEvent) => void }) {
+  const [filter, setFilter] = useState('');
+  const query = filter.trim().toLowerCase();
+  const shown = SUPERPOWER_NAMES.filter(
+    (name) =>
+      query === '' || name.toLowerCase().includes(query) || superpowerTitle(name).toLowerCase().includes(query),
+  );
+  const [chosen, choose] = useChoice(shown);
+  return (
+    <Picker
+      action="Play"
+      disabled={chosen === undefined}
+      onAct={() => {
+        if (chosen !== undefined) send({ type: 'superpower', name: chosen });
+      }}
+    >
+      <input
+        type="search"
+        aria-label="Filter superpowers"
+        placeholder="Filter by name or title"
+        value={filter}
+        onChange={(event) => setFilter(event.target.value)}
+      />
+      <Select label="Superpower" items={shown} value={chosen} labelOf={superpowerTitle} onChange={choose} />
+    </Picker>
+  );
+}
+
+/** Its life: a mood preset to set, and the hour of day (applied as soon as it is picked). */
+function LifeControls({
+  send,
+  setHour,
+  mood,
+}: {
+  send: (event: AvatarEvent) => void;
+  setHour: (hour: number | null) => void;
+  mood: string;
+}) {
+  const [preset, choosePreset] = useChoice(MOODS);
+  const [hour, chooseHour] = useState<Hour>(REAL_TIME);
+  return (
+    <>
+      <Picker
+        action="Set"
+        disabled={preset === undefined}
+        onAct={() => {
+          if (preset !== undefined) send(preset.event);
+        }}
+      >
+        <Select label="Mood" items={MOODS} value={preset} labelOf={(item) => item.label} onChange={choosePreset} />
+      </Picker>
+      <Picker>
+        <Select
+          label="Hour of day"
+          items={HOURS}
+          value={hour}
+          labelOf={(item) => item.label}
+          onChange={(next) => {
+            chooseHour(next);
+            setHour(next.hour);
+          }}
+        />
+        <button onClick={() => send({ type: 'life', set: { greeted: null } })}>Forget today&apos;s hello</button>
+        <span className="mood">mood: {mood}</span>
+      </Picker>
+    </>
+  );
+}
+
+/** The held states, mounted only while open so their avatars do not run while the section is shut. */
+function HeldGallery({ avatarProps }: { avatarProps: Omit<React.ComponentProps<typeof Maru>, 'engine'> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="fold gallery" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>
+        <h2>Every state, held</h2>
+      </summary>
+      {open && (
+        <div className="grid">
+          {GALLERY.map((item) => (
+            <Held key={item.name} item={item} avatarProps={avatarProps} />
+          ))}
+        </div>
+      )}
+    </details>
   );
 }
 

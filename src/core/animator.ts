@@ -23,12 +23,13 @@ import {
   type SpriteFrame,
   type WorldInput,
 } from './flair';
-import { WEARABLE_CHOICES, type Paint, type SpriteKind } from './shapes';
+import type { Paint, SpriteKind } from './shapes';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
 import { tossAt, type Flight, type Toss } from './physics';
 import { idleCalm } from './life';
 import { JellyBody, silhouetteHandles } from './jelly';
 import { Trailing, type TrailAnchor, type TrailFrame, type TrailWind } from './trails';
+import { slotOf } from './wardrobe';
 
 /**
  * Turns the engine's state into a drawing, every frame. Framework-free: it
@@ -51,7 +52,11 @@ export const MAX_BACKDROP = 12;
 /** Bolts of lightning alive at once. */
 export const MAX_ARCS = 4;
 /** Wearables and moment props drawn on the body. */
-export const MAX_WORN = 6;
+export const MAX_WORN = 10;
+/** Clothing drawn on the body, inside its outline: the body slot, and a mask that wraps the face. */
+export const MAX_CLOTHES = 4;
+/** What it wears on its back, drawn behind the body. */
+export const MAX_BEHIND = 4;
 /** Props, hands and feet drawn beside the body. */
 export const MAX_HELD = 8;
 export const MAX_RIPPLES = 3;
@@ -125,6 +130,14 @@ export interface Frame {
   ripples: RippleFrame[];
   /** On the body: wearables and moment props. Draw inside the body's squash, over the eyes. */
   worn: SpriteFrame[];
+  /**
+   * Clothing on the body: what it wears over its body, and a mask that
+   * wraps its face. Draw inside the body's squash and clipped to its outline, over the body's
+   * colour and under its eyes.
+   */
+  clothes: SpriteFrame[];
+  /** What it wears on its back. Draw behind the body; it follows the body's position only. */
+  behind: SpriteFrame[];
   /** Beside the body: props, hands, feet. They follow the body's position only. */
   held: SpriteFrame[];
   /** Where each eye is centred, for a symbol that replaces them. */
@@ -728,6 +741,8 @@ export class Animator {
       emotes: atMost(emotes, MAX_EMOTES),
       ripples: ripples.length > 0 ? ripples : NONE,
       worn: atMost(flair.worn, MAX_WORN),
+      clothes: atMost(flair.clothes, MAX_CLOTHES),
+      behind: atMost(flair.behind, MAX_BEHIND),
       held: atMost(flair.held, MAX_HELD),
       pastime: this.flair.pastime,
       pastimeVersion: this.flair.pastimeVersion,
@@ -2207,6 +2222,8 @@ const EMPTY_FLAIR: FlairFrame = Object.freeze({
   emotes: NONE,
   backdrop: NONE,
   worn: NONE,
+  clothes: NONE,
+  behind: NONE,
   held: NONE,
   eyeGlyph: null,
   mouth: Object.freeze({ d: '', opacity: 0 }),
@@ -2227,8 +2244,8 @@ const DAY_MS = 86_400_000;
 
 /** The `[min, max]` the animator accepts for a numeric setting. */
 type Bounds = Readonly<Record<string, readonly [number, number]>>;
-/** The names a string setting may take. */
-type Choices = Readonly<Record<string, readonly unknown[]>>;
+/** The names a string setting may take: a list of them, or anything that can say whether a name is one. */
+type Choices = Readonly<Record<string, { includes(value: unknown): boolean }>>;
 
 /**
  * The widest values the animator accepts for each numeric setting of `look`
@@ -2274,7 +2291,8 @@ export const CONFIG_RANGES = {
 const LOOK_CHOICES: Choices = {
   shading: ['cel', 'flat', 'soft'],
   eyeStyle: ['anime', 'glow'],
-  wearable: WEARABLE_CHOICES,
+  // The older single choice: anything in the wardrobe, built in or from a pack, in whichever slot it belongs.
+  wearable: { includes: (value) => value === 'none' || slotOf(value) !== null },
   trailing: TRAILING,
 };
 
