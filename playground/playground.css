@@ -796,3 +796,9 @@ button.primary {
   padding: 6px 8px 7px;
   font-size: 12px;
 }
+
+/* #banner: the README banner, a fixed-size page photographed frame by frame. */
+.bn { position: relative; overflow: hidden; background: #f2ecdf; }
+.bn-svg { position: absolute; inset: 0; display: block; }
+.bn-clip { position: absolute; inset: 0; pointer-events: none; }
+.bn-stage { position: absolute; display: grid; place-items: center; }
