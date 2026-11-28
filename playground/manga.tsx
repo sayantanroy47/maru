@@ -93,11 +93,11 @@ export function MangaDefs() {
 
 const Size = createContext({ width: 1280, height: 480 });
 
-/** Milliseconds since the reel began, redrawn every animation frame. */
-export function useClock(): number {
-  const [t, setT] = useState(0);
+/** Milliseconds since the reel began (less `from`, for a reel that warms up first), redrawn every animation frame. */
+export function useClock(from = 0): number {
+  const [t, setT] = useState(-from);
   useEffect(() => {
-    const start = performance.now();
+    const start = performance.now() + from;
     let frame = 0;
     const tick = () => {
       setT(performance.now() - start);
@@ -105,7 +105,7 @@ export function useClock(): number {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, []);
+  }, [from]);
   return t;
 }
 
@@ -137,23 +137,38 @@ export interface ReelInput {
 declare global {
   interface Window {
     __reel?: { width: number; height: number; ms: number; frameMs?: number; inputs?: ReelInput[] };
+    /** The recorder's clock, when tools/reel.mjs is recording. */
+    __clock?: { now: () => number; advance: (ms: number) => Promise<void> };
   }
 }
 
 /**
  * A reel: a fixed-size page on paper that declares itself to tools/reel.mjs.
  * Viewed in the playground it plays, waits a moment and plays again.
+ *
+ * `warm` runs the page's clock on that far before the first frame, so a reel
+ * can begin with an avatar already asleep or halfway through something. When
+ * recording, the time passes before the reel declares itself; in the
+ * playground it simply plays. Either way the reel's own times count from the
+ * end of the warm-up (see `useClock`'s `from`).
  */
-export function Reel({ width, height, ms, frameMs, inputs, children }: { width: number; height: number; ms: number; frameMs?: number; inputs?: ReelInput[]; children: ReactNode }) {
+export function Reel({ width, height, ms, frameMs, inputs, warm = 0, children }: { width: number; height: number; ms: number; frameMs?: number; inputs?: ReelInput[]; warm?: number; children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.theme = 'light';
     document.body.style.margin = '0';
     document.body.style.background = PAPER;
-    window.__reel = { width, height, ms, frameMs, inputs };
+    let gone = false;
+    void (async () => {
+      if (warm > 0 && window.__clock) await window.__clock.advance(warm);
+      if (!gone) window.__reel = { width, height, ms, frameMs, inputs };
+    })();
     // Played in the playground: a breath at the end, then again from the top.
-    const again = window.setTimeout(() => window.dispatchEvent(new Event('reel:end')), ms + 900);
-    return () => window.clearTimeout(again);
-  }, [width, height, ms, frameMs, inputs]);
+    const again = window.setTimeout(() => window.dispatchEvent(new Event('reel:end')), warm + ms + 900);
+    return () => {
+      gone = true;
+      window.clearTimeout(again);
+    };
+  }, [width, height, ms, frameMs, inputs, warm]);
   return (
     <Size.Provider value={{ width, height }}>
       <div className="mg-reel" style={{ width, height }}>
@@ -315,6 +330,43 @@ export function Seal({ x, y, top, bottom, rotate = 5, size = 58 }: { x: number; 
       <text x="29" y="48" textAnchor="middle" fontFamily={JP} fontWeight="700" fontSize="16" fill="#f6eee0">
         {bottom}
       </text>
+    </g>
+  );
+}
+
+/** A puff's size over time: it swells in before `at` (the moment of a change, hidden by it), then collapses. */
+export function puffScale(t: number, at: number): number {
+  const before = at - 130;
+  if (t < before) return 0;
+  if (t < at) return easeOut((t - before) / 130);
+  const u = (t - at) / 360;
+  return u >= 1 ? 0 : (1 - u) ** 2;
+}
+
+/** Lobes of a cloud, as (x, y, radius) in units of the cloud's radius. */
+const LOBES: [number, number, number][] = [[0, 0, 0.7]];
+for (let j = 0; j < 9; j++) {
+  const a = (j / 9) * Math.PI * 2;
+  LOBES.push([Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0.42]);
+}
+
+/** A white cloud with an inked edge, made of round lobes: a puff of smoke, for a costume change. */
+export function Cloud({ x, y, r, turn }: { x: number; y: number; r: number; turn: number }) {
+  const c = Math.cos(turn);
+  const s = Math.sin(turn);
+  const at = LOBES.map(([lx, ly, lr]) => [(lx * c - ly * s) * r, (lx * s + ly * c) * r, lr * r] as const);
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <g fill={INK}>
+        {at.map(([px, py, pr], j) => (
+          <circle key={j} cx={px} cy={py} r={pr + r * 0.04} />
+        ))}
+      </g>
+      <g fill={SHEET}>
+        {at.map(([px, py, pr], j) => (
+          <circle key={j} cx={px} cy={py} r={pr} />
+        ))}
+      </g>
     </g>
   );
 }
