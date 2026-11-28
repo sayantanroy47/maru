@@ -166,7 +166,12 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   const effective = useMemo(() => effectiveConfig(value), [value]);
   const fineChanged = fineChanges(value);
   const mood = snapshot.mood === 'content' ? 'content' : snapshot.mood;
-  const part = dayPart(new Date().getHours());
+  // Known only once mounted: the server's hour is not the reader's, and text that
+  // differs between the two makes React throw the server's page away.
+  const [part, setPart] = useState<keyof typeof WHEN | null>(null);
+  useEffect(() => {
+    setPart(dayPart(new Date().getHours()));
+  });
   const off = new Set(value.pastimesOff);
   const dimmed = !value.enabled;
   const quiet = value.calm;
@@ -215,7 +220,7 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
         <div className="maru-s-stage-top">
           <div>
             <h2 className="maru-s-title">{name}</h2>
-            <p className="maru-s-sub">{dimmed ? 'Hidden' : `Feeling ${mood} ${WHEN[part]}`}</p>
+            <p className="maru-s-sub">{dimmed ? 'Hidden' : part ? `Feeling ${mood} ${WHEN[part]}` : `Feeling ${mood}`}</p>
           </div>
           <Switch label={`Show ${name}`} checked={value.enabled} onChange={(next) => set('enabled', next)} />
         </div>

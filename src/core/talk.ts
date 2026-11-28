@@ -253,7 +253,8 @@ export function createConversation(engine: AvatarEngine, options: ConversationOp
     setPhase('thinking');
     engine.send({ type: 'answer_start', id: exchange.id });
     heartbeat(exchange, () =>
-      engine.send(exchange.answer === '' ? { type: 'answer_start', id: exchange.id } : { type: 'answer', id: exchange.id, text: exchange.answer }),
+      // Nothing to read yet (no text, or only the blank lines a model may open with) is still thinking.
+      engine.send(exchange.answer.trim() === '' ? { type: 'answer_start', id: exchange.id } : { type: 'answer', id: exchange.id, text: exchange.answer }),
     );
     const waitLonger = (): void => {
       timers.clear(exchange.limit);
@@ -317,9 +318,11 @@ export function createConversation(engine: AvatarEngine, options: ConversationOp
     const exchange = begin();
     setPhase('listening');
     engine.send({ type: 'listen_start', id: exchange.id });
-    let loudness = 0;
     heartbeat(exchange, () => {
-      if (phase === 'listening') engine.send({ type: 'listen_level', id: exchange.id, level: loudness });
+      // A level is how loud it is now, and each one is passed on as it comes. The
+      // beat only says the exchange is alive: sending the last level again would
+      // bring back a sound long since over, and the ears would pulse in silence.
+      if (phase === 'listening') engine.send({ type: 'listen_level', id: exchange.id, level: 0 });
     });
     const finish = (): void => {
       if (current !== exchange || exchange.done.signal.aborted) return;
@@ -336,8 +339,7 @@ export function createConversation(engine: AvatarEngine, options: ConversationOp
       },
       level: (level) => {
         if (current !== exchange || phase !== 'listening') return;
-        loudness = typeof level === 'number' && Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0;
-        engine.send({ type: 'listen_level', id: exchange.id, level: loudness });
+        engine.send({ type: 'listen_level', id: exchange.id, level: typeof level === 'number' && Number.isFinite(level) ? Math.min(1, Math.max(0, level)) : 0 });
       },
     };
     let pending: Promise<string>;

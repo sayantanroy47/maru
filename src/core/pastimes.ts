@@ -373,6 +373,8 @@ const QUIET_BEFORE_BREAK_MS = 20_000;
 const SETTLE_MS = 2_500;
 /** It wakes this long before a pastime is due, so it has come round by the time it starts. */
 const WAKE_BEFORE_MS = 60_000;
+/** A nap is at least this long before it wakes itself for a pastime: one due sooner than that after it drops off is missed. */
+const MIN_NAP_MS = 120_000;
 /** How often it may ask to be woken for a pastime that is due, if the first ask is refused. */
 const STIR_RETRY_MS = 5_000;
 /** How long it idles before saying hello, the first time it sees you each day. */
@@ -433,6 +435,8 @@ export class Pastimes {
   /** A pastime is due while it naps: it wants waking, until someone collects that. */
   private stir = false;
   private stirAskedAt = -Infinity;
+  /** Whether it was asleep at the last update, to notice the moment it drops off. */
+  private napping = false;
   /** One that ran to its end, until someone collects it. */
   private ended: { name: PastimeId; good: boolean; greeting: boolean } | null = null;
 
@@ -530,22 +534,30 @@ export class Pastimes {
 
     // Coming due while it naps from having nothing to do, and someone was
     // about not long ago: it wakes itself a minute early, comes round, plays
-    // it when it is due, and stays up (the engine counts a finished pastime
-    // as keeping it awake). Asked at most every few seconds, in case the
+    // it when it is due, and stays up (the engine counts the pastime it woke
+    // for as keeping it awake). Asked at most every few seconds, in case the
     // engine says no.
-    if (
-      !this.current &&
-      behavior.pastimes &&
-      !still &&
-      view.state === 'sleeping' &&
-      now >= this.nextAt - WAKE_BEFORE_MS &&
-      behavior.pastimeWakeMs > 0 &&
-      now - view.lastActivityAt < behavior.pastimeWakeMs &&
-      now - this.stirAskedAt > STIR_RETRY_MS
-    ) {
-      this.stir = true;
-      this.stirAskedAt = now;
+    const napping = view.state === 'sleeping';
+    if (napping && !this.current && behavior.pastimes) {
+      const mayStir = !still && behavior.pastimeWakeMs > 0 && now - view.lastActivityAt < behavior.pastimeWakeMs;
+      const wakeAt = this.nextAt - WAKE_BEFORE_MS;
+      if (!this.napping && wakeAt < now + MIN_NAP_MS) {
+        // It has just dropped off with one due at once, or nearly (it came due
+        // in its last drowsy minute, when it starts nothing). That one is
+        // missed: waking for it would be dropping off and starting awake in
+        // the same moment. The next comes a full gap on.
+        this.nextAt = now + this.gap(config);
+      } else if (!mayStir && now >= wakeAt) {
+        // Nobody about for too long to wake for it: it sleeps through this
+        // one. Left overdue, it would wake the moment someone's pointer moved
+        // somewhere in the window, which is not a reason to wake.
+        this.nextAt = now + this.gap(config);
+      } else if (mayStir && now >= wakeAt && now - this.stirAskedAt > STIR_RETRY_MS) {
+        this.stir = true;
+        this.stirAskedAt = now;
+      }
     }
+    this.napping = napping;
 
     // Asked for by name: play it now, if it is free to.
     const ask = view.pastimeAsk;

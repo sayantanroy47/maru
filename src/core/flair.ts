@@ -116,6 +116,12 @@ export interface BodyState {
   x: number;
   y: number;
   rot: number;
+  /**
+   * The part of `rot` that is a full turn in the air (a celebration's spin),
+   * in degrees. What follows the body's lean only loosely still goes all the
+   * way round with a turn, so it ends where it began.
+   */
+  spin: number;
   /** Horizontal speed of the body, avatar units per second. */
   vx: number;
   eyeShiftX: number;
@@ -1645,7 +1651,9 @@ export class Flair {
     const gust = clamp(this.power.value, 0, 1) * (still ? 0 : 5 * Math.sin(now / 37));
     this.wornLag.target = clamp(-(body.vx * 0.22 + (ctx.world?.vx ?? 0) * 0.03) + gust, -18, 18);
     const lag = step(this.wornLag);
-    const headRot = body.rot * 0.85 + lag;
+    // It follows the body's lean loosely, and a full turn whole: 0.85 of a
+    // turn would leave a hat 54 degrees round when the turn ends, to snap back.
+    const headRot = (body.rot - body.spin) * 0.85 + lag + body.spin;
     // A superpower has a costume of its own: what it wears goes in a puff as the move starts,
     // the move's costume (if it has one) goes on, and its own clothes come back when the move ends.
     const wearMode = behavior.superpowerWear;
@@ -2270,7 +2278,7 @@ export class Flair {
       const info = wearInfo(wear.back);
       const rest = settleFor(wear.back, signature);
       const down = clamp(bed.back, 0, 1);
-      const at = this.settled(rest, bed.back, headRot * 0.6, t, this.backPlace);
+      const at = this.settled(rest, bed.back, (headRot - body.spin) * 0.6 + body.spin, t, this.backPlace);
       // Worn, it follows the body; put down for the night, it stays where it lies.
       const follow = rest.down ? 1 - down : 1;
       at.x += body.x * follow;

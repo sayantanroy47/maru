@@ -52,7 +52,7 @@ import { stageZoom } from '../core/superpowers';
 import type { SpriteFrame, WorldInput } from '../core/flair';
 import { MAX_PROP_SHAPES, fitProp, type PropDef, type PropRegistry, type PropShape } from '../core/props';
 import { FX_NAMES, SPRITES, type Paint, type Shape, type SpriteKind } from '../core/shapes';
-import { ageStoredLife } from '../core/life';
+import { ageStoredLife, type AvatarLife } from '../core/life';
 import { World, type Ledge } from '../core/world';
 import { MAX_TRAILS, type TrailFrame } from '../core/trails';
 import { wearInfo, type WearSlot } from '../core/wardrobe';
@@ -640,6 +640,14 @@ export function Maru({
       // held, it keeps the full rate. An avatar still in view is found so below.
       const mayRest = !live.current.perch || worldInput.mode === 'perched';
       if (!onScreen.current && mayRest && lastDrawAt !== 0) {
+        // Woken early (the pointer moved somewhere, an event came in): scrolled
+        // away it still keeps to its slow rate, or every pointer move on the
+        // page would cost a frame nobody sees.
+        const early = OFFSCREEN_TICK_MS - (time - lastDrawAt);
+        if (early > vsync) {
+          sleep(early);
+          return;
+        }
         // The observer can be late, or wrong (a page laid out after it looked,
         // a headless browser whose viewport is not the one shot): check for
         // ourselves now and then.
@@ -805,16 +813,19 @@ export function Maru({
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const down = press.current;
     press.current = null;
-    if (!down || !playful) return;
+    if (!down) return;
     if (down.dragging) {
+      // Let go of whatever has changed since the drag began: play switched off
+      // half-way through must not leave it held in the air for good.
       animator.inputs.drag = null;
-      const settled = event.timeStamp - down.lastT > 120;
+      const settled = !playful || event.timeStamp - down.lastT > 120;
       const vx = settled ? 0 : down.vx;
       const vy = settled ? 0 : down.vy;
       if (floating) world.release(vx * 1000, vy * 1000);
-      if (Math.hypot(vx, vy) > FLICK_SPEED) engine.send({ type: 'flick' });
+      if (playful && Math.hypot(vx, vy) > FLICK_SPEED) engine.send({ type: 'flick' });
       return;
     }
+    if (!playful) return;
     if (event.altKey && config.behavior.superpowers) {
       engine.send({ type: 'superpower' });
       return;
@@ -828,6 +839,10 @@ export function Maru({
     press.current = null;
     animator.inputs.drag = null;
     if (floating) world.release(0, 0);
+  };
+  /** The press went somewhere it will not come back from (capture taken away): the same as it being called off. */
+  const onLostPointerCapture = () => {
+    if (press.current) onPointerCancel();
   };
 
   const [menu, setMenu] = useState<{
@@ -875,6 +890,9 @@ export function Maru({
   }, []);
 
   const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
+    // The press that asked for the menu (Ctrl+click on a Mac, a long press) is
+    // not also a poke when it is let go.
+    if (press.current) onPointerCancel();
     if (openMenu({ x: event.clientX, y: event.clientY }, false)) {
       event.preventDefault();
     } else if (onOpenMenu) {
@@ -1108,6 +1126,7 @@ export function Maru({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
+      onLostPointerCapture={onLostPointerCapture}
       onPointerEnter={() => {
         animator.inputs.hover = playful;
         // The pointer coming over it wakes it; moving elsewhere only keeps it awake.
@@ -1320,10 +1339,22 @@ export function MaruSprite({
  */
 export function useAvatarEngine(options?: EngineOptions & { persistKey?: string }): AvatarEngine {
   const key = options?.persistKey;
+  const givenLife = options?.life !== undefined;
   const [engine] = useState(() => {
     const { persistKey, ...rest } = options ?? {};
-    return createAvatarEngine({ ...rest, life: rest.life ?? readStored(persistKey) });
+    void persistKey;
+    return createAvatarEngine(rest);
   });
+  // The life kept under the key is taken up before the first paint rather
+  // than while rendering: the server has no storage, so reading it during a
+  // hydrating render would disagree with the HTML it sent. And again when the
+  // key changes (a user who loads late), so the life kept under the new key
+  // is carried on with, not written over by this one.
+  useBrowserLayoutEffect(() => {
+    if (!key || givenLife) return;
+    const stored = readStored(key);
+    if (stored) engine.send({ type: 'life', set: stored as Partial<AvatarLife> });
+  }, [engine, key, givenLife]);
   useEffect(() => {
     if (!key || typeof window === 'undefined') return;
     const save = () => writeStored(key, { ...engine.getLife(), v: LIFE_STORAGE_VERSION, savedAt: Date.now() });

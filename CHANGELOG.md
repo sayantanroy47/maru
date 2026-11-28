@@ -71,6 +71,29 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 
 ### Fixed
 
+- It never fell asleep with the default settings. Every pastime that finished restarted the sleep timer, and pastimes (every 15 to 20 minutes) come sooner than sleep (30 minutes), so an unattended avatar played all night. Now only a pastime it woke itself for keeps it up afterwards. A quiet day: it plays while it is up, sleeps after half an hour, wakes itself a minute before the next pastime while someone was about within the hour, stays up half an hour after it, then sleeps on.
+- Having woken itself for a pastime it stays up until it has played it, however short `sleepAfterMs` is. With a one-minute sleep timer it used to drop off again in the minute it woke ahead of the pastime, and wake a second time in the same frame.
+- A pastime that came due in its last drowsy minute woke it in the very frame it dropped off. One due within two minutes of a nap beginning is now missed.
+- A pastime slept through, with nobody about for longer than `pastimeWakeMs`, stayed overdue and woke it the moment a pointer moved elsewhere in the window. It is now skipped.
+- A pointer moving before the first frame after a long time in the background (`user_active`) kept it awake when it should have been found asleep.
+- `needsReason` kept the reason of a request that had been answered: with an approval and a question both waiting, answering the question left it "waiting for your answer". It now shows the newest request still waiting.
+- A late or repeated `answer` arriving after `answer_end` reopened the finished answer, held it until `answerTimeoutMs` and ended it looking confused. One that holds nothing new is now ignored.
+- A failed tool call lingering in view (`failedToolMs`) held the state at `working` over `streaming` and `thinking`, and a call ended by one turn's verdict made the next turn open at `working`. Only a quick call of the current turn, inside `minToolMs`, holds the state.
+- A new turn started while `done` or `failed` was still playing got no `ack`, and `describeSnapshot` called the running turn finished or failed. A new turn now ends the last verdict's reaction.
+- Listeners were not told when the same reaction started over (`express` twice, a second `celebrate`).
+- A listener unsubscribed by another during a round of notification was still called in it, and the same function subscribed twice was one subscription that either unsubscribe removed.
+- Pokes made while a more important reaction blocked `dizzy` were thrown away.
+- `explain().why` could contradict `explain().state` while a state was held for `minHoldMs`. It now says the state is being held.
+- `createConversation`: a first chunk of only blank lines made the engine show an empty answer being spoken, and the heartbeat replayed the last voice level every 2 seconds, so the ears pulsed in silence.
+- Eyes sprang open for a frame when the state changed in the middle of a blink (a `tool_start` just after `thinking_start`), when a scheduled blink landed on the one that covers a change, and on falling asleep or being picked up mid-blink. A blink now carries on from where the lids are.
+- The celebration's turn in the air snapped the face back by up to 180 degrees when another reaction took over half-way round. It now finishes the turn. A hat snapped back 54 degrees, and wings 177, when the turn ended; what it wears now goes all the way round with it (`BodyState.spin`).
+- A perched avatar carried by the pointer had no stretch and its cloth hung still, because the perch reported no speed while held. The cloth also felt no drag with `behavior.jelly` at 0.
+- With a scarf, cape or ribbon worn the animator was never at rest, so the renderer never dropped to its resting frame rate, asleep included. Cloth is now at rest when it only rides along with the body's breathing.
+- The cloth's swing from a landing depended on the frame rate: 1.8 times as far at 90 Hz as at 60 Hz. The kick and the cloth's kept motion are now measured over the sub-step actually taken (1.44 times at 90 Hz remains, from the solver being livelier on a shorter step).
+- `<Maru>` scrolled out of view drew a full frame on every pointer move anywhere on the page. It keeps to two frames a second there whatever wakes it.
+- `useAvatarEngine`: a `persistKey` that changed after mount overwrote the life stored under the new key, and a stored life that was not neutral caused a hydration mismatch on `data-mood`. `MaruSettings` caused one too when the server and the reader were in different parts of the day.
+- With reduced motion, dropping a perched avatar somewhere new never called `onAlignChange`.
+- A drag in progress when `interactive` turned off (or `calm` on) stayed held for ever. Ctrl+click, a right-click on a Mac, opened the action menu and poked it as well.
 - A clock set back was applied twice to times the engine works out from its own clock. A time read from the engine and handed back now means the same moment.
 - A listener that answered every change with another change could hang the page: the limit on events sent from listeners counted only those waiting, not the whole chain. At most 1 000 are now handled for each event sent from outside.
 - A request without an `id` was forgotten when one with an `id` joined it and was answered. It now stays waiting until an `input_resolved` without an id, or with an id it was never told about, answers it.

@@ -376,7 +376,7 @@ Keep `celebrate` rare. It is three seconds of confetti; on every turn it becomes
 
 **What it costs.** Nothing to wire here either, but worth knowing before someone asks. It draws about 60 frames a second while something moves and 30 at rest, whatever the screen's refresh rate, and only writes what changed; asleep it takes about 23 ms of main-thread time per second, busy about 92 ms (measured in a browser, not in the harness: measure there too, with the harness's own profiler). Off screen it repaints twice a second, and not at all while the window is hidden; a perched avatar keeps its full rate while it walks, falls or is held, even if its composer is off screen. `npm run bench` in the library reproduces the numbers.
 
-**The clock.** Send events without a time unless the harness has a reason to stamp them, and then use the same clock as the engine (`performance.now()` by default), never `Date.now()`. The engine protects itself if this goes wrong (a time more than a minute ahead of its clock is replaced by the clock; a clock that jumps back is taken up from where it was), but an honest clock keeps `explain()` honest.
+**The clock.** Send events without a time unless the harness has a reason to stamp them, and then use the same clock as the engine (`performance.now()` by default), never `Date.now()`. The engine protects itself if this goes wrong (a time more than a second ahead of its clock is replaced by the clock; a clock that jumps back is taken up from where it was), but an honest clock keeps `explain()` honest.
 
 ## Letting people talk to it (optional)
 

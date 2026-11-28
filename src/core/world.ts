@@ -43,6 +43,8 @@ export interface WorldFrame {
 }
 
 const WINDUP_S = 0.11;
+/** How quickly the speed it is carried at follows the pointer: long enough to smooth pointer events that fall between frames. */
+const HELD_SMOOTHING_S = 0.05;
 /** A ledge within this many pixels is stepped onto rather than jumped to. */
 const STEP_PX = 10;
 
@@ -69,6 +71,9 @@ export class World {
   private windup = 0;
   private walkTarget: number | null = null;
   private thrown = false;
+  /** Where it was at the last step while held, to tell how fast it is being carried. */
+  private heldX = 0;
+  private heldY = 0;
   private homeChanged: number | null = null;
   /** The ledge a body landed on inside its edge margin, while it walks in from there. */
   private landedIn: string | null = null;
@@ -111,6 +116,15 @@ export class World {
     if (this.placed) {
       switch (this.mode) {
         case 'held':
+          // Carried by the pointer: how fast, so that what it wears streams
+          // behind it and the body stretches along the way, as when thrown.
+          if (dt > 0) {
+            const ease = 1 - Math.exp(-dt / HELD_SMOOTHING_S);
+            this.vx = clamp(this.vx + ((this.x - this.heldX) / dt - this.vx) * ease, -2400, 2400);
+            this.vy = clamp(this.vy + ((this.y - this.heldY) / dt - this.vy) * ease, -2400, 2400);
+            this.heldX = this.x;
+            this.heldY = this.y;
+          }
           break;
         case 'airborne':
           landed = this.fly(dt);
@@ -164,6 +178,8 @@ export class World {
     this.mode = 'held';
     this.vx = 0;
     this.vy = 0;
+    this.heldX = this.x;
+    this.heldY = this.y;
     this.jump = null;
     this.walkTarget = null;
   }
@@ -204,6 +220,8 @@ export class World {
     this.ledgeId = ledge.id;
     this.jump = null;
     this.walkTarget = null;
+    // Let go of without the fall: where it was dropped is home all the same.
+    this.dropped(this.x);
   }
 
   goHome(): void {
@@ -243,6 +261,18 @@ export class World {
   private clampTo(ledge: Ledge, x: number): number {
     const inset = Math.min(this.inset(), (ledge.right - ledge.left) / 2);
     return clamp(x, ledge.left + inset, ledge.right - inset);
+  }
+
+  /** Wherever the user drops it becomes home. Does nothing unless it was let go of. */
+  private dropped(standX: number): void {
+    if (!this.thrown) return;
+    this.thrown = false;
+    const home = this.find(this.homeId);
+    if (!home) return;
+    const inset = Math.min(this.inset(), (home.right - home.left) / 2);
+    const span = home.right - home.left - inset * 2;
+    this.home = span > 0 ? clamp((standX - home.left - inset) / span, 0, 1) : 0.5;
+    this.homeChanged = this.home;
   }
 
   private homeX(): number | null {
@@ -377,17 +407,7 @@ export class World {
         this.mode = 'perched';
         this.ledgeId = hit.id;
         this.jump = null;
-        if (this.thrown) {
-          // Wherever the user drops it becomes home.
-          this.thrown = false;
-          const home = this.find(this.homeId);
-          if (home) {
-            const inset = Math.min(this.inset(), (home.right - home.left) / 2);
-            const span = home.right - home.left - inset * 2;
-            this.home = span > 0 ? clamp((standX - home.left - inset) / span, 0, 1) : 0.5;
-            this.homeChanged = this.home;
-          }
-        }
+        this.dropped(standX);
         if (standX !== this.x) {
           this.landedIn = hit.id;
           this.walkTarget = standX;

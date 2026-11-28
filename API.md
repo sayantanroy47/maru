@@ -215,7 +215,7 @@ interface MaruSpriteProps {
 function useAvatarEngine(options?: EngineOptions & { persistKey?: string }): AvatarEngine
 ```
 
-Creates one engine for the lifetime of the component that calls it. `options` are passed to `createAvatarEngine`, except `persistKey`. With `persistKey`, the engine's inner life is read from `localStorage` under that key when it is created, and saved every 15 seconds, on `pagehide` and on unmount, so the avatar keeps the same character after a restart. Storage errors are ignored, and the avatar starts fresh. The stored record carries a version field, `v`: a record with no `v` is read as before, and one with a different version is ignored, so the avatar starts fresh.
+Creates one engine for the lifetime of the component that calls it. `options` are passed to `createAvatarEngine`, except `persistKey`. With `persistKey`, the engine's inner life is read from `localStorage` under that key once the component has mounted, before the first paint (not while rendering, so a page rendered on a server hydrates cleanly), and saved every 15 seconds, on `pagehide` and on unmount, so the avatar keeps the same character after a restart. If the key changes after mount (a user who loads late), the life stored under the new key is taken up and carried on with; it is not overwritten. A `life` option of your own takes the place of the stored one. Storage errors are ignored, and the avatar starts fresh. The stored record carries a version field, `v`: a record with no `v` is read as before, and one with a different version is ignored, so the avatar starts fresh.
 
 ### `AVATAR_SIZES`
 
@@ -362,7 +362,7 @@ The engine rejects these, and reports each through `onInvalid`:
 
 #### `stir(at?)`
 
-Wakes it from a nap of its own accord. The animator calls this when a pastime is due while it sleeps from inactivity (see `behavior.pastimeWakeMs`); a host has no need to. Its `at` is on the engine's time line (see [`send`](#sendevent-at)). It is not activity: `lastActivityAt` stays where it was, so it dozes off again on the usual timer. Ignored unless it is asleep from inactivity, and never overrides a `sleep` request.
+Wakes it from a nap of its own accord. The animator calls this when a pastime is due while it sleeps from inactivity (see `behavior.pastimeWakeMs`); a host has no need to. Its `at` is on the engine's time line (see [`send`](#sendevent-at)). It is not activity: `lastActivityAt` stays where it was. It stays up until it has played the pastime it woke for (three minutes at most, if none is played), however short `sleepAfterMs` is, and from the end of that pastime it dozes off again on the usual timer. Ignored unless it is asleep from inactivity, and never overrides a `sleep` request.
 
 #### `tick(at?)`
 
@@ -446,7 +446,7 @@ interface EngineOptions {
 |---|---|---|
 | `now` | `performance.now()`, else `Date.now()` | The clock, in milliseconds. Pass a fake clock in tests. |
 | `wallClock` | `() => new Date()` | The time of day, for morning and night. |
-| `sleepAfterMs` | `1800000` | Dozes off after this long with no user or agent activity (a finished pastime also keeps it up), looking drowsy for the last minute. When tired it sleeps sooner. Asleep, an agent event, typing, `wake` (the pointer over it) or a pastime coming due wakes it; a pointer moving elsewhere (`user_active`) does not. |
+| `sleepAfterMs` | `1800000` | Dozes off after this long with no user or agent activity, looking drowsy for the last minute. A pastime it woke itself for also keeps it up, from when it ends; one played while it was up anyway does not, or it would never sleep. When tired it sleeps sooner. Asleep, an agent event, typing, `wake` (the pointer over it) or a pastime coming due wakes it; a pointer moving elsewhere (`user_active`) does not. |
 | `watchMs` | `1500` | Keeps looking at the composer this long after the last keystroke. |
 | `minHoldMs` | `300` | A state must be shown at least this long before a calmer one replaces it. |
 | `minToolMs` | `450` | A tool's electron stays at least this long, so short calls are still seen. |
@@ -462,8 +462,8 @@ interface EngineOptions {
 | `pokeWindowMs` | `2500` | The window `pokesForDizzy` is counted in. At least 100. |
 | `stuckAfterMs` | `0` | How long the harness may stay silent with a turn still open before the engine gives up on it. 0 never gives up. Above 0, at least 1000. See below. |
 | `reactionMs` | the built-in lengths | How long each reaction plays, in ms, 100 to 10 000, for every reaction except `express`, which takes its length from the event. The built-in lengths are `ack` 450, `poke` 550, `pet` 700, `tool_failed` 650, `wake` 700, `dizzy` 1800, `done` 1500, `celebrate` 3000 and `failed` 1900 (see [`ReactionType`](#reactiontype)). |
-| `listenTimeoutMs` | `15000` | Stops listening by itself when the microphone has been open this long with nothing heard and no loudness reported (the conversation's heartbeat counts as a report). 0 never stops. A recogniser that died must not leave it listening for ever. See [Talking with it](#talking-with-it). |
-| `answerTimeoutMs` | `30000` | Gives up on an answer that has not moved for this long, whether it is still being worked out or part-way through. A finished answer is not given up on: it goes once it has been read. 0 never gives up. The avatar then shows that something went wrong. |
+| `listenTimeoutMs` | `15000` | Stops listening by itself when the microphone has been open this long with nothing heard and no loudness reported (the conversation's heartbeat counts as a report, and comes every 2 seconds: with `createConversation`, keep this well above that). 0 never stops. A recogniser that died must not leave it listening for ever. See [Talking with it](#talking-with-it). |
+| `answerTimeoutMs` | `30000` | Gives up on an answer that has not moved for this long, whether it is still being worked out or part-way through. A finished answer is not given up on: it goes once it has been read. 0 never gives up. With `createConversation`, keep it well above the 2 seconds of its heartbeat. The avatar then shows that something went wrong. |
 | `onStuck` | none | Called with the [`EngineDiagnosis`](#enginediagnosis) of what it believed was still open when it gave up. See `stuckAfterMs`. |
 | `life` | neutral | The inner life to start from: what `getLife()` returned last time. |
 | `onInvalid` | none | Called with each event the engine could not use, and the reason. |
@@ -2124,7 +2124,7 @@ Everything a pastime's `stage` function receives each frame. Positions are in bo
 | `now` | The engine's time, in milliseconds. |
 | `live` | `false` once the pastime has been told to stop and is putting things away. Then fire nothing new. |
 | `size` | The size props are drawn at: the prop scale times presence. |
-| `body` | The `BodyState` of the body: `x`, `y`, `rot`, `vx`, `eyeShiftX`, `eyeShiftY` and `eyes`, where each eye is centred. |
+| `body` | The `BodyState` of the body: `x`, `y`, `rot`, `spin` (the part of `rot` that is a full turn in the air, as in a celebration), `vx`, `eyeShiftX`, `eyeShiftY` and `eyes`, where each eye is centred. |
 | `config` | The [`AvatarConfig`](#avatarconfig) in effect. |
 | `emotes` | Which [`AvatarEmotes`](#avataremotes) are switched on. Check before spawning a symbol of that kind. |
 | `put(kind, x, y, rot, scale?, opacity?, sx?)` | Draws a prop. It comes out from behind the body and goes back the same way. |

@@ -166,6 +166,12 @@ const CEILINGS: Partial<Timings> = {
 
 /** Anything shorter is a mistake: it would give up between two ordinary events. */
 const MIN_STUCK_MS = 1_000;
+/**
+ * How long it stays up for a pastime it woke itself to play: the minute it
+ * wakes ahead of it, the pastime, and some to spare. Past this with no
+ * pastime played, the usual timer applies again.
+ */
+const STIR_HOLD_MS = 180_000;
 const REACTION_MS_RANGE = [100, 10_000] as const;
 
 /** Higher wins. A higher state replaces a lower one immediately. */
@@ -380,8 +386,12 @@ export class AvatarEngine {
   /** The lists `read` hands out, rebuilt only when what is tracked changes. */
   private toolList: readonly Tracked[] | null = null;
   private subagentList: readonly Tracked[] | null = null;
-  /** Waiting on the user: the requests by id, and whether one without an id is among them. */
-  private needs: { since: number; reason: NeedsReason; pending: Set<string>; unnamed: boolean } | null = null;
+  /**
+   * Waiting on the user: the requests by id, each with what it asks for, and
+   * the one without an id if there is one. `reason` is what is shown: the
+   * newest request still waiting.
+   */
+  private needs: { since: number; reason: NeedsReason; pending: Map<string, NeedsReason>; unnamed: NeedsReason | null } | null = null;
   private turnSince: number | null = null;
   private lastVerdictAt = -Infinity;
 
@@ -398,6 +408,13 @@ export class AvatarEngine {
    * activity does, without counting as anyone being there.
    */
   private stirredAt = -Infinity;
+  /**
+   * It has woken itself for a pastime and has not played it yet. Until it
+   * has (or `STIR_HOLD_MS` passes with none), it does not doze off again,
+   * however short `sleepAfterMs` is; and that pastime's end is the one that
+   * keeps it up afterwards.
+   */
+  private stirPending = false;
   /** The last sign of anyone, including a pointer moving while it slept. */
   private presentAt = -Infinity;
   private lastTypingAt = -Infinity;
@@ -431,7 +448,8 @@ export class AvatarEngine {
   private pokeDir = 0;
 
   private snapshot: AvatarSnapshot;
-  private listeners = new Set<() => void>();
+  /** One entry for each call to `subscribe`, so the same function subscribed twice is two subscriptions. */
+  private listeners = new Set<{ call: () => void }>();
   private dispatching = false;
   private queue: [AvatarEvent, number][] = [];
   /** How many events listeners have sent while the current one is handled (see `MAX_QUEUED_EVENTS`). */
@@ -483,8 +501,9 @@ export class AvatarEngine {
 
   subscribe = (listener: () => void): (() => void) => {
     if (typeof listener !== 'function') return () => false;
-    this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    const entry = { call: listener };
+    this.listeners.add(entry);
+    return () => this.listeners.delete(entry);
   };
 
   /** Stable between changes; safe for `useSyncExternalStore`. */
@@ -544,6 +563,7 @@ export class AvatarEngine {
   stir(at?: number): void {
     if (this.dispatching || this.forcedSleep || this.shown.state !== 'sleeping') return;
     this.stirredAt = this.time(this.stamp(at), false);
+    this.stirPending = true;
     this.tick(at);
   }
 
@@ -637,7 +657,7 @@ export class AvatarEngine {
     const runningTools = running(this.tools);
     const runningSubagents = running(this.subagents);
     const needs = this.needs;
-    const pendingRequests = needs ? [...needs.pending, ...(needs.unnamed ? ['(unnamed)'] : [])] : [];
+    const pendingRequests = needs ? [...needs.pending.keys(), ...(needs.unnamed !== null ? ['(unnamed)'] : [])] : [];
     // The same reasoning that chooses the state, so the two cannot disagree.
     const cause = this.cause(when);
     let why: string;
@@ -681,6 +701,11 @@ export class AvatarEngine {
       case 'none':
         why = 'no turn is open';
         break;
+    }
+    // The state shown follows the facts after a short hold, so for a moment
+    // the two differ: say so, rather than give a reason that contradicts it.
+    if (CAUSE_STATE[cause] !== this.shown.state) {
+      why += `; it still shows ${this.shown.state}, held for a moment (minHoldMs) before a calmer state replaces it`;
     }
     return {
       state: this.shown.state,
@@ -811,7 +836,9 @@ export class AvatarEngine {
       case 'user_active':
         // Someone is about. Awake, that keeps it awake; asleep, it sleeps on.
         this.presentAt = at;
-        if (this.shown.state !== 'sleeping') this.lastActivityAt = at;
+        // Asleep covers having slept through a stretch with no frames (a tab
+        // in the background) that it has not been drawn asleep in yet.
+        if (this.shown.state !== 'sleeping' && this.derive(at) !== 'sleeping') this.lastActivityAt = at;
         break;
       case 'wake':
         this.lastActivityAt = at;
@@ -886,21 +913,22 @@ export class AvatarEngine {
         break;
 
       case 'needs_input': {
-        const reason: NeedsReason | null = event.reason === 'question' || event.reason === 'approval' ? event.reason : null;
+        const given: NeedsReason | null = event.reason === 'question' || event.reason === 'approval' ? event.reason : null;
+        const reason = given ?? this.needs?.reason ?? 'approval';
         // A second request while one is pending keeps the first one's clock,
         // so the escalation does not start over.
-        if (this.needs) this.needs.reason = reason ?? this.needs.reason;
-        else this.needs = { since: at, reason: reason ?? 'approval', pending: new Set(), unnamed: false };
+        const needs = (this.needs ??= { since: at, reason, pending: new Map(), unnamed: null });
+        needs.reason = reason;
         this.agentAt = at;
         if (event.id !== undefined && event.id !== null) {
-          const pending = this.needs.pending;
+          const pending = needs.pending;
           const id = String(event.id);
           pending.delete(id);
           // A harness that never resolves what it asks cannot grow this for ever.
-          if (pending.size >= MAX_PENDING_REQUESTS) pending.delete(pending.values().next().value as string);
-          pending.add(id);
+          if (pending.size >= MAX_PENDING_REQUESTS) pending.delete(pending.keys().next().value as string);
+          pending.set(id, reason);
         } else {
-          this.needs.unnamed = true;
+          needs.unnamed = reason;
         }
         this.lastActivityAt = at;
         break;
@@ -911,15 +939,21 @@ export class AvatarEngine {
           if (event.id === undefined || event.id === null) {
             // Without an id, everything is resolved.
             needs.pending.clear();
-            needs.unnamed = false;
+            needs.unnamed = null;
           } else if (!needs.pending.delete(String(event.id))) {
             // An id it was never told about answers the request that had none.
-            needs.unnamed = false;
+            needs.unnamed = null;
           }
           // It is only free once nothing is left waiting.
-          if (needs.pending.size === 0 && !needs.unnamed) {
+          if (needs.pending.size === 0 && needs.unnamed === null) {
             this.needs = null;
             this.react('ack', at);
+          } else {
+            // What it shows is a request still waiting, the newest: not the
+            // question that was just answered while an approval is still open.
+            let newest: NeedsReason | null = null;
+            for (const reason of needs.pending.values()) newest = reason;
+            needs.reason = newest ?? needs.unnamed ?? needs.reason;
           }
         }
         this.bump(at);
@@ -1012,8 +1046,14 @@ export class AvatarEngine {
       case 'answer': {
         const talk = this.talkFor(event.id, 'thinking', at);
         if (!talk) break;
+        const reply = talkText(event.text, MAX_ANSWER_CHARS);
+        // The whole answer so far comes each time. One that arrives after the
+        // answer was finished and holds nothing new is late or sent twice:
+        // taking it as the answer still arriving would hold it up until the
+        // timeout, and end it looking confused.
+        if (talk.phase === 'speaking' && talk.until !== null && talk.reply.startsWith(reply)) break;
         if (talk.phase !== 'speaking') this.talkPhase(talk, 'speaking', at);
-        talk.reply = talkText(event.text, MAX_ANSWER_CHARS);
+        talk.reply = reply;
         talk.until = null;
         talk.lastAt = at;
         break;
@@ -1074,8 +1114,14 @@ export class AvatarEngine {
         this.news = true;
         break;
       case 'pastime_end':
-        // Having done something for itself, it is up and about for a while.
-        this.stirredAt = at;
+        // Having woken itself to do something, it is up and about for a while
+        // after. A pastime played while it was awake anyway does not count:
+        // they come more often than it takes to fall asleep, so if each one
+        // kept it up it would never sleep at all.
+        if (this.stirPending) {
+          if (this.stirring(at)) this.stirredAt = at;
+          this.stirPending = false;
+        }
         afterPastime(this.life, event.name, event.good !== false);
         if (event.greeting === true && this.day !== '') this.life.greeted = this.day;
         break;
@@ -1107,6 +1153,7 @@ export class AvatarEngine {
         this.lastTypingAt = -Infinity;
         this.lastVerdictAt = -Infinity;
         this.stirredAt = -Infinity;
+        this.stirPending = false;
         this.shown = { state: 'idle', since: at };
         break;
 
@@ -1115,9 +1162,11 @@ export class AvatarEngine {
         this.pokeDir = typeof event.dir === 'number' && Number.isFinite(event.dir) ? clamp(event.dir, -1, 1) : 0;
         this.pokes = this.pokes.filter((t) => at - t < this.opts.pokeWindowMs);
         this.pokes.push(at);
-        if (this.pokes.length >= this.opts.pokesForDizzy) {
+        if (this.pokes.length >= this.opts.pokesForDizzy && this.react('dizzy', at)) {
+          // Counted afresh only once it has gone dizzy: pokes made while
+          // something more important played still count toward it.
           this.pokes = [];
-          if (this.react('dizzy', at)) feel(this.life, 'dizzy');
+          feel(this.life, 'dizzy');
         } else {
           this.react('poke', at);
         }
@@ -1180,7 +1229,13 @@ export class AvatarEngine {
   }
 
   private beginTurn(at: number): void {
-    this.turnSince ??= at;
+    if (this.turnSince === null) {
+      this.turnSince = at;
+      // A new turn: the verdict on the last one has had its say. Left to
+      // play, it would describe a turn that is running as finished or failed.
+      const playing = this.reaction?.type;
+      if (playing === 'done' || playing === 'failed') this.reaction = null;
+    }
     this.bump(at);
   }
 
@@ -1302,6 +1357,8 @@ export class AvatarEngine {
   private drowsiness(at: number): number {
     const state = this.shown.state;
     if (state !== 'idle' && state !== 'watching') return 0;
+    // Up for something it means to do: wide awake until it has done it.
+    if (this.stirring(at)) return 0;
     const after = this.sleepAfter();
     const drowsy = Math.min(after * 0.3, this.opts.drowsyMs);
     const t = clamp((at - this.awakeFrom() - (after - drowsy)) / drowsy, 0, 1);
@@ -1314,6 +1371,8 @@ export class AvatarEngine {
     const current = this.reaction;
     if (current && at < current.until && REACTION[current.type].priority > next.priority) return false;
     this.reaction = { type, since: at, until: at + (ms ?? this.reactionMs[type]) };
+    // The same reaction starting over leaves the snapshot as it was, but a renderer must see it begin again.
+    this.news = true;
     return true;
   }
 
@@ -1338,10 +1397,10 @@ export class AvatarEngine {
     if (this.offline) return 'offline';
     if (this.compacting) return 'compacting';
     if (this.runningCount(this.tools) > 0) return 'tools';
-    // A call that has just ended stays in view while the turn goes on, so a
-    // 50 ms call is seen. Once the turn is over it fades without holding the
-    // state at working.
-    if (this.turnSince !== null && this.tools.size > 0) return 'tool_shown';
+    // A quick call that has just ended stays in view while the turn goes on,
+    // so a 50 ms call is seen. Once the turn is over it fades without holding
+    // the state at working.
+    if (this.quickCallShown(at)) return 'tool_shown';
     if (this.streaming) return 'streaming';
     if (this.thinking) return 'thinking';
     if (this.turnSince !== null) {
@@ -1350,9 +1409,30 @@ export class AvatarEngine {
       return this.runningCount(this.subagents) > 0 ? 'subagents' : 'turn';
     }
     if (this.forcedSleep) return 'sleep_asked';
-    if (at - this.awakeFrom() >= this.sleepAfter()) return 'inactive';
+    if (!this.stirring(at) && at - this.awakeFrom() >= this.sleepAfter()) return 'inactive';
     if (at - this.lastTypingAt < this.opts.watchMs) return 'typing';
     return 'none';
+  }
+
+  /**
+   * Whether a call of this turn that has ended is still inside the short time
+   * every call is shown for (`minToolMs`). Only that holds the state at
+   * working: a failed call's electron lingers longer (`failedToolMs`) without
+   * hiding that it is writing or thinking again, and a call the last turn's
+   * verdict ended does not make the next turn open at working.
+   */
+  private quickCallShown(at: number): boolean {
+    const turnSince = this.turnSince;
+    if (turnSince === null) return false;
+    for (const tool of this.tools.values()) {
+      if (tool.endedAt !== null && tool.since >= turnSince && at < tool.since + this.opts.minToolMs) return true;
+    }
+    return false;
+  }
+
+  /** Whether it has woken itself for a pastime it has not yet played, and is kept up for it. */
+  private stirring(at: number): boolean {
+    return this.stirPending && at - this.stirredAt < STIR_HOLD_MS;
   }
 
   /**
@@ -1443,6 +1523,8 @@ export class AvatarEngine {
       if (moreUrgent || heldLongEnough || commanded) {
         this.shown = { state: raw, since: at };
         if (shown === 'sleeping') this.react('wake', at);
+        // Asleep again without having played what it woke for: that is over.
+        if (raw === 'sleeping') this.stirPending = false;
       }
     }
 
@@ -1462,9 +1544,11 @@ export class AvatarEngine {
       if (!current) this.snapshot = this.buildSnapshot();
       this.news = false;
       // A copy, so a listener may unsubscribe; guarded, so one that throws does not stop the rest.
-      for (const listener of [...this.listeners]) {
+      for (const entry of [...this.listeners]) {
+        // Unsubscribed by a listener earlier in this round: it is not called after that.
+        if (!this.listeners.has(entry)) continue;
         try {
-          listener();
+          entry.call();
         } catch (error) {
           reportLater(error);
         }
