@@ -240,9 +240,10 @@ export class Superpowers {
   private current: Running | null = null;
   private stoppedAt: number | null = null;
   private readonly presence = new Spring(0, 320, 28);
-  private seenAsk = 0;
+  /** The last request handled, by identity: two made in the same millisecond are still two. */
+  private seenAsk: object | null = null;
   /** The request that had to wait for the superpowers to be fetched. */
-  private waitedAsk = 0;
+  private waitedAsk: object | null = null;
   /** The ones not yet played this time round. */
   private bag: string[] = [];
   /** The request held while the move playing now fades out. Only the latest is kept. */
@@ -322,12 +323,12 @@ export class Superpowers {
 
     const ask = view.superAsk;
     // A request made while they are on their way waits for them, for a while.
-    const waiting = ask !== null && ask.at !== this.seenAsk && wanted && !superpowersLoaded() && now - ask.at <= LOAD_WAIT_MS;
-    if (waiting) this.waitedAsk = ask.at;
-    if (ask && ask.at !== this.seenAsk && !waiting) {
-      this.seenAsk = ask.at;
+    const waiting = ask !== null && ask !== this.seenAsk && wanted && !superpowersLoaded() && now - ask.at <= LOAD_WAIT_MS;
+    if (waiting) this.waitedAsk = ask;
+    if (ask && ask !== this.seenAsk && !waiting) {
+      this.seenAsk = ask;
       // A request that sat unseen (the avatar was not being drawn) has gone stale.
-      const fresh = now - ask.at <= (this.waitedAsk === ask.at ? LOAD_WAIT_MS : STALE_ASK_MS);
+      const fresh = now - ask.at <= (this.waitedAsk === ask ? LOAD_WAIT_MS : STALE_ASK_MS);
       if (fresh && wanted && superpowersLoaded()) {
         const asked = ask.name !== null && Object.hasOwn(SUPERPOWERS, ask.name) ? ask.name : null;
         if (this.current) {

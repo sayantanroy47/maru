@@ -185,6 +185,22 @@ describe('an engine that is hard to break', () => {
     assertSane(s.engine);
   });
 
+  it('stops a listener that answers every change with another change', () => {
+    const s = setup();
+    let calls = 0;
+    // Each event changes the snapshot, so each would bring another for ever.
+    s.engine.subscribe(() => {
+      calls++;
+      if (calls < 1_000_000) s.send({ type: s.engine.getSnapshot().powered ? 'power_down' : 'power_up' });
+    });
+    s.send({ type: 'power_up' });
+    expect(calls).toBeLessThanOrEqual(1_002);
+    // The next event is handled as usual.
+    s.send({ type: 'message_sent' });
+    expect(s.state()).toBe('thinking');
+    assertSane(s.engine);
+  });
+
   it('lets a listener unsubscribe itself while being told', () => {
     const s = setup();
     let calls = 0;
@@ -476,6 +492,22 @@ describe('an engine that keeps going whatever it is fed', () => {
     t += 4_000;
     engine.tick();
     expect(engine.getSnapshot().reaction).toBeNull();
+    assertSane(engine);
+  });
+
+  it('takes a time ahead of its clock as now, without moving its time line for good', () => {
+    let t = 5_000;
+    const engine = new AvatarEngine({ now: () => t, ...AFTERNOON });
+    engine.send({ type: 'celebrate' }, t + 30_000);
+    expect(engine.read().now).toBe(5_000);
+    t += 600_000;
+    engine.tick();
+    expect(engine.now()).toBe(t);
+    // A little ahead, as two clocks a little apart are, is taken as it is.
+    engine.send({ type: 'activity' }, t + 500);
+    expect(engine.read().now).toBe(t + 500);
+    t += 1_000;
+    expect(engine.now()).toBe(t);
     assertSane(engine);
   });
 

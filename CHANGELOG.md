@@ -40,6 +40,13 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 
 - While a superpower plays, what the avatar wears comes off in a puff, it wears the move's own costume, and its own clothes return when the move ends, so a move's costume is not piled on top of an outfit. A move names its costume in `SuperpowerDef.costume` (a `Costume`: any of the wardrobe's slots and the trailing cloth); a move without one is played bare; 151 of the 208 built-in moves have one. `behavior.superpowerWear` (`costume`, `bare` or `own`; "In a superpower it wears" in the settings panel) chooses, and `SUPERPOWER_WEAR` lists the values. `FlairFrame.trailing` carries the costume's trailing cloth while it is worn.
 - Asleep, the nightcap is now for a bare head: a hat stays on and settles. Set `behavior.sleepStyle` to `plain` for the earlier behaviour, where the nightcap takes the place of a hat on top.
+- A `sleep` request is lifted only by a person: typing, a message, a poke, an answer, a request to play. The agent working by itself (`thinking_*`, `stream_*`, `activity`, the turn verdicts, tool calls, subagents, `needs_input`, `compact_*`, `offline`, `online`) shows its states over the sleep while they last, and then it goes back to sleep, instead of staying awake for `sleepAfterMs`.
+- A time given with an event more than a second ahead of the engine's clock is taken as now. It was more than a minute, and a time between the two moved the engine's time line ahead for good.
+- `AvatarSnapshot` carries `emotion`, the feeling acted out while the reaction is `express`, so a change of feeling is a change of snapshot.
+- `subscribe` listeners are also called for a request to play a pastime or a superpower, and for the same words said again, which do not change the snapshot.
+- `read().tools` and `read().subagents` are frozen copies, and a new list is handed out whenever anything in one changes, including a call ending, so they can be compared by identity.
+- `describeSnapshot` puts waiting on the user ahead of any reaction: "waiting for your approval" rather than "finished" while both are true.
+- `explain().why` is worked out by the same reasoning that chooses the state, so the two always agree.
 - The z’s of a sleeping avatar may be another drawing (`note`) or lettering (`sfx` with `text` and `tone`), and start from wherever what it wears says.
 - **Breaking:** `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty until the superpowers are loaded. Call `loadSuperpowers()` or `registerSuperpowers()` before reading them.
 - **Breaking:** `AvatarSettings` has four new fields, `version`, `announce`, `speech` and `trailing`. Build settings from `DEFAULT_SETTINGS` or pass them through `sanitizeSettings`, rather than writing the object out in full.
@@ -65,6 +72,14 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 ### Fixed
 
 - A clock set back was applied twice to times the engine works out from its own clock. A time read from the engine and handed back now means the same moment.
+- A listener that answered every change with another change could hang the page: the limit on events sent from listeners counted only those waiting, not the whole chain. At most 1 000 are now handled for each event sent from outside.
+- A request without an `id` was forgotten when one with an `id` joined it and was answered. It now stays waiting until an `input_resolved` without an id, or with an id it was never told about, answers it.
+- With more tool calls or subagents than `maxTools` or `maxSubagents`, the oldest was dropped even while still running. Ones that have finished and are only still in view now go first.
+- A tool call that had ended kept the state at `working` for up to `failedToolMs` after the turn was over, and was described as "waiting on subagents" with no subagents. It stays in view while the turn goes on; once the turn is over it fades out without holding the state, and the description says "working".
+- A stretch with no frames (a tab in the background) was counted for its inner life as whatever came next: two hours away followed by a message counted as two hours' work. It now passes in the state it was in, and as asleep from the moment it would have dropped off.
+- A `turn_failed` with no turn open lowered its spirits and raised its stress. Like `turn_done`, it now plays its reaction and changes nothing else.
+- `reset` now also forgets the last verdict, the typing, the direction of the last poke and the feeling it was acting out. `offline` stays through a reset, as before.
+- A pastime or superpower asked for at engine time 0 was never played, and two asked for in the same millisecond counted as one.
 - Engine and config values outside their allowed range are clamped, rather than used as given.
 - An unknown personality name falls back to the balanced preset instead of throwing during render.
 - Overrides read from stored JSON that are `null` are treated as no overrides.

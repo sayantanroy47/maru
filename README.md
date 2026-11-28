@@ -1,16 +1,47 @@
-# maru-buddy
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/banner.png">
+    <img src="media/banner.webp" alt="Maru drawn as a manga splash page: a round blue character at work in the centre with tool calls orbiting it and focus lines bursting around it, beside the kanji 丸 and the word MARU; in two smaller panels it sleeps at night in a ninja outfit and wins a game in a samurai outfit" width="100%">
+  </picture>
+</p>
 
-A small companion for an AI agent's composer, drawn and animated in the language of manga and anime. Maru (丸, "round") is a flat-shaded round body with big glossy eyes: each running tool call is a dot circling it, each subagent a larger satellite on an outer ring. It never speaks; it acts everything out with oversized props, focus lines, impact flashes, lettered sound effects and a great deal of body language.
+<h1 align="center">Maru <sub>丸</sub></h1>
 
-**It mirrors the agent honestly.** One state at a time, driven only by the events you send: thinking, working with the right prop in hand, stalled when nothing is arriving, pleading when it needs you, crushed when a turn fails.
+<p align="center">
+  <b>AIのそばに、まるい相棒。</b><br>
+  <i>A round companion that lives beside your AI agent's composer.</i>
+</p>
 
-**It has a life of its own.** How the session has been going moves three slow numbers: its spirits, its stress and its tiredness. They colour how it idles, and decide which of 39 pastimes it reaches for and how each one turns out, 157 ways in all: a coffee that is perfect or scalding, a game it wins, loses or rage-quits, popcorn spilled in the dark. Each ends on one of several feelings that fit, so spilled popcorn is tears one day and a huff the next. It knows morning from night, says hello once a day, and sleeps under a moon.
+<p align="center">
+  <code>TypeScript</code> · <code>React or plain DOM</code> · <code>framework-free core</code> · <code>Apache-2.0</code>
+</p>
 
-**It stands on your UI.** It rides the top of whatever panels and notifications are stacked above the composer, hops up when one appears, falls when one goes, strolls along the edge, and can be dragged or thrown.
+<br>
 
-**It is a library**: a framework-free TypeScript core, a React component, and a settings panel, with colours, proportions, shading, behaviour and every emote configurable.
+丸 (*maru*) means round, and it is also the circle a teacher in Japan draws beside a right answer. Maru is a small companion for an AI agent's composer, drawn and animated in the language of manga and anime: a flat-shaded round body with big glossy eyes, each running tool call a dot circling it, each subagent a larger satellite on an outer ring. It acts everything out with oversized props, focus lines, impact flashes, lettered sound effects and a great deal of body language.
 
-Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
+<table>
+  <tr>
+    <td align="center" width="120"><h3>正直</h3><sub><i>shōjiki</i><br>honest</sub></td>
+    <td><b>It mirrors the agent honestly.</b> One state at a time, driven only by the events you send: thinking, working with the right prop in hand, stalled when nothing is arriving, pleading when it needs you, crushed when a turn fails.</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>心</h3><sub><i>kokoro</i><br>heart</sub></td>
+    <td><b>It has a life of its own.</b> How the session has been going moves three slow numbers: its spirits, its stress and its tiredness. They colour how it idles, and decide which of 39 pastimes it reaches for and how each one turns out, 157 ways in all: a coffee that is perfect or scalding, a game it wins, loses or rage-quits, popcorn spilled in the dark. Each ends on one of several feelings that fit, so spilled popcorn is tears one day and a huff the next. It knows morning from night, says hello once a day, and sleeps under a moon.</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>足場</h3><sub><i>ashiba</i><br>footing</sub></td>
+    <td><b>It stands on your UI.</b> It rides the top of whatever panels and notifications are stacked above the composer, hops up when one appears, falls when one goes, strolls along the edge, and can be dragged or thrown.</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>道具</h3><sub><i>dōgu</i><br>tool</sub></td>
+    <td><b>It is a library:</b> a framework-free TypeScript core, a React component, and a settings panel, with colours, proportions, shading, behaviour and every emote configurable.</td>
+  </tr>
+</table>
+
+**See it move:** [standing on your UI](#standing-on-your-ui) · [saying and talking](#saying-something) · [pastimes](#pastimes) · [superpowers](#superpowers) · [the wardrobe](#look) · [asleep in its clothes](#asleep-in-its-clothes)
+
+The package is called `maru-buddy`. Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
 
 ## Try it
 
@@ -31,6 +62,16 @@ node tools/look.mjs "pastime=game&version=ragequit&feeling=angry&at=0.2,0.5,0.8,
 ```
 
 `tools/look.mjs` photographs the playground's `#look` page with a headless browser (the dev server has to be running). The page freezes each avatar on a clock of its own at exactly the moment asked for, so a drawing, a moment of a pastime (`at` is the fraction of its length; past 1 is the feeling after it), a feeling (`feeling=sulk&at=300,900,1500`) or a wearable (`wear=beanie,scope&state=working&hour=23`) can be judged from a picture in about two seconds. `outfit=wizard,chef` (or `outfit=all`) shows the whole avatar in each ready-made outfit, and `item=robe,tuxedo` shows each thing from the wardrobe worn alone in its own slot. [playground/Look.tsx](playground/Look.tsx) lists every option.
+
+The animations on this page show the real avatar. The banner at the top is the playground's `#banner` page, and the six reels in the sections below are `#reel/perch`, `#reel/talk`, `#reel/pastimes`, `#reel/superpowers`, `#reel/wardrobe` and `#reel/sleep`, drawn with the manga kit in [playground/manga.tsx](playground/manga.tsx). Opened in the playground, a reel plays and plays again. To record them (the dev server has to be running; the encoder needs Pillow):
+
+```
+node tools/banner.mjs .frames/banner                 # the banner, frame by frame
+node tools/reel.mjs perch .frames/perch              # a reel, frame by frame
+python tools/reel.py .frames/perch media/perch 70    # media/perch.webp, and media/perch.png from frame 70
+```
+
+`tools/reel.mjs` runs the page on a clock of its own: timers, animation frames, `performance.now`, `Date.now`, event time stamps and `Math.random` move only when it says, a sixtieth of a second at a time, so every frame is the same on every run. A reel is an ordinary page that schedules what happens with `setTimeout`; a drag or a throw is real mouse input sent at the moment the reel asks for it.
 
 ## Distributing it
 
@@ -214,6 +255,13 @@ There are thirty feelings (`EMOTIONS` exports the list): `joy`, `laugh`, `love`,
 
 ## Standing on your UI
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/perch.png">
+    <img src="media/perch.webp" alt="A mock agent window: as an approval panel and then a notification appear above the composer, the avatar hops up onto each; as they go it falls back down; then it is picked up with the mouse, thrown against the window edge and lands dizzy" width="100%">
+  </picture>
+</p>
+
 Pass `perch` and the avatar renders in its own fixed layer on `document.body` and positions itself. Every frame it reads the rectangles of `home` (the composer), the direct children of `stack`, and any extra `ledges`, and stands on the topmost one under it. Until it is mounted it is drawn in place, so a perched avatar is safe to server-render.
 
 - **A panel appears over it**: it crouches, hops up and lands with a squash and a puff of dust. A panel that grows from nothing is simply ridden up.
@@ -262,6 +310,13 @@ Its colours can be set from outside: `--maru-menu-bg`, `--maru-menu-fg`, `--maru
 To the keyboard and screen readers it is a menu: the first item takes focus when it was opened from the keyboard, the arrow keys, Home and End move through it, Enter chooses, Escape closes it and gives focus back to the avatar, and Tab leaves it. It drops below the avatar when there is no room above.
 
 ## Saying something
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/talk.png">
+    <img src="media/talk.webp" alt="Three panels: the avatar says three short lines with joy, nerves and pride; another listens to a spoken question with sound arcs, thinks, and speaks the answer as it streams; a third, with a soft body and a cape, wobbles at each poke and turns dizzy after four quick ones" width="100%">
+  </picture>
+</p>
 
 The host can have the avatar say a few words over its head, in a small plain bubble just above it:
 
@@ -378,6 +433,13 @@ avatar.send({ type: 'tool_start', id, kind: 'shell', prop: 'flask' });
 
 ## Pastimes
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/pastimes.png">
+    <img src="media/pastimes.webp" alt="Six panels of pastimes and how they end: a paper plane that bonks it, bubble gum that floats it away, a music jam that ends in love, a game it rage-quits, coffee that scalds, and a horror film eaten with popcorn in the dark" width="100%">
+  </picture>
+</p>
+
 Every so often it does something for itself, so there is always something to catch it at. Each pastime is a short story with three to five ways of turning out, each different through its whole middle and not only at the end. The first version listed is the one where things go well. Every version has two to four feelings it may end on, and one is picked each time.
 
 | Pastime | What it is | How it can go |
@@ -471,6 +533,13 @@ What they change:
 | `sleepStyle` | `'signature'` | How it sleeps in what it wears: `plain` (a nightcap in place of the hat, nothing else changes), `settled` (every piece settles in its own way) or `signature` (as settled, and eight outfits sleep in a way of their own). See [Asleep in its clothes](#asleep-in-its-clothes) |
 
 ## Superpowers
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/superpowers.png">
+    <img src="media/superpowers.webp" alt="The avatar powers up in a golden aura, then performs three special moves back to back: a charged palm beam, a domain of a fanged shrine with slicing cuts, and a gathered energy sphere thrown at a boulder" width="100%">
+  </picture>
+</p>
 
 Pure entertainment, off by default. Switch on `behavior.superpowers` (the **Superpowers** switch in the settings panel) and a right-click or Alt+click makes it perform a special move: about eight seconds of full manga staging, with a long wind-up, a held beat, an impact frame, lettering and an aftermath. Each one is a homage to a kind of moment anyone who watches action anime will know, performed by a small round thing that takes it entirely seriously.
 
@@ -935,6 +1004,13 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 
 ### `look`
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/wardrobe.png">
+    <img src="media/wardrobe.webp" alt="Five avatars in a row at sizes from large to small, each in a different palette, swapping ready-made outfits in a puff of smoke one after another until all forty have been worn, each named on a label beneath" width="100%">
+  </picture>
+</p>
+
 | Key | Default | |
 |---|---|---|
 | `shading` | `'cel'` | `cel`: flat two-tone, the shaded crescent moves with state. `flat`: one colour. `soft`: a gradient |
@@ -1026,6 +1102,13 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 Body clothes are cut to the body's outline, so they squash and wobble with it, and a mask that wraps the face is cut the same way. A thing on the back is drawn behind the body. A hat on top makes way for a party hat. While a superpower plays, everything it wears comes off in a puff, it wears the move's own costume (pieces from this same wardrobe, picked move by move to go with what the move draws itself), and its own clothes return when the move ends. 151 of the 208 moves have a costume; the rest are played bare, because the move draws everything it needs itself or nothing in the wardrobe suits it. `behavior.superpowerWear` can play every move bare, or keep its own clothes on. Reduced motion holds everything still: nothing flutters or glints.
 
 ### Asleep in its clothes
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/sleep.png">
+    <img src="media/sleep.webp" alt="Six night panels: avatars dressed as a wizard, a knight, a hermit, an astronaut, a cat and an angel fall asleep one by one, each in its own signature way, then wake and spring back" width="100%">
+  </picture>
+</p>
 
 When it falls asleep, each piece it wears settles in its own way, so any mix of pieces sleeps sensibly. What it carries goes down first, then its glasses slip, then its hat; on waking everything springs back at once.
 

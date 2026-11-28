@@ -346,7 +346,7 @@ Returns the engine's clock in milliseconds. Renderers should use this, so that t
 
 #### `send(event, at?)`
 
-Tells the engine that something happened. `at` is the event's time on the engine's clock, in milliseconds; leave it out to use the current time. Time never runs backwards: an earlier `at` is taken as the last time seen. An event the engine cannot use is ignored and reported through `onInvalid`, and `send` never throws. An event sent from inside a listener is queued and handled, in order, once the current event is done. The times in this section, `at` for `send`, `tick`, `read`, `stir` and [`Animator.step`](#animator), are on the engine's own time line: the one [`now()`](#now) and `view.now` return. A time read from the engine and handed back means the same moment. A time more than a minute ahead of the clock is taken as the clock's time.
+Tells the engine that something happened. `at` is the event's time on the engine's clock, in milliseconds; leave it out to use the current time. Time never runs backwards: an earlier `at` is taken as the last time seen. An event the engine cannot use is ignored and reported through `onInvalid`, and `send` never throws. An event sent from inside a listener is queued and handled, in order, once the current event is done. The times in this section, `at` for `send`, `tick`, `read`, `stir` and [`Animator.step`](#animator), are on the engine's own time line: the one [`now()`](#now) and `view.now` return. A time read from the engine and handed back means the same moment. A time more than a second ahead of the clock has not happened yet, and is taken as the clock's time. Listeners may send at most 1 000 events in all while one event from outside is handled; past that, they are dropped and counted in `explain().ignoredEvents`.
 
 The engine rejects these, and reports each through `onInvalid`:
 
@@ -402,7 +402,7 @@ Changes the timing options: any [`EngineOptions`](#engineoptions) except `now`, 
 subscribe: (listener: () => void) => () => void
 ```
 
-Adds a listener, which is called when the snapshot changes. It returns a function that removes the listener. A listener that throws is reported with `console.error`, and the others still run.
+Adds a listener, which is called when the snapshot changes, and when something outside it arrives that a renderer must see: a request to play a pastime or a superpower, or the same words said again. It returns a function that removes the listener. A listener that throws is reported with `console.error`, and the others still run.
 
 ### `createAvatarEngine`
 
@@ -576,7 +576,7 @@ The union of every event the engine accepts, listed in the table below. Events t
 | `subagent_start` | `id: string` | A subagent starts, with one outer satellite. |
 | `subagent_end` | `id: string`, `ok?: boolean` | A subagent ends. `ok: false` marks it failed. |
 | `needs_input` | `reason?: NeedsReason`, `id?: string` | Blocked on the user. The reason defaults to `approval`. With an `id`, each request stays pending until it is resolved. |
-| `input_resolved` | `id?: string` | Resolves that request. Without an `id`, resolves everything. |
+| `input_resolved` | `id?: string` | Resolves that request. Without an `id`, resolves everything. An `id` it was never told about resolves a request that was made without one. |
 | `compact_start` | none | Context compaction has begun. |
 | `compact_end` | none | Context compaction has ended. |
 | `offline` | none | The network is down, or the agent is rate limited. |
@@ -599,8 +599,8 @@ The union of every event the engine accepts, listed in the table below. Events t
 | `talk_end` | `id?: string`, `problem?: boolean` | The exchange is over without an answer: it was cancelled, or (`problem: true`) something went wrong, and the avatar shows that. With an `id`, only that exchange ends; one that is over already stays over. |
 | `power_up` | none | Enters the powered-up form. |
 | `power_down` | none | Leaves the powered-up form. |
-| `sleep` | none | Puts the avatar to sleep now. |
-| `reset` | none | Forgets everything and returns to idle. |
+| `sleep` | none | Puts the avatar to sleep now. Anything from a person wakes it. The agent working by itself does not: its states show over the sleep while they last, and then it goes back to sleep. |
+| `reset` | none | Forgets the session and returns to idle. `offline` stays: it is about the network, and `online` clears it. |
 | `poke` | `dir?: number` | A poke. `dir` is the horizontal direction, clamped to -1 to 1. Four pokes within 2.5 seconds make it dizzy. |
 | `pet` | none | The avatar is petted. |
 | `flick` | none | The avatar is flicked, which makes it dizzy. |
@@ -789,6 +789,7 @@ A tool call or subagent as the renderer sees it. A finished call stays listed br
 interface AvatarSnapshot {
   state: BaseState;
   reaction: ReactionType | null;
+  emotion: EmotionId | null;
   toolCount: number;
   subagentCount: number;
   needsReason: NeedsReason | null;
@@ -807,6 +808,7 @@ The discrete state. It changes identity only when something in it changes, so it
 |---|---|
 | `state` | The shown [`BaseState`](#basestate). |
 | `reaction` | The current [`ReactionType`](#reactiontype), or `null`. |
+| `emotion` | The feeling being acted out while the reaction is `express`, or `null`. |
 | `toolCount` | How many tool calls are running. |
 | `subagentCount` | How many subagents are running. |
 | `needsReason` | Why it is blocked on the user, or `null`. |
@@ -859,7 +861,7 @@ Everything the renderer needs for one frame, including the continuous values. It
 | `talkSince` | When the present part of the exchange began (the start of the current phase); `0` when there is none. |
 | `talkLevel` | 0 to 1: how loud the voice is, falling away quickly once the levels stop coming. |
 | `stateSince`, `reactionSince`, `reactionUntil` | When the shown state began, and when the reaction began and ends. |
-| `tools`, `subagents` | The tool calls and subagents tracked, including recently finished ones. |
+| `tools`, `subagents` | The tool calls and subagents tracked, including recently finished ones. Frozen copies: a new list is handed out whenever anything in it changes, a call ending included, so it can be compared by identity. |
 | `toolKind`, `toolProp` | The kind and prop of the newest running tool call, or `null`. |
 | `needsSince` | When the avatar began to need the user, or `null`. |
 | `energy` | 0 to 1. Rises on real agent events and decays, so a stall looks like a stall. |
