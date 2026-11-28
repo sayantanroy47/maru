@@ -20,8 +20,8 @@ def main() -> None:
         sys.exit(2)
     frames_dir = Path(sys.argv[1])
     out_dir = Path(sys.argv[2]) if len(sys.argv) > 2 else Path("media")
-    still_at = int(sys.argv[3]) if len(sys.argv) > 3 else 50
-    quality = int(sys.argv[4]) if len(sys.argv) > 4 else 80
+    still_at = int(sys.argv[3]) if len(sys.argv) > 3 else 45
+    quality = int(sys.argv[4]) if len(sys.argv) > 4 else 75
     paths = sorted(frames_dir.glob("frame-*.png"))
     if not paths:
         print(f"No frames in {frames_dir}")
@@ -37,9 +37,13 @@ def main() -> None:
         duration=FRAME_MS,
         loop=0,
         quality=quality,
-        method=6,
-        minimize_size=True,
+        method=4,
         allow_mixed=True,
+        # Pillow puts a whole key frame at least every five frames unless told
+        # otherwise. Little changes from one frame to the next here, so one
+        # key frame for the whole loop keeps the file about a third smaller.
+        kmin=len(frames) + 1,
+        kmax=len(frames) + 2,
     )
     still = out_dir / "banner.png"
     frames[min(still_at, len(frames) - 1)].save(still, optimize=True)

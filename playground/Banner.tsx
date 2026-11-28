@@ -182,7 +182,7 @@ function seeded(seed: number): () => number {
   };
 }
 
-/** Manga focus lines: thin black wedges toward a centre, redrawn every other frame so they boil. */
+/** Manga focus lines: thin black wedges toward a centre, redrawn every fifth frame so they boil. */
 function FocusLines({ cx, cy, seed, inner, count }: { cx: number; cy: number; seed: number; inner: number; count: number }) {
   const rand = seeded(seed);
   const R = 760;
@@ -256,7 +256,7 @@ function Page({ t }: { t: number }) {
       {/* The hero panel: white, focus lines, a clear centre. */}
       <g clipPath="url(#heroClip)">
         <rect width={W} height={H} fill="#fbf8f1" />
-        <FocusLines cx={652} cy={226} seed={Math.floor(f / 2) + 1} inner={t >= 3_150 ? 128 : 150} count={t >= 3_150 ? 170 : 130} />
+        <FocusLines cx={652} cy={226} seed={Math.floor(f / 5) + 1} inner={t >= 3_150 ? 128 : 150} count={t >= 3_150 ? 170 : 130} />
         <ellipse cx={652} cy={232} rx={150} ry={130} fill="url(#glowCentre)" />
         <rect x="380" y="330" width="560" height="100" fill="url(#toneFine)" opacity="0.35" />
       </g>
@@ -280,7 +280,7 @@ function Page({ t }: { t: number }) {
       <g clipPath="url(#playClip)">
         <rect width={W} height={H} fill="#fbf8f1" />
         <rect width={W} height={H} fill="url(#tone)" opacity="0.22" />
-        {t >= GAME_MS + GAME_BEGUN - WARM_MS && <FocusLines cx={1090} cy={322} seed={Math.floor(f / 2) + 50} inner={62} count={70} />}
+        {t >= GAME_MS + GAME_BEGUN - WARM_MS && <FocusLines cx={1090} cy={322} seed={Math.floor(f / 5) + 50} inner={62} count={70} />}
         <ellipse cx={1090} cy={326} rx={70} ry={62} fill="url(#glowCentre)" />
       </g>
 
@@ -313,7 +313,7 @@ function Title() {
           MARU
         </text>
       </g>
-      <text x="58" y="418" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="700" fontSize="11.5" letterSpacing="2.3" fill="#141210">
+      <text x="58" y="418" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="700" fontSize="11.5" letterSpacing="1.9" fill="#141210">
         A ROUND COMPANION FOR YOUR AI AGENT
       </text>
       {/* The tagline, set vertically down the gutter. */}
@@ -404,7 +404,7 @@ function Overlay({ t }: { t: number }) {
   return (
     <svg className="bn-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
       <Sfx text="ドン！" x={826} y={112} size={64} rotate={10} fill="#d42a2f" stroke="#141210" scale={donScale} opacity={don} gap={0.9} />
-      <Sfx text="ドドド" x={472 + jitter(1)} y={90 + jitter(2)} size={46} rotate={-14} opacity={dodo} vertical />
+      <Sfx text="ドドド" x={474 + jitter(1)} y={108 + jitter(2)} size={46} rotate={-14} opacity={dodo} vertical />
       <Sfx text="ドドド" x={842 + jitter(3)} y={252 + jitter(4)} size={34} rotate={12} opacity={dodo * 0.9} vertical />
       <Sfx text="スー…" x={1186} y={158} size={22} rotate={-6} fill="#f5efe2" stroke="#1b1a2a" opacity={0.55 + 0.45 * Math.sin(time / 520)} gap={0.95} />
       <Sfx text="ピコピコ" x={1172} y={268} size={20} rotate={8} opacity={time < won ? 0.6 + 0.4 * (Math.floor(f / 3) % 2) : 0} gap={0.9} />

@@ -6,7 +6,7 @@
  *
  *   node tools/banner.mjs <frames-dir> [scale] [only]
  *
- *   node tools/banner.mjs .banner-frames          every frame, at 1.5x
+ *   node tools/banner.mjs .banner-frames          every frame, at 1.25x (1600 by 550)
  *   node tools/banner.mjs .banner-frames 1 0,40,90 three frames, to look at
  *
  * The dev server has to be running (npm run dev).
@@ -16,12 +16,12 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-const [dir, scaleArg = '1.5', onlyArg] = process.argv.slice(2);
+const [dir, scaleArg = '1.25', onlyArg] = process.argv.slice(2);
 if (!dir) {
   console.error('usage: node tools/banner.mjs <frames-dir> [scale] [only]');
   process.exit(2);
 }
-const scale = Number(scaleArg) || 1.5;
+const scale = Number(scaleArg) || 1.25;
 const only = onlyArg ? new Set(onlyArg.split(',').map(Number)) : null;
 
 const browsers = [

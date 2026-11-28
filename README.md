@@ -1,16 +1,45 @@
-# maru-buddy
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/banner.png">
+    <img src="media/banner.webp" alt="Maru drawn as a manga splash page: a round blue character at work in the centre with tool calls orbiting it and focus lines bursting around it, beside the kanji 丸 and the word MARU; in two smaller panels it sleeps at night in a ninja outfit and wins a game in a samurai outfit" width="100%">
+  </picture>
+</p>
 
-A small companion for an AI agent's composer, drawn and animated in the language of manga and anime. Maru (丸, "round") is a flat-shaded round body with big glossy eyes: each running tool call is a dot circling it, each subagent a larger satellite on an outer ring. It never speaks; it acts everything out with oversized props, focus lines, impact flashes, lettered sound effects and a great deal of body language.
+<h1 align="center">Maru <sub>丸</sub></h1>
 
-**It mirrors the agent honestly.** One state at a time, driven only by the events you send: thinking, working with the right prop in hand, stalled when nothing is arriving, pleading when it needs you, crushed when a turn fails.
+<p align="center">
+  <b>AIのそばに、まるい相棒。</b><br>
+  <i>A round companion that lives beside your AI agent's composer.</i>
+</p>
 
-**It has a life of its own.** How the session has been going moves three slow numbers: its spirits, its stress and its tiredness. They colour how it idles, and decide which of 39 pastimes it reaches for and how each one turns out, 157 ways in all: a coffee that is perfect or scalding, a game it wins, loses or rage-quits, popcorn spilled in the dark. Each ends on one of several feelings that fit, so spilled popcorn is tears one day and a huff the next. It knows morning from night, says hello once a day, and sleeps under a moon.
+<p align="center">
+  <code>TypeScript</code> · <code>React or plain DOM</code> · <code>framework-free core</code> · <code>Apache-2.0</code>
+</p>
 
-**It stands on your UI.** It rides the top of whatever panels and notifications are stacked above the composer, hops up when one appears, falls when one goes, strolls along the edge, and can be dragged or thrown.
+<br>
 
-**It is a library**: a framework-free TypeScript core, a React component, and a settings panel, with colours, proportions, shading, behaviour and every emote configurable.
+丸 (*maru*) means round, and it is also the circle a teacher in Japan draws beside a right answer. Maru is a small companion for an AI agent's composer, drawn and animated in the language of manga and anime: a flat-shaded round body with big glossy eyes, each running tool call a dot circling it, each subagent a larger satellite on an outer ring. It acts everything out with oversized props, focus lines, impact flashes, lettered sound effects and a great deal of body language.
 
-Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
+<table>
+  <tr>
+    <td align="center" width="120"><h3>正直</h3><sub><i>shōjiki</i><br>honest</sub></td>
+    <td><b>It mirrors the agent honestly.</b> One state at a time, driven only by the events you send: thinking, working with the right prop in hand, stalled when nothing is arriving, pleading when it needs you, crushed when a turn fails.</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>心</h3><sub><i>kokoro</i><br>heart</sub></td>
+    <td><b>It has a life of its own.</b> How the session has been going moves three slow numbers: its spirits, its stress and its tiredness. They colour how it idles, and decide which of 39 pastimes it reaches for and how each one turns out, 157 ways in all: a coffee that is perfect or scalding, a game it wins, loses or rage-quits, popcorn spilled in the dark. Each ends on one of several feelings that fit, so spilled popcorn is tears one day and a huff the next. It knows morning from night, says hello once a day, and sleeps under a moon.</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>足場</h3><sub><i>ashiba</i><br>footing</sub></td>
+    <td><b>It stands on your UI.</b> It rides the top of whatever panels and notifications are stacked above the composer, hops up when one appears, falls when one goes, strolls along the edge, and can be dragged or thrown.</td>
+  </tr>
+  <tr>
+    <td align="center"><h3>道具</h3><sub><i>dōgu</i><br>tool</sub></td>
+    <td><b>It is a library:</b> a framework-free TypeScript core, a React component, and a settings panel, with colours, proportions, shading, behaviour and every emote configurable.</td>
+  </tr>
+</table>
+
+The package is called `maru-buddy`. Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
 
 ## Try it
 
@@ -31,6 +60,8 @@ node tools/look.mjs "pastime=game&version=ragequit&feeling=angry&at=0.2,0.5,0.8,
 ```
 
 `tools/look.mjs` photographs the playground's `#look` page with a headless browser (the dev server has to be running). The page freezes each avatar on a clock of its own at exactly the moment asked for, so a drawing, a moment of a pastime (`at` is the fraction of its length; past 1 is the feeling after it), a feeling (`feeling=sulk&at=300,900,1500`) or a wearable (`wear=beanie,scope&state=working&hour=23`) can be judged from a picture in about two seconds. `outfit=wizard,chef` (or `outfit=all`) shows the whole avatar in each ready-made outfit, and `item=robe,tuxedo` shows each thing from the wardrobe worn alone in its own slot. [playground/Look.tsx](playground/Look.tsx) lists every option.
+
+The banner at the top of this page is the playground's `#banner` page, with the real avatar in it. `node tools/banner.mjs <frames-dir>` photographs every frame of its loop (the dev server has to be running) and `python tools/banner.py <frames-dir>` turns them into `media/banner.webp` and the still `media/banner.png` (it needs Pillow).
 
 ## Distributing it
 
