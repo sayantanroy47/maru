@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/banner.png">
-    <img src="media/banner.webp" alt="Maru drawn as a manga splash page: a round blue character at work in the centre with tool calls orbiting it and focus lines bursting around it, beside the kanji 丸 and the word MARU; in two smaller panels it sleeps at night in a ninja outfit and wins a game in a samurai outfit" width="100%">
+    <img src="media/banner.webp" alt="Maru drawn as a manga splash page beside the kanji 丸 and the word MARU: a round blue character at work in the centre with tool calls orbiting it, powering up in a golden burst and celebrating; in two smaller panels it sleeps under the moon dressed as a wizard, and changes outfits in puffs of smoke" width="100%">
   </picture>
 </p>
 
@@ -39,7 +39,7 @@
   </tr>
 </table>
 
-**See it move:** [standing on your UI](#standing-on-your-ui) · [saying and talking](#saying-something) · [pastimes](#pastimes) · [superpowers](#superpowers) · [the wardrobe](#look) · [asleep in its clothes](#asleep-in-its-clothes)
+**See it move:** [the agent's states](#wiring-it-into-a-harness) · [feelings](#feelings) · [standing on your UI](#standing-on-your-ui) · [saying and talking](#saying-something) · [pastimes](#pastimes) · [a day of its inner life](#its-inner-life) · [superpowers](#superpowers) · [the wardrobe](#look) · [asleep in its clothes](#asleep-in-its-clothes)
 
 The package is called `maru-buddy`. Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
 
@@ -63,15 +63,14 @@ node tools/look.mjs "pastime=game&version=ragequit&feeling=angry&at=0.2,0.5,0.8,
 
 `tools/look.mjs` photographs the playground's `#look` page with a headless browser (the dev server has to be running). The page freezes each avatar on a clock of its own at exactly the moment asked for, so a drawing, a moment of a pastime (`at` is the fraction of its length; past 1 is the feeling after it), a feeling (`feeling=sulk&at=300,900,1500`) or a wearable (`wear=beanie,scope&state=working&hour=23`) can be judged from a picture in about two seconds. `outfit=wizard,chef` (or `outfit=all`) shows the whole avatar in each ready-made outfit, and `item=robe,tuxedo` shows each thing from the wardrobe worn alone in its own slot. [playground/Look.tsx](playground/Look.tsx) lists every option.
 
-The animations on this page show the real avatar. The banner at the top is the playground's `#banner` page, and the six reels in the sections below are `#reel/perch`, `#reel/talk`, `#reel/pastimes`, `#reel/superpowers`, `#reel/wardrobe` and `#reel/sleep`, drawn with the manga kit in [playground/manga.tsx](playground/manga.tsx). Opened in the playground, a reel plays and plays again. To record them (the dev server has to be running; the encoder needs Pillow):
+The animations on this page show the real avatar. Each is a page in the playground, `#reel/<name>`: the banner at the top is `#reel/banner`, and the reels in the sections below are `states`, `feelings`, `perch`, `talk`, `pastimes`, `day`, `superpowers`, `roulette`, `wardrobe` and `sleep`, all drawn with the manga kit in [playground/manga.tsx](playground/manga.tsx). Opened in the playground, a reel plays and plays again. To record one (the dev server has to be running; the encoder needs Pillow):
 
 ```
-node tools/banner.mjs .frames/banner                 # the banner, frame by frame
-node tools/reel.mjs perch .frames/perch              # a reel, frame by frame
-python tools/reel.py .frames/perch media/perch 70    # media/perch.webp, and media/perch.png from frame 70
+node tools/reel.mjs perch .frames/perch                    # every frame, at 1600 pixels wide
+python tools/reel.py .frames/perch media/perch --still 70  # media/perch.webp, and media/perch.png from frame 70
 ```
 
-`tools/reel.mjs` runs the page on a clock of its own: timers, animation frames, `performance.now`, `Date.now`, event time stamps and `Math.random` move only when it says, a sixtieth of a second at a time, so every frame is the same on every run. A reel is an ordinary page that schedules what happens with `setTimeout`; a drag or a throw is real mouse input sent at the moment the reel asks for it.
+`tools/reel.mjs` runs the page on a clock of its own: timers, animation frames, `performance.now`, `Date.now`, event time stamps and `Math.random` move only when it says, a sixtieth of a second at a time, so every frame is the same on every run. A reel is an ordinary page that schedules what happens with `setTimeout`; a drag or a throw is real mouse input sent at the moment the reel asks for it, and a reel may run its clock on before the first frame so an avatar starts already asleep. `tools/reel.py` keeps each animation under 10 MB with `--width`, `--quality` and `--frames`.
 
 ## Distributing it
 
@@ -176,6 +175,13 @@ The options also take `engine`, an engine of your own to share, or `engineOption
 
 ## Wiring it into a harness
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/states.png">
+    <img src="media/states.webp" alt="Six panels running at once: the avatar thinking under a thought cloud; working with a prop for each kind of tool call as electrons orbit it; stalled when nothing arrives; turned orange and pleading when it needs an answer; crushed with a bandage when a turn fails, then trying again; and celebrating in a party hat when a turn is done" width="100%">
+  </picture>
+</p>
+
 **[API.md](API.md) documents every export**, all four entry points, with its signature, defaults and what it is for. **[INTEGRATION.md](INTEGRATION.md) is the step-by-step procedure**, written so an agent can follow it: survey the harness, write the bridge, mount the component, verify, with a symptom-to-cause table and a definition of done. What follows here is the summary.
 
 The avatar has one input, `avatar.send(event)`. Everything it shows follows from the events it is sent, so the integration is one function that listens to your harness and translates. [examples/bridge.ts](examples/bridge.ts) is a complete version, [examples/bridge.test.ts](examples/bridge.test.ts) tests it without a browser, and [examples/Composer.tsx](examples/Composer.tsx) mounts it; the mapping is:
@@ -230,6 +236,13 @@ Three habits make it work well:
 3. **Do not manage its state yourself.** Send facts as they happen, in any order and at any rate. The engine decides what to show: it debounces fast tool calls, keeps "needs you" on top, and never shows idle in the middle of a turn.
 
 ### Feelings
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/feelings.png">
+    <img src="media/feelings.webp" alt="A grid of thirty avatars, each acting out one feeling, labelled in Japanese and English, from joy and laughter to sulking, exhaustion and panic, with a red spotlight moving from one to the next" width="100%">
+  </picture>
+</p>
 
 Most feelings need nothing from you: they follow from the agent's events.
 
@@ -505,6 +518,13 @@ The first 25 pastimes are drawn in [src/core/pastimes.ts](src/core/pastimes.ts).
 
 ## Its inner life
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/day.png">
+    <img src="media/day.webp" alt="One avatar through a day, with a clock and three gauges for spirits, stress and tiredness: it says good morning, is pleased by a good turn, is crushed and in tears by two failed ones as stress rises, yawns through a tired evening, and falls asleep in a nightcap under the moon" width="100%">
+  </picture>
+</p>
+
 Three slow numbers, each moved only by things that really happened:
 
 | | Rises with | Falls with |
@@ -538,6 +558,13 @@ What they change:
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/superpowers.png">
     <img src="media/superpowers.webp" alt="The avatar powers up in a golden aura, then performs three special moves back to back: a charged palm beam, a domain of a fanged shrine with slicing cuts, and a gathered energy sphere thrown at a boulder" width="100%">
+  </picture>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="media/roulette.png">
+    <img src="media/roulette.webp" alt="Eight manga panels, each with an avatar performing a different special move at the same time: fire from a finger snap, a long-haired golden ascension, a red sphere, a spirit wave, frost and flame, a purple wave cannon, a mirror-step merge and a void realm" width="100%">
   </picture>
 </p>
 

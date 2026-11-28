@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from 'react';
 import { Maru, OUTFIT_NAMES, type Emotion, type MaruProps, type OutfitName, type PaletteName } from '../../src';
-import { ChapterTitle, clamp01, FocusLines, INK, LATIN, Overlay, Panel, RED, Reel, Seal, Sfx, SHEET, Spot, box, easeOut, reelEngine, useClock, useScript, window01 } from '../manga';
+import { ChapterTitle, clamp01, FocusLines, INK, LATIN, Overlay, Panel, RED, Reel, Seal, Sfx, SHEET, Spot, box, Cloud, easeOut, puffScale, reelEngine, useClock, useScript, window01 } from '../manga';
 
 /**
  * 衣装, the wardrobe: a runway of five Marus, each swapping outfits on a beat.
@@ -66,43 +66,6 @@ const MOODS: [Emotion, Emotion][] = [
 ];
 
 const BEHAVIOR: MaruProps['behavior'] = { roam: 0, pastimes: false, superpowers: false };
-
-/** The puff's growth: it swells in before the change, then collapses after it. */
-function puffScale(t: number, at: number): number {
-  const before = at - 130;
-  if (t < before) return 0;
-  if (t < at) return easeOut((t - before) / 130);
-  const u = (t - at) / 360;
-  return u >= 1 ? 0 : (1 - u) ** 2;
-}
-
-/** Lobes of the cloud, as (x, y, radius) in units of the cloud's radius. */
-const LOBES: [number, number, number][] = [[0, 0, 0.7]];
-for (let j = 0; j < 9; j++) {
-  const a = (j / 9) * Math.PI * 2;
-  LOBES.push([Math.cos(a) * 0.62, Math.sin(a) * 0.62, 0.42]);
-}
-
-/** A white cloud with an inked edge, made of round lobes: the ink is a ring around the sheet. */
-function Cloud({ x, y, r, turn }: { x: number; y: number; r: number; turn: number }) {
-  const c = Math.cos(turn);
-  const s = Math.sin(turn);
-  const at = LOBES.map(([lx, ly, lr]) => [(lx * c - ly * s) * r, (lx * s + ly * c) * r, lr * r] as const);
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <g fill={INK}>
-        {at.map(([px, py, pr], j) => (
-          <circle key={j} cx={px} cy={py} r={pr + r * 0.04} />
-        ))}
-      </g>
-      <g fill={SHEET}>
-        {at.map(([px, py, pr], j) => (
-          <circle key={j} cx={px} cy={py} r={pr} />
-        ))}
-      </g>
-    </g>
-  );
-}
 
 /** A four-point sparkle, swept as a star with eight points. */
 function Star({ x, y, s, turn }: { x: number; y: number; s: number; turn: number }) {
