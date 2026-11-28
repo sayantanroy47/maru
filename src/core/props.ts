@@ -150,6 +150,10 @@ export function checkProp(def: PropDef): string[] {
       problems.push(`${where} has ${shapes.length} shapes; only the first ${MAX_PROP_SHAPES} are drawn`);
     }
     shapes.forEach((shape: PropShape, at: number) => {
+      if (shape === null || typeof shape !== 'object') {
+        problems.push(`${where}[${at}] is not a shape`);
+        return;
+      }
       if (typeof shape.d !== 'string' || shape.d.trim() === '') problems.push(`${where}[${at}] has no path data`);
       else if (!PATH_DATA.test(shape.d)) problems.push(`${where}[${at}].d is not SVG path data`);
       else if (!/^\s*[Mm]/.test(shape.d)) problems.push(`${where}[${at}].d must start with M`);

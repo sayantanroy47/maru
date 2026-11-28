@@ -421,6 +421,8 @@ export class Pastimes {
   private readonly presence = new Spring(0, 240, 24);
   private readonly moment: Moment = { name: 'coffee', v: '', q: 0, e: 0, out: 0, mood: 'easy' };
   private nextAt = 0;
+  /** The gap asked for (`pastimeEveryMs`) when the wait under way was set, to notice it being changed. */
+  private everyWas: number | null = null;
   private last: PastimeId | null = null;
   /** The last request handled, by identity: two made in the same millisecond are still two. */
   private seenAsk: object | null = null;
@@ -531,6 +533,16 @@ export class Pastimes {
     }
 
     if (this.nextAt === 0) this.nextAt = now + this.gap(config) * (0.35 + 0.3 * this.host.random());
+    // Switched off is not waiting: one that came due meanwhile is not owed
+    // the moment they are switched back on. The next is a full gap away.
+    else if (!behavior.pastimes && !this.current && now >= this.nextAt) this.nextAt = now + this.gap(config);
+    // The gap was changed while it waited: what is left of the wait changes
+    // in proportion, rather than the old gap being seen out first.
+    const every = Math.max(5_000, behavior.pastimeEveryMs);
+    if (this.everyWas !== null && every !== this.everyWas && this.nextAt > now && Number.isFinite(every / this.everyWas)) {
+      this.nextAt = now + (this.nextAt - now) * (every / this.everyWas);
+    }
+    this.everyWas = every;
 
     // Coming due while it naps from having nothing to do, and someone was
     // about not long ago: it wakes itself a minute early, comes round, plays
@@ -582,6 +594,8 @@ export class Pastimes {
         greeting = wanted !== null;
       } else if (now >= this.nextAt && (rested || waiting)) {
         wanted = this.pick(ctx);
+        // Every kind is switched off: nothing is owed when one is switched back on.
+        if (wanted === null) this.nextAt = now + this.gap(config);
       }
     }
     if (wanted) {

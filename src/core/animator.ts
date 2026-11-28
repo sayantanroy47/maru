@@ -1953,11 +1953,18 @@ export class Animator {
     }
 
     const ease = still ? 1 : 1 - Math.exp(-dt * 11);
+    // The ones that are running come first, and no more than `max` go out in
+    // all: a renderer draws only that many, so ones that have finished and
+    // are fading must never take the places of ones that have just begun.
     out.length = 0;
     for (const record of records.values()) {
       record.scale += ((record.present ? 1 : 0) - record.scale) * ease;
       if (!record.present && !(record.scale >= 0.03)) records.delete(record.id);
-      else if (!Number.isNaN(record.offset)) out.push(record);
+      else if (record.present && !Number.isNaN(record.offset)) out.push(record);
+    }
+    for (const record of records.values()) {
+      if (out.length >= max) break;
+      if (!record.present && !Number.isNaN(record.offset)) out.push(record);
     }
     return out;
   }
@@ -2379,6 +2386,9 @@ function fixValues<T extends object>(given: T, defaults: T, bounds: Bounds, choi
       if (typeof value !== 'number' || !Number.isFinite(value)) next = fallback;
       else if (range) next = clamp(value, range[0], range[1]);
     } else if (choices[key] && !choices[key].includes(value)) {
+      next = fallback;
+    } else if (fallback !== null && typeof fallback === 'object' && !Array.isArray(fallback) && (value === null || typeof value !== 'object')) {
+      // A group of settings (what each kind of tool holds, say) that is not one at all: reading into it would throw.
       next = fallback;
     }
     if (next === value) continue;

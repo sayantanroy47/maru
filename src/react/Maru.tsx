@@ -202,6 +202,9 @@ const DRAG_START_PX = 4;
 const DRAG_REACH = 34;
 const FLICK_SPEED = 0.9; // px per ms
 const PET_STROKE_PX = 90;
+/** How many times in a row, each within `POWER_INSIST_WINDOW_MS` of the last, an avatar puts the engine's powered form back to what its prop says before it gives way. */
+const POWER_INSISTS = 3;
+const POWER_INSIST_WINDOW_MS = 1_000;
 const BLUSH = { rx: 4.4, ry: 2.7 } as const;
 /** Fraction of the box below the body's lowest point, so its base meets the ledge. */
 const FOOT_GAP = (VIEW / 2 - BODY_RADIUS - 0.6) / VIEW;
@@ -373,9 +376,23 @@ export function Maru({
 
   // The prop is the truth: whenever the engine disagrees (a new engine, or a
   // reset that cleared it), bring it back in line.
+  //
+  // Two avatars on one engine that are told different things would send it
+  // back and forth for ever. So after being overruled a few times in a row
+  // within a moment, with nothing new asked of it, this one gives way, until
+  // its prop or its engine changes or the engine next disagrees after a pause
+  // (a reset an hour later is put right like the first).
   const isPowered = snapshot.powered;
+  const insisting = useRef<{ engine: AvatarEngine; powered: boolean | undefined; times: number; at: number }>({ engine, powered, times: 0, at: 0 });
   useEffect(() => {
+    let kept = insisting.current;
+    const now = engine.now();
+    if (kept.engine !== engine || kept.powered !== powered || now - kept.at > POWER_INSIST_WINDOW_MS) {
+      kept = insisting.current = { engine, powered, times: 0, at: now };
+    }
     if (powered === undefined || powered === isPowered) return;
+    kept.at = now;
+    if (++kept.times > POWER_INSISTS) return;
     engine.send({ type: powered ? 'power_up' : 'power_down' });
   }, [engine, powered, isPowered]);
 
@@ -736,6 +753,8 @@ export function Maru({
 
   // ── play: poke, pet, drag, flick ────────────────────────────────────────
   const press = useRef<{
+    /** The pointer that pressed: a second finger landing on it is not this press. */
+    id: number;
     x: number;
     y: number;
     dragging: boolean;
@@ -749,12 +768,15 @@ export function Maru({
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.button !== 0) return;
+    // A second finger while the first is still down: the press stays the first one's.
+    if (press.current && press.current.id !== event.pointerId) return;
     try {
       event.currentTarget.setPointerCapture(event.pointerId);
     } catch {
       // Capture is a nicety; dragging still works while the pointer stays over it.
     }
     press.current = {
+      id: event.pointerId,
       x: event.clientX,
       y: event.clientY,
       dragging: false,
@@ -771,6 +793,7 @@ export function Maru({
     wakeRef.current?.();
     const down = press.current;
     if (down) {
+      if (down.id !== event.pointerId) return;
       const dx = event.clientX - down.x;
       const dy = event.clientY - down.y;
       if (!down.dragging && Math.hypot(dx, dy) > DRAG_START_PX) {
@@ -812,8 +835,9 @@ export function Maru({
 
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const down = press.current;
+    // Only the pointer that pressed lets go of the press.
+    if (!down || down.id !== event.pointerId) return;
     press.current = null;
-    if (!down) return;
     if (down.dragging) {
       // Let go of whatever has changed since the drag began: play switched off
       // half-way through must not leave it held in the air for good.
@@ -835,14 +859,15 @@ export function Maru({
     engine.send({ type: 'poke', dir });
   };
 
-  const onPointerCancel = () => {
+  const onPointerCancel = (event?: PointerEvent<HTMLDivElement>) => {
+    if (event && press.current && press.current.id !== event.pointerId) return;
     press.current = null;
     animator.inputs.drag = null;
     if (floating) world.release(0, 0);
   };
   /** The press went somewhere it will not come back from (capture taken away): the same as it being called off. */
-  const onLostPointerCapture = () => {
-    if (press.current) onPointerCancel();
+  const onLostPointerCapture = (event: PointerEvent<HTMLDivElement>) => {
+    if (press.current) onPointerCancel(event);
   };
 
   const [menu, setMenu] = useState<{
@@ -1350,20 +1375,27 @@ export function useAvatarEngine(options?: EngineOptions & { persistKey?: string 
   // hydrating render would disagree with the HTML it sent. And again when the
   // key changes (a user who loads late), so the life kept under the new key
   // is carried on with, not written over by this one.
+  //
+  // Its life is put away under the key in this effect's cleanup, not a later
+  // one: that runs before the next key's life is taken up, so the old key
+  // keeps its own life rather than being given the new key's, and before a
+  // component that takes over the same key in the same update reads it.
   useBrowserLayoutEffect(() => {
-    if (!key || givenLife) return;
-    const stored = readStored(key);
-    if (stored) engine.send({ type: 'life', set: stored as Partial<AvatarLife> });
+    if (!key || typeof window === 'undefined') return;
+    if (!givenLife) {
+      const stored = readStored(key);
+      if (stored) engine.send({ type: 'life', set: stored as Partial<AvatarLife> });
+    }
+    return () => saveLife(engine, key);
   }, [engine, key, givenLife]);
   useEffect(() => {
     if (!key || typeof window === 'undefined') return;
-    const save = () => writeStored(key, { ...engine.getLife(), v: LIFE_STORAGE_VERSION, savedAt: Date.now() });
+    const save = () => saveLife(engine, key);
     const timer = window.setInterval(save, 15_000);
     window.addEventListener('pagehide', save);
     return () => {
       window.clearInterval(timer);
       window.removeEventListener('pagehide', save);
-      save();
     };
   }, [engine, key]);
   return engine;
@@ -1405,6 +1437,10 @@ function readStored(key: string | undefined): Record<string, unknown> | undefine
   } catch {
     return undefined;
   }
+}
+
+function saveLife(engine: AvatarEngine, key: string): void {
+  writeStored(key, { ...engine.getLife(), v: LIFE_STORAGE_VERSION, savedAt: Date.now() });
 }
 
 function writeStored(key: string, value: unknown): void {

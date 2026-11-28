@@ -110,6 +110,24 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 - The action menu no longer stays where the avatar was after the page scrolls or resizes.
 - The action menu does not animate under the system's reduced-motion setting when it opens below the avatar.
 - Superpower staging: the wash, zoom and shake of each stage use that stage's own scale, and the hair of Destroyer's Pride Form, the arm and the fingertip stop in Silver-Eyed Dodge are corrected.
+- A second question asked while the first answer is still up to be read is no longer dropped: an exchange under a new id, or an `answer_start` with no id, takes the place of an answer that is whole. This lost the second answer of `createConversation().ask()` called twice in a row.
+- A `needs_input` sent just after a verdict, with no turn begun, is cleared by the next verdict instead of leaving the avatar waiting for ever.
+- The same `input_resolved` sent twice no longer also answers a request that had no id.
+- A `listen_level` that trails in after an exchange has ended no longer sets it listening again.
+- An `answer` with only blank lines in it keeps it thinking, instead of showing an empty card.
+- While it listens, the newest words heard stay on show when there are too many to fit; before, it was the first 140 characters that stayed.
+- Text cut to its limit never ends on half an emoji.
+- An exchange going on keeps it awake: someone speaking, or an answer arriving, for longer than `sleepAfterMs` no longer sends it to sleep in the middle.
+- Late events are known for an exchange that ended up to 32 exchanges ago (was 8).
+- A `tool_end` or `subagent_end` for a call no longer tracked counts as hearing from the agent, so `stuckAfterMs` does not give up on a harness that is still talking.
+- New tool calls and subagents are drawn at once when a burst begins as the last one fades: `Frame.tools` and `Frame.subagents` put the running ones first and never hold more than `MAX_TOOL_ELECTRONS` and `MAX_SUBAGENT_ELECTRONS`.
+- Pastimes switched back on, or a kind switched on after every kind was off, wait a fresh gap instead of playing at once; and `pastimeEveryMs` changed during a wait changes what is left of that wait in proportion.
+- `look.kindProps` that is not an object (stored JSON) falls back to the default, instead of the flair layer throwing on every frame a tool runs.
+- `sanitizeSettings` drops a loaded pack's wearable stored in a slot it was not registered for.
+- `defineProps` reports a shape that is not an object instead of throwing.
+- `useAvatarEngine`: when `persistKey` changes, the old key keeps its own life (it was overwritten with the new key's), and a component that takes over a key in the same update gets the life as it stands.
+- Two `Maru` on one engine given different `powered` props no longer send it back and forth without end: each gives way after a few rounds. `MaruSettings` with an `engine` no longer sets that engine's powered form through its preview; its Power chip sends the change, shows what the engine holds, and powers down what it powered up when the panel goes.
+- A second finger landing on the avatar during a drag no longer turns the first finger's release into a poke.
 
 ### Removed
 

@@ -54,9 +54,9 @@ export interface EngineOptions {
   pokesForDizzy?: number;
   pokeWindowMs?: number;
   /**
-   * Give up on a turn the harness never ended. With a turn, tool call or
-   * subagent still open and nothing at all heard from the agent for this
-   * long, everything open is closed quietly, as `turn_stopped` would, and
+   * Give up on a turn the harness never ended. With a turn, tool call,
+   * compaction or subagent still open and nothing at all heard from the agent
+   * for this long, everything open is closed quietly, as `turn_stopped` would, and
    * `onStuck` is told. It never gives up while it is waiting on the user or
    * offline. 0, the default, never gives up: set it to longer than the
    * longest silence your harness can have while it is really working (a tool
@@ -392,6 +392,12 @@ export class AvatarEngine {
    * newest request still waiting.
    */
   private needs: { since: number; reason: NeedsReason; pending: Map<string, NeedsReason>; unnamed: NeedsReason | null } | null = null;
+  /**
+   * The ids of the last requests that were answered, so the same answer sent
+   * twice is known for what it is, and is not taken for the answer to a
+   * request that had no id.
+   */
+  private resolved: string[] = [];
   private turnSince: number | null = null;
   private lastVerdictAt = -Infinity;
 
@@ -924,6 +930,9 @@ export class AvatarEngine {
           const pending = needs.pending;
           const id = String(event.id);
           pending.delete(id);
+          // Asked again under an id that was answered before: it is waiting once more.
+          const answered = this.resolved.indexOf(id);
+          if (answered !== -1) this.resolved.splice(answered, 1);
           // A harness that never resolves what it asks cannot grow this for ever.
           if (pending.size >= MAX_PENDING_REQUESTS) pending.delete(pending.keys().next().value as string);
           pending.set(id, reason);
@@ -940,9 +949,16 @@ export class AvatarEngine {
             // Without an id, everything is resolved.
             needs.pending.clear();
             needs.unnamed = null;
-          } else if (!needs.pending.delete(String(event.id))) {
-            // An id it was never told about answers the request that had none.
-            needs.unnamed = null;
+          } else {
+            const id = String(event.id);
+            if (needs.pending.delete(id)) {
+              this.resolved.push(id);
+              if (this.resolved.length > MAX_PENDING_REQUESTS) this.resolved.shift();
+            } else if (!this.resolved.includes(id)) {
+              // An id it was never told about answers the request that had none.
+              // One it has already seen answered is the same answer sent twice.
+              needs.unnamed = null;
+            }
           }
           // It is only free once nothing is left waiting.
           if (needs.pending.size === 0 && needs.unnamed === null) {
@@ -1013,7 +1029,9 @@ export class AvatarEngine {
         this.talk = newTalk(event.id ?? `talk-${++this.talks}`, 'listening', at);
         break;
       case 'listen_level': {
-        const talk = this.talkFor(event.id, 'listening', at);
+        // How loud it is does not begin anything: a level that trails in after
+        // the exchange is over must not set it listening again.
+        const talk = this.talk ? this.talkFor(event.id, 'listening', at) : null;
         if (!talk || talk.phase !== 'listening') break;
         talk.level = typeof event.level === 'number' && Number.isFinite(event.level) ? clamp(event.level, 0, 1) : 0;
         talk.levelAt = at;
@@ -1023,21 +1041,21 @@ export class AvatarEngine {
       case 'heard': {
         const talk = this.talkFor(event.id, 'listening', at);
         if (!talk || talk.phase !== 'listening') break;
-        talk.heard = talkText(event.text, MAX_SPEECH_CHARS);
+        talk.heard = heardText(event.text);
         talk.lastAt = at;
         break;
       }
       case 'listen_end': {
         const talk = this.talkFor(event.id, 'listening', at);
         if (!talk || talk.phase !== 'listening') break;
-        if (typeof event.text === 'string') talk.heard = talkText(event.text, MAX_SPEECH_CHARS);
+        if (typeof event.text === 'string') talk.heard = heardText(event.text);
         // Nothing was said: there is nothing to answer.
         if (typeof event.text === 'string' && talk.heard === '') this.talk = null;
         else this.talkPhase(talk, 'thinking', at);
         break;
       }
       case 'answer_start': {
-        const talk = this.talkFor(event.id, 'thinking', at);
+        const talk = this.talkFor(event.id, 'thinking', at, true);
         if (!talk) break;
         if (talk.phase !== 'speaking') this.talkPhase(talk, 'thinking', at);
         talk.lastAt = at;
@@ -1047,6 +1065,15 @@ export class AvatarEngine {
         const talk = this.talkFor(event.id, 'thinking', at);
         if (!talk) break;
         const reply = talkText(event.text, MAX_ANSWER_CHARS);
+        // Nothing to read yet (the blank lines a model may open with) is
+        // still thinking: an empty card would be shown otherwise.
+        if (reply === '') {
+          if (talk.phase !== 'speaking') {
+            if (talk.phase !== 'thinking') this.talkPhase(talk, 'thinking', at);
+            talk.lastAt = at;
+          }
+          break;
+        }
         // The whole answer so far comes each time. One that arrives after the
         // answer was finished and holds nothing new is late or sent twice:
         // taking it as the answer still arriving would hold it up until the
@@ -1152,6 +1179,7 @@ export class AvatarEngine {
         this.agentAt = at;
         this.lastTypingAt = -Infinity;
         this.lastVerdictAt = -Infinity;
+        this.resolved = [];
         this.stirredAt = -Infinity;
         this.stirPending = false;
         this.shown = { state: 'idle', since: at };
@@ -1206,11 +1234,24 @@ export class AvatarEngine {
    * question, still gets its answer shown). An event for some other exchange,
    * one that is over, gets none: it is late, and is dropped.
    */
-  private talkFor(id: string | undefined, phase: TalkPhase, at: number): Talk | null {
+  private talkFor(id: string | undefined, phase: TalkPhase, at: number, begins = false): Talk | null {
     const talk = this.talk;
-    if (talk) return typeof id === 'string' && id !== talk.id ? null : talk;
     // Late for an exchange this engine has already seen the end of.
-    if (typeof id === 'string' && this.endedTalks.includes(id)) return null;
+    if (typeof id === 'string' && id !== talk?.id && this.endedTalks.includes(id)) return null;
+    if (talk) {
+      // An answer that is whole and only still up to be read does not hold up
+      // the next exchange: one under a new id takes its place, and so does one
+      // with no id that says it is beginning (`answer_start`). Anything else
+      // under another id is for an exchange that is not this one, and is dropped.
+      const read = talk.phase === 'speaking' && talk.until !== null;
+      const another = typeof id === 'string' ? id !== talk.id : begins && read;
+      if (!another) {
+        // Someone speaking, and an answer arriving, are someone being there.
+        this.lastActivityAt = at;
+        return talk;
+      }
+      if (!read) return null;
+    }
     this.lastActivityAt = at;
     return (this.talk = newTalk(id ?? `talk-${++this.talks}`, phase, at));
   }
@@ -1223,9 +1264,15 @@ export class AvatarEngine {
     this.lastActivityAt = at;
   }
 
-  /** Whether anything belonging to a turn is still open. */
+  /**
+   * Whether anything belonging to a turn is still open. A request waiting on
+   * the user is: one made just after a verdict, with no turn begun, is still
+   * cleared by the next verdict rather than taken for the last one sent twice.
+   */
   private turnOpen(): boolean {
-    return this.turnSince !== null || this.thinking || this.streaming || this.compacting || this.runningCount(this.tools) > 0;
+    return (
+      this.turnSince !== null || this.thinking || this.streaming || this.compacting || this.needs !== null || this.runningCount(this.tools) > 0
+    );
   }
 
   private beginTurn(at: number): void {
@@ -1297,7 +1344,12 @@ export class AvatarEngine {
 
   private endTracked(map: Map<string, Tracked>, id: string, ok: boolean, at: number): void {
     const item = map.get(id);
-    if (!item || item.endedAt !== null) return;
+    // The end of a call it no longer tracks (dropped at the limit, or ended
+    // by a verdict) is still the agent being heard from.
+    if (!item || item.endedAt !== null) {
+      this.agentAt = at;
+      return;
+    }
     item.endedAt = at;
     item.failed = !ok;
     this.changed(map);
@@ -1730,14 +1782,37 @@ function streaming(talk: Talk | null): boolean {
 /** Words tidied to one run of text, no longer than `max`. */
 function talkText(text: string, max: number): string {
   const line = text.replace(/\s+/g, ' ').trim();
-  return line.length > max ? line.slice(0, max - 1).trimEnd() + '…' : line;
+  if (line.length <= max) return line;
+  // Never cut between the two halves of one character (an emoji).
+  const end = isHighSurrogate(line.charCodeAt(max - 2)) ? max - 2 : max - 1;
+  return line.slice(0, end).trimEnd() + '…';
+}
+
+/**
+ * What has been heard so far, tidied. While someone is still speaking it is
+ * the newest words that matter, so when there are too many to show it is the
+ * start that goes.
+ */
+function heardText(text: string): string {
+  const line = text.replace(/\s+/g, ' ').trim();
+  if (line.length <= MAX_SPEECH_CHARS) return line;
+  const start = line.length - (MAX_SPEECH_CHARS - 1);
+  return '…' + line.slice(isLowSurrogate(line.charCodeAt(start)) ? start + 1 : start).trimStart();
+}
+
+function isHighSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
+function isLowSurrogate(code: number): boolean {
+  return code >= 0xdc00 && code <= 0xdfff;
 }
 
 const TALK_EVENTS: ReadonlySet<string> = new Set(['listen_start', 'listen_level', 'heard', 'listen_end', 'answer_start', 'answer', 'answer_end', 'talk_end']);
 /** How quickly the voice level falls once no more arrive. */
 const LEVEL_HALF_LIFE_MS = 160;
 /** How many finished exchanges are remembered, to know a late event when one comes. */
-const REMEMBERED_TALKS = 8;
+const REMEMBERED_TALKS = 32;
 
 /** How long something said stays, at the least and at the most. */
 const SPEECH_MS = [800, 60_000] as const;

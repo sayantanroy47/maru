@@ -501,7 +501,9 @@ function wornFrom(value: unknown): Wearing {
   const out: Wearing = { ...NOTHING_WORN };
   for (const slot of WEAR_SLOTS) {
     const name = stored[slot];
-    out[slot] = isPackName(name) ? name : oneOf<WearId>(name, WARDROBE[slot], 'none');
+    // A pack's name is kept while its pack is not loaded (its place is not known yet); loaded, it must belong to this place.
+    if (isPackName(name)) out[slot] = (slotOf(name) ?? slot) === slot ? name : 'none';
+    else out[slot] = oneOf<WearId>(name, WARDROBE[slot], 'none');
   }
   return out;
 }

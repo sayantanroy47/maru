@@ -39,8 +39,9 @@ export interface ToolTableOptions<Props extends PropRegistry = PropRegistry> {
   /** What a tool that was never declared looks like. Default: kind `other`, no prop. */
   fallback?: ToolLook<keyof Props & string>;
   /**
-   * Called the first time each undeclared tool is seen. Wire this to your
-   * logging: it is how a new tool gets noticed and declared.
+   * Called the first time each undeclared tool is seen, for the first 200
+   * such names. Wire this to your logging: it is how a new tool gets noticed
+   * and declared.
    */
   onUnknown?: (toolName: string) => void;
   /** Throw if the table has mistakes, instead of reporting them on the console. */

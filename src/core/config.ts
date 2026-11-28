@@ -548,6 +548,8 @@ function resolveLook(preset: ConfigOverrides['look'], own: ConfigOverrides['look
       if (typeof value === 'string') wear[slot] = value;
     }
   }
+  // Stored JSON again: anything but an object here would throw on every frame a tool runs.
+  const kindProps = [mine.kindProps, base.kindProps].find((given) => given !== null && typeof given === 'object' && !Array.isArray(given));
   return {
     ...DEFAULT_CONFIG.look,
     ...(outfit ? { trailing: outfit.trailing } : null),
@@ -555,6 +557,7 @@ function resolveLook(preset: ConfigOverrides['look'], own: ConfigOverrides['look
     ...mine,
     outfit: outfit ? (name as OutfitName) : 'none',
     wear,
+    kindProps: kindProps ?? DEFAULT_CONFIG.look.kindProps,
   } as AvatarLook;
 }
 
