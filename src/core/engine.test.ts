@@ -534,3 +534,178 @@ describe('saying something', () => {
     expect(state()).not.toBe('sleeping');
   });
 });
+
+describe('where states meet', () => {
+  it('lets a finished tool fade without holding the state at working once the turn is over', () => {
+    const { engine, state, advance } = setup();
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'tool_start', id: 'a' });
+    advance(400);
+    engine.send({ type: 'tool_end', id: 'a', ok: false });
+    engine.send({ type: 'turn_done' });
+    advance(310);
+    // Past the hold, the turn is over: idle, though the failed call is still fading out.
+    expect(state()).toBe('idle');
+    expect(engine.read().tools).toHaveLength(1);
+  });
+
+  it('says it is working, not waiting on subagents, while a quick call stays in view', () => {
+    const { engine, advance } = setup();
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'tool_start', id: 'blip' });
+    advance(50);
+    engine.send({ type: 'tool_end', id: 'blip' });
+    expect(engine.getSnapshot().state).toBe('working');
+    expect(describeSnapshot(engine.getSnapshot())).toBe('working');
+    expect(engine.explain().why).toMatch(/just ended/);
+  });
+
+  it('keeps a request without an id waiting when one with an id is answered', () => {
+    const { engine, state, advance } = setup();
+    engine.send({ type: 'needs_input' });
+    engine.send({ type: 'needs_input', id: 'b' });
+    expect(engine.explain().pendingRequests).toEqual(['b', '(unnamed)']);
+    engine.send({ type: 'input_resolved', id: 'b' });
+    advance(1_000);
+    expect(state()).toBe('needs_input');
+    engine.send({ type: 'input_resolved' });
+    advance(1_000);
+    expect(state()).toBe('idle');
+  });
+
+  it('lets an id it never heard of answer a request that had none', () => {
+    const { engine, state, advance } = setup();
+    engine.send({ type: 'needs_input' });
+    engine.send({ type: 'input_resolved', id: 'whatever' });
+    advance(1_000);
+    expect(state()).toBe('idle');
+  });
+
+  it('drops finished calls before a running one when there are too many', () => {
+    const { engine, state, advance } = setup();
+    engine.send({ type: 'tool_start', id: 'long' });
+    for (let i = 0; i < 100; i++) {
+      engine.send({ type: 'tool_start', id: `quick-${i}` });
+      engine.send({ type: 'tool_end', id: `quick-${i}` });
+    }
+    expect(engine.explain().runningTools).toEqual(['long']);
+    advance(1_000);
+    expect(state()).toBe('working');
+    expect(engine.read().tools.length).toBeLessThanOrEqual(64);
+  });
+
+  it('is only crushed by a failure when a turn was really open', () => {
+    const { engine } = setup();
+    const before = engine.getLife().spirits;
+    engine.send({ type: 'turn_failed' });
+    expect(engine.getSnapshot().reaction).toBe('failed');
+    expect(engine.getLife().spirits).toBe(before);
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'turn_failed' });
+    expect(engine.getLife().spirits).toBeLessThan(before);
+  });
+
+  it('goes back to sleep after the agent works while it was told to sleep, and wakes for a person', () => {
+    const { engine, state, advance } = setup();
+    engine.send({ type: 'sleep' });
+    advance(1_000);
+    expect(state()).toBe('sleeping');
+    engine.send({ type: 'tool_start', id: 'background' });
+    advance(500);
+    // The agent's state shows over the sleep while it lasts.
+    expect(state()).toBe('working');
+    engine.send({ type: 'tool_end', id: 'background' });
+    engine.send({ type: 'turn_done' });
+    advance(2_000);
+    expect(state()).toBe('sleeping');
+    expect(engine.explain().why).toBe('sleep was sent');
+    engine.send({ type: 'user_typing' });
+    advance(2_000);
+    expect(state()).not.toBe('sleeping');
+  });
+
+  it('counts a stretch nobody drew as rest, not as the work that came after it', () => {
+    let t = 1_000;
+    const engine = new AvatarEngine({ now: () => t, ...AFTERNOON, life: { ...AFTERNOON.life, fatigue: 0.8, stress: 0.5 } });
+    // Two hours with no frames at all (a tab in the background), then a message.
+    t += 2 * 3_600_000;
+    engine.send({ type: 'message_sent' });
+    expect(engine.getLife().fatigue).toBeLessThan(0.01);
+    expect(engine.getLife().stress).toBeLessThan(0.01);
+  });
+
+  it('puts the feeling being acted out in the snapshot, and tells listeners when it changes', () => {
+    const { engine } = setup();
+    engine.send({ type: 'express', emotion: 'joy' });
+    expect(engine.getSnapshot().emotion).toBe('joy');
+    let calls = 0;
+    engine.subscribe(() => calls++);
+    engine.send({ type: 'express', emotion: 'sad' });
+    expect(calls).toBe(1);
+    expect(engine.getSnapshot().emotion).toBe('sad');
+  });
+
+  it('tells listeners of requests and repeated words, which are not in the snapshot', () => {
+    const { engine } = setup();
+    engine.send({ type: 'say', text: 'Hello' });
+    let calls = 0;
+    engine.subscribe(() => calls++);
+    engine.send({ type: 'pastime' });
+    engine.send({ type: 'superpower' });
+    engine.send({ type: 'say', text: 'Hello' });
+    expect(calls).toBe(3);
+  });
+
+  it('makes a new request object for each request, even in the same millisecond', () => {
+    const { engine } = setup();
+    engine.send({ type: 'pastime', name: 'coffee' });
+    const first = engine.read().pastimeAsk;
+    engine.send({ type: 'pastime', name: 'coffee' });
+    expect(engine.read().pastimeAsk).not.toBe(first);
+    expect(engine.read().pastimeAsk?.at).toBe(first?.at);
+  });
+
+  it('describes waiting on the user before any reaction', () => {
+    const { engine, advance } = setup();
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'turn_done' });
+    advance(100);
+    engine.send({ type: 'needs_input', reason: 'question' });
+    expect(engine.getSnapshot().reaction).toBe('done');
+    expect(describeSnapshot(engine.getSnapshot())).toBe('waiting for your answer');
+  });
+
+  it('hands out a new, frozen list whenever a tracked call changes', () => {
+    const { engine, advance } = setup();
+    engine.send({ type: 'tool_start', id: 'a' });
+    const before = engine.read().tools;
+    advance(10);
+    expect(engine.read().tools).toBe(before);
+    engine.send({ type: 'tool_end', id: 'a' });
+    const after = engine.read().tools;
+    expect(after).not.toBe(before);
+    expect(before[0]?.endedAt).toBeNull();
+    expect(after[0]?.endedAt).not.toBeNull();
+    expect(Object.isFrozen(after)).toBe(true);
+    expect(Object.isFrozen(after[0])).toBe(true);
+  });
+
+  it('forgets the last verdict on reset, so the next turn is pleased about its own', () => {
+    const { engine } = setup();
+    engine.send({ type: 'turn_done' });
+    engine.send({ type: 'reset' });
+    engine.send({ type: 'turn_done' });
+    expect(engine.getSnapshot().reaction).toBe('done');
+  });
+
+  it('keeps offline through a reset, as a fact about the network', () => {
+    const { engine, state, advance } = setup();
+    engine.send({ type: 'offline' });
+    engine.send({ type: 'reset' });
+    advance(1_000);
+    expect(state()).toBe('offline');
+    engine.send({ type: 'online' });
+    advance(1_000);
+    expect(state()).toBe('idle');
+  });
+});

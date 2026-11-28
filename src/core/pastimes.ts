@@ -420,7 +420,8 @@ export class Pastimes {
   private readonly moment: Moment = { name: 'coffee', v: '', q: 0, e: 0, out: 0, mood: 'easy' };
   private nextAt = 0;
   private last: PastimeId | null = null;
-  private seenAsk = 0;
+  /** The last request handled, by identity: two made in the same millisecond are still two. */
+  private seenAsk: object | null = null;
   private quietSince: number | null = null;
   private idleSince: number | null = null;
   /** One-shot effects already fired, by name. */
@@ -551,11 +552,11 @@ export class Pastimes {
     let wanted: PastimeId | null = null;
     let asked: typeof ask = null;
     let greeting = false;
-    if (ask && ask.at !== this.seenAsk) {
+    if (ask && ask !== this.seenAsk) {
       // It may need a moment to wake or to finish reacting; after that the request lapses.
-      if (now - ask.at > 4_000 || still) this.seenAsk = ask.at;
+      if (now - ask.at > 4_000 || still) this.seenAsk = ask;
       else if (settled && idle && !hold) {
-        this.seenAsk = ask.at;
+        this.seenAsk = ask;
         wanted = ask.name ?? this.pick(ctx);
         asked = ask;
       }

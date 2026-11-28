@@ -140,9 +140,14 @@ export type AvatarEvent =
   /** Enter the powered-up form, for example while a max-effort mode is on. */
   | { type: 'power_up' }
   | { type: 'power_down' }
-  /** Put the avatar to sleep now (window blurred, screen locked). */
+  /**
+   * Put the avatar to sleep now (window blurred, screen locked). Anything
+   * from a person wakes it: typing, a message, a poke, an answer. The agent
+   * working by itself does not: its states show while they last, and then it
+   * goes back to sleep.
+   */
   | { type: 'sleep' }
-  /** Forget everything and return to idle (new session). */
+  /** Forget the session and return to idle (new session). `offline` stays: it is about the network, and `online` clears it. */
   | { type: 'reset' }
 
   // ── Play. The React component sends these itself. ───────────────────────
@@ -325,6 +330,8 @@ export interface Tracked {
 export interface AvatarSnapshot {
   state: BaseState;
   reaction: ReactionType | null;
+  /** The feeling being acted out while the reaction is `express`, or null. */
+  emotion: EmotionId | null;
   toolCount: number;
   subagentCount: number;
   needsReason: NeedsReason | null;

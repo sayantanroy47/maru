@@ -441,7 +441,7 @@ When it looks stuck, ask it. `avatar.explain()` returns what it is showing, why,
 | Stuck on `working` or `thinking` after the agent has stopped | A turn or tool call was never ended, and the bridge cannot end it | Find the missing end event first (rules 2 and 4). As a last resort set `stuckAfterMs` in the engine options, longer than the longest real silence, and log `onStuck`; `explain().gaveUp` counts how often it gave up. See [API.md](API.md#engineoptions) |
 | Unstyled: black shapes, no colour | Inline styles blocked by CSP | `styleNonce` |
 | Empty boxes where lettering should be | No Japanese font installed | `behavior={{ emotes: { sfx: false } }}` |
-| Asleep while the agent is running in the background | Nothing wrong with the avatar: `sleep` was sent on blur, and any event wakes it | Send `sleep` only if that is wanted |
+| Asleep after the agent has worked in the background | Nothing wrong with the avatar: `sleep` was sent on blur. The agent's states show while it works, and it goes back to sleep after, until a person does something | Send `sleep` only if that is wanted |
 | It keeps listening, or never answers | The `listen` or `answer` function has not resolved or rejected. Until a timeout ends the exchange, nothing else does: the conversation gives up after `maxListenMs` or `maxAnswerMs` and shows that it failed, and the engine's own limits (`listenTimeoutMs`, `answerTimeoutMs`) apply only once the conversation has stopped reporting | Make the hook resolve or reject when its work ends, and log `onError`. `explain().talk` shows the phase (`listening`, `thinking` or `speaking`) and the id of the exchange |
 
 ## Do not

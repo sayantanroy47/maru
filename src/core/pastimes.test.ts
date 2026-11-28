@@ -135,6 +135,20 @@ describe('pastimes', () => {
     expect(scene.run(700).pastime).toBeNull();
   });
 
+  it('plays one asked for at the very start of its clock', () => {
+    let t = 0;
+    const engine = new AvatarEngine({ now: () => t, sleepAfterMs: 36_000_000, ...AFTERNOON });
+    const animator = new Animator({ config: config(), random: () => 0.5 });
+    animator.step(engine);
+    engine.send({ type: 'pastime', name: 'coffee' });
+    let frame = animator.step(engine);
+    for (let elapsed = 0; elapsed < 2_000; elapsed += 16) {
+      t += 16;
+      frame = animator.step(engine);
+    }
+    expect(frame.pastime).toBe('coffee');
+  });
+
   it('puts it away the moment a turn starts', () => {
     const scene = setup();
     scene.send({ type: 'pastime', name: 'coffee' });
