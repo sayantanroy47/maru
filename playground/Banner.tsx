@@ -1,11 +1,12 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { AvatarEngine, Maru, PASTIME_MS, type AvatarEvent, type MaruProps } from '../src';
 import { WORK_PROPS } from '../examples/props';
+import { Caption, FocusLines, Sfx, seeded } from './manga';
 
 /**
  * The README banner: a manga splash page with the real avatar in it, driven
  * frame by frame on a clock of its own so the loop can be recorded exactly.
- * `tools/banner.mjs` photographs every frame and `tools/banner.py` turns the
+ * `tools/banner.mjs` photographs every frame and `tools/reel.py` turns the
  * frames into the animated banner and a still.
  *
  *   #banner          plays the loop once, in real time
@@ -169,34 +170,6 @@ const Stage = memo(function Stage({ engine, size, x, y, clip, ink, look }: { eng
   );
 });
 
-/** A small seeded random, so a frame always draws the same. */
-function seeded(seed: number): () => number {
-  let s = (seed * 2_654_435_761) >>> 0 || 1;
-  return () => {
-    s ^= s << 13;
-    s >>>= 0;
-    s ^= s >>> 17;
-    s ^= s << 5;
-    s >>>= 0;
-    return s / 4_294_967_296;
-  };
-}
-
-/** Manga focus lines: thin black wedges toward a centre, redrawn every fifth frame so they boil. */
-function FocusLines({ cx, cy, seed, inner, count }: { cx: number; cy: number; seed: number; inner: number; count: number }) {
-  const rand = seeded(seed);
-  const R = 760;
-  const wedges: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2 + (rand() - 0.5) * 0.05;
-    const r0 = inner + rand() * 90;
-    const w = 0.004 + rand() * 0.014;
-    const p = (r: number, ang: number) => `${(cx + Math.cos(ang) * r).toFixed(1)},${(cy + Math.sin(ang) * r * 0.86).toFixed(1)}`;
-    wedges.push(`M${p(r0, a)}L${p(R, a - w)}L${p(R, a + w)}Z`);
-  }
-  return <path d={wedges.join('')} fill="#141210" />;
-}
-
 /** Everything under the avatars: paper, tone, panels, focus lines, the title. */
 function Page({ t }: { t: number }) {
   const f = Math.max(0, Math.round(t / FRAME_MS));
@@ -344,48 +317,6 @@ function Title() {
   );
 }
 
-/** Lettered sound effects in the manga way: heavy, outlined, a little crooked. */
-function Sfx({ text, x, y, size, rotate, fill = '#141210', stroke = '#fbf8f1', scale = 1, opacity = 1, vertical, gap = 0.82 }: { text: string; x: number; y: number; size: number; rotate: number; fill?: string; stroke?: string; scale?: number; opacity?: number; vertical?: boolean; gap?: number }) {
-  if (opacity <= 0) return null;
-  return (
-    <g transform={`translate(${x} ${y}) rotate(${rotate}) scale(${scale})`} opacity={opacity} fontFamily="'Yu Gothic', 'YuGothic', 'Meiryo', sans-serif" fontWeight="700" fontSize={size}>
-      {[...text].map((ch, i) => (
-        <text
-          key={i}
-          x={vertical ? 0 : i * size * gap}
-          y={vertical ? i * size * gap : (i % 2) * size * 0.08}
-          textAnchor="middle"
-          fill={fill}
-          stroke={stroke}
-          strokeWidth={size * 0.16}
-          strokeLinejoin="round"
-          paintOrder="stroke"
-          transform={`rotate(${(i % 2 ? 6 : -5)} ${vertical ? 0 : i * size * gap} ${vertical ? i * size * gap : 0})`}
-        >
-          {ch}
-        </text>
-      ))}
-    </g>
-  );
-}
-
-/** Narration box, the small caption in a panel's corner. */
-function Caption({ x, y, jp, en }: { x: number; y: number; jp: string; en: string }) {
-  const enAt = 8 + jp.length * 13.5 + 6;
-  const width = enAt + en.length * 7.9 + 6;
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <rect width={width} height="25" fill="#fbf8f1" stroke="#141210" strokeWidth="2" />
-      <text x="8" y="17.5" fontFamily="'Yu Gothic', 'YuGothic', sans-serif" fontWeight="700" fontSize="13" fill="#141210">
-        {jp}
-      </text>
-      <text x={enAt} y="17" fontFamily="'Segoe UI', system-ui, sans-serif" fontWeight="700" fontSize="10.5" letterSpacing="1.4" fill="#141210">
-        {en}
-      </text>
-    </g>
-  );
-}
-
 /** Everything over the avatars: sound effects, captions, the impact flash at the top of the loop. */
 function Overlay({ t }: { t: number }) {
   const time = Math.max(0, t);
@@ -404,8 +335,8 @@ function Overlay({ t }: { t: number }) {
   return (
     <svg className="bn-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
       <Sfx text="ドン！" x={826} y={112} size={64} rotate={10} fill="#d42a2f" stroke="#141210" scale={donScale} opacity={don} gap={0.9} />
-      <Sfx text="ドドド" x={474 + jitter(1)} y={108 + jitter(2)} size={46} rotate={-14} opacity={dodo} vertical />
-      <Sfx text="ドドド" x={842 + jitter(3)} y={252 + jitter(4)} size={34} rotate={12} opacity={dodo * 0.9} vertical />
+      <Sfx text="ドドド" x={474 + jitter(1)} y={108 + jitter(2)} size={46} rotate={-14} opacity={dodo} vertical gap={0.82} />
+      <Sfx text="ドドド" x={842 + jitter(3)} y={252 + jitter(4)} size={34} rotate={12} opacity={dodo * 0.9} vertical gap={0.82} />
       <Sfx text="スー…" x={1186} y={158} size={22} rotate={-6} fill="#f5efe2" stroke="#1b1a2a" opacity={0.55 + 0.45 * Math.sin(time / 520)} gap={0.95} />
       <Sfx text="ピコピコ" x={1172} y={268} size={20} rotate={8} opacity={time < won ? 0.6 + 0.4 * (Math.floor(f / 3) % 2) : 0} gap={0.9} />
       <Sfx text="キラッ" x={1176} y={276} size={26} rotate={-8} opacity={time >= won ? Math.min(1, (time - won) / 120) : 0} gap={0.9} />

@@ -2,7 +2,7 @@
 /**
  * Record the README banner: open the playground's #banner page in a headless
  * browser and photograph every frame of its loop, in order, on the page's own
- * clock. Then run tools/banner.py to make the animation and the still.
+ * clock. Then run `python tools/reel.py <frames-dir> media/banner 45` to make the animation and the still.
  *
  *   node tools/banner.mjs <frames-dir> [scale] [only]
  *

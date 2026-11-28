@@ -802,3 +802,24 @@ button.primary {
 .bn-svg { position: absolute; inset: 0; display: block; }
 .bn-clip { position: absolute; inset: 0; pointer-events: none; }
 .bn-stage { position: absolute; display: grid; place-items: center; }
+
+/* #reel/<name>: the README's animations, drawn with playground/manga.tsx. */
+.mg-reel { position: relative; overflow: hidden; background: #f2ecdf; }
+.mg-layer { position: absolute; inset: 0; display: block; pointer-events: none; }
+.mg-panel { position: absolute; inset: 0; }
+.mg-spot { position: absolute; display: grid; place-items: center; }
+.pr-app { position: absolute; display: flex; flex-direction: column; font: 14px/1.45 'Segoe UI', system-ui, sans-serif; color: #141210; }
+.pr-lines { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; }
+.pr-line { max-width: 70%; padding: 8px 12px; border: 2px solid #141210; border-radius: 12px; background: #fbf8f1; }
+.pr-line.you { align-self: flex-end; background: #e8e2d4; }
+.pr-line.short { max-width: 40%; }
+.pr-line code, .pr-panel code { font: 600 12.5px ui-monospace, Consolas, monospace; }
+.pr-stack { display: flex; flex-direction: column; gap: 8px; padding: 0 18px 8px; }
+.pr-panel { display: flex; align-items: center; gap: 10px; margin: 0 40px; padding: 10px 14px; border: 2.5px solid #141210; border-radius: 10px; background: #fff; box-shadow: 4px 4px 0 #141210; }
+.pr-panel span { flex: 1; }
+.pr-panel.note { margin: 0 220px; background: #fbf8f1; }
+.pr-button { padding: 4px 12px; border: 2px solid #141210; border-radius: 7px; font-size: 13px; }
+.pr-button.primary { background: #d42a2f; color: #fff; }
+.pr-composer { display: flex; align-items: center; margin: 0 18px 16px; height: 62px; padding: 0 12px 0 16px; border: 3px solid #141210; border-radius: 14px; background: #fff; color: #8a8478; }
+.pr-composer span { flex: 1; }
+.pr-send { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #141210; color: #fff; }

@@ -5,11 +5,12 @@ import { ArtBoard } from './ArtBoard';
 import { Banner } from './Banner';
 import { Look } from './Look';
 import { Playground } from './Playground';
+import { Reels } from './Reels';
 import { SettingsDemo } from './SettingsDemo';
 import { Superpowers } from './Superpowers';
 import './playground.css';
 
-/** #art shows every drawing large, #settings the settings panel, #super the superpowers, #banner the README banner; anything else is the playground. */
+/** #art shows every drawing large, #settings the settings panel, #super the superpowers, #banner the README banner, #reel/<name> its other animations; anything else is the playground. */
 function App() {
   const [hash, setHash] = useState(window.location.hash);
   useEffect(() => {
@@ -20,6 +21,7 @@ function App() {
   if (hash.startsWith('#look?')) return <Look query={hash.slice(6)} />;
   if (hash === '#super') return <Superpowers />;
   if (hash === '#banner' || hash.startsWith('#banner?')) return <Banner query={hash.split('?')[1] ?? ''} />;
+  if (hash.startsWith('#reel/')) return <Reels name={hash.slice(6)} />;
   return hash === '#art' ? <ArtBoard /> : hash === '#settings' ? <SettingsDemo /> : <Playground />;
 }
 
