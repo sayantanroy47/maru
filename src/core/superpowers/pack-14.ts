@@ -374,6 +374,7 @@ const snapIn = (e: number, at: number): number => {
  */
 const contortedFashionPose: SuperpowerDef = {
   title: 'Contorted Fashion Pose',
+  costume: { body: 'leatherJacket' },
   ms: POSE_MS,
   pose(p, { e, k }) {
     const one = snapIn(e, P_ONE) * (1 - smoothstep(P_TWO - 40, P_TWO + 60, e));
@@ -541,6 +542,7 @@ function spiritAt(e: number): void {
  */
 const spiritFistFlurry: SuperpowerDef = {
   title: 'Spirit Fist Flurry',
+  costume: { body: 'schoolJacket' },
   ms: FLURRY_MS,
   pose(p, { e, k }) {
     const cool = bell(e, 100, 400, F_SINK, F_GONE);
@@ -754,6 +756,7 @@ const FREEZE_CAM = { zoom: 0.78, x: 40, y: -40 };
  */
 const freezeFrameCliffhanger: SuperpowerDef = {
   title: 'Freeze-Frame Cliffhanger',
+  costume: { body: 'jumper' },
   ms: CLIFF_MS,
   pose(p, { e, k }) {
     cliffBody(e, CLIFF);
@@ -949,6 +952,7 @@ const punchX = (e: number): number => lerp(PUNCH_X * smoothstep(N_WALK, N_RAISE 
  */
 const singlePlainPunch: SuperpowerDef = {
   title: 'Single Plain Punch',
+  costume: { body: 'heroSuit', trailing: 'cape' },
   ms: PUNCH_MS,
   pose(p, { e, k }) {
     const bored = bell(e, 100, 400, 7_100, 7_450);

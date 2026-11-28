@@ -127,6 +127,7 @@ function goldCamera(kit: SuperKit, e: number): void {
  */
 const goldOfferingRefusal: SuperpowerDef = {
   title: 'Gold Offering Refusal',
+  costume: { body: 'kimono' },
   ms: GOLD_MS,
   pose(p, { e, k }) {
     const notice = bell(e, 500, 900, 1_900, 2_100);
@@ -343,6 +344,7 @@ function broomCamera(kit: SuperKit, e: number): void {
  */
 const broomFlightRide: SuperpowerDef = {
   title: 'Broom Flight Ride',
+  costume: { body: 'robe' },
   ms: BROOM_MS,
   pose(p, { e, k }) {
     broomAt(e);

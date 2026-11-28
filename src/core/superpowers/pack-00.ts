@@ -25,6 +25,8 @@ import type { SuperpowerDef } from '../superpower-kit';
  */
 const goldenTransformation: SuperpowerDef = {
   title: 'Golden Transformation',
+  // The move grows its own golden hair, so the head is left to it.
+  costume: { body: 'martialGi' },
   // Written at 4.6 s and since made longer: the strain and the blaze take their time, the burst does not.
   ms: 7_200,
   scriptMs: 4_600,

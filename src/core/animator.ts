@@ -1,4 +1,4 @@
-import { DEFAULT_CONFIG, type AvatarConfig, TRAILING, type TrailingName } from './config';
+import { DEFAULT_CONFIG, type AvatarConfig, SUPERPOWER_WEAR, TRAILING, type TrailingName } from './config';
 import type { AvatarEngine } from './engine';
 import type { AvatarView, BaseState, Tracked, ReactionType } from './events';
 import {
@@ -23,12 +23,14 @@ import {
   type SpriteFrame,
   type WorldInput,
 } from './flair';
-import { WEARABLE_CHOICES, type Paint, type SpriteKind } from './shapes';
+import type { Paint, SpriteKind } from './shapes';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
 import { tossAt, type Flight, type Toss } from './physics';
 import { idleCalm } from './life';
 import { JellyBody, silhouetteHandles } from './jelly';
 import { Trailing, type TrailAnchor, type TrailFrame, type TrailWind } from './trails';
+import { SLEEP_STYLES } from './sleepwear';
+import { slotOf } from './wardrobe';
 
 /**
  * Turns the engine's state into a drawing, every frame. Framework-free: it
@@ -51,7 +53,11 @@ export const MAX_BACKDROP = 12;
 /** Bolts of lightning alive at once. */
 export const MAX_ARCS = 4;
 /** Wearables and moment props drawn on the body. */
-export const MAX_WORN = 6;
+export const MAX_WORN = 10;
+/** Clothing drawn on the body, inside its outline: the body slot, and a mask that wraps the face. */
+export const MAX_CLOTHES = 4;
+/** What it wears on its back, drawn behind the body. */
+export const MAX_BEHIND = 4;
 /** Props, hands and feet drawn beside the body. */
 export const MAX_HELD = 8;
 export const MAX_RIPPLES = 3;
@@ -125,6 +131,14 @@ export interface Frame {
   ripples: RippleFrame[];
   /** On the body: wearables and moment props. Draw inside the body's squash, over the eyes. */
   worn: SpriteFrame[];
+  /**
+   * Clothing on the body: what it wears over its body, and a mask that
+   * wraps its face. Draw inside the body's squash and clipped to its outline, over the body's
+   * colour and under its eyes.
+   */
+  clothes: SpriteFrame[];
+  /** What it wears on its back. Draw behind the body; it follows the body's position only. */
+  behind: SpriteFrame[];
   /** Beside the body: props, hands, feet. They follow the body's position only. */
   held: SpriteFrame[];
   /** Where each eye is centred, for a symbol that replaces them. */
@@ -170,10 +184,12 @@ export interface Frame {
   pastimeMood: string | null;
   pastimeFeeling: string | null;
   /**
-   * The cloth the look wears (a scarf, cape, tail or ribbon), in the body's drawing space. Each frame says
+   * The cloth the look wears (a scarf, cape or ribbon), in the body's drawing space. Each frame says
    * whether it is shown and whether it is drawn behind the body or in front of it. Empty unless the look has one.
    */
   trails: readonly TrailFrame[];
+  /** How solid the trailing cloth is: 0 while its cape is its blanket. */
+  trailsOpacity: number;
 }
 
 export interface AnimatorOptions {
@@ -695,7 +711,8 @@ export class Animator {
     const ripples = this.rippleFrames(now);
     const bodySx = (1 - stretch * 0.75) * flair.bodyScale;
     const bodySy = (1 + stretch) * flair.bodyScale;
-    this.stepCloth(look.trailing, x, y, bodySx, bodySy);
+    // A move may dress it in a cloth of its own for as long as it plays.
+    this.stepCloth(flair.trailing ?? look.trailing, x, y, bodySx, bodySy);
 
     this.noteRest(view, ripples.length, toolFrames.length + subagentFrames.length, emotes, flair, blink);
 
@@ -728,6 +745,8 @@ export class Animator {
       emotes: atMost(emotes, MAX_EMOTES),
       ripples: ripples.length > 0 ? ripples : NONE,
       worn: atMost(flair.worn, MAX_WORN),
+      clothes: atMost(flair.clothes, MAX_CLOTHES),
+      behind: atMost(flair.behind, MAX_BEHIND),
       held: atMost(flair.held, MAX_HELD),
       pastime: this.flair.pastime,
       pastimeVersion: this.flair.pastimeVersion,
@@ -749,6 +768,7 @@ export class Animator {
       stroll: flair.stroll,
       goHome: flair.goHome,
       trails: this.trailing.frames(),
+      trailsOpacity: flair.trailsOpacity,
     };
   }
 
@@ -1036,19 +1056,23 @@ export class Animator {
     if (this.still) return;
     if (view.state === 'sleeping' && emotes.sleep && now >= this.nextZAt) {
       this.nextZAt = now + 1_250 + this.random() * 500;
+      // What it breathes out, and from where, follows how it sleeps in what it wears.
+      const snore = this.flair.snore(true);
       this.spawn({
-        kind: 'z',
+        kind: snore.kind,
+        text: snore.text,
+        tone: snore.tone,
         born: now,
         life: 2_700,
-        x: 15,
-        y: -19,
-        vx: 5,
-        vy: -9,
+        x: snore.x,
+        y: snore.y,
+        vx: snore.vx,
+        vy: snore.vy,
         gravity: 0,
         wobble: 2.2,
         wobbleRate: 3,
-        scale0: 0.45,
-        scale1: 1.1,
+        scale0: 0.45 * snore.size,
+        scale1: 1.1 * snore.size,
         rot0: -12,
         spin: 9,
       });
@@ -1183,10 +1207,12 @@ export class Animator {
     if (this.still) {
       // No motion: a fixed row of z's says the same thing.
       if (view.state === 'sleeping' && emotes.sleep) {
+        const snore = this.flair.snore();
+        const { kind, text, tone, x, y, size } = snore;
         frames.push(
-          { kind: 'z', x: 15, y: -19, scale: 0.55, rot: -8, opacity: 0.9 },
-          { kind: 'z', x: 22, y: -27, scale: 0.8, rot: 0, opacity: 0.9 },
-          { kind: 'z', x: 30, y: -36, scale: 1.05, rot: 8, opacity: 0.9 },
+          { kind, text, tone, x, y, scale: 0.55 * size, rot: -8, opacity: 0.9 },
+          { kind, text, tone, x: x + 7, y: y - 8, scale: 0.8 * size, rot: 0, opacity: 0.9 },
+          { kind, text, tone, x: x + 15, y: y - 17, scale: 1.05 * size, rot: 8, opacity: 0.9 },
         );
       }
     } else {
@@ -2207,6 +2233,8 @@ const EMPTY_FLAIR: FlairFrame = Object.freeze({
   emotes: NONE,
   backdrop: NONE,
   worn: NONE,
+  clothes: NONE,
+  behind: NONE,
   held: NONE,
   eyeGlyph: null,
   mouth: Object.freeze({ d: '', opacity: 0 }),
@@ -2218,6 +2246,8 @@ const EMPTY_FLAIR: FlairFrame = Object.freeze({
   camera: null,
   bodyScale: 1,
   bodyOpacity: 1,
+  trailsOpacity: 1,
+  trailing: null,
   powered: false,
   stroll: null,
   goHome: false,
@@ -2227,8 +2257,8 @@ const DAY_MS = 86_400_000;
 
 /** The `[min, max]` the animator accepts for a numeric setting. */
 type Bounds = Readonly<Record<string, readonly [number, number]>>;
-/** The names a string setting may take. */
-type Choices = Readonly<Record<string, readonly unknown[]>>;
+/** The names a string setting may take: a list of them, or anything that can say whether a name is one. */
+type Choices = Readonly<Record<string, { includes(value: unknown): boolean }>>;
 
 /**
  * The widest values the animator accepts for each numeric setting of `look`
@@ -2274,8 +2304,15 @@ export const CONFIG_RANGES = {
 const LOOK_CHOICES: Choices = {
   shading: ['cel', 'flat', 'soft'],
   eyeStyle: ['anime', 'glow'],
-  wearable: WEARABLE_CHOICES,
+  // The older single choice: anything in the wardrobe, built in or from a pack, in whichever slot it belongs.
+  wearable: { includes: (value) => value === 'none' || slotOf(value) !== null },
   trailing: TRAILING,
+};
+
+/** The names each string setting of `behavior` may take. */
+const BEHAVIOR_CHOICES: Choices = {
+  sleepStyle: SLEEP_STYLES,
+  superpowerWear: SUPERPOWER_WEAR,
 };
 
 /**
@@ -2290,7 +2327,7 @@ const LOOK_CHOICES: Choices = {
 export function sanitizeConfig(config: AvatarConfig): AvatarConfig {
   if (config === null || typeof config !== 'object') return DEFAULT_CONFIG;
   const look = fixValues(config.look, DEFAULT_CONFIG.look, CONFIG_RANGES.look, LOOK_CHOICES);
-  const behavior = fixValues(config.behavior, DEFAULT_CONFIG.behavior, CONFIG_RANGES.behavior, {});
+  const behavior = fixValues(config.behavior, DEFAULT_CONFIG.behavior, CONFIG_RANGES.behavior, BEHAVIOR_CHOICES);
   const emotes =
     behavior.emotes !== null && typeof behavior.emotes === 'object' ? behavior.emotes : DEFAULT_CONFIG.behavior.emotes;
   if (look === config.look && behavior === config.behavior && emotes === config.behavior.emotes) return config;

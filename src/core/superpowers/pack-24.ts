@@ -197,6 +197,7 @@ const edMove: MoveFn = (r, move, f, ms) => {
  */
 const fiveCopyFinaleDance: SuperpowerDef = {
   title: 'Five-Copy Finale Dance',
+  costume: { body: 'sailorTop' },
   ms: ED_MS,
   pose(p, { q, e, k }) {
     const ms = q * ED_MS;
@@ -388,6 +389,7 @@ const csMove: MoveFn = (r, move, f, ms) => {
  */
 const pomPomCheerRoutine: SuperpowerDef = {
   title: 'Pom-Pom Cheer Routine',
+  costume: { head: 'bow', body: 'cheerTop' },
   ms: CS_MS,
   pose(p, { q, k }) {
     const ms = q * CS_MS;
@@ -547,6 +549,7 @@ const sfMove: MoveFn = (r, move, f, ms) => {
  */
 const idolRibbonDance: SuperpowerDef = {
   title: 'Idol Ribbon Dance',
+  costume: { body: 'petalDress' },
   ms: SF_MS,
   pose(p, { q, k }) {
     const ms = q * SF_MS;
@@ -687,6 +690,7 @@ const PM_SNOW: readonly SpriteKind[] = ['p24SnowA', 'p24SnowB', 'p24SnowC'];
  */
 const panicMeltdown: SuperpowerDef = {
   title: 'Panic Meltdown',
+  costume: { body: 'hoodie' },
   ms: PM_MS,
   pose(p, { q, e, k }) {
     const ms = q * PM_MS;
@@ -841,6 +845,7 @@ const RP_DARK = 6_650;
  */
 const rosePetalWelcomeBow: SuperpowerDef = {
   title: 'Rose Petal Welcome Bow',
+  costume: { body: 'tuxedo' },
   ms: RP_MS,
   pose(p, { q, e, k }) {
     const ms = q * RP_MS;
@@ -1035,6 +1040,7 @@ const TB_LAND = 6_900;
  */
 const deliciousOmeletteBurst: SuperpowerDef = {
   title: 'Delicious Omelette Burst',
+  costume: { head: 'chefHat', body: 'apron' },
   ms: TB_MS,
   pose(p, { q, e, k }) {
     const ms = q * TB_MS;

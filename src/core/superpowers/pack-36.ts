@@ -118,6 +118,7 @@ function rsHand(q: number): void {
  */
 const redScarfWrap: SuperpowerDef = {
   title: 'Red Scarf Wrap',
+  costume: { body: 'pufferCoat' },
   ms: RS_MS,
   pose(p, { q, e, k }) {
     rsPos(q);
@@ -505,6 +506,7 @@ const STRIDE_LIFT = [-2.4, 1.2, 0] as const;
  */
 const commanderChargeAdvance: SuperpowerDef = {
   title: 'Commander Charge Advance',
+  costume: { body: 'fieldJacket' },
   ms: CA_MS,
   pose(p, { q, e, k }) {
     const ride = caRide(q);
@@ -746,6 +748,7 @@ const CHUNK_IDS = ['chunk0', 'chunk1', 'chunk2', 'chunk3', 'chunk4'] as const;
  */
 const endlessGiantsMarch: SuperpowerDef = {
   title: 'Endless Giants March',
+  costume: { body: 'fieldJacket' },
   ms: EM_MS,
   pose(p, { q, e, k }) {
     const up = emUp(q);

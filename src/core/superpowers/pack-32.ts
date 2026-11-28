@@ -158,6 +158,7 @@ function shrineView(ms: number): typeof VIEW {
  */
 const slicingShrineDomain: SuperpowerDef = {
   title: 'Slicing Shrine Domain',
+  costume: { body: 'kimono' },
   ms: SHRINE_MS,
   pose(p, { q, k }) {
     const b = shrineBeats(q);
@@ -481,6 +482,7 @@ function wheelView(ms: number): typeof VIEW {
  */
 const adaptingWheelTurn: SuperpowerDef = {
   title: 'Adapting Wheel Turn',
+  costume: { body: 'schoolJacket' },
   ms: WHEEL_MS,
   pose(p, { q, e, k }) {
     const b = wheelBeats(q);
@@ -782,6 +784,7 @@ function reelAt(i: number, ms: number): typeof REEL_AT {
  */
 const jackpotReelFever: SuperpowerDef = {
   title: 'Jackpot Reel Fever',
+  costume: { body: 'tuxedo' },
   ms: JACK_MS,
   pose(p, { q, k }) {
     const b = jackBeats(q);
@@ -1296,6 +1299,7 @@ function blindView(ms: number): typeof VIEW {
  */
 const blindfoldLiftReveal: SuperpowerDef = {
   title: 'Blindfold Lift Reveal',
+  costume: { body: 'schoolJacket' },
   ms: BLIND_MS,
   pose(p, { q, e, k }) {
     const b = blindBeats(q);
@@ -1576,6 +1580,7 @@ function bloodView(ms: number): typeof VIEW {
  */
 const crimsonNeedleBeam: SuperpowerDef = {
   title: 'Crimson Needle Beam',
+  costume: { body: 'kimono' },
   ms: BLOOD_MS,
   pose(p, { q, e, k }) {
     const b = bloodBeats(q);

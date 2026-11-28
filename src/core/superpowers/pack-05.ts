@@ -105,6 +105,7 @@ function dbCamera(kit: SuperKit): void {
  */
 const spiralDrillBeam: SuperpowerDef = {
   title: 'Spiral Drill Beam',
+  costume: { body: 'martialGi' },
   ms: DB_MS,
   pose(p, { q, e, k }) {
     const plant = dbPlant(q);
@@ -405,6 +406,7 @@ function dsCamera(kit: SuperKit): void {
  */
 const spinningDiscThrow: SuperpowerDef = {
   title: 'Spinning Disc Throw',
+  costume: { head: 'plateHeadband', body: 'gi' },
   ms: DS_MS,
   pose(p, { q, e, k }) {
     const plant = dsPlant(q);
@@ -675,6 +677,7 @@ function fistX(e: number, t: number, reach: number): number {
  */
 const silverEyedDodge: SuperpowerDef = {
   title: 'Silver-Eyed Dodge',
+  costume: { body: 'martialGi' },
   ms: SC_MS,
   pose(p, { q, e, k }) {
     const on = scOn(q);
@@ -934,6 +937,7 @@ function sfCamera(kit: SuperKit): void {
  */
 const blindingLightFlash: SuperpowerDef = {
   title: 'Blinding Light Flash',
+  costume: { body: 'martialGi' },
   ms: SF_MS,
   pose(p, { q, e, k }) {
     const set = sfSet(q);
@@ -1202,6 +1206,7 @@ function wdCamera(kit: SuperKit): void {
  */
 const wishGrantingDragon: SuperpowerDef = {
   title: 'Wish-Granting Dragon',
+  costume: { body: 'martialGi' },
   ms: WD_MS,
   pose(p, { q, e, k }) {
     const call = wdCall(q);

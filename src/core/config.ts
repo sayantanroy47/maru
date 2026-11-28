@@ -5,12 +5,18 @@
  */
 
 import { PASTIMES, type PastimeName, type ToolKind } from './events';
+import type { SleepStyle } from './sleepwear';
 import type { PropRegistry } from './props';
 import type { WearableId } from './shapes';
+import { NOTHING_WORN, WEAR_SLOTS, outfitNamed, type OutfitName, type Wearing } from './wardrobe';
 
 /** What can trail behind it. */
-export const TRAILING = ['none', 'scarf', 'cape', 'tail', 'ribbon'] as const;
+export const TRAILING = ['none', 'scarf', 'cape', 'ribbon'] as const;
 export type TrailingName = (typeof TRAILING)[number];
+
+/** What it may wear while a superpower plays: the move's costume, nothing, or its own clothes. */
+export const SUPERPOWER_WEAR = ['costume', 'bare', 'own'] as const;
+export type SuperpowerWear = (typeof SUPERPOWER_WEAR)[number];
 
 export type DeepPartial<T> = {
   [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : T[K];
@@ -88,7 +94,8 @@ export const PALETTES = {
   classic: { body: '#4f6ef7' },
   violet: { body: '#8257e6' },
   mint: { body: '#12a594', blush: '#ffd0a8' },
-  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d' },
+  // Its clothes are indigo: the usual red would run into the body.
+  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d', wear: '#3443a8' },
   graphite: { body: '#3b4150', blush: '#ff8fb1' },
   sun: {
     body: '#f7b500',
@@ -146,14 +153,28 @@ export interface AvatarLook {
    */
   eyeStyle: 'anime' | 'glow';
   /**
-   * Something each person picks for it to wear: one of `WEARABLES`, or one a
-   * pack registered (`registerWearables`). A name that is neither is worn as
-   * nothing. Its eyes always stay readable.
+   * What it wears, slot by slot: one thing, or `none`, on its `head`, its
+   * `face`, over its `body` and on its `back`. Each takes
+   * a name from `WARDROBE` for that slot, or one a pack
+   * registered there (`registerWearables`); a name that does not belong in
+   * the slot is worn as nothing. Set only the slots you mean to change.
+   */
+  wear: Wearing;
+  /**
+   * A ready-made outfit (`OUTFITS`): one pick for every slot and for what
+   * trails behind. It is where the slots start from, so `wear` and
+   * `trailing` given beside it change single pieces of it.
+   */
+  outfit: OutfitName | 'none';
+  /**
+   * The older single choice: one thing to wear, worn in the slot it belongs
+   * to. It fills that slot when `wear` leaves it empty. Its eyes always stay
+   * readable.
    */
   wearable: WearableId;
   /**
    * Something that trails behind it and swings as it moves: a scarf, a cape,
-   * a tail, a ribbon. It hangs from the body on a short chain, so every hop,
+   * a ribbon. It hangs from the body on a short chain, so every hop,
    * lean and landing shows in it a moment later.
    */
   trailing: TrailingName;
@@ -315,6 +336,23 @@ export interface AvatarBehavior {
    * superpowers more compact; 0 leaves every shot exactly as framed.
    */
   superpowerStage: number;
+  /**
+   * What it wears while a superpower plays. `costume`: its own clothes go in
+   * a puff and it wears what the move dresses it in (`SuperpowerDef.costume`),
+   * or nothing when the move has no costume; its own clothes come back when
+   * the move ends. `bare`: its clothes come off and no costume goes on.
+   * `own`: it keeps its own clothes on throughout.
+   */
+  superpowerWear: SuperpowerWear;
+  /**
+   * How it sleeps in what it wears. `plain`: a nightcap takes the place of a
+   * hat and nothing else changes. `settled`: every piece settles in its own
+   * way (a hat slides low, glasses slip, wings fold, what it carries is put
+   * down, a cape becomes its blanket) and the nightcap is for a bare head.
+   * `signature`: as `settled`, and a few whole outfits sleep in a way of
+   * their own (`SIGNATURE_SLEEPS`).
+   */
+  sleepStyle: SleepStyle;
 }
 
 export interface AvatarConfig {
@@ -323,6 +361,9 @@ export interface AvatarConfig {
   /** Props you drew yourself, by name. See `defineProps`. */
   customProps: PropRegistry;
 }
+
+/** Changes to the look: any of its settings, and any of the slots of `wear`. */
+export type LookOverrides = Partial<Omit<AvatarLook, 'wear'>> & { wear?: Partial<Wearing> };
 
 /** What `resolveConfig` accepts on top of a personality. */
 export type ConfigOverrides = DeepPartial<Omit<AvatarConfig, 'customProps'>> & { customProps?: PropRegistry };
@@ -347,6 +388,8 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     eyeLean: 7,
     eyeReach: 1,
     eyeStyle: 'anime',
+    wear: NOTHING_WORN,
+    outfit: 'none',
     wearable: 'none',
     trailing: 'none',
     propScale: 1,
@@ -379,6 +422,8 @@ export const DEFAULT_CONFIG: AvatarConfig = {
     dayNight: true,
     superpowers: false,
     superpowerStage: 110,
+    superpowerWear: 'costume',
+    sleepStyle: 'signature',
     powerUp: true,
     boredAfterMs: 120_000,
     needsFirstWaveMs: 20_000,
@@ -464,7 +509,7 @@ export function resolveConfig(
   const own: ConfigOverrides = overrides && typeof overrides === 'object' ? overrides : {};
   return {
     customProps: own.customProps ?? DEFAULT_CONFIG.customProps,
-    look: { ...DEFAULT_CONFIG.look, ...defined(preset.look), ...defined(own.look) },
+    look: resolveLook(preset.look, own.look),
     behavior: {
       ...DEFAULT_CONFIG.behavior,
       ...defined(preset.behavior),
@@ -481,6 +526,36 @@ export function resolveConfig(
       },
     },
   };
+}
+
+/**
+ * The look: defaults, then the outfit asked for, then the choices of the
+ * preset and of the caller. An outfit is only where the slots start from, so
+ * a slot or a `trailing` given beside it wins.
+ */
+function resolveLook(preset: ConfigOverrides['look'], own: ConfigOverrides['look']): AvatarLook {
+  const mine = defined(own);
+  const base = defined(preset);
+  const name = mine.outfit ?? base.outfit ?? DEFAULT_CONFIG.look.outfit;
+  const outfit = outfitNamed(name);
+  const wear: Wearing = { ...NOTHING_WORN };
+  if (outfit) for (const slot of WEAR_SLOTS) wear[slot] = outfit[slot];
+  for (const given of [base.wear, mine.wear]) {
+    // Stored JSON may hold anything here: only the string slots of an object count.
+    if (given === null || typeof given !== 'object') continue;
+    for (const slot of WEAR_SLOTS) {
+      const value = (given as Partial<Wearing>)[slot];
+      if (typeof value === 'string') wear[slot] = value;
+    }
+  }
+  return {
+    ...DEFAULT_CONFIG.look,
+    ...(outfit ? { trailing: outfit.trailing } : null),
+    ...base,
+    ...mine,
+    outfit: outfit ? (name as OutfitName) : 'none',
+    wear,
+  } as AvatarLook;
 }
 
 function defined<T extends object>(value: T | undefined | null): Partial<T> {

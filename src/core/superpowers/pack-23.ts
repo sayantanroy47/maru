@@ -133,6 +133,7 @@ function nibAt(e: number): void {
  */
 const fiercePenWriting: SuperpowerDef = {
   title: 'Fierce Pen Writing',
+  costume: { body: 'blazer' },
   ms: NOTE_MS,
   pose(p, { e, k }) {
     const look = bell(e, 300, 700, 1_500, 1_800);
@@ -334,6 +335,7 @@ function chipHandAt(e: number): boolean {
  */
 const dramaticCrispBite: SuperpowerDef = {
   title: 'Dramatic Crisp Bite',
+  costume: { body: 'jumper' },
   ms: CHIP_MS,
   pose(p, { e, k }) {
     const study = Math.max(bell(e, 300, 700, 2_400, 2_700), bell(e, 5_900, 6_200, 6_900, 7_200));
@@ -511,6 +513,7 @@ function towerCount(e: number): number {
  */
 const sugarCubeTowerThinking: SuperpowerDef = {
   title: 'Sugar-Cube Tower Thinking',
+  costume: { body: 'jumper' },
   ms: THINK_MS,
   pose(p, { e, k }) {
     const crouch = bell(e, 150, 600, 7_000, 7_350);
@@ -689,6 +692,7 @@ const CULPRIT = { x: 104 };
  */
 const dramaticDeductionPoint: SuperpowerDef = {
   title: 'Dramatic Deduction Point',
+  costume: { head: 'deerstalker' },
   ms: POINT_MS,
   pose(p, { e, k }) {
     const think = bell(e, 500, 900, REALISE - 40, REALISE);
@@ -847,6 +851,7 @@ const FREE = 5_150;
  */
 const redEyeMindCommand: SuperpowerDef = {
   title: 'Red-Eye Mind Command',
+  costume: { body: 'royalRobe' },
   ms: CMD_MS,
   pose(p, { e, k }) {
     const cool = bell(e, 100, 600, FLING - 40, FLING);
@@ -1053,6 +1058,7 @@ const SHOCK = 3_500;
  */
 const smugGrinToShock: SuperpowerDef = {
   title: 'Smug Grin to Shock',
+  costume: { body: 'sailorTop' },
   ms: SMUG_MS,
   pose(p, { e, k }) {
     const read = bell(e, 450, 700, SMUG - 40, SMUG);
@@ -1177,6 +1183,7 @@ const LANDED = { x: 50, y: GROUND - 10 };
  */
 const boredTelekineticFloat: SuperpowerDef = {
   title: 'Bored Telekinetic Float',
+  costume: { body: 'blazer' },
   ms: FLOAT_MS,
   pose(p, { e, k }) {
     const bored = bell(e, 200, 600, 7_000, 7_300);

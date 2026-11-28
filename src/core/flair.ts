@@ -1,4 +1,5 @@
-import type { AvatarConfig } from './config';
+import { TRAILING, type AvatarConfig, type TrailingName } from './config';
+import type { Costume } from './superpower-kit';
 import type { AvatarView, BaseState, EmotionId, PastimeId, TalkPhase } from './events';
 import {
   blend,
@@ -17,7 +18,9 @@ import { Pastimes } from './pastimes';
 import { Superpowers } from './superpowers';
 import { emitKind, fitProp, isBuiltInProp, type PropDef, type PropHold, type PropPoint, type PropShape } from './props';
 import { FACE_WEARABLES, TOOL_PROPS, TOP_WEARABLES, type Paint, type SpriteKind, type WearableName } from './shapes';
-import { addedFeeling, addedWearable, type FeelingKit, type FeelingMoment } from './registry';
+import { addedFeeling, addedWearable, addedWearableNames, type FeelingKit, type FeelingMoment } from './registry';
+import { NOTHING_WORN, outfitOf, wearInfo, wearing, type WearInfo, type Wearing } from './wardrobe';
+import { settleFor, signatureSleep, type Settle, type SignatureSleep } from './sleepwear';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
 import type { WorldMode } from './world';
 
@@ -127,6 +130,10 @@ export interface FlairFrame {
   backdrop: SpriteFrame[];
   /** On the body: wearables and moment props. Drawn inside the body's squash. */
   worn: SpriteFrame[];
+  /** Clothing on the body, clipped to its outline: the body slot, and a mask that wraps the face. */
+  clothes: SpriteFrame[];
+  /** Behind the body: what it wears on its back. */
+  behind: SpriteFrame[];
   /** Beside the body: props, hands, feet. They follow the body but do not squash. */
   held: SpriteFrame[];
   /** A symbol that replaces both eyes for a moment. */
@@ -145,6 +152,10 @@ export interface FlairFrame {
   bodyScale: number;
   /** The body itself fading: 0 is gone. */
   bodyOpacity: number;
+  /** The cloth trailing behind it for now, in place of the look's own: a move's costume. Null for the look's own. */
+  trailing: TrailingName | null;
+  /** How solid the cloth trailing behind it is: 0 while its cape is its blanket. */
+  trailsOpacity: number;
   /** Where the picture looks from while a superpower directs it; null for the plain view. */
   camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   powered: boolean;
@@ -194,6 +205,35 @@ const HOLD_AT: Record<PropHold, PropPoint> = {
 /** Where a hand should be, plus any fast wobble laid over the glide. */
 type Reach = { x: number; y: number; wx?: number; wy?: number };
 
+/** What it breathes out asleep, and where from. */
+export interface Snore {
+  kind: SpriteKind;
+  /** For lettering: the letter, and its colour. */
+  text: string | undefined;
+  tone: Paint | undefined;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  /** How big, against the usual z. */
+  size: number;
+}
+
+/** Where a settled thing is: the change to make to a sprite drawn about the origin. */
+interface Placed {
+  x: number;
+  y: number;
+  rot: number;
+  scale: number;
+  sx: number;
+  opacity: number;
+  cos: number;
+  sin: number;
+}
+
+/** The colours a unicorn dreams in. */
+const RAINBOW: readonly Paint[] = ['fxRed', 'fxOrange', 'fxGold', 'fxGreen', 'fxCyan', 'fxPurple', 'fxPink'];
+
 export class Flair {
   private seenReactionSince = -1;
   private seenState: BaseState | null = null;
@@ -212,6 +252,10 @@ export class Flair {
   private readonly propScale = new Spring(0, 300, 20);
   private head: Slot = { shown: null, target: null };
   private readonly headScale = new Spring(0, 300, 20);
+  /** What it wears, slot by slot: worked out again only when the look or the packs change. */
+  private wearFor: unknown = null;
+  private wearPacks: readonly string[] | null = null;
+  private wearNow: Wearing = NOTHING_WORN;
   private partyUntil = -Infinity;
   private bandageUntil = -Infinity;
   private readonly bandage = new Spring(0, 200, 22);
@@ -300,6 +344,50 @@ export class Flair {
   private shadesSweepAt = -Infinity;
   /** Scratch point for placing a moving part, so placing one allocates nothing. */
   private readonly wornAt = { x: 0, y: 0 };
+  /**
+   * Bedtime: how far each slot has settled for the night. What it carries goes
+   * down first, then its glasses slip, then its hat; each overshoots a little
+   * and comes back, and the same on waking.
+   */
+  private readonly bedBack = new Spring(0, 120, 13);
+  private readonly bedFace = new Spring(0, 80, 10);
+  private readonly bedHead = new Spring(0, 60, 8.5);
+  /** How far into its outfit's own sleep it is. */
+  private readonly bedPose = new Spring(0, 46, 13.6);
+  private readonly bed = { head: 0, face: 0, back: 0, pose: 0, breath: 0.5 };
+  /** Each of those springs, with how stiff it is going to sleep and waking up. */
+  private readonly bedSprings: readonly (readonly [Spring, number, number])[] = [
+    [this.bedBack, 24, 120],
+    [this.bedFace, 13, 100],
+    [this.bedHead, 8.5, 80],
+    [this.bedPose, 11, 60],
+  ];
+  /** The outfit it is wearing whole, and the signature sleep being played (kept while it fades). */
+  private outfitNow: string | null = null;
+  private signature: SignatureSleep | null = null;
+  /** How shut-eyed the doze pastime has it: its hat and glasses slip then too. */
+  private dozing = 0;
+  private readonly placed: Placed = { x: 0, y: 0, rot: 0, scale: 1, sx: 1, opacity: 1, cos: 1, sin: 0 };
+  /** Where the thing on its back ended up this frame, for what a signature sleep draws with it. */
+  private readonly backPlace: Placed = { x: 0, y: 0, rot: 0, scale: 1, sx: 1, opacity: 1, cos: 1, sin: 0 };
+  private readonly snoring: Snore = { kind: 'z', text: undefined, tone: undefined, x: 15, y: -19, vx: 5, vy: -9, size: 1 };
+  private snoreRainbow = false;
+  private snoreCount = 0;
+  private trailsSolid = 1;
+  /**
+   * How far it has changed for a superpower: at 0 it wears its own clothes, by
+   * the halfway point they are off, and at 1 the move's costume is fully on.
+   */
+  private readonly undressed = new Spring(0, 90, 19);
+  private wasUndressed = false;
+  /** The costume of the move playing (kept while it comes off after), what that comes to slot by slot, and its trailing cloth. */
+  private costume: Costume | null = null;
+  private costumeWear: Wearing = NOTHING_WORN;
+  private costumeTrailing: TrailingName = 'none';
+  /** Whether the costume, not its own clothes, is what is drawn this frame. */
+  private costumeShown = false;
+  private nextPurrAt = 0;
+  private nextNightSparkAt = 0;
 
   private landedAt = -Infinity;
   private landImpact = 0;
@@ -384,6 +472,7 @@ export class Flair {
     const { view, now, t, still, config, world } = ctx;
     // Counts the words as they come, whatever the pose is.
     this.followTalk(view, now);
+    this.bedtime(ctx);
 
     if (world && !still) {
       if (world.mode === 'windup') {
@@ -527,13 +616,306 @@ export class Flair {
     }
 
     // The exchange sits under the pastimes and superpowers, which play over it, and under the reactions, which came before.
+    this.sleepPose(p, ctx);
     this.talkPose(p, ctx);
     this.pastimes.pose(p, ctx);
+    // Nodded off in a doze: shut the way sleep shuts them.
+    this.dozing = this.pastimes.active === 'doze' ? clamp(p.dash, 0, 1) * (1 - clamp(p.open, 0, 1)) : 0;
     this.supers.pose(p, ctx);
     this.expressPose(p, ctx);
     this.celebratePose(p, ctx);
     this.powerPose(p, ctx);
     void config;
+  }
+
+  // ── bedtime: how it sleeps in what it wears ─────────────────────────────
+
+  /**
+   * Steps how far it has settled for the night, once a frame. Asleep, each
+   * slot settles in turn; in a doze only the hat and glasses slip. A whole
+   * outfit with a sleep of its own plays that on top.
+   */
+  private bedtime(ctx: FlairContext): void {
+    const { view, t, still, config } = ctx;
+    const style = config.behavior.sleepStyle;
+    this.wardrobe(config.look);
+    const abed = view.state === 'sleeping' && view.reaction === null && this.supers.active === null;
+    const settles = style !== 'plain';
+    const down = abed && settles ? 1 : 0;
+    const nod = down === 1 || (settles && this.dozing > 0.5) ? 1 : 0;
+    const signature = abed && style === 'signature' ? signatureSleep(this.outfitNow) : null;
+    if (signature) this.signature = signature;
+    this.bedBack.target = down;
+    this.bedFace.target = nod;
+    this.bedHead.target = nod;
+    this.bedPose.target = signature ? 1 : 0;
+    // Settling down is unhurried and each slot takes longer than the last; waking, everything springs back at once.
+    for (const [spring, slow, quick] of this.bedSprings) {
+      const k = spring.target > 0.5 ? slow : quick;
+      spring.stiffness = k;
+      spring.damping = 2 * Math.sqrt(k) * (spring === this.bedPose ? 1 : 0.56);
+    }
+    const step = (spring: Spring): number => (still ? spring.snap() : spring.step(ctx.dt));
+    const bed = this.bed;
+    bed.back = clamp(step(this.bedBack), -0.15, 1.15);
+    bed.face = clamp(step(this.bedFace), -0.15, 1.15);
+    bed.head = clamp(step(this.bedHead), -0.15, 1.15);
+    bed.pose = clamp(step(this.bedPose), 0, 1);
+    if (!signature && bed.pose < 0.005) this.signature = null;
+    // In time with the body's own breathing.
+    bed.breath = still ? 0.5 : 0.5 + 0.5 * osc(t, 6.5);
+  }
+
+  /** The sleep of a whole outfit: how its body and eyes differ from the plain melted puddle. */
+  private sleepPose(p: Targets, ctx: FlairContext): void {
+    const k = this.bed.pose;
+    const signature = this.signature;
+    if (signature === null || k < 0.005) return;
+    const { now, t, still } = ctx;
+    switch (signature) {
+      case 'astronaut':
+        // Weightless: off the ground, round again, drifting and slowly turning.
+        p.pear = lerp(p.pear, 0.05, k);
+        p.stretch = lerp(p.stretch, 0.015 * osc(t, 6.5), k);
+        p.y -= k * (13 + 3 * osc(t, 7.3));
+        p.x += k * 2.4 * osc(t, 9.1);
+        p.rot = lerp(p.rot, 9 * osc(t, 11), k);
+        p.shadeY = lerp(p.shadeY, 2, k);
+        break;
+      case 'hermit':
+        p.pear = lerp(p.pear, 0.25, k);
+        p.rot = lerp(p.rot, 3 * osc(t, 3.7), k);
+        break;
+      case 'knight': {
+        // Standing guard asleep, leaning on the sword: the head sinks, sinks, and jerks back up.
+        const u = still ? 0.3 : (t % 7.2) / 7.2;
+        const dip = smoothstep(0.42, 0.84, u) * (1 - smoothstep(0.86, 0.9, u));
+        const jolt = still ? 0 : smoothstep(0.86, 0.89, u) * (1 - smoothstep(0.93, 0.99, u));
+        p.pear = lerp(p.pear, -0.05, k);
+        p.stretch = lerp(p.stretch, 0.02 - 0.075 * dip, k);
+        p.rot = lerp(p.rot, 8 + 6 * dip, k);
+        p.x += 3 * k;
+        p.y += 2 * dip * k;
+        // Caught itself: the eyes come half open for a moment.
+        const awake = jolt * k;
+        p.open = lerp(p.open, 0.6, awake);
+        p.dash = lerp(p.dash, 0, awake);
+        p.w = lerp(p.w, 1, awake);
+        p.arc = lerp(p.arc, 0, awake);
+        p.lid = lerp(p.lid, 0.42, awake);
+        break;
+      }
+      case 'wizard':
+        p.pear = lerp(p.pear, 0.45, k);
+        break;
+      case 'dj': {
+        // A slow beat, even now.
+        const beat = still ? 0 : Math.sin(Math.PI * t * 1.15);
+        p.pear = lerp(p.pear, 0.4, k);
+        p.y -= 1.4 * Math.abs(beat) * k;
+        p.rot = lerp(p.rot, -3 + 3.5 * beat, k);
+        break;
+      }
+      case 'cat': {
+        // A loaf: low and wide, purring on the breath out.
+        const out = still ? 0 : 0.5 - 0.5 * osc(t, 5.2);
+        p.stretch = lerp(p.stretch, -0.15 + 0.035 * osc(t, 5.2), k);
+        p.pear = lerp(p.pear, 0.85, k);
+        p.rot = lerp(p.rot, 0, k);
+        if (!still) p.x += 0.3 * Math.sin(now / 19) * out * k;
+        break;
+      }
+      case 'angel':
+        // Afloat on its cloud.
+        p.pear = lerp(p.pear, 0.3, k);
+        p.y -= k * (9 + 2.2 * osc(t, 8));
+        p.rot = lerp(p.rot, -3 + 2 * osc(t, 9.5), k);
+        break;
+      case 'ninja':
+        // Upright, one eye shut and the other on watch, sweeping the room and holding at each side.
+        p.pear = lerp(p.pear, 0.1, k);
+        p.stretch = lerp(p.stretch, 0.012 * osc(t, 6.5), k);
+        p.rot = lerp(p.rot, 0, k);
+        p.open = lerp(p.open, 0.62, k);
+        p.dash = lerp(p.dash, 0, k);
+        p.w = lerp(p.w, 1, k);
+        p.arc = lerp(p.arc, 0, k);
+        p.lid = lerp(p.lid, 0.38, k);
+        p.wink = lerp(p.wink, 1, k);
+        p.gazeX = lerp(p.gazeX, still ? 0.5 : 0.75 * Math.tanh(2.6 * osc(t, 9)), k);
+        p.gazeY = lerp(p.gazeY, 0, k);
+        p.shadeY = lerp(p.shadeY, 3, k);
+        break;
+    }
+  }
+
+  /** What it breathes out asleep, and where from. Pass true when one is really let go, so a rainbow moves on a colour. */
+  snore(next = false): Snore {
+    const snore = this.snoring;
+    if (this.snoreRainbow) {
+      if (next) this.snoreCount++;
+      snore.tone = RAINBOW[this.snoreCount % RAINBOW.length];
+    }
+    return snore;
+  }
+
+  /** Works out this frame's snore: z's from beside its head, unless what it wears says otherwise. */
+  private breatheOut(ctx: FlairContext, body: BodyState, wear: Wearing): void {
+    const snore = this.snoring;
+    snore.kind = 'z';
+    snore.text = undefined;
+    snore.tone = undefined;
+    snore.x = body.x + 15;
+    snore.y = body.y - 19;
+    snore.vx = 5;
+    snore.vy = -9;
+    snore.size = 1;
+    this.snoreRainbow = false;
+    if (ctx.config.behavior.sleepStyle === 'plain') return;
+    if (wear.head === 'unicornHorn') {
+      // It dreams in colour.
+      snore.kind = 'sfx';
+      snore.text = 'Z';
+      this.snoreRainbow = true;
+    }
+    if (this.bed.pose < 0.5) return;
+    switch (this.signature) {
+      case 'wizard':
+        // The hat is the one snoring.
+        snore.x = body.x + 19;
+        snore.y = body.y - 47;
+        break;
+      case 'dj':
+        snore.kind = 'note';
+        snore.x = body.x + 21;
+        snore.y = body.y - 22;
+        break;
+      case 'hermit':
+        snore.x = body.x + 16;
+        snore.y = body.y - 34;
+        break;
+      case 'astronaut':
+        // Nothing to make them rise.
+        snore.vx = 2;
+        snore.vy = -4.5;
+        break;
+      case 'cat':
+        snore.size = 0.7;
+        break;
+      case 'ninja':
+        snore.size = 0.6;
+        break;
+      default:
+        break;
+    }
+  }
+
+  /**
+   * Where a worn thing is once it has settled `k` of the way for the night.
+   * `r0` is the turn it has while worn, in degrees. The answer is what to give
+   * a sprite drawn about the origin, in one shared scratch object; a point of
+   * the drawing is then placed with `settledPoint`.
+   */
+  private settled(rest: Settle, k: number, r0: number, t: number, into: Placed = this.placed): Placed {
+    const kk = clamp(k, 0, 1);
+    const breath = this.bed.breath;
+    const about = rest.about;
+    const ax = about ? about[0] : 0;
+    const ay = about ? about[1] : 0;
+    const dr = (rest.rot ?? 0) * k + (rest.rock ? rest.rock * osc(t, 3.7) * kk : 0);
+    const scale = (1 + ((rest.scale ?? 1) - 1) * k) * (1 + (rest.swell ?? 0) * breath * kk);
+    const wide = 1 + ((rest.wide ?? 1) - 1) * k;
+    const dx = (rest.x ?? 0) * k;
+    const dy = (rest.y ?? 0) * k - (rest.breath ?? 0) * breath * kk;
+    // The point it turns about stays put while it turns and changes size, then the whole thing is moved.
+    const turn = (dr * Math.PI) / 180;
+    const c = Math.cos(turn);
+    const sn = Math.sin(turn);
+    const sax = scale * wide * ax;
+    const say = scale * ay;
+    const vx = ax - (c * sax - sn * say) + dx;
+    const vy = ay - (sn * sax + c * say) + dy;
+    const worn = (r0 * Math.PI) / 180;
+    const c0 = Math.cos(worn);
+    const s0 = Math.sin(worn);
+    into.x = vx * c0 - vy * s0;
+    into.y = vx * s0 + vy * c0;
+    into.rot = r0 + dr;
+    into.scale = scale;
+    into.sx = wide;
+    into.opacity = 1 + ((rest.opacity ?? 1) - 1) * kk;
+    into.cos = Math.cos(worn + turn);
+    into.sin = Math.sin(worn + turn);
+    return into;
+  }
+
+  /** A point of a settled drawing, where it is now. Returns the shared scratch point. */
+  private settledPoint(x: number, y: number, from: Placed = this.placed): { x: number; y: number } {
+    const px = x * from.scale * from.sx;
+    const py = y * from.scale;
+    this.wornAt.x = from.x + px * from.cos - py * from.sin;
+    this.wornAt.y = from.y + px * from.sin + py * from.cos;
+    return this.wornAt;
+  }
+
+  /** What a signature sleep draws round it: the shell over it, the sword it leans on, the cloud under it. */
+  private sleepStage(ctx: FlairContext, body: BodyState, behind: SpriteFrame[], held: SpriteFrame[], hands: Reach[], sfx: boolean): void {
+    const k = this.bed.pose;
+    const signature = this.signature;
+    if (signature === null || k < 0.01) return;
+    const { now, still } = ctx;
+    const breath = this.bed.breath;
+    const back = this.backPlace;
+    switch (signature) {
+      case 'hermit':
+        // Pulled into its shell: the shell it wears, now over it.
+        held.push({ kind: 'turtleShell', x: back.x, y: back.y, scale: back.scale, rot: back.rot, opacity: smoothstep(0.2, 0.8, k) });
+        break;
+      case 'knight':
+        // The sword stood in the ground at its side, a hand on the pommel.
+        held.push({ kind: 'plantedSword', x: 36, y: 27 - 24 * (1 - smoothstep(0, 0.7, k)), scale: 1, rot: 3, opacity: clamp(k * 3, 0, 1) });
+        if (k > 0.6) hands.push({ x: 32 - body.x, y: -27 - body.y });
+        break;
+      case 'wizard': {
+        // The crystal glows and breathes with it, and sheds a spark now and then.
+        const tip = this.settledPoint(-38.5, -50.2, back);
+        const tx = tip.x;
+        const ty = tip.y;
+        behind.push({ kind: 'glint', x: tx, y: ty, scale: (1.2 + 0.7 * breath) * k, rot: still ? 0 : (now * 0.04) % 360, opacity: k * (0.6 + 0.4 * breath) });
+        if (!still && now >= this.nextNightSparkAt) {
+          this.nextNightSparkAt = now + 900 + this.host.random() * 900;
+          this.host.spawn({ ...FREE, kind: 'spark', born: now, life: 1_100, x: tx + 6 * (this.host.random() - 0.5), y: ty, vx: 5 * (this.host.random() - 0.5), vy: -9, scale0: 0.5, scale1: 0.9, spin: 80 });
+        }
+        break;
+      }
+      case 'cat':
+        // Paws tucked under it, and a purr now and then.
+        hands.push({ x: -9, y: 23 }, { x: 9, y: 23 });
+        if (sfx && !still && now >= this.nextPurrAt) {
+          this.nextPurrAt = now + 6_500 + this.host.random() * 5_000;
+          this.letter('ゴロゴロ', now, body.x - 30, body.y - 6, 1_600, 0.5, 'paper', -10, -3, -4);
+        }
+        break;
+      case 'angel': {
+        // A cloud under it: the far side behind, a near puff over its foot.
+        const grow = easeOutBack(clamp(k, 0, 1));
+        const drift = still ? 0 : 1.5 * Math.sin(now / 2_300);
+        behind.unshift({ kind: 'cloud', x: body.x + 3 + drift, y: body.y + 25, scale: 2.7 * grow, rot: 0, opacity: clamp(k * 2, 0, 1) });
+        held.push({ kind: 'cloud', x: body.x - 13 - drift, y: body.y + 31, scale: 1.35 * grow, rot: 0, opacity: clamp(k * 2, 0, 1) });
+        break;
+      }
+      case 'astronaut':
+        // Stars, out there.
+        if (!still && now >= this.nextNightSparkAt) {
+          this.nextNightSparkAt = now + 700 + this.host.random() * 1_100;
+          const angle = this.host.random() * Math.PI * 2;
+          const reach = 36 + this.host.random() * 16;
+          this.host.spawn({ ...FREE, kind: 'glint', born: now, life: 900, x: body.x + Math.cos(angle) * reach, y: body.y + Math.sin(angle) * reach, scale0: 0.3, scale1: 0.75, spin: 40 });
+        }
+        break;
+      default:
+        break;
+    }
   }
 
   // ── the exchange with the user: listening, thinking, speaking ───────────
@@ -926,6 +1308,8 @@ export class Flair {
     const emotes: SpriteFrame[] = [];
     const backdrop: SpriteFrame[] = [];
     const worn: SpriteFrame[] = [];
+    const clothes: SpriteFrame[] = [];
+    const behind: SpriteFrame[] = [];
     const held: SpriteFrame[] = [];
     let stroll: number | null = null;
     let goHome = false;
@@ -1076,7 +1460,8 @@ export class Flair {
         y: body.y + 8 - 2 * breath,
         scale: 0.7 + 1.1 * breath,
         rot: 0,
-        opacity: 0.95,
+        // Pulled into its shell there is no nose to blow it, and a ninja on watch does not snore.
+        opacity: 0.95 * (this.signature === 'hermit' || this.signature === 'ninja' ? 1 - this.bed.pose : 1),
       });
     }
     if (ctx.fidget?.kind === 'yawn' && ctx.fidget.q > 0.55 && !this.yawnTeared && manga) {
@@ -1243,19 +1628,66 @@ export class Flair {
     const play = this.supers.active ? show : pastimeStage;
 
     // ── what it is wearing ────────────────────────────────────────────────
-    const wantHead: SpriteKind | null = !look.momentProps
+    const wear = this.wardrobe(look);
+    const momentHead: SpriteKind | null = !look.momentProps
       ? null
       : view.state === 'sleeping'
-        ? 'nightcap'
+        ? // A nightcap for a bare head. A hat stays on and settles in its own way, unless sleep is kept plain.
+          behavior.sleepStyle === 'plain' || (wear.head === 'none' && this.signature !== 'hermit')
+          ? 'nightcap'
+          : null
         : now < this.partyUntil
           ? 'partyHat'
           : (play.head ?? propWear);
+    // Already wearing the very thing: it stays on rather than swapping for itself.
+    const wantHead = momentHead === wear.head ? null : momentHead;
     const headScale = this.swap(this.head, this.headScale, wantHead, step);
     const gust = clamp(this.power.value, 0, 1) * (still ? 0 : 5 * Math.sin(now / 37));
     this.wornLag.target = clamp(-(body.vx * 0.22 + (ctx.world?.vx ?? 0) * 0.03) + gust, -18, 18);
     const lag = step(this.wornLag);
     const headRot = body.rot * 0.85 + lag;
-    this.dress(ctx, body, worn, headScale, headRot, lag, sfx);
+    // A superpower has a costume of its own: what it wears goes in a puff as the move starts,
+    // the move's costume (if it has one) goes on, and its own clothes come back when the move ends.
+    const wearMode = behavior.superpowerWear;
+    const inMove = this.supers.active !== null;
+    const undress = inMove && wearMode !== 'own';
+    const costume = inMove && wearMode === 'costume' ? this.supers.costume : null;
+    if (inMove && costume !== this.costume) {
+      this.costume = costume;
+      this.costumeWear = costume ? wearing({ wear: costume }) : NOTHING_WORN;
+      const cloth = costume?.trailing;
+      this.costumeTrailing = cloth !== undefined && (TRAILING as readonly string[]).includes(cloth) ? cloth : 'none';
+    }
+    this.undressed.target = undress ? 1 : 0;
+    const off = clamp(step(this.undressed), 0, 1);
+    // The move is over and its costume is off again: forget it.
+    if (!inMove && off < 0.5) this.costume = null;
+    const costumed = this.costume !== null && off >= 0.5;
+    this.costumeShown = costumed;
+    const shown = costumed ? this.costumeWear : wear;
+    if (undress !== this.wasUndressed) {
+      this.wasUndressed = undress;
+      const dressed = (each: Wearing, cloth: string): boolean => cloth !== 'none' || each.head !== 'none' || each.face !== 'none' || each.body !== 'none' || each.back !== 'none';
+      if (!still && (dressed(wear, look.trailing) || (this.costume !== null && dressed(this.costumeWear, this.costumeTrailing)))) {
+        for (const side of SIDES) this.pop('puff', now, body.x + side * 20, body.y - 12, 520, 0.9, 1.9, side * 16, -14);
+        this.pop('puff', now, body.x, body.y + 8, 520, 1, 2.1, 0, -8);
+      }
+    }
+    const wornFrom = worn.length;
+    const clothesFrom = clothes.length;
+    const behindFrom = behind.length;
+    this.dress(ctx, body, shown, worn, clothes, behind, headScale, headRot, lag, sfx);
+    if (off > 0.005) {
+      // Its own clothes are gone by halfway; the costume comes on over the second half.
+      const left = costumed ? clamp(2 * off - 1, 0, 1) : clamp(1 - 2 * off, 0, 1);
+      for (let i = wornFrom; i < worn.length; i++) worn[i]!.opacity *= left;
+      for (let i = clothesFrom; i < clothes.length; i++) clothes[i]!.opacity *= left;
+      for (let i = behindFrom; i < behind.length; i++) behind[i]!.opacity *= left;
+      this.trailsSolid *= left;
+    }
+    const sleepHands: Reach[] = [];
+    this.sleepStage(ctx, body, behind, held, sleepHands, sfx);
+    this.breatheOut(ctx, body, wear);
     if (this.head.shown && headScale > 0.02) {
       // Grows out of the top of the head.
       worn.push({
@@ -1309,6 +1741,9 @@ export class Flair {
       } else if (cloud > 0.5) {
         // Hand to chin.
         reach.push({ x: 11, y: 18 });
+      } else if (sleepHands.length > 0) {
+        // Asleep in an outfit that has something for them to do.
+        for (const hand of sleepHands) reach.push(hand);
       }
     }
     this.moveHands(reach, body, held, step);
@@ -1500,6 +1935,8 @@ export class Flair {
       emotes,
       backdrop,
       worn,
+      clothes,
+      behind,
       held,
       eyeGlyph,
       mouth,
@@ -1508,8 +1945,11 @@ export class Flair {
       flash,
       tint: show.tint,
       eyePaint: show.eyes,
-      bodyScale: show.size,
+      // Pulled into its shell, it is smaller than the shell: nothing of it shows round the edge.
+      bodyScale: show.size * (this.signature === 'hermit' ? 1 - 0.24 * this.bed.pose : 1),
       bodyOpacity: show.fade,
+      trailsOpacity: this.trailsSolid,
+      trailing: this.costumeShown ? this.costumeTrailing : null,
       camera: show.camera,
       powered: a > 0.6,
       stroll,
@@ -1805,45 +2245,165 @@ export class Flair {
 
   /**
    * What it always wears, and the parts of it that move. A hat on top makes
-   * way for a party hat or a nightcap; things on the face follow the eyes.
+   * way for a party hat; things on the face follow the eyes. Asleep, each
+   * piece settles in its own way (`sleepwear.ts`).
    */
   private dress(
     ctx: FlairContext,
     body: BodyState,
+    wear: Wearing,
     worn: SpriteFrame[],
+    clothes: SpriteFrame[],
+    behind: SpriteFrame[],
     headScale: number,
     headRot: number,
     lag: number,
     sfx: boolean,
   ): void {
-    const { view, now, t, still, config } = ctx;
+    const { now, t, still, config } = ctx;
     const { look } = config;
-    const wearable = look.wearable;
-    if (wearable === 'none') return;
-    // A wearable from a pack says where it sits; a built-in one is known by name.
-    const added = addedWearable(wearable);
-    const place = added ? (added.place ?? 'head') : null;
-    const top = place === null ? TOP_WEARABLES.has(wearable as WearableName) : place === 'top';
-    const makesWay = top ? 1 - clamp(headScale, 0, 1) : 1;
-    if (makesWay <= 0.02) return;
-    const kind = wearable as SpriteKind;
+    const bed = this.bed;
+    const signature = this.signature;
 
-    if (place === 'face' || (place === null && FACE_WEARABLES.has(wearable as WearableName))) {
-      const low = wearable === 'halfGlasses' ? look.eyeHeight * 0.26 : 0;
+    // On its back: behind the body, leaning with the head, so only what reaches past the body shows.
+    if (wear.back !== 'none') {
+      const info = wearInfo(wear.back);
+      const rest = settleFor(wear.back, signature);
+      const down = clamp(bed.back, 0, 1);
+      const at = this.settled(rest, bed.back, headRot * 0.6, t, this.backPlace);
+      // Worn, it follows the body; put down for the night, it stays where it lies.
+      const follow = rest.down ? 1 - down : 1;
+      at.x += body.x * follow;
+      at.y += body.y * follow;
+      // Wings and the like beat faster in the air, and are still when folded.
+      const flying = ctx.world?.mode === 'airborne';
+      const beat = !info.flutter || still ? 0 : (flying ? 0.16 * Math.sin(now / 45) : (info.flutter / 100) * osc(t, 1.9)) * (1 - down);
+      const sx = at.sx * (1 + beat);
+      if (at.opacity > 0.02) {
+        behind.push({ kind: wear.back as SpriteKind, x: at.x, y: at.y, scale: at.scale, sx: sx === 1 ? undefined : sx, rot: at.rot, opacity: at.opacity });
+      }
+      if (down < 0.3) this.glint(behind, info, now, still, body.x, body.y, at.rot, 1, 1, 1);
+    }
+
+    // Over its body: clipped to the outline, turning with the face.
+    if (wear.body !== 'none') clothes.push({ kind: wear.body as SpriteKind, x: 0, y: 0, scale: 1, rot: body.rot, opacity: 1 });
+
+    // Its cape, pulled over it for the night as a blanket. A knight on guard keeps the cape on.
+    const tucked = look.trailing === 'cape' && signature !== 'knight' ? clamp(bed.back, 0, 1) : 0;
+    this.trailsSolid = 1 - smoothstep(0.15, 0.55, tucked);
+    const blanket = smoothstep(0.2, 0.85, tucked);
+    if (blanket > 0.02) {
+      // Drawn up from its feet, and rising a little with each breath.
+      clothes.push({ kind: 'blanket', x: 0, y: 30 * (1 - blanket) - 0.8 * bed.breath * blanket, scale: 1, rot: body.rot, opacity: clamp(blanket * 3, 0, 1) });
+    }
+
+    // On its face: following the eyes, and fitted to them.
+    if (wear.face !== 'none') {
+      const face = wear.face;
+      const info = wearInfo(face);
+      const low = face === 'halfGlasses' ? look.eyeHeight * 0.26 : 0;
       const fx = body.eyeShiftX;
       const fy = look.eyeY + body.eyeShiftY + low;
       // Drawn for eyes 8.8 apart; keep them fitted to whatever the eyes are.
       const fit = Math.max(look.eyeSpacing / 8.8, look.eyeHeight / 16.4);
-      worn.push({ kind, x: fx, y: fy, scale: fit, rot: body.rot, opacity: makesWay });
-      if (wearable === 'scope') this.scopeReadout(ctx, body, worn, fx, fy, fit, makesWay, sfx);
-      else if (wearable === 'shades') this.shadesSweep(ctx, worn, fx, fy, fit, body.rot, makesWay);
-      else if (place === null) this.lensGlint(ctx, worn, fx, fy, sfx);
-      return;
+      const at = this.settled(settleFor(face, signature), bed.face, body.rot, t);
+      // A mask that wraps the face is cloth on the body: clipped to it, under the eyes.
+      (info.wraps ? clothes : worn).push({
+        kind: face as SpriteKind,
+        x: fx + fit * at.x,
+        y: fy + fit * at.y,
+        scale: fit * at.scale,
+        sx: at.sx === 1 ? undefined : at.sx,
+        rot: at.rot,
+        opacity: at.opacity,
+      });
+      // Nothing reads or glints while its eyes are shut behind them.
+      if (bed.face < 0.3) {
+        if (face === 'scope') this.scopeReadout(ctx, body, worn, fx, fy, fit, 1, sfx);
+        else if (face === 'shades') this.shadesSweep(ctx, worn, fx, fy, fit, body.rot, 1);
+        else if (FACE_WEARABLES.has(face as WearableName)) this.lensGlint(ctx, worn, fx, fy, sfx);
+      }
     }
 
-    // A halo floats, so it bobs on its own.
-    const bob = wearable === 'halo' && !still ? 1.8 * osc(t, 2.6) : 0;
-    worn.push({ kind, x: 0, y: bob, scale: 1, rot: headRot, opacity: makesWay });
+    if (wear.head !== 'none') this.wearHead(ctx, body, wear.head, worn, headScale, headRot, lag);
+  }
+
+  /**
+   * What the look comes to, slot by slot. Worked out again only when the
+   * look itself or the wearables packs have registered change.
+   */
+  private wardrobe(look: FlairContext['config']['look']): Wearing {
+    const packs = addedWearableNames();
+    if (look !== this.wearFor || packs !== this.wearPacks) {
+      this.wearFor = look;
+      this.wearPacks = packs;
+      this.wearNow = wearing(look);
+      this.outfitNow = outfitOf(this.wearNow, look.trailing);
+    }
+    return this.wearNow;
+  }
+
+  /** A glint on a worn thing, at one of its points in turn, every few seconds. Each slot has its own beat. */
+  private glint(
+    into: SpriteFrame[],
+    info: WearInfo,
+    now: number,
+    still: boolean,
+    ox: number,
+    oy: number,
+    rot: number,
+    scale: number,
+    opacity: number,
+    beat: number,
+  ): void {
+    const points = info.glints;
+    if (!points || points.length === 0 || still) return;
+    const every = 3_900 + beat * 800;
+    const clock = now + beat * 1_300;
+    const k = (clock % every) / 480;
+    if (k >= 1) return;
+    const point = points[Math.floor(clock / every) % points.length];
+    if (!point) return;
+    const at = this.turnWorn(point[0], point[1], rot, scale, ox, oy);
+    into.push({ kind: 'glint', x: at.x, y: at.y, scale: 1.5 * scale * Math.sin(Math.PI * k), rot: 90 * k, opacity });
+  }
+
+  /**
+   * What it wears on its head, and the parts of it that move. A hat on top
+   * makes way for a party hat, and for the nightcap when sleep is kept plain.
+   * Asleep it settles, and its moving parts go with it.
+   */
+  private wearHead(
+    ctx: FlairContext,
+    body: BodyState,
+    wearable: string,
+    worn: SpriteFrame[],
+    headScale: number,
+    headRot: number,
+    lag: number,
+  ): void {
+    const { view, now, t, still } = ctx;
+    // A wearable from a pack says where it sits; a built-in one is known by name.
+    const added = addedWearable(wearable);
+    const info = wearInfo(wearable);
+    const top = added ? added.place === 'top' : TOP_WEARABLES.has(wearable as WearableName) || info.top === true;
+    const makesWay = top ? 1 - clamp(headScale, 0, 1) : 1;
+    if (makesWay <= 0.02) return;
+    const kind = wearable as SpriteKind;
+    const abed = this.bed.head;
+    const asleep = clamp(abed, 0, 1);
+    const breath = this.bed.breath;
+    const at = this.settled(settleFor(wearable, this.signature), abed, headRot, t);
+    const turn = at.rot;
+    const size = at.scale;
+    const wide = at.sx === 1 ? undefined : at.sx;
+    let solid = makesWay * at.opacity;
+
+    // A halo floats, so it bobs on its own; asleep it glows low and slow, a nightlight.
+    const bob = wearable === 'halo' && !still ? 1.8 * osc(t, 2.6) * (1 - 0.6 * asleep) : 0;
+    if (wearable === 'halo' && !still) solid *= 1 - 0.3 * asleep * (0.5 + 0.5 * osc(t, 3.1));
+    worn.push({ kind, x: at.x, y: at.y + bob, scale: size, sx: wide, rot: turn, opacity: solid });
+    if (asleep < 0.3) this.glint(worn, info, now, still, 0, 0, headRot, 1, makesWay, 0);
 
     switch (wearable) {
       case 'propeller': {
@@ -1861,46 +2421,47 @@ export class Flair {
                 : 2.4 + 5 * view.energy;
         this.bladeSpeed += (want + Math.abs(lag) * 0.6 - this.bladeSpeed) * Math.min(1, ctx.dt * 1.4);
         this.bladePhase = (this.bladePhase + this.bladeSpeed * ctx.dt) % (Math.PI * 2);
-        const at = this.turnWorn(0, -47.2, headRot);
+        const p = this.settledPoint(0, -47.2);
         const blur = still ? 0 : smoothstep(13, 26, this.bladeSpeed);
         const spin = still ? 1 : Math.cos(this.bladePhase);
-        worn.push({ kind: 'blade', x: at.x, y: at.y, scale: 1, sx: spin, rot: headRot, opacity: makesWay * (1 - 0.5 * blur) });
-        if (blur > 0.02) worn.push({ kind: 'bladeBlur', x: at.x, y: at.y, scale: 1, rot: headRot, opacity: makesWay * blur });
+        worn.push({ kind: 'blade', x: p.x, y: p.y, scale: size, sx: spin, rot: turn, opacity: solid * (1 - 0.5 * blur) });
+        if (blur > 0.02) worn.push({ kind: 'bladeBlur', x: p.x, y: p.y, scale: size, rot: turn, opacity: solid * blur });
         break;
       }
       case 'beanie': {
         // The pom-pom lags behind every hop and bounces back.
         this.pomY.target = body.y;
         const sag = still ? 0 : clamp((this.pomY.step(ctx.dt) - body.y) * 0.6, -3.6, 3.6);
-        const at = this.turnWorn(1.6 - lag * 0.18, -50.6 + sag + (still ? 0 : 0.35 * osc(t, 1.7)), headRot);
-        worn.push({ kind: 'beaniePom', x: at.x, y: at.y, scale: 1, sx: 1 + sag * 0.03, rot: headRot + lag * 0.6, opacity: makesWay });
+        const p = this.settledPoint(1.6 - lag * 0.18, -50.6 + sag + (still ? 0 : 0.35 * osc(t, 1.7)));
+        worn.push({ kind: 'beaniePom', x: p.x, y: p.y, scale: size, sx: 1 + sag * 0.03, rot: turn + lag * 0.6, opacity: solid });
         break;
       }
       case 'dish': {
-        const at = this.turnWorn(17, -55, headRot);
+        // Asleep, nothing is coming in.
+        const p = this.settledPoint(17, -55);
         const pulse = still ? 0.8 : 0.5 + 0.5 * osc(t, 1.2 - 0.6 * view.energy);
-        worn.push({ kind: 'signal', x: at.x, y: at.y, scale: 0.8 + 0.5 * pulse, rot: headRot - 58, opacity: makesWay * pulse });
+        worn.push({ kind: 'signal', x: p.x, y: p.y, scale: 0.8 + 0.5 * pulse, rot: turn - 58, opacity: solid * pulse * (1 - asleep) });
         break;
       }
       case 'headband': {
-        const at = this.turnWorn(25, -10.6, headRot);
-        const flutter = still ? 0 : 12 * osc(t, 0.5) + 6 * osc(t, 0.19);
-        worn.push({ kind: 'bandTails', x: at.x, y: at.y, scale: 1, rot: headRot + flutter + lag * 1.5, opacity: makesWay });
+        const p = this.settledPoint(25, -10.6);
+        const flutter = still ? 0 : (12 * osc(t, 0.5) + 6 * osc(t, 0.19)) * (1 - 0.7 * asleep);
+        worn.push({ kind: 'bandTails', x: p.x, y: p.y, scale: size, rot: turn + flutter + lag * 1.5 + 18 * asleep, opacity: solid });
         break;
       }
       case 'strawHat': {
-        const at = this.turnWorn(13.4, -25.8, headRot);
-        const flutter = still ? 0 : 7 * osc(t, 1.1) + 4 * osc(t, 0.37);
-        worn.push({ kind: 'ribbonTails', x: at.x, y: at.y, scale: 1, rot: headRot + 8 + flutter + lag * 1.6, opacity: makesWay });
+        const p = this.settledPoint(13.4, -25.8);
+        const flutter = still ? 0 : (7 * osc(t, 1.1) + 4 * osc(t, 0.37)) * (1 - 0.7 * asleep);
+        worn.push({ kind: 'ribbonTails', x: p.x, y: p.y, scale: size, rot: turn + 8 + flutter + lag * 1.6, opacity: solid });
         break;
       }
       case 'bunnyEars': {
-        // The folded tip sways, swings with the body, and twitches now and then.
+        // The folded tip sways, swings with the body, and twitches now and then. Asleep it flops right over.
         const twitch = still ? 0 : now % 4_700;
         const flick = twitch < 280 ? 16 * Math.sin((Math.PI * twitch) / 280) : 0;
-        const at = this.turnWorn(13.2, -39.2, headRot);
-        const sway = still ? 0 : 6 * osc(t, 2.3);
-        worn.push({ kind: 'earFlop', x: at.x, y: at.y, scale: 1, rot: headRot + sway - flick + lag * 1.4, opacity: makesWay });
+        const p = this.settledPoint(13.2, -39.2);
+        const sway = still ? 0 : 6 * osc(t, 2.3) * (1 - 0.6 * asleep);
+        worn.push({ kind: 'earFlop', x: p.x, y: p.y, scale: size, rot: turn + sway - flick + lag * 1.4 + 48 * asleep, opacity: solid });
         break;
       }
       case 'headlamp': {
@@ -1912,24 +2473,35 @@ export class Flair {
         const on = clamp(still ? this.lampOn.snap() : this.lampOn.step(ctx.dt), 0, 1);
         if (on > 0.02) {
           const warming = !still && on < 0.9 && Math.floor(now / 70) % 3 === 0 ? 0.25 : 1;
-          const at = this.turnWorn(0, -22.7, headRot);
+          const p = this.settledPoint(0, -22.7);
           const glow = still ? 1 : 1 + 0.06 * osc(t, 1.3);
-          worn.push({ kind: 'lampGlow', x: at.x, y: at.y, scale: glow * (0.7 + 0.3 * on), rot: headRot, opacity: makesWay * on * warming });
+          worn.push({ kind: 'lampGlow', x: p.x, y: p.y, scale: glow * (0.7 + 0.3 * on), rot: turn, opacity: solid * on * warming });
         }
         break;
       }
-      case 'crown':
-        this.twinkle(worn, now, still, 5_200, 0, -29, headRot, 1.7, makesWay);
+      case 'crown': {
+        const p = this.settledPoint(0, -29);
+        this.twinkle(worn, now, still, 5_200, p.x, p.y, 0, 1.7, solid);
         break;
-      case 'goggles':
-        this.twinkle(worn, now, still, 6_100, -9.6, -27.4, headRot, 1.5, makesWay);
+      }
+      case 'goggles': {
+        const p = this.settledPoint(-9.6, -27.4);
+        this.twinkle(worn, now, still, 6_100, p.x, p.y, 0, 1.5, solid);
         break;
+      }
       case 'wizardHat': {
         // Its stars take turns to twinkle.
         const which = Math.floor(now / 3_100) % 3;
-        const x = which === 0 ? -4.6 : which === 1 ? 3.4 : -8.4;
-        const y = which === 0 ? -38 : which === 1 ? -45.4 : -32.6;
-        this.twinkle(worn, now, still, 3_100, x, y, headRot, 1.3, makesWay);
+        const p = this.settledPoint(which === 0 ? -4.6 : which === 1 ? 3.4 : -8.4, which === 0 ? -38 : which === 1 ? -45.4 : -32.6);
+        this.twinkle(worn, now, still, 3_100, p.x, p.y, 0, 1.3, solid);
+        break;
+      }
+      case 'spaceHelmet': {
+        // Asleep, its breath fogs the glass and clears again.
+        if (asleep > 0.05) {
+          const p = this.settledPoint(8, 7);
+          worn.push({ kind: 'puff', x: p.x, y: p.y, scale: 0.5 + 0.45 * breath, rot: 0, opacity: 0.42 * breath * asleep * makesWay });
+        }
         break;
       }
       default:

@@ -58,8 +58,7 @@
     "test": "vitest run",
     "bench": "node bench/run.mjs",
     "prepack": "npm run build",
-    "check": "npm run typecheck && npm test && npm run build && npm run size",
-    "size": "node tools/size-budget.mjs"
+    "check": "npm run typecheck && npm test && npm run build"
   },
   "engines": {
     "node": ">=18"

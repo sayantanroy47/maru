@@ -58,6 +58,7 @@ const eraseNap = (q: number): number => smoothstep(0.85, 0.9, q);
  */
 const destructionPalm: SuperpowerDef = {
   title: 'Destruction Palm',
+  costume: { head: 'nightcap', face: 'sleepMask', body: 'pyjamas' },
   ms: ERASE_MS,
   pose(p, { q, e, k }) {
     const yawn = Math.max(eraseYawn(q), eraseYawn2(q));
@@ -303,6 +304,7 @@ const crackleFlicker = (q: number): number => Math.max(bell(q, 0.31, 0.314, 0.32
  */
 const crackleAscension: SuperpowerDef = {
   title: 'Crackle Ascension',
+  costume: { body: 'martialGi' },
   ms: CRACKLE_MS,
   pose(p, { q, e, k }) {
     const look = 1 - smoothstep(BUILD_FROM, BUILD_FROM + 0.04, q);
@@ -583,6 +585,7 @@ const maneShrink = (q: number): number => 1 - 0.35 * smoothstep(0.915, 0.965, q)
  */
 const longHairAscension: SuperpowerDef = {
   title: 'Long-Hair Ascension',
+  costume: { body: 'martialGi' },
   ms: MANE_MS,
   pose(p, { q, e, k }) {
     const roar = maneRoar(q);
@@ -848,6 +851,7 @@ const candyCheeks = (q: number): number => smoothstep(BITES[0], BITES[0] + 0.01,
  */
 const candyRayTreat: SuperpowerDef = {
   title: 'Candy Ray Treat',
+  costume: { body: 'apron' },
   ms: CANDY_MS,
   pose(p, { q, e, k }) {
     const aim = candyAim(q);
@@ -1098,6 +1102,7 @@ const blastWhite = (q: number): number => smoothstep(BLAST + 0.02, BLAST + 0.05,
  */
 const lastBlastStand: SuperpowerDef = {
   title: 'Last Blast Stand',
+  costume: { body: 'battleArmour' },
   ms: BLAST_MS,
   pose(p, { q, e, k }) {
     const look = blastLook(q);
@@ -1394,6 +1399,7 @@ const prideHairKind = (q: number): 'p29PrideHair' | 'p29PrideHairBlack' | null =
  */
 const destroyerPrideForm: SuperpowerDef = {
   title: "Destroyer's Pride Form",
+  costume: { body: 'battleArmour' },
   ms: PRIDE_MS,
   pose(p, { q, e, k }) {
     const gather = prideGather(q);

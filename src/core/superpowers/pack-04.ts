@@ -65,6 +65,7 @@ const fright = (q: number): number => {
  */
 const giantOverTheWall: SuperpowerDef = {
   title: 'Giant Over the Wall',
+  costume: { body: 'fieldJacket' },
   ms: 8_500,
   pose(p, { q, e, k }) {
     const calm = bell(q, 0, 0.02, 0.09, WP_STRIKE);
@@ -364,6 +365,7 @@ const spinTurns = (q: number): number => 3.5 * smoothstep(GS_AT, GS_BACK, q);
  */
 const grapplingGearSwing: SuperpowerDef = {
   title: 'Grappling Gear Swing',
+  costume: { body: 'fieldJacket' },
   ms: 8_000,
   pose(p, { q, e, k }) {
     const ready = bell(q, 0, 0.04, GS_FIRE, GS_GO);
@@ -596,6 +598,7 @@ const fistTurn = (seconds: number): number => lerp(6, -90, smoothstep(0, 0.5, se
  */
 const clapGroundSpikes: SuperpowerDef = {
   title: 'Clap Ground Spikes',
+  costume: { body: 'longCoat' },
   ms: 7_400,
   pose(p, { q, e, k }) {
     const breath = bell(q, 0.01, 0.03, 0.08, 0.1);
@@ -838,6 +841,7 @@ const wickRun = (q: number): number => smoothstep(SF_SNAP + 0.006, SF_BOOM, q);
  */
 const fingerSnapFireBlast: SuperpowerDef = {
   title: 'Finger-Snap Fire Blast',
+  costume: { head: 'peakedCap', body: 'longCoat' },
   ms: 8_000,
   pose(p, { q, e, k }) {
     const cool = bell(q, 0.02, 0.07, 0.6, 0.66);
@@ -1073,6 +1077,7 @@ function gripAt(q: number, e: number): void {
  */
 const awakenedFangBlade: SuperpowerDef = {
   title: 'Awakened Fang Blade',
+  costume: { body: 'kimono' },
   ms: 8_000,
   pose(p, { q, e, k }) {
     const hold = bell(q, 0, 0.03, 0.05, 0.07);

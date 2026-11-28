@@ -36,8 +36,11 @@ export function isPackName(name: unknown): name is string {
 
 // ── the definitions ─────────────────────────────────────────────────────────
 
+/** Every place a wearable can sit. */
+export const WEARABLE_PLACES = ['top', 'face', 'head', 'body', 'back'] as const;
+
 /** Where a wearable sits. */
-export type WearablePlace = 'top' | 'face' | 'head';
+export type WearablePlace = (typeof WEARABLE_PLACES)[number];
 
 /** A wearable a pack adds: what it looks like, and where it sits. */
 export interface WearableDef {
@@ -52,6 +55,10 @@ export interface WearableDef {
    * for a party hat or a nightcap. `face`: on the eyes, following them and
    * fitted to their size and spacing (drawn for eyes 8.8 apart). `head`
    * (the default): elsewhere on the head, turning with it, always worn.
+   * `body`: clothing over the lower body, clipped to its outline; keep the
+   * face clear. `back`: behind the body, so only what
+   * reaches past it shows. Each place but `top` and `head` is a slot of its
+   * own (`look.wear`); those two share the `head` slot.
    */
   place?: WearablePlace;
   /** What a settings panel calls it. Left out, a name is made from the id. */

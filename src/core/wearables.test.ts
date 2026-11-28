@@ -127,9 +127,9 @@ describe('wearing each one', () => {
       scene.run(3_000);
       scene.send({ type: 'sleep' });
       const asleep = scene.run(2_500);
-      expect(kinds(asleep), name).toContain('nightcap');
-      // A hat on top makes way for the nightcap; anything else stays on.
-      expect(kinds(asleep).includes(name), name).toBe(!TOP_WEARABLES.has(name));
+      // Whatever it wears stays on asleep, and the nightcap is for a bare head.
+      expect(kinds(asleep), name).toContain(name);
+      expect(kinds(asleep).includes('nightcap'), name).toBe(FACE_WEARABLES.has(name));
     }
   });
 

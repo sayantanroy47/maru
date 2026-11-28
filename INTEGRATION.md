@@ -261,11 +261,13 @@ Start from [examples/Composer.tsx](examples/Composer.tsx). A harness that is not
   attentionTarget={approveButtonRef}
   powered={maxEffort}
   size={settings.size}
-  look={{ wearable: settings.wearable, eyeStyle: settings.eyeStyle }}
+  look={{ wear: settings.wear, eyeStyle: settings.eyeStyle }}
   behavior={{ attention: settings.loudness }}
   calm={settings.calm}
 />
 ```
+
+`settings.wear` says what it wears in each of four slots (`head`, `face`, `body` and `back`), one thing or `'none'` in each. To dress it in a ready-made outfit instead, such as `wizard` or `pyjamas`, use `withOutfit(settings, name)` from `maru-buddy/core`, which sets every slot and the trailing cloth at once; `withWear(settings, slot, name)` changes one slot. Settings saved by an earlier version are brought up to date by `sanitizeSettings`, which moves the old single `wearable` into its slot.
 
 What each reference must be:
 
@@ -478,7 +480,7 @@ When it looks stuck, ask it. `avatar.explain()` returns what it is showing, why,
 
 **Engine options** (`useAvatarEngine({...})` or `createAvatarEngine({...})`): `sleepAfterMs` 1 800 000, `watchMs` 1 500, `minHoldMs` 300, `minToolMs` 450, `failedToolMs` 700, `energyHalfLifeMs` 3 000, `typingHalfLifeMs` 500, `energyPerEvent` 0.6, `verdictDedupeMs` 800, `drowsyMs` 60 000, `pokesForDizzy` 4, `pokeWindowMs` 2 500, `maxTools` 64, `maxSubagents` 32, `reactionMs` (the length of each reaction), `stuckAfterMs` 0 (never gives up), `listenTimeoutMs` 15 000, `answerTimeoutMs` 30 000, `now` (a clock, for tests). Ranges and callbacks are in [API.md](API.md#engineoptions).
 
-**Extra content.** A pack adds wearables, feelings, pastimes, drawings and superpowers without changing the library: see the README section [Packs: adding your own](README.md#packs-adding-your-own) and [API.md](API.md#packs).
+**Extra content.** A pack adds wearables, feelings, pastimes, drawings and superpowers without changing the library: see the README section [Packs: adding your own](README.md#packs-adding-your-own) and [API.md](API.md#packs). A pack's wearable is worn in the slot its `place` names, and appears in the settings panel's wardrobe under that place.
 
 **Reading the engine**: `avatar.getSnapshot()` gives `{ state, reaction, toolCount, subagentCount, needsReason, powered, mood }`; `avatar.explain()` says why; `avatar.getLife()` returns its inner life; `avatar.subscribe(fn)` calls back when it changes; `describeSnapshot(snapshot)` gives a plain-language phrase such as "running 2 tools". The component's root is `.maru-root` and carries `data-state`, `data-reaction`, `data-tone`, `data-powered`, and `data-pastime` while a pastime plays.
 

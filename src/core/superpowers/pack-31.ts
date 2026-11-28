@@ -206,6 +206,7 @@ const VINES: readonly SpriteKind[] = ['p31VineA', 'p31VineB', 'p31VineC'];
  */
 const crimsonBloodBlaze: SuperpowerDef = {
   title: 'Crimson Blood Blaze',
+  costume: { back: 'katana' },
   ms: BLAZE_MS,
   pose(p, { e, k }) {
     const strain = bell(e, 250, 500, EYES_OPEN - 60, EYES_OPEN);
@@ -579,6 +580,7 @@ function drawCoin(kit: SuperKit, x: number, y: number, turn: number, scale: numb
  */
 const coinFlipDecision: SuperpowerDef = {
   title: 'Coin Flip Decision',
+  costume: { body: 'kimono' },
   ms: COIN_MS,
   pose(p, { e, k }) {
     const calm = bell(e, 0, 250, GRAB, GRAB + 150);
@@ -855,6 +857,8 @@ function snowX(e: number): number {
  */
 const snowflakeCompassStrike: SuperpowerDef = {
   title: 'Snowflake Compass Strike',
+  // The tattoo stripes are drawn on the body, so only the head is dressed.
+  costume: { head: 'oniHorns' },
   ms: SNOW_MS,
   pose(p, { e, k }) {
     const stance = bell(e, STANCE, STANCE + 300, KICK_WIND - 100, KICK_WIND);

@@ -86,6 +86,7 @@ const bikeCamX = (ms: number): number => clamp(riderX(ms) + 34, 40, 330);
  */
 const nightMotorbikeSlide: SuperpowerDef = {
   title: 'Night Motorbike Slide',
+  costume: { body: 'leatherJacket' },
   ms: BIKE_MS,
   pose(p, { q, e, k }) {
     const ms = q * BIKE_MS;
@@ -572,6 +573,7 @@ function jetAt(ms: number): typeof JET {
  */
 const jetFoldTransformation: SuperpowerDef = {
   title: 'Jet Fold Transformation',
+  costume: { body: 'pilotSuit' },
   ms: JET_MS,
   pose(p, { q, e, k }) {
     const ms = q * JET_MS;
@@ -845,6 +847,7 @@ function holdAt(ms: number): typeof HOLD {
  */
 const mechAwakeningLightBlade: SuperpowerDef = {
   title: 'Mech Awakening Light Blade',
+  costume: { body: 'pilotSuit' },
   ms: BLADE_MS,
   pose(p, { q, e, k }) {
     const ms = q * BLADE_MS;
@@ -1036,6 +1039,7 @@ const plainX = (ms: number): number => -LANE * Math.cos(Math.PI * 2 * clamp((ms 
  */
 const tripleSpeedDash: SuperpowerDef = {
   title: 'Triple Speed Dash',
+  costume: { body: 'heroSuit' },
   ms: RED_MS,
   pose(p, { q, e, k }) {
     const ms = q * RED_MS;
@@ -1161,6 +1165,7 @@ const seated = (ms: number): number => smoothstep(S_SIT, S_CLASP, ms) * (1 - smo
  */
 const steepledHandsAtDesk: SuperpowerDef = {
   title: 'Steepled Hands at Desk',
+  costume: { body: 'tuxedo' },
   ms: DESK_MS,
   pose(p, { q, e, k }) {
     const ms = q * DESK_MS;

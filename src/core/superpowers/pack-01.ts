@@ -84,6 +84,7 @@ function cbBeats(q: number): void {
  */
 const chargedPalmBeam: SuperpowerDef = {
   title: 'Charged Palm Beam',
+  costume: { body: 'martialGi' },
   ms: CB_MS,
   pose(p, { q, e, k }) {
     cbBeats(q);
@@ -375,6 +376,7 @@ function orbAt(q: number): void {
  */
 const gatheredEnergySphere: SuperpowerDef = {
   title: 'Gathered Energy Sphere',
+  costume: { body: 'martialGi' },
   ms: GS_MS,
   pose(p, { q, e, k }) {
     gsBeats(q);
@@ -912,6 +914,7 @@ const blinkHome = (q: number): number => (q < BLINK_OUT[0] || q >= BLINK_IN[3] ?
  */
 const twoFingerTeleport: SuperpowerDef = {
   title: 'Two-Finger Teleport',
+  costume: { body: 'martialGi' },
   ms: 7_000,
   pose(p, { q, e, k }) {
     const focus = blinkFocus(q);
@@ -1060,6 +1063,8 @@ const meterValue = (read: number): number => Math.floor(4 + 10 ** (5.05 * read *
  */
 const powerLevelReadout: SuperpowerDef = {
   title: 'Power Level Readout',
+  // The eyepiece takes the face; a sleek armoured suit for the reader.
+  costume: { body: 'battleArmour' },
   ms: 8_000,
   pose(p, { q, e, k }) {
     const smug = meterSmug(q);

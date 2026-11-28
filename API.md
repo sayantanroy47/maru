@@ -83,16 +83,17 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [The engine](#the-engine): `AvatarEngine`, `createAvatarEngine`, `EngineOptions`, `EngineDiagnosis`, `describeSnapshot`, `guessToolKind`
 - [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EmotionId`, `EMOTIONS`, `EMOTION_MS`, `MAX_SPEECH_CHARS`, `MAX_ANSWER_CHARS`, `TalkPhase`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeId`, `PastimeMood`
 - [Talking with it](#talking-with-it): `createConversation`, `Conversation`, `ConversationOptions`, `ConversationPhase`, `ListenIO`, `AnswerIO`, `AnswerResult`, `TalkTurn`
-- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`
+- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `SUPERPOWER_WEAR`, `SuperpowerWear`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`, `LookOverrides`
 - [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `SETTINGS_VERSION`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
 - [Tools and props](#tools-and-props): `defineTools`, `ToolLook`, `ToolTableOptions`, `ToolTable`, `defineProps`, `PropDef`, `PropShape`, `PropPoint`, `PropHold`, `PropMotion`, `PropEmit`, `PropPaint`, `PropRegistry`, `BUILT_IN_PROPS`, `BuiltInProp`, `isBuiltInProp`, `MAX_PROP_SHAPES`, `DEFAULT_PROP_SIZE`, `checkProp`, `fitProp`, `PropFit`
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `pastimeFeelings`
-- [Superpowers](#superpowers): `SuperpowerDef`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
+- [Superpowers](#superpowers): `SuperpowerDef`, `Costume`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
+- [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
 - [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
 - [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`, `ageStoredLife`
 - [World and ledges](#world-and-ledges): `World`, `Ledge`, `WorldMode`, `WorldOptions`, `WorldFrame`
-- [Rendering your own (low level)](#rendering-your-own-low-level): `Animator`, `AnimatorOptions`, `AnimatorInputs`, `Frame`, `ElectronFrame`, `EyeFrame`, `RippleFrame`, `EmoteKind`, `EmoteFrame`, `Tone`, `SpriteFrame`, `ParticleSpec`, `WorldInput`, `FlairFrame`, `BODY_RADIUS`, `TOOL_RING`, `SUBAGENT_RING`, `MAX_TOOL_ELECTRONS`, `MAX_SUBAGENT_ELECTRONS`, `TRAIL_GHOSTS`, `MAX_EMOTES`, `MAX_BACKDROP`, `MAX_ARCS`, `MAX_WORN`, `MAX_HELD`, `MAX_RIPPLES`, `MAX_SPRITE_SHAPES`, `SPRITES`, `registerSprites`, `SpriteKind`, `Shape`, `Paint`, `FxName`, `FX_NAMES`, `WEARABLES`, `WearableName`, `TOOL_PROPS`, `TOP_WEARABLES`, `FACE_WEARABLES`, `TrailFrame`, `MAX_TRAILS`
+- [Rendering your own (low level)](#rendering-your-own-low-level): `Animator`, `AnimatorOptions`, `AnimatorInputs`, `Frame`, `ElectronFrame`, `EyeFrame`, `RippleFrame`, `EmoteKind`, `EmoteFrame`, `Tone`, `SpriteFrame`, `ParticleSpec`, `WorldInput`, `FlairFrame`, `BODY_RADIUS`, `TOOL_RING`, `SUBAGENT_RING`, `MAX_TOOL_ELECTRONS`, `MAX_SUBAGENT_ELECTRONS`, `TRAIL_GHOSTS`, `MAX_EMOTES`, `MAX_BACKDROP`, `MAX_ARCS`, `MAX_WORN`, `MAX_CLOTHES`, `MAX_BEHIND`, `MAX_HELD`, `MAX_RIPPLES`, `MAX_SPRITE_SHAPES`, `SPRITES`, `registerSprites`, `SpriteKind`, `Shape`, `Paint`, `FxName`, `FX_NAMES`, `WEARABLES`, `WearableName`, `TOOL_PROPS`, `TOP_WEARABLES`, `FACE_WEARABLES`, `TrailFrame`, `MAX_TRAILS`
 
 ## React components and hooks
 
@@ -116,7 +117,7 @@ interface MaruProps {
   attentionTarget?: ElementLike;
   palette?: PaletteName;
   colors?: Partial<AvatarColors>;
-  look?: Partial<AvatarLook>;
+  look?: LookOverrides;
   personality?: PersonalityName;
   behavior?: DeepPartial<AvatarBehavior>;
   customProps?: PropRegistry;
@@ -150,7 +151,7 @@ Only `engine` is required. The defaults below are the values the component uses 
 | `attentionTarget` | `ElementLike` | none | The element that needs the user's answer. When blocked, the avatar looks between it and the user. |
 | `palette` | `PaletteName` | none | A ready-made colour set. `colors` overrides individual entries. |
 | `colors` | `Partial<AvatarColors>` | none | Any CSS colours. Unset ones fall back to the palette, then to the `--maru-*` custom properties. |
-| `look` | `Partial<AvatarLook>` | none | How it is drawn: shading, eye proportions, wearable and which parts show. |
+| `look` | `LookOverrides` | none | How it is drawn: shading, eye proportions, what it wears and which parts show. Any [`AvatarLook`](#avatarlook) setting, and any slot of `wear` (see [Wardrobe](#wardrobe)). |
 | `personality` | `PersonalityName` | `'balanced'` | A named temperament to start `behavior` from. |
 | `behavior` | `DeepPartial<AvatarBehavior>` | none | How it moves and what it reacts to. Overrides the personality. |
 | `customProps` | `PropRegistry` | none | Props you drew, by name, for your own tools. Build it once with `defineProps`, outside the component. |
@@ -178,7 +179,7 @@ Only `engine` is required. The defaults below are the values the component uses 
 function MaruSprite(props: MaruSpriteProps)
 ```
 
-One drawing on its own, in the avatar's colours, as a small inline SVG. It is for a wardrobe picker, a settings preview or a legend of what the props mean. With `onBody` it draws the body beneath the drawing, so a wearable sits where it would on the avatar.
+One drawing on its own, in the avatar's colours, as a small inline SVG. It is for a wardrobe picker, a settings preview or a legend of what the props mean. With `onBody` it draws the body beneath the drawing, so a wearable sits where it would on the avatar. With `slot` it draws the item as it is worn in that slot, on the body where the slot puts it.
 
 ### `MaruSpriteProps`
 
@@ -188,6 +189,7 @@ interface MaruSpriteProps {
   prop?: PropDef;
   size?: number;
   onBody?: boolean;
+  slot?: WearSlot;
   palette?: PaletteName;
   colors?: Partial<AvatarColors>;
   styleNonce?: string;
@@ -201,6 +203,7 @@ interface MaruSpriteProps {
 | `prop` | `PropDef` | none | A prop of your own, fitted the way the avatar holds it. Only the first `MAX_PROP_SHAPES` shapes are drawn. |
 | `size` | `number` | `48` | Width and height in CSS pixels. |
 | `onBody` | `boolean` | `false` | Draw the body underneath, for wearables. |
+| `slot` | `WearSlot` | none | Draw the item as it is worn in that slot: a body item cut to the body, a back item behind it, a head or face item where it sits. For a wardrobe picker. |
 | `palette` | `PaletteName` | none | A colour set. |
 | `colors` | `Partial<AvatarColors>` | none | Individual colours, applied over `palette`. |
 | `styleNonce` | `string` | none | See `MaruProps.styleNonce`. |
@@ -1055,6 +1058,8 @@ interface AvatarLook {
   eyeLean: number;
   eyeReach: number;
   eyeStyle: 'anime' | 'glow';
+  wear: Wearing;
+  outfit: OutfitName | 'none';
   wearable: WearableId;
   trailing: TrailingName;
   propScale: number;
@@ -1088,8 +1093,10 @@ How the avatar is drawn. Each field is a dial, and the defaults are the designed
 | `eyeLean` | `number` | `7` | Degrees both eyes lean at rest. |
 | `eyeReach` | `number` | `1` | How far the eyes travel when looking around. 1 is the designed amount. |
 | `eyeStyle` | `'anime' \| 'glow'` | `'anime'` | `anime` is dark glossy eyes with white glints. `glow` is solid light eyes, like a screen. |
-| `wearable` | `WearableId` | `'none'` | One thing for it to wear: one of `WEARABLES`, or one a pack registered. Its eyes always stay readable. A pack's wearable that is not loaded is worn as nothing. |
-| `trailing` | `TrailingName` | `'none'` | Something that trails behind it and swings as it moves: `'none'`, `'scarf'`, `'cape'`, `'tail'` or `'ribbon'` (see [`TRAILING`](#trailing)). It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later. Its drawing is in `Frame.trails`. |
+| `wear` | `Wearing` | every slot `'none'` | What it wears, slot by slot: `head`, `face`, `body` and `back`, one thing or `'none'` in each. Each takes a name from `WARDROBE` for its slot, or one a pack registered there; a name that does not belong in its slot is worn as nothing. Set only the slots you mean to change, for example `{ body: 'robe', back: 'staff' }`. See [Wardrobe](#wardrobe). |
+| `outfit` | `OutfitName \| 'none'` | `'none'` | A ready-made outfit from [`OUTFITS`](#outfits): `wizard`, `chef`, `astronaut`, `ninja`, `detective`, `pirate`, `samurai`, `scientist`, `pyjamas`, `knight`, `viking`, `royal`, `angel`, `superhero`, `cowboy`, `builder`, `farmer`, `sailor`, `artist`, `bee`, `cat`, `dj`, `winter`, `graduate`, `magician` or `fairy`. It dresses every slot and sets `trailing` in one go, and `wear` and `trailing` given beside it change single pieces of it. An unknown name is worn as `'none'`. |
+| `wearable` | `WearableId` | `'none'` | The older single choice: one of `WEARABLES`, or one a pack registered. It fills its own slot when `wear` leaves that slot empty. Its eyes always stay readable. A pack's wearable that is not loaded is worn as nothing. |
+| `trailing` | `TrailingName` | `'none'` | Something that trails behind it and swings as it moves: `'none'`, `'scarf'`, `'cape'` or `'ribbon'` (see [`TRAILING`](#trailing)). It hangs from the body on a short chain, so each hop, lean and landing shows in it a moment later. Its drawing is in `Frame.trails`. |
 | `propScale` | `number` | `1` | Size of held props. 1 is the designed size. |
 | `activityProps` | `boolean` | `true` | Holds a prop for what the agent is doing: book, magnifier, pencil, wrench or globe. |
 | `kindProps` | `Partial<Record<ToolKind, string>>` | `{}` | Which prop goes with each kind of tool, where you want something other than the usual. For example `{ other: 'gear' }`. |
@@ -1097,6 +1104,14 @@ How the avatar is drawn. Each field is a dial, and the defaults are the designed
 | `hands` | `boolean` | `true` | Little hands that appear to hold, wave and clap. |
 | `feet` | `boolean` | `true` | Little feet that appear when it walks or jumps. |
 | `mouth` | `boolean` | `true` | A mouth that appears to yawn, gasp, shout and grin. |
+
+### `LookOverrides`
+
+```ts
+type LookOverrides = Partial<Omit<AvatarLook, 'wear'>> & { wear?: Partial<Wearing> };
+```
+
+Changes to the look: any of its settings, and any of the slots of `wear`, so `look={{ wear: { body: 'robe' } }}` changes only the body. It is the type of the `look` prop of [`Maru`](#maru). `outfit` and `trailing` given here apply as they do in `resolveConfig`: an outfit is where the slots start from, and a slot or `trailing` given beside it wins.
 
 ### `AvatarBehavior`
 
@@ -1129,6 +1144,8 @@ interface AvatarBehavior {
   dayNight: boolean;
   superpowers: boolean;
   superpowerStage: number;
+  superpowerWear: SuperpowerWear;
+  sleepStyle: SleepStyle;
 }
 ```
 
@@ -1163,6 +1180,8 @@ How the avatar moves and what it reacts to.
 | `dayNight` | `boolean` | `true` | Follows the time of day: coffee and stretches in the morning, stargazing and yawns at night, a moon over it while it sleeps, and a hello the first time it sees you each day. |
 | `superpowers` | `boolean` | `false` | Allows superpowers, which are performed when asked for. Nothing plays by itself. |
 | `superpowerStage` | `number` | `110` | The size, in pixels, of the avatar the superpowers were framed for. Lower keeps a small avatar's superpowers more compact; 0 leaves every shot exactly as framed. |
+| `superpowerWear` | `'costume' \| 'bare' \| 'own'` | `'costume'` | What it wears while a superpower plays. `costume`: everything it wears (every slot and the trailing cloth) fades out in a puff as the move starts, the move's `costume` fades in if it has one, and its own clothes come back when the move ends. `bare`: its clothes come off and no costume goes on. `own`: it keeps its own clothes on. The values are `SUPERPOWER_WEAR`; one that is none of these falls back to the default. |
+| `sleepStyle` | [`SleepStyle`](#sleepstyle) | `'signature'` | How it sleeps in what it wears. `plain`: a nightcap takes the place of a hat on top and nothing else changes. `settled`: every piece settles in its own way and the nightcap is for a bare head. `signature`: as `settled`, and the outfits in `SIGNATURE_SLEEPS` sleep in a way of their own. A value that is none of these falls back to the default. |
 
 ### `AvatarEmotes`
 
@@ -1269,7 +1288,7 @@ const PALETTES = {
   classic: { body: '#4f6ef7' },
   violet: { body: '#8257e6' },
   mint: { body: '#12a594', blush: '#ffd0a8' },
-  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d' },
+  rose: { body: '#e5487a', blush: '#ffd1dc', love: '#ffe0ea', error: '#8f1d1d', wear: '#3443a8' },
   graphite: { body: '#3b4150', blush: '#ff8fb1' },
   sun: {
     body: '#f7b500', eye: '#2b1b04', attention: '#ff6a3d', eyeOnAttention: '#2b1b04',
@@ -1278,7 +1297,7 @@ const PALETTES = {
 } as const satisfies Record<string, Partial<AvatarColors>>;
 ```
 
-The ready-made colour sets. Pass one by name as the `palette` prop or setting. Each is a partial set of colours, and a colour given by `colors` overrides the palette's entry.
+The ready-made colour sets. Pass one by name as the `palette` prop or setting. Each is a partial set of colours, and a colour given by `colors` overrides the palette's entry. `rose` sets its clothing colour (`wear`) to indigo, so the clothes do not run into its rose body.
 
 ### `PaletteName`
 
@@ -1317,10 +1336,19 @@ One of `'calm'`, `'balanced'` or `'playful'`.
 ### `TRAILING`
 
 ```ts
-const TRAILING = ['none', 'scarf', 'cape', 'tail', 'ribbon'] as const;
+const TRAILING = ['none', 'scarf', 'cape', 'ribbon'] as const;
 ```
 
 The things `look.trailing` may be. `none` is the default and draws nothing.
+
+### `SUPERPOWER_WEAR`
+
+```ts
+const SUPERPOWER_WEAR = ['costume', 'bare', 'own'] as const;
+type SuperpowerWear = (typeof SUPERPOWER_WEAR)[number];
+```
+
+The values of `behavior.superpowerWear`: the move's costume, nothing, or its own clothes.
 
 ### `TrailingName`
 
@@ -1378,7 +1406,7 @@ interface AvatarSettings {
   personality: PersonalityName;
   eyeStyle: AvatarLook['eyeStyle'];
   shading: AvatarLook['shading'];
-  wearable: WearableId;
+  wear: Wearing;
   trailing: TrailingName;
   loudness: number;
   motion: number;
@@ -1408,7 +1436,7 @@ The whole settings object. [`sanitizeSettings`](#sanitizesettings) makes a store
 
 | Field | Default | Range or choices | Description |
 |---|---|---|---|
-| `version` | `1` | the current shape | The shape the object is stored in. `sanitizeSettings` writes it, so hosts need not set it. See [`SETTINGS_VERSION`](#settings_version). |
+| `version` | `2` | the current shape | The shape the object is stored in. `sanitizeSettings` writes it, so hosts need not set it. See [`SETTINGS_VERSION`](#settings_version). |
 | `enabled` | `true` | | Shows the avatar at all. |
 | `size` | `44` | 28 to 96, rounded | Body size in CSS pixels. |
 | `calm` | `false` | | Status only: no play, no pastimes, quiet. |
@@ -1416,8 +1444,8 @@ The whole settings object. [`sanitizeSettings`](#sanitizesettings) makes a store
 | `personality` | `'balanced'` | a [`PersonalityName`](#personalityname) | The temperament. |
 | `eyeStyle` | `'anime'` | `'anime'`, `'glow'` | The eye style. |
 | `shading` | `'cel'` | `'cel'`, `'flat'`, `'soft'` | How the body is shaded. |
-| `wearable` | `'none'` | a [`WearableId`](#wearableid), one of `WEARABLES` or a pack's | What it wears. A pack's wearable is kept while that pack is not loaded, and is worn as nothing until it is. |
-| `trailing` | `'none'` | `'none'`, `'scarf'`, `'cape'`, `'tail'`, `'ribbon'` | What trails behind it (`look.trailing`). Shown as "Trailing" in the settings panel's Character group. Applies in calm mode too. |
+| `wear` | every slot `'none'` | a [`Wearing`](#wearing): in each slot a name from `WARDROBE` for that slot, or a pack's | What it wears, slot by slot. A pack's name is kept while that pack is not loaded, and is worn as nothing until it is. A built-in name that is not in its slot's list is read as `'none'`. Replaces the version 1 `wearable` setting (see [`sanitizeSettings`](#sanitizesettings)). |
+| `trailing` | `'none'` | `'none'`, `'scarf'`, `'cape'`, `'ribbon'` | What trails behind it (`look.trailing`). Shown as "Trailing" in the settings panel's Character group. Applies in calm mode too. |
 | `loudness` | `1` | 0.4 to 1.5 | How loud "needs you" is. 0.4 is quiet, 1 is loud, 1.5 is theatrical. |
 | `motion` | `1` | 0.4 to 1.4 | How much it moves: subtle to lively. |
 | `wander` | `true` | | Strolls along the composer when idle. |
@@ -1456,17 +1484,17 @@ The fine-tuning values. Only what the person has changed is stored: a key that i
 ### `FineLook`
 
 ```ts
-type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wearable' | 'trailing' | 'kindProps'>;
+type FineLook = Omit<AvatarLook, 'eyeStyle' | 'shading' | 'wear' | 'outfit' | 'wearable' | 'trailing' | 'kindProps'>;
 ```
 
-The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. The other four are set at the top level of the settings object.
+The parts of [`AvatarLook`](#avatarlook) that fine tuning can change. `eyeStyle`, `shading`, `wear` and `trailing` are set at the top level of the settings object. `outfit` is not a settings field: an outfit is applied to them with [`withOutfit`](#withoutfit).
 
 ### `FineBehavior`
 
 ```ts
 type FineBehavior = Pick<AvatarBehavior,
   'bounce' | 'jelly' | 'snap' | 'fidgets' | 'boredom' | 'blinkRate' | 'hover' | 'saccades' | 'roam'
-  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
+  | 'boredAfterMs' | 'pastimeWakeMs' | 'superpowerStage' | 'superpowerWear' | 'sleepStyle' | 'needsFirstWaveMs' | 'needsRepeatFromMs' | 'needsRepeatEveryMs'>;
 ```
 
 The parts of [`AvatarBehavior`](#avatarbehavior) that fine tuning can change. The rest are set by the top-level settings, such as `motion`, `attention` and the pastime switches. `jelly` is the "Softness" control, 0 to 1.5 in steps of 0.05, with 1 as the default. `trailing` is not a fine control: it is the top-level `trailing` setting.
@@ -1490,10 +1518,10 @@ The settings a new person starts with. The values are the defaults in the [`Avat
 ### `SETTINGS_VERSION`
 
 ```ts
-const SETTINGS_VERSION: 1;
+const SETTINGS_VERSION: 2;
 ```
 
-The shape the settings are written in: `sanitizeSettings` sets `version` to it on every object it returns. It goes up when a stored object would otherwise be read wrongly; an object saved by an older build is brought up to it first (see [`sanitizeSettings`](#sanitizesettings)).
+The shape the settings are written in: `sanitizeSettings` sets `version` to it on every object it returns. It goes up when a stored object would otherwise be read wrongly; an object saved by an older build is brought up to it first (see [`sanitizeSettings`](#sanitizesettings)). Version 2 replaced the single `wearable` with `wear`, one thing in each slot.
 
 ### `FineSectionName`
 
@@ -1573,6 +1601,8 @@ function sanitizeSettings(value: unknown): AvatarSettings
 Makes stored settings whole. Anything missing, non-numeric or unknown falls back to its default. Numbers are clamped to their range. Unknown keys are dropped, and `pastimesOff` keeps only the known pastime names. `sleepAfterMin` is rounded to a whole number of minutes. Pass whatever was read from storage; it never throws on bad input.
 
 It also migrates. A stored object with no `version`, or with a `version` that is not a finite number, is read as version 0, the shape from before versions existed, and is brought up to the current one first. A `version` newer than this build is kept as far as its known keys go, and the rest fall back to defaults. The result always carries `version: SETTINGS_VERSION`, so store it as it comes back.
+
+A version 1 object had one `wearable`, on the head or the face. When it has no `wear`, that `wearable` moves into `wear` in the slot it belongs to: a built-in name goes to its own slot, and a pack's name goes to the slot its wearable asks for, or to `head` while that pack is not loaded. Anything else in `wearable` is dropped. Each slot of `wear` then keeps only a name from its own list, or a pack's name.
 
 ### `SettingsProps`
 
@@ -1993,6 +2023,7 @@ A pastime: how long it takes, how it can turn out, and the two functions that dr
 | `versions` | The ways it can turn out. The first is the one where things go well. |
 | `leans` | What it suits: 1 is neutral, more makes it likelier at that time of day or in that state, and 0 rules it out. Keys are a [`DayPart`](#daypart) or one of the moods `happy`, `glum`, `stressed` or `tired`. |
 | `greets` | The times of day when it may be how the avatar says hello. |
+| `costume` | What it wears for this move in place of its own clothes: a pick from the wardrobe for any of `head`, `face`, `body` and `back`, and a `trailing` cloth. Left out, the move is played bare. Name only a slot the move does not draw on itself. Worn when `behavior.superpowerWear` is `costume`. A name that is not worn in its slot is left off. |
 | `pose(p, at)` | Shapes the face and body for this moment. `p` is the face targets. |
 | `stage(kit)` | Places props and hands, fires one-shot effects, and says what the mouth does. Returns a [`PastimeStage`](#pastimestage) or `null`. |
 
@@ -2157,9 +2188,12 @@ interface SuperpowerDef {
   ms: number;
   scriptMs?: number;
   quick?: readonly (readonly [number, number])[];
+  costume?: Costume;
   pose(p: Targets, at: PoseMoment): void;
   stage(kit: SuperKit): PastimeStage | null;
 }
+
+type Costume = Partial<Outfit>;
 ```
 
 A superpower. It is written like a pastime: `pose` shapes the face and body each frame, and `stage` places drawings and fires one-shot effects. On top of that, a superpower may draw behind the body, tint it, flash it, grow or shrink it, and fade it out.
@@ -2285,6 +2319,342 @@ const SUPERPOWER_LIBRARY: SuperpowerLibrary;
 
 The built-in library: all 208 moves and their drawings. Import it to carry the superpowers in your own bundle, as shown in [`maru-buddy/superpowers`](#maru-buddysuperpowers) above. A bundler that cannot split code, an offline app that must not fetch a chunk late, and server-side lists of the moves all want this.
 
+## Wardrobe
+
+The avatar can wear one thing in each of four slots, and a fifth piece of cloth, the trailing cloth (`look.trailing`). `look.wear` says what is in each slot and `look.outfit` dresses all of them at once. What it wears is dress and nothing more: it never changes what the avatar does, and its hands stay free. See the paragraph "Wardrobe and outfits" in the README for how each slot is drawn and behaves. The built-in things are in `WARDROBE`, and a pack adds more to a slot with its `place` (see [Packs](#packs)).
+
+### `WEAR_SLOTS`
+
+```ts
+const WEAR_SLOTS: readonly ['head', 'face', 'body', 'back'];
+```
+
+The places it can wear something, one thing in each. `head` is on top of the head; `face` is on the eyes; `body` is over the body; `back` is on the back.
+
+### `WearSlot`
+
+```ts
+type WearSlot = (typeof WEAR_SLOTS)[number];
+```
+
+One of the names in [`WEAR_SLOTS`](#wear_slots).
+
+### `WARDROBE`
+
+```ts
+const WARDROBE = {
+  head: ['none', 'bow', 'antenna', 'cap', 'beanie', 'headphones', 'visor', 'hardhat', 'propeller', 'dish', 'headband', 'catEars', 'sprout', 'goggles', 'crown', 'topHat', 'wizardHat', 'strawHat', 'chefHat', 'halo', 'flowerCrown', 'bunnyEars', 'earmuffs', 'headlamp', 'spaceHelmet', 'deerstalker', 'tricorn', 'kabuto', 'nightcap', 'knightHelm', 'vikingHelm', 'cowboyHat', 'sailorCap', 'beret', 'mortarboard', 'mohawk', 'unicornHorn', 'aviatorCap', 'spikyHair', 'plateHeadband', 'conicalHat', 'foxMask', 'oniHorns', 'twinBuns', 'peakedCap', 'bandana', 'topknot', 'racingHelmet', 'leafCrown'],
+  face: ['none', 'glasses', 'halfGlasses', 'scope', 'shades', 'monocle', 'moustache', 'ninjaMask', 'eyepatch', 'heroMask', 'heartGlasses', 'cyberVisor', 'whiskerMarks', 'cheekScar', 'sleepMask'],
+  body: ['none', 'robe', 'apron', 'spacesuit', 'gi', 'trenchCoat', 'pirateCoat', 'armour', 'labCoat', 'pyjamas', 'hoodie', 'plateArmour', 'furTunic', 'royalRobe', 'toga', 'heroSuit', 'vest', 'hiVisVest', 'overalls', 'sailorTop', 'smock', 'beeSuit', 'jumper', 'gown', 'tuxedo', 'petalDress', 'leatherJacket', 'hawaiianShirt', 'kimono', 'martialGi', 'cloudCloak', 'checkHaori', 'battleArmour', 'pilotSuit', 'schoolJacket', 'fieldJacket', 'jersey', 'blazer', 'raincoat', 'cardigan', 'pufferCoat', 'tankTop', 'cheerTop', 'poloShirt', 'longCoat'],
+  back: ['none', 'staff', 'jetpack', 'katana', 'backpack', 'wings', 'guitar', 'batWings', 'turtleShell', 'greatSword', 'greatScroll', 'quiver'],
+} as const;
+```
+
+Everything built in, by the slot it is worn in. `none` leads each list. `head` and `face` begin with the original wearables (`WEARABLES`), in their original order. There are 117 things in all, not counting `none` (48 for `head`, 14 for `face`, 44 for `body` and 11 for `back`), 89 of them new since `WEARABLES` was the whole list of 28.
+
+### `WearName`
+
+```ts
+type WearName = (typeof WARDROBE)[WearSlot][number];
+```
+
+A built-in thing to wear, in any slot.
+
+### `WearId`
+
+```ts
+type WearId = WearName | (string & {});
+```
+
+A thing to wear as a host names it: built in, or one a pack registered. The slots of `look.wear` and of the settings use this type.
+
+### `Wearing`
+
+```ts
+type Wearing = Record<WearSlot, WearId>;
+```
+
+What it is wearing: one thing, or `'none'`, in each slot.
+
+### `NOTHING_WORN`
+
+```ts
+const NOTHING_WORN: Wearing;
+```
+
+Wearing nothing: `'none'` in every slot. The default for `look.wear`.
+
+### `WearInfo`
+
+```ts
+interface WearInfo {
+  top?: boolean;
+  wraps?: boolean;
+  flutter?: number;
+  glints?: readonly (readonly [number, number])[];
+}
+```
+
+How a thing behaves once worn. Everything is optional: a plain thing just sits there.
+
+| Field | Description |
+|---|---|
+| `top` | `head`: it sits on top, and makes way for a party hat or a nightcap. |
+| `wraps` | `face`: it wraps the face, so it is clipped to the body's outline. |
+| `flutter` | `back`: degrees it flutters at rest, such as wings. |
+| `glints` | Points on it that glint now and then, in the drawing's own units. |
+
+### `wearInfo`
+
+```ts
+function wearInfo(name: unknown): WearInfo
+```
+
+How a built-in thing behaves once worn. A pack's wearable, or an unknown name, is plain: it returns an empty `WearInfo`.
+
+### `slotOf`
+
+```ts
+function slotOf(name: unknown): WearSlot | null
+```
+
+The slot a thing is worn in: a built-in thing's own, or the one a pack's wearable asks for through its `place`. `null` for `'none'` and for a name nobody knows.
+
+### `wearChoices`
+
+```ts
+function wearChoices(slot: WearSlot): readonly WearId[]
+```
+
+Everything that can be worn in a slot now: the built-in things of that slot, then the pack wearables registered for it, in the order they were registered. The same array until a pack adds a wearable, so a UI can compare it cheaply. The settings panel's wardrobe is built from it.
+
+### `wornIn`
+
+```ts
+function wornIn(slot: WearSlot, name: unknown): name is WearId
+```
+
+Whether `name` can be worn in `slot`: `'none'`, a built-in thing of that slot, or a pack's wearable placed there.
+
+### `Outfit`
+
+```ts
+interface Outfit extends Wearing {
+  trailing: TrailingName;
+}
+```
+
+One pick for every slot, and for the cloth that trails behind.
+
+### `OUTFITS`
+
+```ts
+const OUTFITS: Record<OutfitName, Outfit>;
+```
+
+The ready-made outfits: each dresses every slot in one go. A slot an outfit does not name is `'none'`.
+
+| Outfit | `head` | `face` | `body` | `back` | `trailing` |
+|---|---|---|---|---|---|
+| `wizard` | `wizardHat` | `halfGlasses` | `robe` | `staff` | `cape` |
+| `chef` | `chefHat` | `moustache` | `apron` | | |
+| `astronaut` | `spaceHelmet` | | `spacesuit` | `jetpack` | |
+| `ninja` | `headband` | `ninjaMask` | `gi` | `katana` | `scarf` |
+| `detective` | `deerstalker` | `monocle` | `trenchCoat` | | |
+| `pirate` | `tricorn` | `eyepatch` | `pirateCoat` | | |
+| `samurai` | `kabuto` | | `armour` | `katana` | |
+| `scientist` | `goggles` | `glasses` | `labCoat` | | |
+| `pyjamas` | `nightcap` | | `pyjamas` | | |
+| `knight` | `knightHelm` | | `plateArmour` | `greatSword` | `cape` |
+| `viking` | `vikingHelm` | `moustache` | `furTunic` | | |
+| `royal` | `crown` | | `royalRobe` | | `cape` |
+| `angel` | `halo` | | `toga` | `wings` | |
+| `superhero` | | `heroMask` | `heroSuit` | | `cape` |
+| `cowboy` | `cowboyHat` | | `vest` | | |
+| `builder` | `hardhat` | | `hiVisVest` | | |
+| `farmer` | `strawHat` | | `overalls` | | |
+| `sailor` | `sailorCap` | | `sailorTop` | | |
+| `artist` | `beret` | | `smock` | | |
+| `bee` | `antenna` | | `beeSuit` | `wings` | |
+| `cat` | `catEars` | | | | |
+| `dj` | `headphones` | `shades` | `hoodie` | | |
+| `winter` | `earmuffs` | | `jumper` | | |
+| `graduate` | `mortarboard` | | `gown` | | |
+| `magician` | `topHat` | | `tuxedo` | | `cape` |
+| `fairy` | `flowerCrown` | | `petalDress` | `wings` | |
+| `rocker` | `mohawk` | | `leatherJacket` | `guitar` | |
+| `aviator` | `aviatorCap` | | `leatherJacket` | | `scarf` |
+| `holiday` | `strawHat` | `heartGlasses` | `hawaiianShirt` | | |
+| `unicorn` | `unicornHorn` | | | | |
+| `festival` | `foxMask` | | `kimono` | | |
+| `demon` | `oniHorns` | | | `batWings` | |
+| `fighter` | `spikyHair` | | `martialGi` | | |
+| `shinobi` | `plateHeadband` | `whiskerMarks` | `gi` | `greatScroll` | |
+| `wanderer` | `conicalHat` | | `cloudCloak` | | |
+| `slayer` | | `cheekScar` | `checkHaori` | `katana` | |
+| `pilot` | | `cyberVisor` | `pilotSuit` | | |
+| `hermit` | | `shades` | `hawaiianShirt` | `turtleShell` | |
+| `elite` | | `scope` | `battleArmour` | | |
+| `magical` | `twinBuns` | | `sailorTop` | | `ribbon` |
+
+### `OutfitName`
+
+```ts
+type OutfitName = keyof typeof OUTFITS;
+```
+
+The name of a ready-made outfit: one of the keys of [`OUTFITS`](#outfits).
+
+### `OUTFIT_NAMES`
+
+```ts
+const OUTFIT_NAMES: readonly OutfitName[];
+```
+
+The outfit names, in the order `OUTFITS` lists them.
+
+### `outfitNamed`
+
+```ts
+function outfitNamed(name: unknown): Outfit | null
+```
+
+The outfit by that name, or `null`. For a name from storage or from untyped code.
+
+### `outfitOf`
+
+```ts
+function outfitOf(wear: Readonly<Wearing>, trailing: TrailingName): OutfitName | null
+```
+
+Which ready-made outfit this is, slot for slot and trailing included, or `null` when it is a mix of its own. The settings panel uses it to show which outfit is picked.
+
+### `wearing`
+
+```ts
+function wearing(look: { wear?: Partial<Wearing> | null; wearable?: unknown }): Wearing
+```
+
+What a look comes to, slot by slot. `wear` says it outright. `wearable`, the older single choice, fills its own slot when `wear` leaves that slot empty. Anything that is not worn in the slot it was given for is left off.
+
+### `WEARABLE_PLACES`
+
+```ts
+const WEARABLE_PLACES: readonly WearablePlace[];
+```
+
+Every place a wearable can sit: `top`, `face`, `head`, `body` and `back`. See [`WearablePlace`](#wearableplace).
+
+### `withOutfit`
+
+```ts
+function withOutfit(settings: AvatarSettings, name: OutfitName | 'none'): AvatarSettings
+```
+
+The settings dressed in a ready-made outfit: every slot of `wear` and `trailing`, in one go. `'none'` takes everything off. A name that is no outfit changes nothing.
+
+### `withWear`
+
+```ts
+function withWear(settings: AvatarSettings, slot: WearSlot, name: WearId): AvatarSettings
+```
+
+The settings with one slot of `wear` changed, and the rest left as they are.
+
+### Asleep in its clothes
+
+How what it wears goes to sleep. The table is data; the avatar does the moving. See the README for what each piece and each outfit does.
+
+### `Settle`
+
+```ts
+interface Settle {
+  x?: number;
+  y?: number;
+  rot?: number;
+  about?: readonly [number, number];
+  scale?: number;
+  wide?: number;
+  opacity?: number;
+  breath?: number;
+  swell?: number;
+  rock?: number;
+  down?: boolean;
+}
+```
+
+Where a worn thing settles for the night, as a change from where it is worn. Distances are body units (the body's radius is 26), y grows downward and a positive turn is clockwise. Everything is optional.
+
+| Field | Meaning |
+|---|---|
+| `x`, `y` | Moved by this much. |
+| `rot` | Turned by this many degrees, about `about`. |
+| `about` | The point in the drawing it turns and is sized about. The middle of the body when left out. |
+| `scale`, `wide` | Its size, and its width alone, as factors. |
+| `opacity` | How solid it is. 1 when left out. |
+| `breath` | How far it rises with each breath in. |
+| `swell` | How much it swells with each breath in, as a fraction. |
+| `rock` | Degrees it rocks to and fro, slowly. |
+| `down` | For a thing on the back: it is put down, so it stays where it lies and does not follow the body. |
+
+### `SETTLES`
+
+```ts
+const SETTLES: Partial<Record<WearName, Settle>>
+```
+
+Every built-in piece that does something when its wearer sleeps. A piece that is not in it stays as it is worn. Nothing worn on the body is in it.
+
+### `settleOf`
+
+```ts
+function settleOf(name: unknown): Settle
+```
+
+How a built-in piece settles. A wearable from a pack, or a name nobody knows, gives an empty `Settle`: it stays as it is worn.
+
+### `SIGNATURE_SLEEPS`
+
+```ts
+const SIGNATURE_SLEEPS = ['astronaut', 'hermit', 'knight', 'wizard', 'dj', 'cat', 'angel', 'ninja'] as const;
+type SignatureSleep = (typeof SIGNATURE_SLEEPS)[number];
+```
+
+The outfits that sleep in a way of their own. A signature plays only when `behavior.sleepStyle` is `signature` and the whole outfit is worn, which is when `outfitOf(wear, trailing)` gives its name.
+
+### `signatureSleep`
+
+```ts
+function signatureSleep(outfit: string | null): SignatureSleep | null
+```
+
+The signature sleep of an outfit, or null when it sleeps piece by piece.
+
+### `SIGNATURE_SETTLES`
+
+```ts
+const SIGNATURE_SETTLES: Record<SignatureSleep, Partial<Record<WearName, Settle>>>
+```
+
+Where a signature sleep has a piece settle differently from `SETTLES`. An empty entry keeps that piece exactly as it is worn (the DJ's headphones, the ninja's sword).
+
+### `settleFor`
+
+```ts
+function settleFor(name: unknown, signature: SignatureSleep | null): Settle
+```
+
+How a piece settles under a signature sleep: the signature's own entry when it has one, `settleOf(name)` otherwise.
+
+### `SleepStyle`
+
+```ts
+const SLEEP_STYLES = ['plain', 'settled', 'signature'] as const;
+type SleepStyle = (typeof SLEEP_STYLES)[number];
+```
+
+The values of `behavior.sleepStyle`.
+
 ## Packs
 
 Imported from `maru-buddy` or `maru-buddy/core`. A pack is content the avatar does not have built in, usually published as an npm package of its own; the README section [Packs: adding your own](README.md#packs-adding-your-own) explains how one is made and published. Nothing is registered at import. Every registration function here is safe at any time and any number of times, never throws, and reports what it skipped once, through `console.warn`, naming the pack or the call.
@@ -2327,7 +2697,7 @@ Registers everything in a pack, in this order: its drawings, its feelings (so a 
 function registerWearables(wearables: Readonly<Record<string, WearableDef>>): void
 ```
 
-Adds wearables by name, without a pack. Each is then a choice for `look.wearable` and in the settings panel's wardrobe. A name that is taken, or a drawing that cannot be drawn, is skipped with a warning.
+Adds wearables by name, without a pack. Each is then a choice for its slot (`wearChoices`), for `look.wear` and for `look.wearable`, and it appears in the settings panel's wardrobe under its place. A name that is taken, or a drawing that cannot be drawn, is skipped with a warning.
 
 ### `registerPastimes`
 
@@ -2359,7 +2729,7 @@ The names of the packs registered so far, in the order they were registered.
 function wearableNames(): readonly WearableId[]
 ```
 
-Every wearable there is: `WEARABLES`, then those packs registered, in the order they were registered. It is the same array until one is registered, so a UI can compare it cheaply and redraws when it changes.
+Every wearable a pack or `WEARABLES` provides: `WEARABLES`, then those packs registered, in the order they were registered. It is the same array until one is registered, so a UI can compare it cheaply and redraws when it changes. It does not list the built-in things added with `WARDROBE`; for those, by slot, use `wearChoices`.
 
 ### `WEARABLE_CHOICES`
 
@@ -2367,7 +2737,7 @@ Every wearable there is: `WEARABLES`, then those packs registered, in the order 
 const WEARABLE_CHOICES: readonly WearableId[];
 ```
 
-The wearables the configuration accepts for `look.wearable`. It is the same array throughout and grows in place as packs register, so a check made against it stays current. A component that redraws when the list changes wants `wearableNames()` instead, whose identity changes.
+The wearables the configuration accepts for `look.wearable`: `WEARABLES` and the packs' wearables. It is the same array throughout and grows in place as packs register, so a check made against it stays current. A component that redraws when the list changes wants `wearableNames()` instead, whose identity changes.
 
 ### `pastimeNames`
 
@@ -2399,17 +2769,17 @@ A wearable a pack adds.
 
 | Field | Description |
 |---|---|
-| `sprite` | The drawing, in body units (the body is a circle of radius 26 around the origin), painted back to front. At most `MAX_SPRITE_SHAPES` shapes. For a `face` wearable the origin is between the eyes. |
-| `place` | Where it sits: `top` (on top of the head, turning with it, making way for a party hat or nightcap), `face` (on the eyes, following them, fitted to their size and spacing, drawn for eyes 8.8 apart), or `head` (the default: elsewhere on the head, turning with it). |
+| `sprite` | The drawing, in body units (the body is a circle of radius 26 around the origin), painted back to front. At most `MAX_SPRITE_SHAPES` shapes. The origin depends on the place: the point between the eyes for `face`, and the body's centre for the others. |
+| `place` | Where it sits. `top`: on top of the head, turning with it, making way for a party hat or nightcap. `face`: on the eyes, following them, fitted to their size and spacing (drawn for eyes 8.8 apart). `head` (the default): elsewhere on the head, turning with it, always worn. `body`: clothing over the lower body, clipped to its outline. Nothing above y 8 may sit between x -17 and 17, so the face stays clear; at the sides cloth may rise to y 0, or to y -6 for a hood or cowl that frames the face. Worn at 28 to 44 pixels, it is built round one bold shape and two or three blocks of colour. `back`: behind the body, so only what reaches past it shows. `top` and `head` both use the `head` slot; each other place is a slot of its own in `look.wear`. |
 | `title` | What a settings panel calls it. Left out, a name is made from the id. |
 
 ### `WearablePlace`
 
 ```ts
-type WearablePlace = 'top' | 'face' | 'head';
+type WearablePlace = 'top' | 'face' | 'head' | 'body' | 'back';
 ```
 
-The places a wearable may take: see `WearableDef.place`.
+The places a wearable may take, as [`WEARABLE_PLACES`](#wearable_places) lists them: see `WearableDef.place`.
 
 ### `FeelingDef`
 
@@ -2949,6 +3319,8 @@ interface Frame {
   emotes: EmoteFrame[];
   ripples: RippleFrame[];
   worn: SpriteFrame[];
+  clothes: SpriteFrame[];
+  behind: SpriteFrame[];
   held: SpriteFrame[];
   eyeCenters: [{ x: number; y: number }, { x: number; y: number }];
   eyeGlyph: { kind: SpriteKind; amount: number; rot: number; scale: number } | null;
@@ -2970,6 +3342,7 @@ interface Frame {
   pastimeMood: string | null;
   pastimeFeeling: string | null;
   trails: readonly TrailFrame[];
+  trailsOpacity: number;
 }
 ```
 
@@ -2993,7 +3366,9 @@ One frame of drawing, as [`Animator.step`](#animator) returns it. Each field is 
 | `tools`, `toolTrails`, `subagents` | Electron positions for tool calls, their trails, and subagents: [`ElectronFrame`](#electronframe) lists. |
 | `emotes` | Symbols that float around the avatar: [`EmoteFrame`](#emoteframe) list. Capped at `MAX_EMOTES`. |
 | `ripples` | Rings that pulse outward: [`RippleFrame`](#rippleframe) list. |
-| `worn` | Wearables and moment props, drawn on the body inside its squash, over the eyes. Capped at `MAX_WORN`. |
+| `worn` | What it wears on its head and face, and moment props, drawn on the body inside its squash, over the eyes. Capped at `MAX_WORN`. |
+| `clothes` | Clothing on the body: what it wears over its body, and a mask that wraps its face. Draw it inside the body's squash, clipped to the body's outline, over the body's colour and under the eyes. Capped at `MAX_CLOTHES`. |
+| `behind` | What it wears on its back. Draw it behind the body: it follows the body's position only. Capped at `MAX_BEHIND`. |
 | `held` | Props, hands and feet beside the body. They follow the body's position but do not squash. Capped at `MAX_HELD`. |
 | `eyeCenters` | Where each eye is centred, for a symbol that replaces them. |
 | `eyeGlyph` | A symbol to draw in place of both eyes, or `null`. Fade the eyes out by `amount`. |
@@ -3012,6 +3387,7 @@ One frame of drawing, as [`Animator.step`](#animator) returns it. Each field is 
 | `goHome` | One-shot: walk back to the home spot. |
 | `pastime`, `pastimeVersion`, `pastimeMood`, `pastimeFeeling` | The pastime playing now, the version and mood it is played in, and the feeling it is ending on. Each is `null` when none applies. |
 | `trails` | The cloth the look wears (`look.trailing`): at most `MAX_TRAILS` paths, each a [`TrailFrame`](#trailframe). Empty unless the look has one. |
+| `trailsOpacity` | 0 to 1: how solid that cloth is. 1 except asleep with a cape, when the cape fades out because it has become the blanket (`blanket` in `clothes`), and while a superpower changes it out of its own clothes and back. A renderer multiplies every trail path by it. |
 
 ### `EyeFrame`
 
@@ -3178,6 +3554,8 @@ interface FlairFrame {
   emotes: SpriteFrame[];
   backdrop: SpriteFrame[];
   worn: SpriteFrame[];
+  clothes: SpriteFrame[];
+  behind: SpriteFrame[];
   held: SpriteFrame[];
   eyeGlyph: { kind: SpriteKind; amount: number; rot: number; scale: number } | null;
   mouth: { d: string; opacity: number };
@@ -3188,6 +3566,8 @@ interface FlairFrame {
   eyePaint: Paint | null;
   bodyScale: number;
   bodyOpacity: number;
+  trailsOpacity: number;
+  trailing: TrailingName | null;
   camera: { x: number; y: number; zoom: number; rot: number; cut?: boolean } | null;
   powered: boolean;
   stroll: number | null;
@@ -3195,7 +3575,7 @@ interface FlairFrame {
 }
 ```
 
-The extra drawings for one frame, made by the flair layer and merged into the [`Frame`](#frame) by the animator. Most fields share their names and meaning with the matching fields of `Frame`. `bodyScale` is the whole body's size from where it stands (1 is its own size). `powered` says whether the avatar is powered up.
+The extra drawings for one frame, made by the flair layer and merged into the [`Frame`](#frame) by the animator. Most fields share their names and meaning with the matching fields of `Frame`, including `clothes` and `behind`. `bodyScale` is the whole body's size from where it stands (1 is its own size). `powered` says whether the avatar is powered up.
 
 ### `TrailFrame`
 
@@ -3210,7 +3590,7 @@ interface TrailFrame {
 }
 ```
 
-One path of the cloth from `look.trailing` (a scarf, cape, tail or ribbon), as [`Frame.trails`](#frame) lists them. `d` is the outline as path data, `fill` and `stroke` are paints (or `null`), and `width` is the outline weight in avatar units. `layer` says whether the path goes behind the body or in front of it and its face. Draw nothing for a frame whose `shown` is false, and `d` is empty then.
+One path of the cloth from `look.trailing` (a scarf, cape or ribbon), as [`Frame.trails`](#frame) lists them. `d` is the outline as path data, `fill` and `stroke` are paints (or `null`), and `width` is the outline weight in avatar units. `layer` says whether the path goes behind the body or in front of it and its face. Draw nothing for a frame whose `shown` is false, and `d` is empty then.
 
 The paths are in the drawing's own space, not in the body's transformed group: the body's centre is the anchor, and every point already includes the body's offset and squash. A renderer therefore draws each `back` path before the body (after the shadow and the rings, so the body covers it) and each `front` path after the body and its face, and before any prop held beside it. The component does this with two pools of `MAX_TRAILS` paths, `paintTrails` in [`Maru.tsx`](src/react/Maru.tsx).
 
@@ -3297,10 +3677,26 @@ The most bolts of lightning alive at once.
 ### `MAX_WORN`
 
 ```ts
-const MAX_WORN = 6;
+const MAX_WORN = 10;
 ```
 
-The most wearables and moment props drawn on the body in one frame.
+The most wearables and moment props drawn on the body in one frame. Clothing and back items have caps of their own, `MAX_CLOTHES` and `MAX_BEHIND`.
+
+### `MAX_CLOTHES`
+
+```ts
+const MAX_CLOTHES = 4;
+```
+
+The most clothes drawn on the body in one frame: what it wears on its body, and a mask that wraps its face (`Frame.clothes`).
+
+### `MAX_BEHIND`
+
+```ts
+const MAX_BEHIND = 4;
+```
+
+The most things drawn behind the body in one frame: what it wears on its back (`Frame.behind`).
 
 ### `MAX_HELD`
 
@@ -3411,7 +3807,7 @@ const WEARABLES = [
 ] as const;
 ```
 
-Things people can choose to put on the avatar. `none` puts nothing on. Its eyes always stay readable. The choice is made with `look.wearable` or the settings panel.
+The original wearables, all for the head and face, which are the `head` and `face` slots of the [Wardrobe](#wardrobe). `none` puts nothing on. Its eyes always stay readable. The choice is made with `look.wear` (or the older `look.wearable`) or the settings panel.
 
 ### `WearableName`
 
@@ -3427,7 +3823,7 @@ One of the names in [`WEARABLES`](#wearables).
 type WearableId = WearableName | (string & {});
 ```
 
-A wearable as a host names it: one of `WEARABLES`, or one a pack registered with `registerWearables` (see [Packs](#packs)). The configuration's `look.wearable` and the settings object use this type, so a switch over the wearables they report needs a default case.
+A wearable as a host names it: one of `WEARABLES`, or one a pack registered with `registerWearables` (see [Packs](#packs)). The configuration's `look.wearable` uses this type. The slots of `look.wear` use [`WearId`](#wearid), which covers the whole wardrobe. A switch over either needs a default case.
 
 ### `TOOL_PROPS`
 

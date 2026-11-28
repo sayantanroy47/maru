@@ -783,6 +783,7 @@ function dmBodyX(q: number): number {
  */
 const destructionArmMark: SuperpowerDef = {
   title: 'Destruction Arm Mark',
+  costume: { body: 'trenchCoat' },
   ms: DM_MS,
   pose(p, { q, e, k }) {
     const walk = bell(q, 0.02, 0.04, DM_WALK_TO - 0.02, DM_WALK_TO);
@@ -1051,6 +1052,7 @@ const DEG_OF = 180 / Math.PI;
  */
 const stretchingSpearFingers: SuperpowerDef = {
   title: 'Stretching Spear Fingers',
+  costume: { body: 'leatherJacket' },
   ms: SF_MS,
   pose(p, { q, e, k }) {
     const cool = bell(q, 0, 0.03, 0.97, 1);

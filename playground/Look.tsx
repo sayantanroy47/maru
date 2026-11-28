@@ -8,11 +8,16 @@ import {
   PASTIME_MS,
   PASTIME_VERSIONS,
   SPRITES,
+  NOTHING_WORN,
+  OUTFIT_NAMES,
   SUPERPOWERS,
   WEARABLES,
+  outfitNamed,
+  slotOf,
   type AvatarEvent,
   type Emotion,
   type MaruProps,
+  type OutfitName,
   type PaletteName,
   type PastimeMood,
   TRAILING,
@@ -30,8 +35,10 @@ import { WORK_PROPS } from '../examples/props';
  *   #look?sprites=mug,cookie              drawings, large
  *   #look?sprites=beanie&onbody=1         drawings on the body
  *   #look?wear=beanie,cap&state=idle      the whole avatar wearing each
+ *   #look?outfit=wizard,chef              the whole avatar in each ready-made outfit (outfit=all for every one)
+ *   #look?item=robe,tuxedo,staff         the whole avatar wearing each thing alone, in the slot it belongs to
  *   #look?trail=scarf,cape&state=idle     the whole avatar with each kind of cloth
- *                                         (scarf, cape, tail, ribbon), in the state given
+ *                                         (scarf, cape, ribbon), in the state given
  *   #look?pastime=game&version=win&feeling=proud&at=0.1,0.4,0.7,0.95,1.08
  *                                         moments of a pastime; `at` is the fraction
  *                                         of its length, and past 1 is the feeling after it
@@ -46,7 +53,7 @@ import { WORK_PROPS } from '../examples/props';
  *   #look?superpower=goldenTransformation&at=0.1,0.3,0.5,0.7,0.9
  *                                         moments of a superpower; `at` is the fraction of its length
  *
- * Extras: size=140, palette=mint, theme=light, mood=grumpy, wearing=cap, eyes=glow,
+ * Extras: size=140, palette=mint, theme=light, mood=grumpy, wearing=cap, dress=wizard (an outfit), eyes=glow,
  * hour=23 (the time its clock says), hold=1 (hold a feeling for four seconds), stage=80 (the size superpowers are framed for; 0 frames them exactly as written).
  */
 export function Look({ query }: { query: string }) {
@@ -60,6 +67,7 @@ export function Look({ query }: { query: string }) {
     palette: (params.get('palette') as PaletteName | null) ?? undefined,
     look: {
       wearable: (params.get('wearing') as WearableName | null) ?? 'none',
+      outfit: outfitNamed(params.get('dress')) ? (params.get('dress') as OutfitName) : 'none',
       eyeStyle: params.get('eyes') === 'glow' ? 'glow' : 'anime',
     },
     // stage=<px>: the size superpowers are framed for (behavior.superpowerStage).
@@ -160,6 +168,34 @@ export function Look({ query }: { query: string }) {
       look: { ...look, look: { ...look.look, wearable: wearable as WearableName } },
     });
   }
+  // outfit=: every slot at once.
+  const outfits = list('outfit');
+  for (const name of outfits.includes('all') ? OUTFIT_NAMES : outfits) {
+    if (!outfitNamed(name)) {
+      problems.push(`no outfit called "${name}": there are ${OUTFIT_NAMES.join(', ')}`);
+      continue;
+    }
+    cells.push({
+      label: `outfit ${name}, ${state}`,
+      setup: setupState,
+      at: Number(list('at')[0]) || 1_500,
+      look: { ...look, look: { ...look.look, outfit: name as OutfitName } },
+    });
+  }
+  // item=: one thing from the wardrobe, worn alone in its own slot.
+  for (const name of list('item')) {
+    const slot = slotOf(name);
+    if (!slot) {
+      problems.push(`nothing in the wardrobe is called "${name}"`);
+      continue;
+    }
+    cells.push({
+      label: `${slot}: ${name}, ${state}`,
+      setup: setupState,
+      at: Number(list('at')[0]) || 1_500,
+      look: { ...look, look: { ...look.look, wear: { ...NOTHING_WORN, [slot]: name } } },
+    });
+  }
   // trail=: the cloth the avatar wears, shown in the same states as wear=.
   for (const trailing of list('trail')) {
     if (trailing === 'none' || !(TRAILING as readonly string[]).includes(trailing)) {
@@ -196,7 +232,7 @@ export function Look({ query }: { query: string }) {
       {cells.length > 0 && (
         <div className="look-strip">
           {cells.map((cell, index) => (
-            <Moment key={index} {...cell} size={size} hour={hour} />
+            <Moment key={`${index}:${cell.label}`} {...cell} size={size} hour={hour} />
           ))}
         </div>
       )}

@@ -174,6 +174,7 @@ function swapHeight(ms: number): number {
  */
 const clapPositionSwap: SuperpowerDef = {
   title: 'Clap Position Swap',
+  costume: { body: 'gi' },
   ms: SWAP_MS,
   pose(p, { q, k }) {
     const b = swapBeats(q);
@@ -419,6 +420,7 @@ function rabbitView(ms: number): typeof VIEW {
  */
 const shadowRabbitFlood: SuperpowerDef = {
   title: 'Shadow Rabbit Flood',
+  costume: { body: 'schoolJacket' },
   ms: RABBIT_MS,
   pose(p, { q, e, k }) {
     const b = rabbitBeats(q);
@@ -681,6 +683,7 @@ function nailView(ms: number): typeof VIEW {
  */
 const hammerAndNailBarrage: SuperpowerDef = {
   title: 'Hammer-and-Nail Barrage',
+  costume: { body: 'schoolJacket' },
   ms: NAIL_MS,
   pose(p, { q, e, k }) {
     const b = nailBeats(q);
@@ -1007,6 +1010,7 @@ function inkView(ms: number): typeof VIEW {
  */
 const inkMarkedTransformation: SuperpowerDef = {
   title: 'Ink-Marked Transformation',
+  costume: { head: 'oniHorns' },
   ms: INK_MS,
   pose(p, { q, e, k }) {
     const b = inkBeats(q);
@@ -1284,6 +1288,7 @@ function maskView(ms: number): typeof VIEW {
  */
 const rapidFaceSwap: SuperpowerDef = {
   title: 'Rapid Face Swap',
+  costume: { body: 'trenchCoat' },
   ms: MASK_MS,
   pose(p, { q, e, k }) {
     const b = maskBeats(q);
@@ -1508,6 +1513,7 @@ const CATCH_VIEW_X = 18;
  */
 const chopstickBulletCatch: SuperpowerDef = {
   title: 'Chopstick Bullet Catch',
+  costume: { body: 'leatherJacket' },
   ms: CHOP_MS,
   pose(p, { q, e, k }) {
     const b = chopBeats(q);

@@ -156,14 +156,15 @@ describe('the example pack', () => {
     const { core, pack } = await fresh();
     // Not loaded in this session: the choices are still kept, to be worn once it is.
     const stored = { wearable: 'example.headband', pastimesOff: ['coffee', 'example.bounce', 'skydiving'] };
-    expect(core.sanitizeSettings(stored)).toMatchObject({ wearable: 'example.headband', pastimesOff: ['coffee', 'example.bounce'] });
+    expect(core.sanitizeSettings(stored)).toMatchObject({ wear: { head: 'example.headband' }, pastimesOff: ['coffee', 'example.bounce'] });
     core.registerPack(pack);
     const settings = core.sanitizeSettings(stored);
-    expect(settings.wearable).toBe('example.headband');
+    expect(settings.wear.head).toBe('example.headband');
     expect(settings.pastimesOff).toEqual(['coffee', 'example.bounce']);
     expect(core.settingsToProps(settings).behavior.pastimeKinds).toMatchObject({ coffee: false, 'example.bounce': false });
     // Junk is still junk.
-    expect(core.sanitizeSettings({ wearable: 'not a hat' }).wearable).toBe('none');
+    expect(core.sanitizeSettings({ wearable: 'not a hat' }).wear.head).toBe('none');
+    expect(core.sanitizeSettings({ wear: { head: 'not a hat', body: 'crown' } }).wear).toMatchObject({ head: 'none', body: 'none' });
   });
 
   it('changes nothing when registered twice', async () => {

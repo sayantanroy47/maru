@@ -71,6 +71,7 @@ const TIP_Y = STAFF_Y + 7.4 * Math.sin((STAFF_ROT * Math.PI) / 180) - 32.4 * Mat
  */
 const onceADayFireBlast: SuperpowerDef = {
   title: 'Once-a-Day Fire Blast',
+  costume: { body: 'robe' },
   ms: BLAST_MS,
   pose(p, { q, e, k }) {
     const ms = q * BLAST_MS;
@@ -392,6 +393,7 @@ const SHARD: Flight = { x: 0, y: 0, rot: 0, resting: false, bounces: 0 };
  */
 const rewindReset: SuperpowerDef = {
   title: 'Rewind Reset',
+  costume: { body: 'hoodie' },
   ms: REW_MS,
   pose(p, { q, e, k }) {
     const ms = q * REW_MS;
@@ -677,6 +679,7 @@ const CATCH_MS = (() => {
  */
 const cyberReflexDash: SuperpowerDef = {
   title: 'Cyber Reflex Dash',
+  costume: { body: 'pilotSuit' },
   ms: DASH_MS,
   pose(p, { q, e, k }) {
     const ms = q * DASH_MS;
@@ -1217,6 +1220,7 @@ const BUNNY_GONE: readonly number[] = BUNNIES_X.map((bx) => {
  */
 const franticCleaningSweep: SuperpowerDef = {
   title: 'Frantic Cleaning Sweep',
+  costume: { body: 'apron' },
   ms: CLEAN_MS,
   pose(p, { q, e, k }) {
     const ms = q * CLEAN_MS;
@@ -1610,6 +1614,7 @@ function pitchHand(ms: number): void {
  */
 const stoneScatterKick: SuperpowerDef = {
   title: 'Stone-Scatter Kick',
+  costume: { body: 'furTunic' },
   ms: PITCH_MS,
   pose(p, { q, e, k }) {
     const ms = q * PITCH_MS;

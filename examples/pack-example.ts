@@ -15,8 +15,9 @@
  * configuration again afterwards. After registering, the names below work
  * everywhere a built-in one does: `{ type: 'express', emotion:
  * 'example.salute' }`, `{ type: 'pastime', name: 'example.bounce' }`,
- * `look.wearable: 'example.headband'`, `behavior.pastimeKinds`, and the
- * settings panel's wardrobe and pastime list.
+ * `look.wear: { head: 'example.headband' }` (a wearable's `place` says which
+ * slot it is worn in), `behavior.pastimeKinds`, and the settings panel's
+ * wardrobe and pastime list.
  *
  * Publishing one. A pack is an npm package of its own. It lists `maru-buddy`
  * as a peer dependency (so the host's copy is the one it registers with),

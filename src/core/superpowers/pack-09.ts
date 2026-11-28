@@ -269,6 +269,7 @@ function rideCamera(kit: SuperKit, q: number): void {
  */
 const goldenCloudRide: SuperpowerDef = {
   title: 'Golden Cloud Ride',
+  costume: { body: 'martialGi' },
   ms: RIDE_MS,
   pose(p, { q, e, k }) {
     ride(q);
@@ -910,6 +911,7 @@ function volleyCamera(kit: SuperKit, q: number): void {
  */
 const goldenBlastVolley: SuperpowerDef = {
   title: 'Golden Blast Volley',
+  costume: { head: 'spikyHair', body: 'battleArmour' },
   ms: VOLLEY_MS,
   pose(p, { q, e, k }) {
     const stance = volleyStance(q);
@@ -1525,6 +1527,7 @@ function sealCamera(kit: SuperKit, q: number): void {
  */
 const cloudSealingWhirlwind: SuperpowerDef = {
   title: 'Cloud-Sealing Whirlwind',
+  costume: { body: 'robe' },
   ms: SEAL_MS,
   pose(p, { q, e, k }) {
     const set = sealSet(q);
@@ -1890,6 +1893,7 @@ function redCamera(kit: SuperKit, q: number): void {
  */
 const crimsonPowerUpRush: SuperpowerDef = {
   title: 'Crimson Power-Up Rush',
+  costume: { head: 'spikyHair', body: 'martialGi' },
   ms: RED_MS,
   pose(p, { q, e, k }) {
     const gather = redGather(q);

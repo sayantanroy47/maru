@@ -112,6 +112,7 @@ function rubber(kit: SuperKit, fx: number, fy: number, wobble: number, thick: nu
  */
 const stretchingArmPunch: SuperpowerDef = {
   title: 'Stretching Arm Punch',
+  costume: { head: 'strawHat' },
   ms: ARM_MS,
   pose(p, { q, e, k }) {
     const ready = bell(q, 0, A(300), A(ARM_FIRE - 40), A(ARM_FIRE));
@@ -340,6 +341,7 @@ function runAt(e: number): typeof RUN {
  */
 const steamPumpedDash: SuperpowerDef = {
   title: 'Steam-Pumped Dash',
+  costume: { head: 'strawHat' },
   ms: STEAM_MS,
   pose(p, { q, e, k }) {
     const crouch = bell(q, G(500), G(800), G(PUMP_TO), G(RISE + 100));
@@ -1223,6 +1225,7 @@ const reachedAt = (d: number): number => PULSE + WAVE_MS * (1 - Math.sqrt(Math.m
  */
 const dreadPressureWave: SuperpowerDef = {
   title: 'Dread Pressure Wave',
+  costume: { body: 'pirateCoat' },
   ms: WILL_MS,
   pose(p, { q, e, k }) {
     const stare = bell(q, V(STARE), V(1_800), V(5_000), V(5_400));
