@@ -4,7 +4,7 @@ import { type BuiltInFeeling, holdOf } from './act';
 
 export const confusedFeeling: BuiltInFeeling = {
   pose(p, m) {
-    const e = m.raw;
+    const e = m.elapsed;
     const still = m.still;
     const hold = holdOf(m);
     p.asym = lerp(p.asym, 0.75, hold);
@@ -17,8 +17,8 @@ export const confusedFeeling: BuiltInFeeling = {
     const { now } = kit;
     const { manga } = kit.emotes;
     if (manga) {
-      kit.pop('question', now, -24, -36, 1_700, 0.5, 0.62, -2, -4);
-      kit.pop('question', now + 320, 26, -42, 1_500, 0.4, 0.5, 2, -4);
+      kit.spawn({ kind: 'question', born: now, life: 1_700, x: -24, y: -36, vx: -2, vy: -4, scale0: 0.5, scale1: 0.62 });
+      kit.spawn({ kind: 'question', born: now + 320, life: 1_500, x: 26, y: -42, vx: 2, vy: -4, scale0: 0.4, scale1: 0.5 });
     }
   },
 };

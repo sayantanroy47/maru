@@ -1,10 +1,10 @@
 /** The built-in feeling `nervous`: how it is acted. Its length and lift are `EMOTION_MS` and `EMOTION_LIFTS` in `events.ts`. */
 import { lerp } from '../spring';
-import { type BuiltInFeeling, holdOf, wobbleOf } from './act';
+import { type BuiltInFeeling, drops, holdOf, wobbleOf } from './act';
 
 export const nervousFeeling: BuiltInFeeling = {
   pose(p, m) {
-    const e = m.raw;
+    const e = m.elapsed;
     const still = m.still;
     const hold = holdOf(m);
     const wobble = wobbleOf(m);
@@ -19,7 +19,7 @@ export const nervousFeeling: BuiltInFeeling = {
     return [0.22 + 0.1 * Math.sin(now / 45), 0.5];
   },
   begin(kit) {
-    kit.drops(4);
-    kit.say('あせあせ', -32, -40, 'drop', -10, 0.9);
+    drops(kit, 4);
+    kit.letter('あせあせ', -32, -40, -10, { tone: 'drop', scale: 0.9 });
   },
 };

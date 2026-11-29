@@ -14,12 +14,11 @@ export const greetFeeling: BuiltInFeeling = {
     return [0.7, 1];
   },
   handsFirst: true,
-  reach(m, reach) {
-    const swing = m.still ? 0 : Math.sin(m.t * 13);
-    reach.push({ x: 29, y: -17, wx: 6 * swing, wy: -2 * Math.abs(swing) });
-    return true;
+  hands(m) {
+    const swing = m.still ? 0 : Math.sin((m.now / 1000) * 13);
+    return [{ x: 29, y: -17, wx: 6 * swing, wy: -2 * Math.abs(swing) }];
   },
   begin(kit) {
-    kit.say('やあ', -30, -42, 'paper', -10, 1.2);
+    kit.letter('やあ', -30, -42, -10, { tone: 'paper', scale: 1.2 });
   },
 };

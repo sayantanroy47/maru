@@ -1,6 +1,6 @@
 /** The built-in feeling `embarrassed`: how it is acted. Its length and lift are `EMOTION_MS` and `EMOTION_LIFTS` in `events.ts`. */
 import { lerp } from '../spring';
-import { type BuiltInFeeling, holdOf } from './act';
+import { type BuiltInFeeling, drops, holdOf } from './act';
 
 export const embarrassedFeeling: BuiltInFeeling = {
   pose(p, m) {
@@ -13,13 +13,12 @@ export const embarrassedFeeling: BuiltInFeeling = {
     p.rot += 7 * hold;
     p.stretch -= 0.04 * hold;
   },
-  reach(m, reach) {
+  hands(m) {
     // Scratching the back of its head.
-    reach.push({ x: 24, y: -18, wx: m.still ? 0 : 1.3 * Math.sin(m.t * 9) });
-    return true;
+    return [{ x: 24, y: -18, wx: m.still ? 0 : 1.3 * Math.sin((m.now / 1000) * 9) }];
   },
   begin(kit) {
-    kit.drops(1);
-    kit.say('てへ', -30, -40, 'love', -10);
+    drops(kit, 1);
+    kit.letter('てへ', -30, -40, -10, { tone: 'love' });
   },
 };

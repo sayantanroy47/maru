@@ -16,19 +16,18 @@ export const angryFeeling: BuiltInFeeling = {
   mouth(_m) {
     return [0.3, 0.7];
   },
-  reach(_m, reach) {
+  hands(_m) {
     // Fists clenched at its sides.
-    reach.push({ x: -30, y: 6 }, { x: 30, y: 6 });
-    return true;
+    return [{ x: -30, y: 6 }, { x: 30, y: 6 }];
   },
   begin(kit) {
     const { now } = kit;
     const { manga } = kit.emotes;
     if (manga) {
-      kit.pop('anger', now, -20, -24, 1_800, 1.4, 2);
-      kit.pop('puff', now + 100, 24, -26, 1_200, 1, 2, 5, -12);
-      kit.pop('puff', now + 380, -26, -22, 1_200, 0.9, 1.8, -5, -12);
+      kit.spawn({ kind: 'anger', born: now, life: 1_800, x: -20, y: -24, scale0: 1.4, scale1: 2 });
+      kit.spawn({ kind: 'puff', born: now + 100, life: 1_200, x: 24, y: -26, vx: 5, vy: -12, scale0: 1, scale1: 2 });
+      kit.spawn({ kind: 'puff', born: now + 380, life: 1_200, x: -26, y: -22, vx: -5, vy: -12, scale0: 0.9, scale1: 1.8 });
     }
-    kit.say('ムカッ', 30, -44, 'error', 10, 1.25);
+    kit.letter('ムカッ', 30, -44, 10, { tone: 'error', scale: 1.25 });
   },
 };

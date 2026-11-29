@@ -11,9 +11,9 @@
 import type { AvatarColors, AvatarEmotes, ConfigOverrides } from './config';
 import { EMOTIONS, PASTIMES, type Emotion, type EmotionId, type PastimeId } from './events';
 import type { Targets } from './expressions';
-import type { ParticleSpec } from './flair';
+import type { BodyState, ParticleSpec, SpriteFrame } from './flair';
 import type { PackPastimeDef } from './pastime-kit';
-import type { Shape } from './shapes';
+import type { Paint, Shape } from './shapes';
 import type { Settle } from './sleepwear';
 import type { Outfit } from './wardrobe';
 
@@ -104,6 +104,42 @@ export interface FeelingMoment {
   still: boolean;
   /** The clock, in milliseconds. */
   now: number;
+  /** Milliseconds since it began, whatever motion is set to (`e` is held early in the act with motion reduced). */
+  elapsed: number;
+}
+
+/** Where a feeling's lasting marks go, and how far they are faded in, for `marks`. */
+export interface FeelingMarks {
+  /** Milliseconds since it began. */
+  at: number;
+  /** 0..1 through the act. */
+  q: number;
+  /** Motion is reduced: hold a pose. */
+  still: boolean;
+  /** Where the body is this frame: its centre (`x`, `y`), its turn (`rot`, degrees) and its eyes. */
+  body: BodyState;
+  /** Marks over the body, drawn in front of it. Push sprites here. */
+  emotes: SpriteFrame[];
+  /** Marks behind the body: focus lines, a glow. */
+  backdrop: SpriteFrame[];
+  /** Things on the body that turn with it. */
+  worn: SpriteFrame[];
+  /** 0..1: faded in over the first 200 ms and out over the end. Multiply opacities by it. */
+  fade: number;
+  /** Flips every 90 ms: for marks inked as two drawings that alternate. False with motion reduced. */
+  flick: boolean;
+  /** The body's turn, in radians. */
+  rad: number;
+}
+
+/** How a lettered sound effect is drawn. */
+export interface LetterOptions {
+  /** Its colour. Left out, `paper`. */
+  tone?: Paint;
+  /** Its size. Left out, 1.05. */
+  scale?: number;
+  /** Milliseconds after the feeling begins that it appears. Left out, 60. */
+  delay?: number;
 }
 
 /** What a feeling can do once, as it begins: marks, particles, lettering. */
@@ -113,8 +149,10 @@ export interface FeelingKit {
   emotes: AvatarEmotes;
   /** Let a particle go. `x`, `y` are in body units around its resting place; it drifts and fades by itself. */
   spawn(particle: Partial<ParticleSpec> & Pick<ParticleSpec, 'kind' | 'life'>): void;
-  /** A lettered sound effect. Does nothing when lettering is switched off. */
-  letter(text: string, x: number, y: number, rot: number): void;
+  /** A lettered sound effect, in a tone, size and moment of your choosing. Does nothing when lettering is switched off. */
+  letter(text: string, x: number, y: number, rot: number, options?: LetterOptions): void;
+  /** Flash the whole body this bright (0..1), fading over a moment: for a feeling that lands like a blow. */
+  flash(strength: number): void;
   /** 0..1, from the avatar's own source of chance. */
   random(): number;
 }
@@ -127,8 +165,23 @@ export interface FeelingDef {
   pose(p: Targets, at: FeelingMoment): void;
   /** How the mouth is held: how far open (0..1), how wide a grin (0..1) and, optionally, how lopsided (-1..1). Left out, it stays shut. */
   mouth?(at: FeelingMoment): readonly [number, number] | readonly [number, number, number] | null;
-  /** Where its hands go, in body units around the body's centre; empty or null for none. */
+  /**
+   * Where its hands go, in body units around the body's centre, with an
+   * optional wobble (`wx`, `wy`); empty or null to leave them to whatever
+   * else wants them. Called every frame while it plays; it may return the
+   * same array each time.
+   */
   hands?(at: FeelingMoment): readonly { x: number; y: number; wx?: number; wy?: number }[] | null;
+  /** Its hands win over waving for an answer and over the powered form's fists, as a greeting's wave does. Left out, they do not. */
+  handsFirst?: boolean;
+  /** Marks that stay while it plays, redrawn every frame: lines, a sprout, a tumbleweed. Only with `emotes.manga`. */
+  marks?(at: FeelingMarks): void;
+  /**
+   * Eyes replaced by a drawing while it plays (one of `SPRITES`, or a pack's
+   * drawing), at a size, or null for its own eyes: a shimmer of awe, a hollow
+   * stare. Only with `emotes.manga`.
+   */
+  eyes?(at: FeelingMoment): { kind: string; scale: number } | null;
   /** Marks and particles, fired once as it begins. */
   begin?(kit: FeelingKit): void;
   /** What it does to its inner life, as joy (`cheer`) or sadness (`sadden`) does. Left out, nothing. */

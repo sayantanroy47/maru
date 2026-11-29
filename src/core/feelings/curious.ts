@@ -28,7 +28,7 @@ export const curiousFeeling: BuiltInFeeling = {
     return [0.2, 0];
   },
   begin(kit) {
-    kit.say('ジーッ', -34, -36, 'paper', -8, 1, 420);
+    kit.letter('ジーッ', -34, -36, -8, { tone: 'paper', scale: 1, delay: 420 });
   },
   marks(m) {
     const { at, still, body, worn, fade, rad } = m;

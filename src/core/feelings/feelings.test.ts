@@ -1,11 +1,13 @@
 /**
- * The built-in feelings, one file each: every name in `EMOTIONS` has exactly
- * one, named after it, and the part of each that a pack's feeling could also
- * say passes the same checks a pack's feeling must. How they look is held in
- * place by the parity takes (`parity/feelings.test.ts`).
+ * The built-in feelings, one file each, written in the shape of a pack's
+ * feeling. Every name in `EMOTIONS` has exactly one, named after it; and each,
+ * registered again through `registerFeelings` under a pack's name, acts out
+ * frame for frame what the built-in one does. That is the promise of the pack
+ * API: anything the library's own feelings do, a pack's can.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { EMOTIONS, EMOTION_LIFTS, EMOTION_MS } from '../events';
+import { makeSim } from '../../../bench/sim';
+import { EMOTIONS, EMOTION_LIFTS, EMOTION_MS, type Emotion } from '../events';
 import { registerFeelings } from '../packs';
 import { isFeeling } from '../registry';
 import { BUILT_IN_FEELINGS } from './index';
@@ -14,6 +16,31 @@ import { BUILT_IN_FEELINGS } from './index';
 const FILES = Object.keys(import.meta.glob('./*.ts'))
   .map((path) => path.slice(2))
   .filter((name) => !name.endsWith('.test.ts') && name !== 'act.ts' && name !== 'index.ts');
+
+const copy = (name: Emotion) => `builtin.${name}`;
+
+const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+registerFeelings(
+  Object.fromEntries(
+    EMOTIONS.map((name) => {
+      const lifts = EMOTION_LIFTS[name];
+      return [copy(name), { ...BUILT_IN_FEELINGS[name], ms: EMOTION_MS[name], ...(lifts ? { lifts } : {}) }];
+    }),
+  ),
+);
+const warned = warn.mock.calls.length;
+warn.mockRestore();
+
+/** Every frame of a feeling acted from idle, and the inner life it leaves, as text. */
+function acted(emotion: string, still: boolean): string {
+  const sim = makeSim({ still });
+  sim.run(300);
+  sim.send({ type: 'express', emotion });
+  const frames: string[] = [];
+  const ms = EMOTION_MS[emotion.replace('builtin.', '') as Emotion] + 600;
+  for (let t = 0; t < ms; t += 1000 / 60) frames.push(JSON.stringify(sim.frame()));
+  return frames.join('\n') + JSON.stringify(sim.engine.getLife());
+}
 
 describe('the built-in feelings', () => {
   it('has one definition for every name in EMOTIONS, and nothing else', () => {
@@ -24,27 +51,13 @@ describe('the built-in feelings', () => {
     expect(FILES.map((name) => name.replace(/\.ts$/, '')).sort()).toEqual([...EMOTIONS].sort());
   });
 
-  it('gives every feeling a pose, and its lift only to the feelings that have one', () => {
-    for (const name of EMOTIONS) {
-      expect(typeof BUILT_IN_FEELINGS[name].pose, name).toBe('function');
-      expect(EMOTION_MS[name], name).toBeGreaterThan(0);
-    }
-    for (const name of Object.keys(EMOTION_LIFTS)) expect(EMOTIONS, name).toContain(name);
+  it('passes the checks a pack feeling must pass, every part of every one', () => {
+    expect(warned).toBe(0);
+    for (const name of EMOTIONS) expect(isFeeling(copy(name)), name).toBe(true);
   });
 
-  it('says only what a pack could say in the parts a pack shares, and passes the same checks', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    registerFeelings(
-      Object.fromEntries(
-        EMOTIONS.map((name) => {
-          const def = BUILT_IN_FEELINGS[name];
-          const lifts = EMOTION_LIFTS[name];
-          return [`builtin.${name}`, { ms: EMOTION_MS[name], pose: def.pose as never, mouth: def.mouth as never, traits: def.traits, ...(lifts ? { lifts } : {}) }];
-        }),
-      ),
-    );
-    expect(warn).not.toHaveBeenCalled();
-    for (const name of EMOTIONS) expect(isFeeling(`builtin.${name}`), name).toBe(true);
-    warn.mockRestore();
+  it.each(EMOTIONS.map((name) => [name] as const))('%s, registered as a pack feeling, acts exactly as the built-in one', (name) => {
+    expect(acted(copy(name), false)).toBe(acted(name, false));
+    expect(acted(copy(name), true)).toBe(acted(name, true));
   });
 });

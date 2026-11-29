@@ -5,7 +5,7 @@ import { type BuiltInFeeling, bump, FREE, holdOf } from './act';
 
 export const sleepyFeeling: BuiltInFeeling = {
   pose(p, m) {
-    const e = m.raw;
+    const e = m.elapsed;
     const still = m.still;
     const hold = holdOf(m);
     // Heavy lids, then a big yawn that scrunches the eyes shut, then they
@@ -31,18 +31,18 @@ export const sleepyFeeling: BuiltInFeeling = {
     p.y += 1.5 * nod * hold;
   },
   mouth(m) {
-    const e = m.raw;
+    const e = m.elapsed;
     return [bump(e, 850, 480), 0];
   },
   begin(kit) {
     const { now } = kit;
     const { manga } = kit.emotes;
-    kit.say('ふわぁ', 30, -40, 'paper', 8, 1.05, 500);
+    kit.letter('ふわぁ', 30, -40, 8, { tone: 'paper', scale: 1.05, delay: 500 });
     if (manga) {
       // A tear squeezed out by the yawn, then the first z's drifting up.
-      kit.pop('drop', now + 900, 17, -4, 800, 0.7, 0.85, 2, 6);
+      kit.spawn({ kind: 'drop', born: now + 900, life: 800, x: 17, y: -4, vx: 2, vy: 6, scale0: 0.7, scale1: 0.85 });
       for (let i = 0; i < 2; i++) {
-        kit.emit({ ...FREE, kind: 'z', born: now + 1_250 + i * 380, life: 1_100, x: 18 + i * 5, y: -24 - i * 4, vx: 7, vy: -12, wobble: 2, wobbleRate: 4, scale0: 0.6 + i * 0.2, scale1: 1.1 + i * 0.3, rot0: -10 });
+        kit.spawn({ ...FREE, kind: 'z', born: now + 1_250 + i * 380, life: 1_100, x: 18 + i * 5, y: -24 - i * 4, vx: 7, vy: -12, wobble: 2, wobbleRate: 4, scale0: 0.6 + i * 0.2, scale1: 1.1 + i * 0.3, rot0: -10 });
       }
     }
   },

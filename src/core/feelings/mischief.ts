@@ -26,24 +26,23 @@ export const mischiefFeeling: BuiltInFeeling = {
     p.gazeY = lerp(p.gazeY, 0.1, k);
   },
   mouth(m) {
-    const e = m.raw;
+    const e = m.elapsed;
     const now = m.now;
     // A sly half-smile, then the snicker breaks out of one side of it.
     return e < 620 ? [0.12, 0.7, 1] : [0.55 + 0.1 * Math.sin(now / 75), 1, 0.55];
   },
-  reach(m, reach) {
-    const s = (period: number): number => (m.still ? 0 : Math.sin(m.raw / period));
+  hands(m) {
+    const s = (period: number): number => (m.still ? 0 : Math.sin(m.elapsed / period));
     // Rubbing its hands together off to one side: under the chin, two round
     // hands read as a snout.
-    reach.push({ x: 19, y: 17, wx: 1.8 * s(45) }, { x: 25, y: 13, wx: -1.8 * s(45), wy: 1.2 * s(45) });
-    return true;
+    return [{ x: 19, y: 17, wx: 1.8 * s(45) }, { x: 25, y: 13, wx: -1.8 * s(45), wy: 1.2 * s(45) }];
   },
   begin(kit) {
     const { now } = kit;
     const { manga } = kit.emotes;
     // The horns catch the light as the grin spreads.
-    if (manga) kit.emit({ ...FREE, kind: 'glint', born: now + 780, life: 480, x: 20, y: -32, scale0: 0.6, scale1: 1.6, spin: 200 });
-    kit.say('ニシシ', 32, -42, 'error', 8, 1.05, 640);
+    if (manga) kit.spawn({ ...FREE, kind: 'glint', born: now + 780, life: 480, x: 20, y: -32, scale0: 0.6, scale1: 1.6, spin: 200 });
+    kit.letter('ニシシ', 32, -42, 8, { tone: 'error', scale: 1.05, delay: 640 });
   },
   marks(m) {
     const { at, still, body, worn, fade } = m;

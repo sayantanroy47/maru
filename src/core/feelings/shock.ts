@@ -15,14 +15,13 @@ export const shockFeeling: BuiltInFeeling = {
   mouth(_m) {
     return [0.9, 0];
   },
-  reach(_m, reach) {
-    reach.push({ x: -28, y: -10 }, { x: 28, y: -10 });
-    return true;
+  hands(_m) {
+    return [{ x: -28, y: -10 }, { x: 28, y: -10 }];
   },
   begin(kit) {
     const { now } = kit;
     const { manga } = kit.emotes;
-    if (manga) kit.pop('shock', now, 0, -38, 520, 1.4, 2.2);
-    kit.say('えっ', 30, -44, 'paper', 10, 1.4);
+    if (manga) kit.spawn({ kind: 'shock', born: now, life: 520, x: 0, y: -38, scale0: 1.4, scale1: 2.2 });
+    kit.letter('えっ', 30, -44, 10, { tone: 'paper', scale: 1.4 });
   },
 };

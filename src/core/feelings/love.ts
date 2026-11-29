@@ -21,7 +21,7 @@ export const loveFeeling: BuiltInFeeling = {
     const { love } = kit.emotes;
     if (love) {
       for (let i = 0; i < 6; i++) {
-        kit.emit({
+        kit.spawn({
           ...FREE,
           kind: 'heart',
           born: now + i * 240,
@@ -38,6 +38,6 @@ export const loveFeeling: BuiltInFeeling = {
         });
       }
     }
-    kit.say('ドキドキ', -32, -38, 'love', -10);
+    kit.letter('ドキドキ', -32, -38, -10, { tone: 'love' });
   },
 };

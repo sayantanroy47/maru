@@ -23,7 +23,7 @@ export const exhaustedFeeling: BuiltInFeeling = {
     p.lit = lerp(p.lit, 0.7, melt * k);
   },
   mouth(m) {
-    const e = m.raw;
+    const e = m.elapsed;
     return [0.2 + 0.25 * smoothstep(300, 900, e), 0];
   },
   begin(kit) {
@@ -31,13 +31,13 @@ export const exhaustedFeeling: BuiltInFeeling = {
     const { manga } = kit.emotes;
     if (manga) {
       // Its soul slips out of the top of its head and wanders off.
-      kit.emit({ ...FREE, kind: 'soul', born: now + 620, life: 2_000, x: 3, y: -22, vx: 4, vy: -11, wobble: 4, wobbleRate: 3, scale0: 1, scale1: 1.8 });
+      kit.spawn({ ...FREE, kind: 'soul', born: now + 620, life: 2_000, x: 3, y: -22, vx: 4, vy: -11, wobble: 4, wobbleRate: 3, scale0: 1, scale1: 1.8 });
     }
-    kit.say('ぐったり', 32, -36, 'paper', 8, 1, 450);
+    kit.letter('ぐったり', 32, -36, 8, { tone: 'paper', scale: 1, delay: 450 });
   },
-  glyph(m) {
+  eyes(m) {
     // Nobody home.
-    if (!(m.still || (m.raw > 520 && m.q < 0.88))) return null;
+    if (!(m.still || (m.elapsed > 520 && m.q < 0.88))) return null;
     return { kind: 'eyeHollow', scale: 1 };
   },
 };

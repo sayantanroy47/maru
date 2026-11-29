@@ -4,7 +4,7 @@ import { type BuiltInFeeling, holdOf, wobbleOf } from './act';
 
 export const laughFeeling: BuiltInFeeling = {
   pose(p, m) {
-    const e = m.raw;
+    const e = m.elapsed;
     const still = m.still;
     const hold = holdOf(m);
     const wobble = wobbleOf(m);
@@ -19,6 +19,6 @@ export const laughFeeling: BuiltInFeeling = {
     return [0.75 + 0.2 * Math.sin(now / 55), 1];
   },
   begin(kit) {
-    kit.say('あはは', 30, -40, 'spark', 10);
+    kit.letter('あはは', 30, -40, 10, { tone: 'spark' });
   },
 };

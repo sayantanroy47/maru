@@ -15,6 +15,6 @@ export const noFeeling: BuiltInFeeling = {
     p.rot += wobble(250, -8) * hold;
   },
   begin(kit) {
-    kit.say('ブンブン', 30, -40, 'paper', 8, 0.9);
+    kit.letter('ブンブン', 30, -40, 8, { tone: 'paper', scale: 0.9 });
   },
 };

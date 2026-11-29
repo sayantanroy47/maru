@@ -28,17 +28,16 @@ export const shyFeeling: BuiltInFeeling = {
   mouth(_m) {
     return [0.12, 0.6];
   },
-  reach(m, reach) {
-    const s = (period: number): number => (m.still ? 0 : Math.sin(m.raw / period));
+  hands(m) {
+    const s = (period: number): number => (m.still ? 0 : Math.sin(m.elapsed / period));
     // Hands to its hot cheeks, rocking a little.
-    reach.push({ x: -24, y: 9, wy: 1.2 * s(240) }, { x: 24, y: 9, wy: -1.2 * s(240) });
-    return true;
+    return [{ x: -24, y: 9, wy: 1.2 * s(240) }, { x: 24, y: 9, wy: -1.2 * s(240) }];
   },
   begin(kit) {
     const { now } = kit;
     const { love } = kit.emotes;
-    if (love) kit.emit({ ...FREE, kind: 'heart', born: now + 1_000, life: 1_000, x: 20, y: -26, vy: -10, wobble: 2, wobbleRate: 5, scale0: 0.6, scale1: 1 });
-    kit.say('もじもじ', 32, -40, 'love', 8, 0.95, 200);
+    if (love) kit.spawn({ ...FREE, kind: 'heart', born: now + 1_000, life: 1_000, x: 20, y: -26, vy: -10, wobble: 2, wobbleRate: 5, scale0: 0.6, scale1: 1 });
+    kit.letter('もじもじ', 32, -40, 8, { tone: 'love', scale: 0.95, delay: 200 });
   },
   marks(m) {
     const { body, worn, fade } = m;

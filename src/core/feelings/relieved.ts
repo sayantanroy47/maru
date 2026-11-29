@@ -24,30 +24,29 @@ export const relievedFeeling: BuiltInFeeling = {
     p.blush = Math.max(p.blush, 0.3 * out * k);
   },
   mouth(m) {
-    const e = m.raw;
+    const e = m.elapsed;
     // Blowing the breath out, then a small easy smile.
     return e < 1_050 ? [0.15 + 0.4 * smoothstep(300, 450, e), 0] : [0.22, 0.9];
   },
-  reach(m, reach) {
-    const at = m.raw;
+  hands(m) {
+    const at = m.elapsed;
     const still = m.still;
     // Wiping its brow, across and away.
-    if (!still && (at < 220 || at > 1_000)) return false;
+    if (!still && (at < 220 || at > 1_000)) return null;
     const wipe = still ? 1 : smoothstep(350, 820, at);
-    reach.push({ x: lerp(22, -12, wipe), y: -18 - 3 * Math.sin(Math.PI * wipe) });
-    return true;
+    return [{ x: lerp(22, -12, wipe), y: -18 - 3 * Math.sin(Math.PI * wipe) }];
   },
   begin(kit) {
     const { now } = kit;
     const { manga, sweat } = kit.emotes;
     if (manga) {
       // The breath it was holding, let out and drifting off.
-      kit.emit({ ...FREE, kind: 'reliefSigh', born: now + 380, life: 1_400, x: 12, y: 12, vx: 20, vy: -7, wobble: 2, wobbleRate: 4, scale0: 0.9, scale1: 1.9 });
+      kit.spawn({ ...FREE, kind: 'reliefSigh', born: now + 380, life: 1_400, x: 12, y: 12, vx: 20, vy: -7, wobble: 2, wobbleRate: 4, scale0: 0.9, scale1: 1.9 });
     }
     if (sweat) {
       // Flicked off the brow by the wiping hand.
-      kit.emit({ ...FREE, kind: 'drop', born: now + 760, life: 700, x: -20, y: -18, vx: -34, vy: -26, gravity: 140, scale0: 1, scale1: 0.9, rot0: -30, spin: -120 });
+      kit.spawn({ ...FREE, kind: 'drop', born: now + 760, life: 700, x: -20, y: -18, vx: -34, vy: -26, gravity: 140, scale0: 1, scale1: 0.9, rot0: -30, spin: -120 });
     }
-    kit.say('ほっ', 30, -40, 'paper', 8, 1.25, 380);
+    kit.letter('ほっ', 30, -40, 8, { tone: 'paper', scale: 1.25, delay: 380 });
   },
 };

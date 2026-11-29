@@ -28,17 +28,16 @@ export const smugFeeling: BuiltInFeeling = {
     // A one-sided smirk.
     return [0.34, 0.8, 1];
   },
-  reach(_m, reach) {
+  hands(_m) {
     // Thumb and finger on its chin.
-    reach.push({ x: 13, y: 17 });
-    return true;
+    return [{ x: 13, y: 17 }];
   },
   begin(kit) {
     const { now } = kit;
     const { manga } = kit.emotes;
     // A sly glint off the eye as it slides round at you.
-    if (manga) kit.emit({ ...FREE, kind: 'glint', born: now + 380, life: 520, x: 15, y: -8, scale0: 0.7, scale1: 1.9, spin: 220 });
-    kit.say('ドヤッ', -32, -40, 'spark', -10, 1.15, 300);
+    if (manga) kit.spawn({ ...FREE, kind: 'glint', born: now + 380, life: 520, x: 15, y: -8, scale0: 0.7, scale1: 1.9, spin: 220 });
+    kit.letter('ドヤッ', -32, -40, -10, { tone: 'spark', scale: 1.15, delay: 300 });
   },
   marks(m) {
     const { at, still, body, emotes, fade } = m;

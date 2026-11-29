@@ -1,110 +1,25 @@
 /**
- * How a built-in feeling is acted: the shape every one of them takes, one
- * file each beside this one, and what the avatar hands them while they play.
+ * What the built-in feelings share: their shape, which is a pack's feeling
+ * (`FeelingDef`) without the length and the lift, and the timing and effects
+ * several of them use. One file each beside this one holds the feelings.
  *
- * It is the shape of a pack's feeling (`FeelingDef`), with what the built-in
- * ones also do and a pack's cannot yet: marks that stay while it plays
- * (`marks`), eyes replaced by a symbol (`glyph`), hands placed without a new
- * array each frame (`reach`), and a richer kit for what it does as it begins.
- * Those are the gaps left between a pack and the library's own content.
- *
- * A feeling's length and what it does to its inner life are not here: the
- * engine needs them, and it imports no drawing code. They live with the names
- * in `events.ts` (`EMOTION_MS`, `EMOTION_LIFTS`).
- *
- * Nothing here imports the renderer at run time, only its types.
+ * A feeling's length and what it does to its inner life are not in its
+ * file: the engine needs them, and it imports no drawing code. They live with
+ * the names in `events.ts` (`EMOTION_MS`, `EMOTION_LIFTS`).
  */
-import type { Targets } from '../expressions';
-import type { BodyState, ParticleSpec, SpriteFrame } from '../flair';
-import type { FeelingKit, FeelingMoment, FeelingTraits } from '../registry';
-import type { Paint, SpriteKind } from '../shapes';
+import type { FeelingDef, FeelingKit, FeelingMoment } from '../registry';
 import { smoothstep } from '../spring';
 
-/** A hand to place: in body units around the body's centre, with an optional wobble. */
-export type Reach = { x: number; y: number; wx?: number; wy?: number };
-
-/**
- * One moment of a feeling, as a pack's feeling sees it (`e`, `q`, `k`,
- * `still`, `now`) and with what the built-in ones also read: the time since
- * it began however motion is set (`raw`), and the clock in seconds (`t`, 0
- * with motion reduced).
- */
-export interface FeelingAt extends FeelingMoment {
-  raw: number;
-  t: number;
-}
-
-/** Where a feeling's lasting marks go, and how far they are faded in, for `marks`. */
-export interface MarksAt {
-  /** Milliseconds since it began. */
-  at: number;
-  /** 0..1 through the act. */
-  q: number;
-  still: boolean;
-  body: BodyState;
-  emotes: SpriteFrame[];
-  backdrop: SpriteFrame[];
-  worn: SpriteFrame[];
-  /** 0..1: faded in over the first 200 ms, out over the end. */
-  fade: number;
-  /** Hand-inked loops flick between two drawings on this. */
-  flick: boolean;
-  /** The body's turn, in radians. */
-  rad: number;
-}
-
-/** What a built-in feeling may do as it begins: a pack's kit, and more. */
-export interface EffectsKit extends FeelingKit {
-  /** Let a particle go exactly as given. */
-  emit(particle: ParticleSpec): void;
-  /** A symbol that pops up and drifts. */
-  pop(kind: SpriteKind, at: number, x: number, y: number, life: number, scale0: number, scale1: number, vx?: number, vy?: number): void;
-  /** A lettered sound effect in a tone of its own, `delay` ms after it begins. */
-  say(text: string, x: number, y: number, tone: Paint, rot: number, scale?: number, delay?: number): void;
-  /** Sparkles round the body. */
-  twinkle(count: number): void;
-  /** Drops of sweat off both sides. */
-  drops(count: number): void;
-  /** Flash the body this bright. */
-  flash(strength: number): void;
-}
-
-/** A built-in feeling: how it is acted. See the file comment. */
-export interface BuiltInFeeling {
-  /** Marks it brings while it plays, as a pack's feeling names them. */
-  traits?: FeelingTraits;
-  /** Shape the face and body. Called every frame while it plays. */
-  pose(p: Targets, m: FeelingAt): void;
-  /** How the mouth is held. Left out, it stays shut. Only called with motion on. */
-  mouth?(m: FeelingAt): readonly [number, number] | readonly [number, number, number];
-  /** Place its hands in `reach`, and say whether it did. */
-  reach?(m: FeelingAt, reach: Reach[]): boolean;
-  /** Its hands win over waving for an answer and over the powered form's fists. */
-  handsFirst?: boolean;
-  /** Marks and particles, fired once as it begins. */
-  begin?(kit: EffectsKit): void;
-  /** Marks that stay while it plays, redrawn every frame. Only with `emotes.manga`. */
-  marks?(m: MarksAt): void;
-  /** Eyes replaced by a symbol while it plays, or null for its own eyes. Only with `emotes.manga`. */
-  glyph?(m: FeelingAt): { kind: SpriteKind; scale: number } | null;
-}
-
-// ── shared by the feelings and the renderer ────────────────────────────────
+/** A built-in feeling: a pack's feeling, written in the same shape, whose length and lift are kept with its name. */
+export type BuiltInFeeling = Omit<FeelingDef, 'ms' | 'lifts' | 'title'>;
 
 /** A particle with nothing moving it: one definition, shared with the pastimes. */
 export { FREE } from '../pastime-kit';
 
-/** With motion reduced, the later feelings are held at this moment of their act. */
-export const STILL_AT_MS = 900;
-export const SIDES = [-1, 1] as const;
 /** Bored: when the tumbleweed sets off across the ledge, and how long it takes. */
 export const TUMBLE_FROM_MS = 380;
 export const TUMBLE_MS = 1_250;
-
-/** In quickly, held, and out over the last part of the act. */
-export function feelingEnvelope(e: number, q: number): number {
-  return smoothstep(0, 200, e) * (1 - smoothstep(0.82, 1, q));
-}
+export const SIDES = [-1, 1] as const;
 
 /** A smooth rise and fall, 0 to 1 to 0, peaking at `at` and `half` ms wide on each side. */
 export function bump(e: number, at: number, half: number): number {
@@ -121,16 +36,45 @@ export function tumbleAt(e: number): number {
 // ── the first feelings' timing: eased in, held, eased out over the act ─────
 
 /** How fully one of the first feelings is held: in over the first 14% of it, out over the last 20%. */
-export function holdOf(m: FeelingAt): number {
+export function holdOf(m: FeelingMoment): number {
   return m.still ? 1 : smoothstep(0, 0.14, m.q) * (1 - smoothstep(0.8, 1, m.q));
 }
 
 /** A wobble of `amount` every `period` ms, nothing with motion reduced. */
-export function wobbleOf(m: FeelingAt): (period: number, amount: number) => number {
-  return (period, amount) => (m.still ? 0 : amount * Math.sin((m.raw / period) * Math.PI * 2));
+export function wobbleOf(m: FeelingMoment): (period: number, amount: number) => number {
+  return (period, amount) => (m.still ? 0 : amount * Math.sin((m.elapsed / period) * Math.PI * 2));
 }
 
 /** A hop up and back down over the first third of the act. */
-export function hopOf(m: FeelingAt): number {
+export function hopOf(m: FeelingMoment): number {
   return m.still ? 0 : Math.sin(Math.PI * Math.min(1, m.q * 3.2));
+}
+
+// ── effects as a feeling begins ────────────────────────────────────────────
+
+/** Sparkles round the body, one every 130 ms. */
+export function twinkle(kit: FeelingKit, count: number): void {
+  for (let i = 0; i < count; i++) {
+    const angle = kit.random() * Math.PI * 2;
+    const reach = 32 + kit.random() * 18;
+    kit.spawn({
+      kind: i % 2 === 0 ? 'glint' : 'spark',
+      born: kit.now + i * 130,
+      life: 520,
+      x: Math.cos(angle) * reach,
+      y: Math.sin(angle) * reach - 8,
+      scale0: 0.6,
+      scale1: 1.6,
+      spin: 160,
+    });
+  }
+}
+
+/** Drops of sweat off both sides, one every 260 ms. Nothing when sweat drops are switched off. */
+export function drops(kit: FeelingKit, count: number): void {
+  if (!kit.emotes.sweat) return;
+  for (let i = 0; i < count; i++) {
+    const side = i % 2 === 0 ? 1 : -1;
+    kit.spawn({ kind: 'drop', born: kit.now + i * 260, life: 900, x: side * 21, y: -14, vx: side * 3, vy: 6, gravity: 26, scale0: 1.1, scale1: 1.3, rot0: side * 14 });
+  }
 }

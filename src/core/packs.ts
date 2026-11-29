@@ -310,7 +310,10 @@ function feelingProblem(def: unknown): string | null {
   if (!isObject(def)) return 'not a feeling';
   if (!finite(def.ms) || def.ms <= 0) return 'ms is a length in milliseconds';
   if (!isFunction(def.pose)) return 'pose is a function';
-  if (!optionalFunction(def.mouth) || !optionalFunction(def.hands) || !optionalFunction(def.begin)) return 'mouth, hands and begin are functions';
+  if (!optionalFunction(def.mouth) || !optionalFunction(def.hands) || !optionalFunction(def.begin) || !optionalFunction(def.marks) || !optionalFunction(def.eyes)) {
+    return 'mouth, hands, begin, marks and eyes are functions';
+  }
+  if (def.handsFirst !== undefined && typeof def.handsFirst !== 'boolean') return 'handsFirst is true or false';
   if (def.lifts !== undefined && def.lifts !== 'cheer' && def.lifts !== 'sadden') return 'lifts is cheer or sadden';
   const traits = def.traits;
   if (traits !== undefined) {

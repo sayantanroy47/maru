@@ -29,17 +29,16 @@ export const boredFeeling: BuiltInFeeling = {
   mouth(_m) {
     return [0.1, 0.25];
   },
-  reach(_m, reach) {
+  hands(_m) {
     // Propping up its cheek.
-    reach.push({ x: -19, y: 13 });
-    return true;
+    return [{ x: -19, y: 13 }];
   },
   begin(kit) {
     const { now } = kit;
     const { manga } = kit.emotes;
     // A long sigh.
-    if (manga) kit.emit({ ...FREE, kind: 'puff', born: now + 260, life: 1_000, x: 9, y: 12, vx: 12, vy: 2, scale0: 0.5, scale1: 1.3 });
-    kit.say('ひまー', -32, -40, 'paper', -6, 0.95, 500);
+    if (manga) kit.spawn({ ...FREE, kind: 'puff', born: now + 260, life: 1_000, x: 9, y: 12, vx: 12, vy: 2, scale0: 0.5, scale1: 1.3 });
+    kit.letter('ひまー', -32, -40, -6, { tone: 'paper', scale: 0.95, delay: 500 });
   },
   marks(m) {
     const { at, still, emotes, fade } = m;

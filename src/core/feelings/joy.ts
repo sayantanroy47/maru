@@ -1,6 +1,6 @@
 /** The built-in feeling `joy`: how it is acted. Its length and lift are `EMOTION_MS` and `EMOTION_LIFTS` in `events.ts`. */
 import { blend, happy } from '../expressions';
-import { type BuiltInFeeling, holdOf, wobbleOf } from './act';
+import { type BuiltInFeeling, holdOf, twinkle, wobbleOf } from './act';
 
 export const joyFeeling: BuiltInFeeling = {
   pose(p, m) {
@@ -17,7 +17,7 @@ export const joyFeeling: BuiltInFeeling = {
     return [0.7, 1];
   },
   begin(kit) {
-    kit.twinkle(6);
-    kit.say('わーい', -30, -42, 'spark', -10);
+    twinkle(kit, 6);
+    kit.letter('わーい', -30, -42, -10, { tone: 'spark' });
   },
 };

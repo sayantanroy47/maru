@@ -36,7 +36,7 @@ export { registerFeelings, registerOutfits, registerPack, registerPalettes, regi
 export type { MaruPack } from './packs';
 export { MAX_PACK_NAME, PACK_NAME_PATTERN, feelingNames, isPackName, pastimeNames } from './registry';
 export { WEARABLE_PLACES } from './registry';
-export type { FeelingDef, FeelingKit, FeelingMoment, FeelingTraits, OutfitDef, PaletteDef, PersonalityDef, WearableDef, WearablePlace } from './registry';
+export type { FeelingDef, FeelingKit, FeelingMarks, FeelingMoment, FeelingTraits, LetterOptions, OutfitDef, PaletteDef, PersonalityDef, WearableDef, WearablePlace } from './registry';
 export { NOTHING_WORN, OUTFITS, OUTFIT_NAMES, WARDROBE, WEAR_SLOTS, outfitNamed, outfitNames, outfitOf, slotOf, wearChoices, wearInfo, wearing, wornIn } from './wardrobe';
 export {
   SETTLES,

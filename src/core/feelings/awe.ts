@@ -31,7 +31,7 @@ export const aweFeeling: BuiltInFeeling = {
     if (manga) {
       // Motes of light drifting up all round it.
       for (let i = 0; i < 7; i++) {
-        kit.emit({
+        kit.spawn({
           ...FREE,
           kind: i % 3 === 0 ? 'spark' : 'glint',
           born: now + 150 + i * 190,
@@ -47,16 +47,16 @@ export const aweFeeling: BuiltInFeeling = {
         });
       }
     }
-    kit.say('わぁ', 32, -44, 'spark', 10, 1.2, 300);
+    kit.letter('わぁ', 32, -44, 10, { tone: 'spark', scale: 1.2, delay: 300 });
   },
   marks(m) {
     const { at, still, body, backdrop, fade } = m;
     const shine = still ? 1 : 0.85 + 0.15 * Math.sin(at / 300);
     backdrop.push({ kind: 'aweBeams', x: body.x * 0.4, y: 0, scale: 1, rot: 0, opacity: smoothstep(0, 600, still ? 600 : at) * shine * fade });
   },
-  glyph(m) {
+  eyes(m) {
     // Eyes wet with light, swelling a little with each breath.
-    if (!(m.still || (m.raw > 120 && m.q < 0.86))) return null;
-    return { kind: 'eyeShimmer', scale: m.still ? 1.1 : 1.1 + 0.05 * Math.sin(m.raw / 420) };
+    if (!(m.still || (m.elapsed > 120 && m.q < 0.86))) return null;
+    return { kind: 'eyeShimmer', scale: m.still ? 1.1 : 1.1 + 0.05 * Math.sin(m.elapsed / 420) };
   },
 };

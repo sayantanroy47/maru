@@ -34,8 +34,8 @@ export const sulkFeeling: BuiltInFeeling = {
     const { now } = kit;
     const { manga } = kit.emotes;
     // The huff, blown out of the side of its mouth as it turns away.
-    if (manga) kit.pop('puff', now + 380, -20, 9, 800, 0.8, 1.5, -18, -2);
-    kit.say('ぷいっ', -34, -40, 'paper', -10, 1.15, 330);
+    if (manga) kit.spawn({ kind: 'puff', born: now + 380, life: 800, x: -20, y: 9, vx: -18, vy: -2, scale0: 0.8, scale1: 1.5 });
+    kit.letter('ぷいっ', -34, -40, -10, { tone: 'paper', scale: 1.15, delay: 330 });
   },
   marks(m) {
     const { at, still, body, emotes, fade } = m;

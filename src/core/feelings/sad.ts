@@ -16,6 +16,6 @@ export const sadFeeling: BuiltInFeeling = {
     p.shadeY = lerp(p.shadeY, 5, hold);
   },
   begin(kit) {
-    kit.say('しゅん', 30, -38, 'drop', 10);
+    kit.letter('しゅん', 30, -38, 10, { tone: 'drop' });
   },
 };

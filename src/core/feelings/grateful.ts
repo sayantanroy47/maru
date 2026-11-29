@@ -23,13 +23,12 @@ export const gratefulFeeling: BuiltInFeeling = {
   mouth(_m) {
     return [0.28, 1];
   },
-  reach(m, reach) {
-    const at = m.raw;
+  hands(m) {
+    const at = m.elapsed;
     const still = m.still;
     // Hands straight down at its sides for a proper bow, dipping with it.
     const bow = still ? 0 : bump(at, 640, 360);
-    reach.push({ x: -26, y: 13 + 4 * bow }, { x: 26, y: 13 + 4 * bow });
-    return true;
+    return [{ x: -26, y: 13 + 4 * bow }, { x: 26, y: 13 + 4 * bow }];
   },
   begin(kit) {
     const { now } = kit;
@@ -39,7 +38,7 @@ export const gratefulFeeling: BuiltInFeeling = {
       for (let i = 0; i < 6; i++) {
         const angle = ((-160 + i * 28 + (kit.random() * 2 - 1) * 8) * Math.PI) / 180;
         const reach = 34 + kit.random() * 10;
-        kit.emit({
+        kit.spawn({
           ...FREE,
           kind: 'thanksFlower',
           born: now + 420 + i * 110,
@@ -56,6 +55,6 @@ export const gratefulFeeling: BuiltInFeeling = {
         });
       }
     }
-    kit.say('ペコリ', 34, -40, 'love', 8, 1.05, 480);
+    kit.letter('ペコリ', 34, -40, 8, { tone: 'love', scale: 1.05, delay: 480 });
   },
 };

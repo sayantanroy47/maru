@@ -29,24 +29,23 @@ export const disgustFeeling: BuiltInFeeling = {
     // Curled down on one side.
     return [0.3, 0.55, -0.7];
   },
-  reach(m, reach) {
-    const at = m.raw;
+  hands(m) {
+    const at = m.elapsed;
     const still = m.still;
-    const s = (period: number): number => (m.still ? 0 : Math.sin(m.raw / period));
+    const s = (period: number): number => (m.still ? 0 : Math.sin(m.elapsed / period));
     // Pushing it away.
-    if (!still && at < 170) return false;
-    reach.push({ x: 31, y: 0, wx: 1.2 * s(20) });
-    return true;
+    if (!still && at < 170) return null;
+    return [{ x: 31, y: 0, wx: 1.2 * s(20) }];
   },
   begin(kit) {
     const { now } = kit;
     const { manga } = kit.emotes;
     if (manga) {
       for (let i = 0; i < 2; i++) {
-        kit.emit({ ...FREE, kind: 'stinkWisp', born: now + i * 380, life: 1_300, x: 40 + i * 6, y: 14, vy: -12, wobble: 2, wobbleRate: 5, scale0: 0.9, scale1: 1.3 });
+        kit.spawn({ ...FREE, kind: 'stinkWisp', born: now + i * 380, life: 1_300, x: 40 + i * 6, y: 14, vy: -12, wobble: 2, wobbleRate: 5, scale0: 0.9, scale1: 1.3 });
       }
     }
-    kit.say('うえっ', -34, -40, 'leaf', -10, 1.2, 200);
+    kit.letter('うえっ', -34, -40, -10, { tone: 'leaf', scale: 1.2, delay: 200 });
   },
   marks(m) {
     const { at, still, body, worn, fade } = m;

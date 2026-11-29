@@ -1,6 +1,6 @@
 /** The built-in feeling `scared`: how it is acted. Its length and lift are `EMOTION_MS` and `EMOTION_LIFTS` in `events.ts`. */
 import { lerp, smoothstep } from '../spring';
-import { type BuiltInFeeling, bump, SIDES } from './act';
+import { type BuiltInFeeling, bump, drops, SIDES } from './act';
 
 export const scaredFeeling: BuiltInFeeling = {
   pose(p, m) {
@@ -31,15 +31,14 @@ export const scaredFeeling: BuiltInFeeling = {
     const now = m.now;
     return [0.32 + 0.08 * Math.sin(now / 28), 0];
   },
-  reach(m, reach) {
-    const s = (period: number): number => (m.still ? 0 : Math.sin(m.raw / period));
+  hands(m) {
+    const s = (period: number): number => (m.still ? 0 : Math.sin(m.elapsed / period));
     // Thrown up beside its face, trembling.
-    reach.push({ x: -26, y: -6, wx: 0.8 * s(15) }, { x: 26, y: -6, wx: 0.8 * s(15) });
-    return true;
+    return [{ x: -26, y: -6, wx: 0.8 * s(15) }, { x: 26, y: -6, wx: 0.8 * s(15) }];
   },
   begin(kit) {
-    kit.drops(2);
-    kit.say('ガクガク', 32, -40, 'drop', 8, 1, 160);
+    drops(kit, 2);
+    kit.letter('ガクガク', 32, -40, 8, { tone: 'drop', scale: 1, delay: 160 });
   },
   marks(m) {
     const { at, still, body, emotes, worn, fade, flick } = m;

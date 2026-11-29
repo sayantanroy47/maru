@@ -17,8 +17,9 @@ import { Pastimes } from './pastimes';
 import { Superpowers } from './superpowers';
 import { emitKind, fitProp, isBuiltInProp, type PropDef, type PropHold, type PropPoint, type PropShape } from './props';
 import { FACE_WEARABLES, TOOL_PROPS, TOP_WEARABLES, type Paint, type SpriteKind, type WearableName } from './shapes';
-import { addedFeeling, addedWearable, addedWearableNames, type FeelingKit, type FeelingMoment, type FeelingTraits } from './registry';
-import { FREE, SIDES, STILL_AT_MS, feelingEnvelope, type BuiltInFeeling, type EffectsKit, type FeelingAt, type MarksAt } from './feelings/act';
+import { addedFeeling, addedWearable, addedWearableNames, type FeelingKit, type FeelingMarks, type FeelingMoment, type FeelingTraits } from './registry';
+import { SIDES, type BuiltInFeeling } from './feelings/act';
+import { FREE } from './pastime-kit';
 import { BUILT_IN_FEELINGS } from './feelings/index';
 import { NOTHING_WORN, outfitOf, wearInfo, wearing, type WearInfo, type Wearing } from './wardrobe';
 import { settleFor, signatureSleep, type Settle, type SignatureSleep } from './sleepwear';
@@ -1074,13 +1075,8 @@ export class Flair {
     const q = still ? 0.5 : clamp(e / Math.max(1, act.until - act.since), 0, 1);
 
     // A feeling a pack added acts itself out, timed as the later built-in ones are.
-    const added = addedFeeling(act.emotion);
-    if (added) {
-      added.pose(p, feelingMoment(e, q, still, now));
-      return;
-    }
-    // A built-in one, from its own file under feelings/.
-    builtInFeeling(act.emotion)?.pose(p, feelingAt(e, q, still, now, ctx.t));
+    // A built-in feeling (from its own file under feelings/) or a pack's, the same way.
+    feelingDef(act.emotion)?.pose(p, feelingMoment(e, q, still, now));
   }
 
   /** The victory: a deep crouch, a leap with a spin, a hard landing, then bouncing with joy. */
@@ -1382,10 +1378,10 @@ export class Flair {
       glyphScale = still ? 1.5 : 1.5 + 0.2 * osc(t, 0.45);
     } else if (manga && feeling !== null) {
       // A feeling that has eyes of its own for a while: awe's shimmer, exhaustion's hollow stare.
-      const glyph = builtInFeeling(feeling)?.glyph?.(feelingAt(actElapsed, actQ, still, now, t));
-      if (glyph) {
-        wantGlyph = glyph.kind;
-        glyphScale = glyph.scale;
+      const eyes = feelingDef(feeling)?.eyes?.(feelingMoment(actElapsed, actQ, still, now));
+      if (eyes && typeof eyes.kind === 'string' && Number.isFinite(eyes.scale)) {
+        wantGlyph = eyes.kind as SpriteKind;
+        glyphScale = eyes.scale;
       }
     }
     if (wantGlyph) this.glyphKind = wantGlyph;
@@ -1582,7 +1578,7 @@ export class Flair {
       } else if (view.reaction === 'celebrate' && elapsed >= CELEBRATE.crouch + CELEBRATE.leap) {
         const sway = 4 * Math.sin(t * 13);
         reach.push({ x: -30, y: -12, wy: sway }, { x: 30, y: -12, wy: -sway });
-      } else if (feeling !== null && builtInFeeling(feeling)?.handsFirst === true && feelingReach(feeling, actElapsed, still, reach, actQ, now, t)) {
+      } else if (feeling !== null && feelingDef(feeling)?.handsFirst === true && feelingReach(feeling, actElapsed, still, reach, actQ, now)) {
         // A greeting's wave wins over waving for an answer and over the powered form's fists.
       } else if (view.state === 'needs_input' && this.waving(ctx)) {
         const swing = still ? 0 : Math.sin(t * 13);
@@ -1590,7 +1586,7 @@ export class Flair {
       } else if (this.power.value > 0.6 && view.powered) {
         // Fists clenched at its sides.
         reach.push({ x: -30, y: 6 }, { x: 30, y: 6 });
-      } else if (feeling !== null && feelingReach(feeling, actElapsed, still, reach, actQ, now, t)) {
+      } else if (feeling !== null && feelingReach(feeling, actElapsed, still, reach, actQ, now)) {
         // The feeling places its own hands.
       } else if (pastimeHands.length > 0) {
         for (const hand of pastimeHands) reach.push(hand);
@@ -1651,7 +1647,7 @@ export class Flair {
         open = 1;
         grin = 0.6;
       } else if (feeling !== null) {
-        [open, grin, tilt = 0] = feelingMouth(feeling, now, actElapsed, actQ, t);
+        [open, grin, tilt = 0] = feelingMouth(feeling, now, actElapsed, actQ);
       } else if (view.reaction === 'celebrate' && elapsed > CELEBRATE.crouch) {
         open = 0.85;
         grin = 1;
@@ -2779,66 +2775,24 @@ export class Flair {
 
   /** The marks and lettering that go with a feeling. */
   private feelingEffects(emotion: EmotionId, now: number, config: AvatarConfig): void {
-    const added = addedFeeling(emotion);
-    if (added) {
-      added.begin?.(this.feelingKit(now, config));
-      return;
-    }
-    const def = builtInFeeling(emotion);
-    if (def?.begin) def.begin(this.effectsKit(now, config));
+    const def = feelingDef(emotion);
+    if (def?.begin) def.begin(this.feelingKit(now, config));
   }
 
-  /** What a built-in feeling may do as it begins: a pack's kit, and the effects only the built-in ones use so far. */
-  private effectsKit(now: number, config: AvatarConfig): EffectsKit {
-    const emotes = config.behavior.emotes;
-    const { sfx, sweat } = emotes;
-    return {
-      ...this.feelingKit(now, config),
-      emit: (particle) => this.host.spawn(particle),
-      pop: (kind, at, x, y, life, scale0, scale1, vx, vy) => this.pop(kind, at, x, y, life, scale0, scale1, vx, vy),
-      say: (text, x, y, tone, rot, scale = 1.05, delay = 60) => {
-        if (sfx) this.letter(text, now + delay, x, y, 1_300, scale, tone, rot);
-      },
-      twinkle: (count) => {
-        for (let i = 0; i < count; i++) {
-          const angle = this.host.random() * Math.PI * 2;
-          const reach = 32 + this.host.random() * 18;
-          this.host.spawn({
-            ...FREE,
-            kind: i % 2 === 0 ? 'glint' : 'spark',
-            born: now + i * 130,
-            life: 520,
-            x: Math.cos(angle) * reach,
-            y: Math.sin(angle) * reach - 8,
-            scale0: 0.6,
-            scale1: 1.6,
-            spin: 160,
-          });
-        }
-      },
-      drops: (count) => {
-        if (!sweat) return;
-        for (let i = 0; i < count; i++) {
-          const side = i % 2 === 0 ? 1 : -1;
-          this.host.spawn({ ...FREE, kind: 'drop', born: now + i * 260, life: 900, x: side * 21, y: -14, vx: side * 3, vy: 6, gravity: 26, scale0: 1.1, scale1: 1.3, rot0: side * 14 });
-        }
-      },
-      flash: (strength) => {
-        this.flashAt = now;
-        this.flashStrength = strength;
-      },
-    };
-  }
-
-  /** What a feeling a pack added may do as it begins: let particles go and letter a sound. */
+  /** What a feeling may do as it begins: let particles go, letter a sound, flash. The same for a built-in feeling and a pack's. */
   private feelingKit(now: number, config: AvatarConfig): FeelingKit {
     const emotes = config.behavior.emotes;
     return {
       now,
       emotes,
       spawn: (particle) => this.host.spawn({ ...FREE, born: now, ...particle }),
-      letter: (text, x, y, rot) => {
-        if (emotes.sfx) this.letter(text, now + 60, x, y, 1_300, 1.05, 'paper', rot);
+      letter: (text, x, y, rot, options) => {
+        if (!emotes.sfx) return;
+        this.letter(text, now + (options?.delay ?? 60), x, y, 1_300, options?.scale ?? 1.05, options?.tone ?? 'paper', rot);
+      },
+      flash: (strength) => {
+        this.flashAt = now;
+        this.flashStrength = Math.min(1, Math.max(0, strength));
       },
       random: () => this.host.random(),
     };
@@ -2860,7 +2814,7 @@ export class Flair {
     // Hand-inked loops flick between two drawings.
     const flick = still ? false : Math.floor(at / 90) % 2 === 0;
     const rad = (body.rot * Math.PI) / 180;
-    const marks = builtInFeeling(feeling)?.marks;
+    const marks = feelingDef(feeling)?.marks;
     if (!marks) return;
     MARKS.at = at;
     MARKS.q = q;
@@ -3018,47 +2972,39 @@ const n2 = fixed2;
 
 const NO_TRAITS: FeelingTraits = {};
 
-/** A built-in feeling's definition (`feelings/`), or undefined for any other name. */
-function builtInFeeling(emotion: EmotionId): BuiltInFeeling | undefined {
-  return Object.hasOwn(BUILT_IN_FEELINGS, emotion) ? BUILT_IN_FEELINGS[emotion as Emotion] : undefined;
+/** A feeling's definition: a built-in one (`feelings/`) or one a pack added, or undefined for any other name. */
+function feelingDef(emotion: EmotionId): BuiltInFeeling | undefined {
+  return Object.hasOwn(BUILT_IN_FEELINGS, emotion) ? BUILT_IN_FEELINGS[emotion as Emotion] : addedFeeling(emotion);
 }
 
 /** What marks a feeling brings: a built-in one's, or what a pack's says. */
 function traitsOf(emotion: EmotionId): FeelingTraits {
-  return (builtInFeeling(emotion) ?? addedFeeling(emotion))?.traits ?? NO_TRAITS;
+  return feelingDef(emotion)?.traits ?? NO_TRAITS;
 }
 
-/**
- * One moment of a built-in feeling, for its pose, mouth, hands and eyes: as a
- * pack's sees it, with the raw time and the clock as well. One object, filled
- * in again each call, since these run every frame.
- */
-const AT: FeelingAt = { e: 0, q: 0, k: 0, still: false, now: 0, raw: 0, t: 0 };
-function feelingAt(e: number, q: number, still: boolean, now: number, t: number): FeelingAt {
-  AT.e = still ? STILL_AT_MS : e;
-  AT.q = still ? 0.5 : q;
-  AT.k = still ? 1 : feelingEnvelope(e, q);
-  AT.still = still;
-  AT.now = now;
-  AT.raw = e;
-  AT.t = t;
-  return AT;
+/** With motion reduced, a feeling is held at this moment of its act. */
+const STILL_AT_MS = 900;
+
+/** In quickly, held, and out over the last part of the act. */
+function feelingEnvelope(e: number, q: number): number {
+  return smoothstep(0, 200, e) * (1 - smoothstep(0.82, 1, q));
 }
 
-/** Where a built-in feeling's lasting marks go, filled in again each frame. */
-const MARKS: MarksAt = { at: 0, q: 0, still: false, body: null as unknown as BodyState, emotes: [], backdrop: [], worn: [], fade: 0, flick: false, rad: 0 };
+/** Where a feeling's lasting marks go, filled in again each frame. */
+const MARKS: FeelingMarks = { at: 0, q: 0, still: false, body: null as unknown as BodyState, emotes: [], backdrop: [], worn: [], fade: 0, flick: false, rad: 0 };
 
 /**
- * One moment of a feeling a pack added, for its `pose`, `mouth` and `hands`.
- * One object, filled in again each call, since these run every frame.
+ * One moment of a feeling, for its `pose`, `mouth`, `hands` and `eyes`. One
+ * object, filled in again each call, since these run every frame.
  */
-const MOMENT: FeelingMoment = { e: 0, q: 0, k: 0, still: false, now: 0 };
+const MOMENT: FeelingMoment = { e: 0, q: 0, k: 0, still: false, now: 0, elapsed: 0 };
 function feelingMoment(e: number, q: number, still: boolean, now: number): FeelingMoment {
   MOMENT.e = still ? STILL_AT_MS : e;
   MOMENT.q = still ? 0.5 : q;
   MOMENT.k = still ? 1 : feelingEnvelope(e, q);
   MOMENT.still = still;
   MOMENT.now = now;
+  MOMENT.elapsed = e;
   return MOMENT;
 }
 
@@ -3070,34 +3016,24 @@ function feelingMouth(
   now: number,
   e: number,
   q: number,
-  t: number,
 ): readonly [number, number] | readonly [number, number, number] {
-  const added = addedFeeling(emotion);
-  if (added) {
-    // A mouth it cannot draw (missing, or not numbers) stays shut.
-    const mouth = added.mouth?.(feelingMoment(e, q, false, now));
-    return mouth && mouth.length >= 2 && mouth.every(Number.isFinite) ? mouth : SHUT;
-  }
-  // A built-in one; one that says nothing of its mouth keeps it shut.
-  const mouth = builtInFeeling(emotion)?.mouth;
-  return mouth ? mouth(feelingAt(e, q, false, now, t)) : SHUT;
+  // A mouth it cannot draw (missing, or not numbers) stays shut.
+  const mouth = feelingDef(emotion)?.mouth?.(feelingMoment(e, q, false, now));
+  return mouth && mouth.length >= 2 && mouth.every(Number.isFinite) ? mouth : SHUT;
 }
 
 /**
  * Where the hands go for a feeling. Adds to `reach` and says whether
  * it did, so the caller can fall through to the usual jobs when it did not.
  */
-function feelingReach(emotion: EmotionId, at: number, still: boolean, reach: Reach[], q: number, now: number, t: number): boolean {
-  const added = addedFeeling(emotion);
-  if (added) {
-    const hands = added.hands?.(feelingMoment(at, q, still, now));
-    if (!hands || hands.length === 0) return false;
-    for (const hand of hands) if (Number.isFinite(hand.x) && Number.isFinite(hand.y)) reach.push(hand);
-    return true;
+function feelingReach(emotion: EmotionId, at: number, still: boolean, reach: Reach[], q: number, now: number): boolean {
+  const hands = feelingDef(emotion)?.hands?.(feelingMoment(at, q, still, now));
+  if (!hands || hands.length === 0) return false;
+  for (let i = 0; i < hands.length; i++) {
+    const hand = hands[i] as Reach;
+    if (Number.isFinite(hand.x) && Number.isFinite(hand.y)) reach.push(hand);
   }
-  // A built-in one, from its own file under feelings/.
-  const place = builtInFeeling(emotion)?.reach;
-  return place ? place(feelingAt(at, q, still, now, t), reach) : false;
+  return true;
 }
 
 /**

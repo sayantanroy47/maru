@@ -19,6 +19,6 @@ export const cryFeeling: BuiltInFeeling = {
     return [0.55 + 0.15 * Math.sin(now / 60), 0.2];
   },
   begin(kit) {
-    kit.say('うわーん', 30, -42, 'drop', 10, 1.2);
+    kit.letter('うわーん', 30, -42, 10, { tone: 'drop', scale: 1.2 });
   },
 };

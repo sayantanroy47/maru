@@ -26,14 +26,10 @@ export const panicFeeling: BuiltInFeeling = {
     const now = m.now;
     return [0.85 + 0.15 * Math.sin(now / 40), 0.15];
   },
-  reach(m, reach) {
-    const s = (period: number): number => (m.still ? 0 : Math.sin(m.raw / period));
+  hands(m) {
+    const s = (period: number): number => (m.still ? 0 : Math.sin(m.elapsed / period));
     // Flailing.
-    reach.push(
-      { x: -28, y: -14, wx: 3 * s(40), wy: 6 * s(55) },
-      { x: 28, y: -14, wx: -3 * s(40), wy: -6 * s(55) },
-    );
-    return true;
+    return [{ x: -28, y: -14, wx: 3 * s(40), wy: 6 * s(55) }, { x: 28, y: -14, wx: -3 * s(40), wy: -6 * s(55) }];
   },
   begin(kit) {
     const { now } = kit;
@@ -43,7 +39,7 @@ export const panicFeeling: BuiltInFeeling = {
       for (let i = 0; i < 12; i++) {
         const angle = ((-170 + ((i * 7) % 12) * 15 + kit.random() * 10) * Math.PI) / 180;
         const speed = 46 + kit.random() * 26;
-        kit.emit({
+        kit.spawn({
           ...FREE,
           kind: 'drop',
           born: now + 120 + i * 110,
@@ -59,7 +55,7 @@ export const panicFeeling: BuiltInFeeling = {
         });
       }
     }
-    kit.say('あわわ', -34, -42, 'drop', -10, 1.15, 140);
+    kit.letter('あわわ', -34, -42, -10, { tone: 'drop', scale: 1.15, delay: 140 });
   },
   marks(m) {
     const { at, still, body, emotes, fade, flick } = m;

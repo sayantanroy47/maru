@@ -15,13 +15,12 @@ export const determinedFeeling: BuiltInFeeling = {
     p.stretch += 0.04 * hold;
     p.x += wobble(60, 0.6) * hold;
   },
-  reach(_m, reach) {
+  hands(_m) {
     // Fists clenched at its sides.
-    reach.push({ x: -30, y: 6 }, { x: 30, y: 6 });
-    return true;
+    return [{ x: -30, y: 6 }, { x: 30, y: 6 }];
   },
   begin(kit) {
     kit.flash(0.45);
-    kit.say('よし', 30, -42, 'attention', 10, 1.3);
+    kit.letter('よし', 30, -42, 10, { tone: 'attention', scale: 1.3 });
   },
 };

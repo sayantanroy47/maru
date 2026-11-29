@@ -16,14 +16,13 @@ export const proudFeeling: BuiltInFeeling = {
   mouth(_m) {
     return [0.3, 1];
   },
-  reach(_m, reach) {
+  hands(_m) {
     // Hands on hips.
-    reach.push({ x: -27, y: 10 }, { x: 27, y: 10 });
-    return true;
+    return [{ x: -27, y: 10 }, { x: 27, y: 10 }];
   },
   begin(kit) {
     const { now } = kit;
-    kit.emit({ ...FREE, kind: 'glint', born: now + 200, life: 700, x: 24, y: -24, scale0: 1.4, scale1: 3, spin: 120 });
-    kit.say('フフン', -30, -40, 'paper', -10);
+    kit.spawn({ ...FREE, kind: 'glint', born: now + 200, life: 700, x: 24, y: -24, scale0: 1.4, scale1: 3, spin: 120 });
+    kit.letter('フフン', -30, -40, -10, { tone: 'paper' });
   },
 };

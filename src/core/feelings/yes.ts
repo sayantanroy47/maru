@@ -15,6 +15,6 @@ export const yesFeeling: BuiltInFeeling = {
     p.gazeY = lerp(p.gazeY, 0.55, nod * hold);
   },
   begin(kit) {
-    kit.say('うん', 30, -40, 'paper', 8);
+    kit.letter('うん', 30, -40, 8, { tone: 'paper' });
   },
 };

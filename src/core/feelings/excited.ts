@@ -28,13 +28,12 @@ export const excitedFeeling: BuiltInFeeling = {
     const now = m.now;
     return [0.75 + 0.15 * Math.sin(now / 50), 0.9];
   },
-  reach(m, reach) {
-    const at = m.raw;
+  hands(m) {
+    const at = m.elapsed;
     const still = m.still;
     // Both fists pumping.
     const pump = still ? 0.5 : Math.abs(Math.sin(at / 105));
-    reach.push({ x: -25, y: -4, wy: -5 * pump }, { x: 25, y: -4, wy: -5 * pump });
-    return true;
+    return [{ x: -25, y: -4, wy: -5 * pump }, { x: 25, y: -4, wy: -5 * pump }];
   },
   begin(kit) {
     const { now } = kit;
@@ -43,7 +42,7 @@ export const excitedFeeling: BuiltInFeeling = {
       // Sparks bouncing up off the ledge around its feet.
       for (let i = 0; i < 8; i++) {
         const side = i % 2 === 0 ? -1 : 1;
-        kit.emit({
+        kit.spawn({
           ...FREE,
           kind: 'spark',
           born: now + 200 + i * 150,
@@ -59,7 +58,7 @@ export const excitedFeeling: BuiltInFeeling = {
         });
       }
     }
-    kit.say('ワクワク', -34, -42, 'spark', -10, 1.05, 200);
+    kit.letter('ワクワク', -34, -42, -10, { tone: 'spark', scale: 1.05, delay: 200 });
   },
   marks(m) {
     const { at, still, body, emotes, fade, flick } = m;
