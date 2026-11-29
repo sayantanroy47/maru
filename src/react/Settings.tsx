@@ -98,7 +98,14 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   const engine = given ?? own;
   const snapshot = useSyncExternalStore(engine.subscribe, engine.getSnapshot, engine.getSnapshot);
   const uid = useId();
-  const [powered, setPowered] = useState(false);
+  const [poweredHere, setPowered] = useState(false);
+  // On a host's engine the form is the engine's to say: the host's own avatar
+  // may be told its form too, and two avatars told different things would
+  // send the engine back and forth. So there the chip sends the change and
+  // shows what the engine holds; only the panel's own engine follows the chip.
+  const powered = given === undefined ? poweredHere : snapshot.powered;
+  // The host's engine this panel powered up, to put back when the panel goes.
+  const lit = useRef<AvatarEngine | null>(null);
   const [openFine, setOpenFine] = useState<FineSectionName | null>(null);
   const timers = useRef<number[]>([]);
   // The trial the panel started and has not ended yet: its closing events, and the engine they belong to.
@@ -122,6 +129,8 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
       timers.current = [];
       // Nothing the panel started is left open on the engine once it is gone.
       endTrial();
+      lit.current?.send({ type: 'power_down' });
+      lit.current = null;
     },
     [endTrial],
   );
@@ -166,7 +175,12 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   const effective = useMemo(() => effectiveConfig(value), [value]);
   const fineChanged = fineChanges(value);
   const mood = snapshot.mood === 'content' ? 'content' : snapshot.mood;
-  const part = dayPart(new Date().getHours());
+  // Known only once mounted: the server's hour is not the reader's, and text that
+  // differs between the two makes React throw the server's page away.
+  const [part, setPart] = useState<keyof typeof WHEN | null>(null);
+  useEffect(() => {
+    setPart(dayPart(new Date().getHours()));
+  });
   const off = new Set(value.pastimesOff);
   const dimmed = !value.enabled;
   const quiet = value.calm;
@@ -215,14 +229,14 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
         <div className="maru-s-stage-top">
           <div>
             <h2 className="maru-s-title">{name}</h2>
-            <p className="maru-s-sub">{dimmed ? 'Hidden' : `Feeling ${mood} ${WHEN[part]}`}</p>
+            <p className="maru-s-sub">{dimmed ? 'Hidden' : part ? `Feeling ${mood} ${WHEN[part]}` : `Feeling ${mood}`}</p>
           </div>
           <Switch label={`Show ${name}`} checked={value.enabled} onChange={(next) => set('enabled', next)} />
         </div>
         <div className="maru-s-floor">
           <div className="maru-s-avatar" style={{ height: Math.max(84, value.size + 58) }}>
             {/* The preview shows what a state looks like; reading the try-it states out would be noise. */}
-            <Maru engine={engine} {...preview} announce={false} powered={powered && value.powerUp} label={name} styleNonce={styleNonce} />
+            <Maru engine={engine} {...preview} announce={false} powered={given === undefined ? powered && value.powerUp : undefined} label={name} styleNonce={styleNonce} />
           </div>
           <div className="maru-s-ledge" aria-hidden="true">
             <span />
@@ -267,7 +281,11 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
             onClick={() => {
               // The chip changes the avatar's form on the engine too, so it waits like a trial does.
               if (!trialMayStart()) return;
-              setPowered(!powered);
+              if (given === undefined) setPowered(!powered);
+              else {
+                engine.send({ type: powered ? 'power_down' : 'power_up' });
+                lit.current = powered ? null : engine;
+              }
               // Something to be powered up for.
               if (!powered) show([{ type: 'thinking_start' }], [3_200, [{ type: 'turn_stopped' }]]);
             }}

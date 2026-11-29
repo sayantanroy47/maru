@@ -88,9 +88,22 @@ const SETTLE = 4;
 const SLIDE = 0.85;
 /** The two cape chains are kept at least this far apart in x. */
 const KEEP_APART = 4;
-/** A chain is at rest when every point moves slower than this, in body units a second, and sits this close to its rest place. */
-const REST_SPEED = 0.4;
-const REST_OFFSET = 0.25;
+/**
+ * A chain is at rest when every point has moved slower than this, in body
+ * units a second and measured from its root, for this many seconds on end.
+ * The time is what tells cloth that hangs still from cloth at the top of a
+ * swing, which is slow only for an instant. (It used to be told by how near
+ * each point was to its rest place for the pose; but a pose that is squashed,
+ * as a sleeping body is, scales that place while the links keep their length,
+ * so cloth on a sleeping body was never near it and never at rest.)
+ *
+ * The speed leaves room for cloth swaying in time with the body's breathing:
+ * a ribbon on a sleeping body sways at up to 0.7 units a second, which at the
+ * usual size is a third of a pixel a second, and is as much at rest as the
+ * breathing body it hangs from.
+ */
+const REST_SPEED = 1;
+const REST_FOR_S = 0.3;
 /** Points of a smoothed line per chain link. */
 const SUB = 3;
 /** Smallest gap between two samples of a smoothed line; closer ones are skipped. */
@@ -648,6 +661,10 @@ const NO_FRAMES: readonly TrailFrame[] = Object.freeze([]);
 export class Trailing {
   private kind: TrailingName = 'none';
   /** The next frame must put every chain at rest first: the kind has just changed. */
+  /** How long every point has been slow for, in seconds. */
+  private slowFor = 0;
+  /** The length of the last sub-step taken, in seconds: what each point's kept motion is measured over. */
+  private lastH = STEP;
   private fresh = true;
   /** Whether every chain is at rest, as of the last step. */
   private quiet = true;
@@ -707,6 +724,19 @@ export class Trailing {
     const moved = Math.hypot(goal.x - now.x, goal.y - now.y);
     const steps = Math.min(MAX_SUBSTEPS, Math.max(1, Math.ceil(time / STEP), Math.ceil(moved / MAX_ROOT_MOVE)));
     const h = time / steps;
+    // Each point's motion is kept as how far it moved in the last sub-step. A
+    // sub-step of another length (another frame rate, a fast body) reads that
+    // as another speed, so it is put in terms of the new one first.
+    const rescale = h / this.lastH;
+    if (rescale !== 1) {
+      for (const chain of group) {
+        for (let i = 1; i < chain.n; i++) {
+          chain.px[i] = (chain.x[i] as number) - ((chain.x[i] as number) - (chain.px[i] as number)) * rescale;
+          chain.py[i] = (chain.y[i] as number) - ((chain.y[i] as number) - (chain.py[i] as number)) * rescale;
+        }
+      }
+    }
+    this.lastH = h;
     for (let s = 1; s <= steps; s++) {
       // The body's motion is spread over the sub-steps, so the cloth sees a motion rather than a jump.
       const f = s / steps;
@@ -722,7 +752,8 @@ export class Trailing {
       if (this.kind === 'cape') keepApart(group[0] as Chain, group[1] as Chain);
     }
     this.commit(goal);
-    this.quiet = this.measureQuiet(group, time);
+    this.slowFor = this.slow(group, time) ? this.slowFor + time : 0;
+    this.quiet = this.slowFor >= REST_FOR_S;
     this.build();
   }
 
@@ -735,6 +766,7 @@ export class Trailing {
     for (const chain of group) chain.reset(this.now);
     this.fresh = false;
     this.quiet = true;
+    this.slowFor = REST_FOR_S;
     this.build();
   }
 
@@ -752,11 +784,12 @@ export class Trailing {
     if (!group || this.fresh || !finite(vx) || !finite(vy)) return;
     for (const chain of group) {
       for (let i = 1; i < chain.n; i++) {
-        chain.px[i] = (chain.px[i] as number) - vx * STEP;
-        chain.py[i] = (chain.py[i] as number) - vy * STEP;
+        chain.px[i] = (chain.px[i] as number) - vx * this.lastH;
+        chain.py[i] = (chain.py[i] as number) - vy * this.lastH;
       }
     }
     this.quiet = false;
+    this.slowFor = 0;
   }
 
   /**
@@ -802,18 +835,18 @@ export class Trailing {
 
   /**
    * Whether every point of every chain has moved less than a slow speed across
-   * the frame, and sits close to where it rests now. Net motion across the frame,
-   * not the last sub-step, so a cloth that only shivers within a frame counts as still.
+   * the frame. Net motion across the frame, not the last sub-step, so a cloth
+   * that only shivers within a frame counts as slow. The motion is the cloth's
+   * own, measured from its root: cloth that only rides along as the body
+   * breathes is not moving, or a sleeping avatar that wears any would never rest.
    */
-  private measureQuiet(group: Chain[], seconds: number): boolean {
-    const point = this.point;
+  private slow(group: Chain[], seconds: number): boolean {
     for (const chain of group) {
+      const rootDx = (chain.x[0] as number) - (chain.keptX[0] as number);
+      const rootDy = (chain.y[0] as number) - (chain.keptY[0] as number);
       for (let i = 1; i < chain.n; i++) {
-        const speed = Math.hypot((chain.x[i] as number) - (chain.keptX[i] as number), (chain.y[i] as number) - (chain.keptY[i] as number)) / seconds;
+        const speed = Math.hypot((chain.x[i] as number) - (chain.keptX[i] as number) - rootDx, (chain.y[i] as number) - (chain.keptY[i] as number) - rootDy) / seconds;
         if (!(speed < REST_SPEED)) return false;
-        chain.restAt(this.now, i, point);
-        const off = Math.hypot((chain.x[i] as number) - (point[0] as number), (chain.y[i] as number) - (point[1] as number));
-        if (!(off < REST_OFFSET)) return false;
       }
     }
     return true;

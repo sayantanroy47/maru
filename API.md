@@ -215,7 +215,7 @@ interface MaruSpriteProps {
 function useAvatarEngine(options?: EngineOptions & { persistKey?: string }): AvatarEngine
 ```
 
-Creates one engine for the lifetime of the component that calls it. `options` are passed to `createAvatarEngine`, except `persistKey`. With `persistKey`, the engine's inner life is read from `localStorage` under that key when it is created, and saved every 15 seconds, on `pagehide` and on unmount, so the avatar keeps the same character after a restart. Storage errors are ignored, and the avatar starts fresh. The stored record carries a version field, `v`: a record with no `v` is read as before, and one with a different version is ignored, so the avatar starts fresh.
+Creates one engine for the lifetime of the component that calls it. `options` are passed to `createAvatarEngine`, except `persistKey`. With `persistKey`, the engine's inner life is read from `localStorage` under that key once the component has mounted, before the first paint (not while rendering, so a page rendered on a server hydrates cleanly), and saved every 15 seconds, on `pagehide` and on unmount, so the avatar keeps the same character after a restart. If the key changes after mount (a user who loads late), the life stored under the new key is taken up and carried on with; it is not overwritten. A `life` option of your own takes the place of the stored one. Storage errors are ignored, and the avatar starts fresh. The stored record carries a version field, `v`: a record with no `v` is read as before, and one with a different version is ignored, so the avatar starts fresh.
 
 ### `AVATAR_SIZES`
 
@@ -362,7 +362,7 @@ The engine rejects these, and reports each through `onInvalid`:
 
 #### `stir(at?)`
 
-Wakes it from a nap of its own accord. The animator calls this when a pastime is due while it sleeps from inactivity (see `behavior.pastimeWakeMs`); a host has no need to. Its `at` is on the engine's time line (see [`send`](#sendevent-at)). It is not activity: `lastActivityAt` stays where it was, so it dozes off again on the usual timer. Ignored unless it is asleep from inactivity, and never overrides a `sleep` request.
+Wakes it from a nap of its own accord. The animator calls this when a pastime is due while it sleeps from inactivity (see `behavior.pastimeWakeMs`); a host has no need to. Its `at` is on the engine's time line (see [`send`](#sendevent-at)). It is not activity: `lastActivityAt` stays where it was. It stays up until it has played the pastime it woke for (three minutes at most, if none is played), however short `sleepAfterMs` is, and from the end of that pastime it dozes off again on the usual timer. Ignored unless it is asleep from inactivity, and never overrides a `sleep` request.
 
 #### `tick(at?)`
 
@@ -446,7 +446,7 @@ interface EngineOptions {
 |---|---|---|
 | `now` | `performance.now()`, else `Date.now()` | The clock, in milliseconds. Pass a fake clock in tests. |
 | `wallClock` | `() => new Date()` | The time of day, for morning and night. |
-| `sleepAfterMs` | `1800000` | Dozes off after this long with no user or agent activity (a finished pastime also keeps it up), looking drowsy for the last minute. When tired it sleeps sooner. Asleep, an agent event, typing, `wake` (the pointer over it) or a pastime coming due wakes it; a pointer moving elsewhere (`user_active`) does not. |
+| `sleepAfterMs` | `1800000` | Dozes off after this long with no user or agent activity, looking drowsy for the last minute. A pastime it woke itself for also keeps it up, from when it ends; one played while it was up anyway does not, or it would never sleep. When tired it sleeps sooner. Asleep, an agent event, typing, `wake` (the pointer over it) or a pastime coming due wakes it; a pointer moving elsewhere (`user_active`) does not. |
 | `watchMs` | `1500` | Keeps looking at the composer this long after the last keystroke. |
 | `minHoldMs` | `300` | A state must be shown at least this long before a calmer one replaces it. |
 | `minToolMs` | `450` | A tool's electron stays at least this long, so short calls are still seen. |
@@ -462,13 +462,13 @@ interface EngineOptions {
 | `pokeWindowMs` | `2500` | The window `pokesForDizzy` is counted in. At least 100. |
 | `stuckAfterMs` | `0` | How long the harness may stay silent with a turn still open before the engine gives up on it. 0 never gives up. Above 0, at least 1000. See below. |
 | `reactionMs` | the built-in lengths | How long each reaction plays, in ms, 100 to 10 000, for every reaction except `express`, which takes its length from the event. The built-in lengths are `ack` 450, `poke` 550, `pet` 700, `tool_failed` 650, `wake` 700, `dizzy` 1800, `done` 1500, `celebrate` 3000 and `failed` 1900 (see [`ReactionType`](#reactiontype)). |
-| `listenTimeoutMs` | `15000` | Stops listening by itself when the microphone has been open this long with nothing heard and no loudness reported (the conversation's heartbeat counts as a report). 0 never stops. A recogniser that died must not leave it listening for ever. See [Talking with it](#talking-with-it). |
-| `answerTimeoutMs` | `30000` | Gives up on an answer that has not moved for this long, whether it is still being worked out or part-way through. A finished answer is not given up on: it goes once it has been read. 0 never gives up. The avatar then shows that something went wrong. |
+| `listenTimeoutMs` | `15000` | Stops listening by itself when the microphone has been open this long with nothing heard and no loudness reported (the conversation's heartbeat counts as a report, and comes every 2 seconds: with `createConversation`, keep this well above that). 0 never stops. A recogniser that died must not leave it listening for ever. See [Talking with it](#talking-with-it). |
+| `answerTimeoutMs` | `30000` | Gives up on an answer that has not moved for this long, whether it is still being worked out or part-way through. A finished answer is not given up on: it goes once it has been read. 0 never gives up. With `createConversation`, keep it well above the 2 seconds of its heartbeat. The avatar then shows that something went wrong. |
 | `onStuck` | none | Called with the [`EngineDiagnosis`](#enginediagnosis) of what it believed was still open when it gave up. See `stuckAfterMs`. |
 | `life` | neutral | The inner life to start from: what `getLife()` returned last time. |
 | `onInvalid` | none | Called with each event the engine could not use, and the reason. |
 
-**Giving up on a stuck turn.** `stuckAfterMs` is the watchdog for a harness that never ends a turn. "Heard from the agent" means any event from the agent: `thinking_start` or `thinking_end`, `stream_start`, `stream_delta` or `stream_end`, `activity`, `tool_start`, `tool_progress` or `tool_end`, `subagent_start` or `subagent_end`, `needs_input`, `input_resolved`, `compact_start` or `compact_end`, and `online`. `message_sent`, which opens a turn, counts as well. When more than `stuckAfterMs` passes with nothing heard, and a turn, a tool call or a subagent is still open, the engine gives up: it closes the turn, the tool calls and the subagents quietly, as `turn_stopped` would (no reaction plays), and calls `onStuck` with what it believed was open at that moment. It never gives up while it is waiting on the user or offline. Each time it gives up, `explain().gaveUp` goes up by one. To choose a value, use longer than the longest silence the harness can have while it is really working: a tool that runs for ten minutes without a `tool_progress` needs more than ten minutes.
+**Giving up on a stuck turn.** `stuckAfterMs` is the watchdog for a harness that never ends a turn. "Heard from the agent" means any event from the agent: `thinking_start` or `thinking_end`, `stream_start`, `stream_delta` or `stream_end`, `activity`, `tool_start`, `tool_progress` or `tool_end`, `subagent_start` or `subagent_end`, `needs_input`, `input_resolved`, `compact_start` or `compact_end`, and `online`. `message_sent`, which opens a turn, counts as well. When more than `stuckAfterMs` passes with nothing heard, and a turn, a tool call, a compaction or a subagent is still open, the engine gives up: it closes the turn, the tool calls and the subagents quietly, as `turn_stopped` would (no reaction plays), and calls `onStuck` with what it believed was open at that moment. It never gives up while it is waiting on the user or offline. Each time it gives up, `explain().gaveUp` goes up by one. To choose a value, use longer than the longest silence the harness can have while it is really working: a tool that runs for ten minutes without a `tool_progress` needs more than ten minutes.
 
 ### `EngineDiagnosis`
 
@@ -590,11 +590,11 @@ The union of every event the engine accepts, listed in the table below. Events t
 | `say` | `text: string`, `ms?: number`, `emotion?: EmotionId` | Says a few words over the avatar's head: plain text, made one line and cut past [`MAX_SPEECH_CHARS`](#max_speech_chars). It stays for `ms`, clamped to 800 to 60 000, or, left out, for as long as the text takes to read (2.5 to 10 seconds). With an `emotion` it acts that feeling out as it speaks; without one it perks up. The latest one replaces the one before. It is not a state, and it wakes a sleeping avatar. Text that is empty once trimmed, or an `emotion` that is not a feeling, makes the event invalid: it is ignored and reported through `onInvalid`. |
 | `hush` | none | Takes away what it is saying, or a finished answer. An answer still arriving is left to its exchange. Clicking the bubble does the same. |
 | `listen_start` | `id?: string` | The microphone is open: it turns to the user and listens. Begins a new exchange, ending any before it. See [Talking with it](#talking-with-it). |
-| `listen_level` | `level: number`, `id?: string` | How loud the voice is right now, 0 to 1 (clamped). Sent as often as wanted while it listens; the level falls away quickly once they stop. |
-| `heard` | `text: string`, `id?: string` | What has been heard so far: the whole of it each time. Shown in a muted colour while listening. Needs its text. |
+| `listen_level` | `level: number`, `id?: string` | How loud the voice is right now, 0 to 1 (clamped). Sent as often as wanted while it listens; the level falls away quickly once they stop. It never begins an exchange: one that arrives with none going on is ignored. |
+| `heard` | `text: string`, `id?: string` | What has been heard so far: the whole of it each time. Shown in a muted colour while listening; past [`MAX_SPEECH_CHARS`](#max_speech_chars) it is the newest words that are kept. Needs its text. |
 | `listen_end` | `text?: string`, `id?: string` | The microphone is closed. `text` is what was heard in the end; an empty text ends the exchange, since nothing was said. Without a `text`, the exchange carries on to the answer. |
-| `answer_start` | `id?: string` | An answer is being worked out: it thinks. It also begins an exchange that was never listened to, such as a typed question. |
-| `answer` | `text: string`, `id?: string` | The answer so far: the whole of it each time, not only what is new. It starts the answer showing. Needs its text. |
+| `answer_start` | `id?: string` | An answer is being worked out: it thinks. It also begins an exchange that was never listened to, such as a typed question. An answer that is whole and still up to be read gives way to it: under a new `id`, or with no `id` at all, it is the next exchange beginning. |
+| `answer` | `text: string`, `id?: string` | The answer so far: the whole of it each time, not only what is new. It starts the answer showing; one with nothing but blank space in it is still thinking. Needs its text. |
 | `answer_end` | `text?: string`, `emotion?: EmotionId`, `id?: string` | The answer is complete; `text` is the whole of it, if it was not all sent already. An empty answer ends the exchange. The answer stays for as long as it takes to read (4 to 30 seconds). An `emotion` is acted out as it finishes; a name that is not a feeling is invalid. |
 | `talk_end` | `id?: string`, `problem?: boolean` | The exchange is over without an answer: it was cancelled, or (`problem: true`) something went wrong, and the avatar shows that. With an `id`, only that exchange ends; one that is over already stays over. |
 | `power_up` | none | Enters the powered-up form. |
@@ -1770,7 +1770,7 @@ Options for [`defineTools`](#definetools).
 |---|---|---|
 | `props` | none | Your prop registry. With it, every `prop` named in the table is checked to exist. |
 | `fallback` | kind `other`, no prop | What a tool that was never declared looks like. |
-| `onUnknown` | none | Called the first time each undeclared tool is seen. Wire it to your logging, since it is how a new tool gets noticed and declared. A reporter that throws is ignored. |
+| `onUnknown` | none | Called the first time each undeclared tool is seen, for the first 200 such names. Wire it to your logging, since it is how a new tool gets noticed and declared. A reporter that throws is ignored. |
 | `strict` | `false` | Throw if the table has mistakes, instead of reporting them on the console. |
 
 ### `ToolTable`
@@ -2124,7 +2124,7 @@ Everything a pastime's `stage` function receives each frame. Positions are in bo
 | `now` | The engine's time, in milliseconds. |
 | `live` | `false` once the pastime has been told to stop and is putting things away. Then fire nothing new. |
 | `size` | The size props are drawn at: the prop scale times presence. |
-| `body` | The `BodyState` of the body: `x`, `y`, `rot`, `vx`, `eyeShiftX`, `eyeShiftY` and `eyes`, where each eye is centred. |
+| `body` | The `BodyState` of the body: `x`, `y`, `rot`, `spin` (the part of `rot` that is a full turn in the air, as in a celebration), `vx`, `eyeShiftX`, `eyeShiftY` and `eyes`, where each eye is centred. |
 | `config` | The [`AvatarConfig`](#avatarconfig) in effect. |
 | `emotes` | Which [`AvatarEmotes`](#avataremotes) are switched on. Check before spawning a symbol of that kind. |
 | `put(kind, x, y, rot, scale?, opacity?, sx?)` | Draws a prop. It comes out from behind the body and goes back the same way. |

@@ -375,6 +375,10 @@ export class Animator {
   private toolElectrons = new Map<string, ElectronRecord>();
   private subagentElectrons = new Map<string, ElectronRecord>();
 
+  /** The celebration whose spin was last begun, and when that turn starts and ends. */
+  private spinSeen = Number.NaN;
+  private spinFrom = 0;
+  private spinTo = -Infinity;
   private nextBlinkAt = 0;
   private blinkStart = -Infinity;
   private blinkDouble = false;
@@ -407,6 +411,8 @@ export class Animator {
   private readonly jelly = new JellyBody(BODY_RADIUS);
   /** Where the body was last frame, and how fast and which way it was going, for the stretch and the stop. */
   private bodySeen = false;
+  /** Whether `bodyX` and `bodyY` hold last frame's drawn position. */
+  private travelSeen = false;
   private bodyX = 0;
   private bodyY = 0;
   private bodySpeed = 0;
@@ -431,7 +437,7 @@ export class Animator {
   private readonly context: FlairContext;
   private readonly fidgetNow = { kind: '', q: 0 };
   /** Where the body is this frame, for the flair layer; refilled, never kept by it. */
-  private readonly body: BodyState = { x: 0, y: 0, rot: 0, vx: 0, eyeShiftX: 0, eyeShiftY: 0, eyes: [CENTRE, CENTRE] };
+  private readonly body: BodyState = { x: 0, y: 0, rot: 0, spin: 0, vx: 0, eyeShiftX: 0, eyeShiftY: 0, eyes: [CENTRE, CENTRE] };
   private stepping = false;
   private lastFrame: Frame | null = null;
   /** How many frames in a row nothing has moved. */
@@ -622,7 +628,8 @@ export class Animator {
     const x = this.advance(s.x);
     const rawY = this.advance(s.y);
     let stretch = this.advance(s.stretch);
-    const rot = this.advance(s.rot) + (still ? 0 : this.spin(view));
+    const spin = still ? 0 : this.spin(view);
+    const rot = this.advance(s.rot) + spin;
     const gazeX = this.advance(s.gazeX);
     const gazeY = this.advance(s.gazeY);
     const eyeTargets = this.eyeTargets;
@@ -686,12 +693,13 @@ export class Animator {
     }
     // The ring is fed the body's motion and stepped. While it is moving, its own outline is drawn.
     this.estimateTravel(x, y);
-    const outline = this.jellyFrame(x, y) ? this.jelly.outline(square, pear) : this.path;
+    const outline = this.jellyFrame() ? this.jelly.outline(square, pear) : this.path;
 
     const body = this.body;
     body.x = x;
     body.y = y;
     body.rot = rot;
+    body.spin = spin;
     body.vx = s.x.velocity;
     body.eyeShiftX = eyeShiftX;
     body.eyeShiftY = eyeShiftY;
@@ -962,15 +970,19 @@ export class Animator {
     const dt = this.dt;
     let vx = 0;
     let vy = 0;
-    if (dragging || world === null) {
-      if (this.bodySeen && dt > 0) {
-        vx = ((x - this.bodyX) / dt) * PX_PER_UNIT;
-        vy = ((y - this.bodyY) / dt) * PX_PER_UNIT;
-      }
-    } else {
+    if (world !== null && (!dragging || world.mode === 'held')) {
+      // On a perch the drawing stays put and the perch moves: carried by the
+      // pointer or flying, its travel is the perch's.
       vx = world.vx;
       vy = world.vy;
+    } else if (this.travelSeen && !this.still && dt > 0) {
+      vx = ((x - this.bodyX) / dt) * PX_PER_UNIT;
+      vy = ((y - this.bodyY) / dt) * PX_PER_UNIT;
     }
+    // Kept here and not with the ring, so the cloth still feels a drag with the jelly switched off.
+    this.travelSeen = true;
+    this.bodyX = x;
+    this.bodyY = y;
     this.travelX = vx;
     this.travelY = vy;
   }
@@ -981,7 +993,7 @@ export class Animator {
    * and a sharp stop squashes it along the way it was going. Returns whether the
    * ring is moving, in which case its outline is drawn instead of the silhouette.
    */
-  private jellyFrame(x: number, y: number): boolean {
+  private jellyFrame(): boolean {
     const jelly = this.jelly;
     const softness = this.config.behavior.jelly;
     const dt = this.dt;
@@ -1008,8 +1020,6 @@ export class Animator {
     }
     jelly.step(dt);
     this.bodySeen = true;
-    this.bodyX = x;
-    this.bodyY = y;
     this.bodySpeed = speed;
     if (speed > 0) this.bodyHeading = Math.atan2(vy, vx);
     return !jelly.atRest;
@@ -1030,10 +1040,7 @@ export class Animator {
     if (view.state !== this.seenState) {
       // A blink covers the change of expression, the way an animator hides a cut.
       // It is a single blink: a second one that was scheduled would land in the middle of this one.
-      if (this.seenState !== null && view.state !== 'sleeping' && !this.still) {
-        this.blinkStart = now;
-        this.blinkDouble = false;
-      }
+      if (this.seenState !== null && view.state !== 'sleeping' && !this.still) this.startBlink(now, false);
       this.seenState = view.state;
       if (view.state === 'needs_input') this.ripple(now, 28, 48, 0.8, 900);
       if (view.state === 'sleeping') this.nextZAt = now + 700;
@@ -1831,31 +1838,57 @@ export class Animator {
 
   /** Full turn for a celebration. Added after the spring so it stays crisp. */
   private spin(view: AvatarView): number {
-    if (view.reaction !== 'celebrate') return 0;
-    const q = clamp(
-      (view.now - view.reactionSince) / Math.max(1, view.reactionUntil - view.reactionSince),
-      0,
-      1,
-    );
-    // One full turn, in the air, during the leap.
-    const eased = smoothstep(0.09, 0.32, q);
-    return eased >= 1 ? 0 : 360 * eased;
+    const now = view.now;
+    if (view.reaction === 'celebrate' && view.reactionSince !== this.spinSeen) {
+      this.spinSeen = view.reactionSince;
+      // One full turn, in the air, during the leap. A celebration that comes
+      // while it is still turning does not start the turn over.
+      if (!(now < this.spinTo)) {
+        const length = Math.max(1, view.reactionUntil - view.reactionSince);
+        this.spinFrom = view.reactionSince + 0.09 * length;
+        this.spinTo = view.reactionSince + 0.32 * length;
+      }
+    }
+    // The turn runs on its own clock: a reaction that takes over half-way
+    // round (a failure, another celebration) lets it finish, instead of the
+    // face snapping back the way it came.
+    if (!(now < this.spinTo)) return 0;
+    return 360 * smoothstep(this.spinFrom, this.spinTo, now);
   }
 
   // ── blinking ────────────────────────────────────────────────────────────
 
   /** 1 is open, 0 is shut. */
   private blink(view: AvatarView, now: number): number {
-    if (this.still || view.state === 'sleeping' || this.inputs.drag !== null) return 1;
-    if (this.nextBlinkAt === 0) this.scheduleBlink(view, now);
-    if (now >= this.nextBlinkAt) {
-      this.blinkStart = now;
-      this.blinkDouble = this.random() < 0.15;
-      this.scheduleBlink(view, now);
+    if (this.still) return 1;
+    // Asleep or held it starts no new blink, but one already under way runs
+    // its course: lids that are shut do not spring open in a frame.
+    if (view.state !== 'sleeping' && this.inputs.drag === null) {
+      if (this.nextBlinkAt === 0) this.scheduleBlink(view, now);
+      if (now >= this.nextBlinkAt) {
+        this.startBlink(now, this.random() < 0.15);
+        this.scheduleBlink(view, now);
+      }
     }
+    return this.lids(now);
+  }
+
+  /** How open the lids are from blinking alone: 1 is open, 0 is shut. */
+  private lids(now: number): number {
     const single = blinkCurve(now - this.blinkStart);
-    const second = this.blinkDouble ? blinkCurve(now - this.blinkStart - 260) : 1;
+    const second = this.blinkDouble ? blinkCurve(now - this.blinkStart - BLINK_AGAIN_MS) : 1;
     return Math.min(single, second);
+  }
+
+  /**
+   * Begin a blink from wherever the lids are. One begun on top of another (a
+   * change of state in the middle of a blink, a scheduled blink in the middle
+   * of the one that covers a cut) carries on shutting from there, rather than
+   * starting again from open, which showed as a one-frame flicker.
+   */
+  private startBlink(now: number, double: boolean): void {
+    this.blinkStart = now - BLINK_SHUT_MS * (1 - this.lids(now));
+    this.blinkDouble = double;
   }
 
   private scheduleBlink(view: AvatarView, now: number): void {
@@ -1920,11 +1953,18 @@ export class Animator {
     }
 
     const ease = still ? 1 : 1 - Math.exp(-dt * 11);
+    // The ones that are running come first, and no more than `max` go out in
+    // all: a renderer draws only that many, so ones that have finished and
+    // are fading must never take the places of ones that have just begun.
     out.length = 0;
     for (const record of records.values()) {
       record.scale += ((record.present ? 1 : 0) - record.scale) * ease;
       if (!record.present && !(record.scale >= 0.03)) records.delete(record.id);
-      else if (!Number.isNaN(record.offset)) out.push(record);
+      else if (record.present && !Number.isNaN(record.offset)) out.push(record);
+    }
+    for (const record of records.values()) {
+      if (out.length >= max) break;
+      if (!record.present && !Number.isNaN(record.offset)) out.push(record);
     }
     return out;
   }
@@ -2347,6 +2387,9 @@ function fixValues<T extends object>(given: T, defaults: T, bounds: Bounds, choi
       else if (range) next = clamp(value, range[0], range[1]);
     } else if (choices[key] && !choices[key].includes(value)) {
       next = fallback;
+    } else if (fallback !== null && typeof fallback === 'object' && !Array.isArray(fallback) && (value === null || typeof value !== 'object')) {
+      // A group of settings (what each kind of tool holds, say) that is not one at all: reading into it would throw.
+      next = fallback;
     }
     if (next === value) continue;
     fixed ??= { ...given };
@@ -2414,10 +2457,16 @@ function needsWave(view: AvatarView, config: AvatarConfig): number | null {
 
 /** Eye-open multiplier over the course of a blink: shut fast, open slower. */
 function blinkCurve(elapsed: number): number {
-  if (elapsed < 0 || elapsed > 210) return 1;
-  if (elapsed < 70) return lerp(1, 0, elapsed / 70);
-  return lerp(0, 1, (elapsed - 70) / 140);
+  if (elapsed < 0 || elapsed > BLINK_SHUT_MS + BLINK_OPEN_MS) return 1;
+  if (elapsed < BLINK_SHUT_MS) return lerp(1, 0, elapsed / BLINK_SHUT_MS);
+  return lerp(0, 1, (elapsed - BLINK_SHUT_MS) / BLINK_OPEN_MS);
 }
+
+/** A blink: how long the lids take to shut, and to open again. */
+const BLINK_SHUT_MS = 70;
+const BLINK_OPEN_MS = 140;
+/** A double blink's second one starts this long after the first. */
+const BLINK_AGAIN_MS = 260;
 
 function lookAt(p: Targets, electron: ElectronFrame, amount: number): void {
   p.gazeX = lerp(p.gazeX, clamp(electron.x / 40, -1, 1), amount);

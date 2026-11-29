@@ -23,7 +23,7 @@
  * as a peer dependency (so the host's copy is the one it registers with),
  * imports only types and helpers from it, and exports the pack value:
  *
- *   // package.json: "peerDependencies": { "maru-buddy": ">=0.1.0" }
+ *   // package.json: "peerDependencies": { "maru-buddy": ">=1.0.0" }
  *   import type { MaruPack } from 'maru-buddy';
  *   export const acmePack: MaruPack = { name: 'acme', wearables: { … } };
  *

@@ -709,3 +709,168 @@ describe('where states meet', () => {
     expect(state()).toBe('idle');
   });
 });
+
+describe('requests, answers and calls that overlap', () => {
+  it('shows what a request still waiting asks for, not one that was just answered', () => {
+    const { engine } = setup();
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'needs_input', id: 'perm-1', reason: 'approval' });
+    engine.send({ type: 'needs_input', id: 'ask-1', reason: 'question' });
+    expect(engine.getSnapshot().needsReason).toBe('question');
+    engine.send({ type: 'input_resolved', id: 'ask-1' });
+    expect(engine.getSnapshot().state).toBe('needs_input');
+    expect(engine.getSnapshot().needsReason).toBe('approval');
+    expect(describeSnapshot(engine.getSnapshot())).toBe('waiting for your approval');
+    expect(engine.explain().pendingRequests).toEqual(['perm-1']);
+  });
+
+  it('falls back to the request without an id when the named ones are answered', () => {
+    const { engine } = setup();
+    engine.send({ type: 'needs_input', reason: 'approval' });
+    engine.send({ type: 'needs_input', id: 'ask-1', reason: 'question' });
+    engine.send({ type: 'input_resolved', id: 'ask-1' });
+    expect(engine.getSnapshot().needsReason).toBe('approval');
+    expect(engine.explain().pendingRequests).toEqual(['(unnamed)']);
+  });
+
+  it('a late copy of an answer does not reopen one that has finished', () => {
+    const { engine, advance } = setup({ sleepAfterMs: 1e12 });
+    engine.send({ type: 'listen_start', id: 'x' });
+    engine.send({ type: 'listen_end', id: 'x', text: 'hello' });
+    engine.send({ type: 'answer', id: 'x', text: 'Hi there' });
+    engine.send({ type: 'answer_end', id: 'x', text: 'Hi there, friend' });
+    advance(10);
+    // Out of order: an earlier part of the same answer, after its end.
+    engine.send({ type: 'answer', id: 'x', text: 'Hi there' });
+    expect(engine.getSnapshot().talkStreaming).toBe(false);
+    expect(engine.getSnapshot().talkText).toBe('Hi there, friend');
+    const feelings: (string | null)[] = [];
+    for (let second = 0; second < 40; second++) {
+      advance(1_000);
+      feelings.push(engine.getSnapshot().emotion);
+      // Read and gone in its own time, not held until the answer timeout.
+      if (second === 19) expect(engine.getSnapshot().talk).toBeNull();
+    }
+    expect(feelings).not.toContain('confused');
+  });
+
+  it('a different answer after a finished one is a new answer arriving', () => {
+    const { engine } = setup();
+    engine.send({ type: 'answer_end', text: 'The first answer.' });
+    engine.send({ type: 'answer', text: 'And another thing' });
+    expect(engine.getSnapshot().talkStreaming).toBe(true);
+    expect(engine.getSnapshot().talkText).toBe('And another thing');
+  });
+
+  it('a failed call lingering in view does not hide that it is writing again', () => {
+    for (const failedToolMs of [undefined, 5_000]) {
+      const { engine, state, advance } = setup(failedToolMs === undefined ? {} : { failedToolMs });
+      engine.send({ type: 'message_sent' });
+      engine.send({ type: 'tool_start', id: 'a' });
+      advance(1_000);
+      engine.send({ type: 'tool_end', id: 'a', ok: false });
+      engine.send({ type: 'stream_start' });
+      advance(500);
+      expect(state()).toBe('streaming');
+      // Its electron is still there, marked as failed.
+      if (failedToolMs !== undefined) expect(engine.read().tools.map((tool) => tool.failed)).toEqual([true]);
+    }
+  });
+
+  it('a call ended by the last turn does not make the next turn open at working', () => {
+    const { engine, state, advance } = setup();
+    engine.send({ type: 'message_sent' });
+    engine.send({ type: 'tool_start', id: 'a' });
+    advance(100);
+    engine.send({ type: 'turn_stopped' });
+    advance(50);
+    engine.send({ type: 'message_sent' });
+    expect(engine.explain().why).not.toMatch(/just ended/);
+    // Once the short hold on the state is over it is thinking, with the old call still fading out of view.
+    advance(200);
+    expect(state()).toBe('thinking');
+    expect(engine.read().tools).toHaveLength(1);
+  });
+
+  it('a new turn takes over from the verdict on the last one', () => {
+    for (const verdict of ['turn_done', 'turn_failed'] as const) {
+      const { engine, state, reaction } = setup();
+      engine.send({ type: 'message_sent' });
+      engine.send({ type: verdict });
+      engine.send({ type: 'message_sent' });
+      expect(state()).toBe('thinking');
+      // The new message is acknowledged, and the label is about the turn that is running.
+      expect(reaction()).toBe('ack');
+      expect(describeSnapshot(engine.getSnapshot())).toBe('thinking');
+    }
+  });
+
+  it('says so when the state shown is being held and the reason has moved on', () => {
+    const { engine, advance } = setup();
+    engine.send({ type: 'thinking_start' });
+    advance(100);
+    engine.send({ type: 'turn_stopped' });
+    const held = engine.explain();
+    expect(held.state).toBe('thinking');
+    expect(held.why).toMatch(/no turn is open; it still shows thinking, held/);
+    advance(400);
+    expect(engine.explain()).toMatchObject({ state: 'idle', why: 'no turn is open' });
+  });
+
+  it('pokes made while a verdict plays still count toward dizzy', () => {
+    const { engine, advance, reaction } = setup();
+    engine.send({ type: 'turn_failed' });
+    for (let i = 0; i < 4; i++) {
+      engine.send({ type: 'poke' });
+      advance(100);
+    }
+    // Dizzy gave way to the failure; the pokes were not thrown away for it.
+    advance(1_600);
+    expect(reaction()).toBeNull();
+    engine.send({ type: 'poke' });
+    expect(reaction()).toBe('dizzy');
+  });
+});
+
+describe('listeners', () => {
+  it('are told when the same reaction starts over', () => {
+    const { engine, advance } = setup();
+    engine.send({ type: 'express', emotion: 'joy' });
+    advance(1_000);
+    let calls = 0;
+    engine.subscribe(() => calls++);
+    const before = engine.read().reactionSince;
+    engine.send({ type: 'express', emotion: 'joy' });
+    expect(engine.read().reactionSince).toBeGreaterThan(before);
+    expect(calls).toBe(1);
+  });
+
+  it('one unsubscribed by another during a round is not called in it', () => {
+    const { engine } = setup();
+    const calls: string[] = [];
+    let stopSecond: () => void = () => undefined;
+    engine.subscribe(() => {
+      calls.push('first');
+      stopSecond();
+    });
+    stopSecond = engine.subscribe(() => {
+      calls.push('second');
+    });
+    engine.send({ type: 'message_sent' });
+    expect(calls).toEqual(['first']);
+  });
+
+  it('the same function subscribed twice is two subscriptions', () => {
+    const { engine } = setup();
+    let calls = 0;
+    const listener = () => calls++;
+    const stopFirst = engine.subscribe(listener);
+    const stopSecond = engine.subscribe(listener);
+    stopFirst();
+    engine.send({ type: 'message_sent' });
+    expect(calls).toBe(1);
+    stopSecond();
+    engine.send({ type: 'turn_done' });
+    expect(calls).toBe(1);
+  });
+});

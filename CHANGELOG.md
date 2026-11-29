@@ -1,8 +1,10 @@
 # Changelog
 
-This project follows [Semantic Versioning](https://semver.org/). While the version is 0.x, a minor release may change the API.
+This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-11-29
 
 ### Added
 
@@ -71,6 +73,29 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 
 ### Fixed
 
+- It never fell asleep with the default settings. Every pastime that finished restarted the sleep timer, and pastimes (every 15 to 20 minutes) come sooner than sleep (30 minutes), so an unattended avatar played all night. Now only a pastime it woke itself for keeps it up afterwards. A quiet day: it plays while it is up, sleeps after half an hour, wakes itself a minute before the next pastime while someone was about within the hour, stays up half an hour after it, then sleeps on.
+- Having woken itself for a pastime it stays up until it has played it, however short `sleepAfterMs` is. With a one-minute sleep timer it used to drop off again in the minute it woke ahead of the pastime, and wake a second time in the same frame.
+- A pastime that came due in its last drowsy minute woke it in the very frame it dropped off. One due within two minutes of a nap beginning is now missed.
+- A pastime slept through, with nobody about for longer than `pastimeWakeMs`, stayed overdue and woke it the moment a pointer moved elsewhere in the window. It is now skipped.
+- A pointer moving before the first frame after a long time in the background (`user_active`) kept it awake when it should have been found asleep.
+- `needsReason` kept the reason of a request that had been answered: with an approval and a question both waiting, answering the question left it "waiting for your answer". It now shows the newest request still waiting.
+- A late or repeated `answer` arriving after `answer_end` reopened the finished answer, held it until `answerTimeoutMs` and ended it looking confused. One that holds nothing new is now ignored.
+- A failed tool call lingering in view (`failedToolMs`) held the state at `working` over `streaming` and `thinking`, and a call ended by one turn's verdict made the next turn open at `working`. Only a quick call of the current turn, inside `minToolMs`, holds the state.
+- A new turn started while `done` or `failed` was still playing got no `ack`, and `describeSnapshot` called the running turn finished or failed. A new turn now ends the last verdict's reaction.
+- Listeners were not told when the same reaction started over (`express` twice, a second `celebrate`).
+- A listener unsubscribed by another during a round of notification was still called in it, and the same function subscribed twice was one subscription that either unsubscribe removed.
+- Pokes made while a more important reaction blocked `dizzy` were thrown away.
+- `explain().why` could contradict `explain().state` while a state was held for `minHoldMs`. It now says the state is being held.
+- `createConversation`: a first chunk of only blank lines made the engine show an empty answer being spoken, and the heartbeat replayed the last voice level every 2 seconds, so the ears pulsed in silence.
+- Eyes sprang open for a frame when the state changed in the middle of a blink (a `tool_start` just after `thinking_start`), when a scheduled blink landed on the one that covers a change, and on falling asleep or being picked up mid-blink. A blink now carries on from where the lids are.
+- The celebration's turn in the air snapped the face back by up to 180 degrees when another reaction took over half-way round. It now finishes the turn. A hat snapped back 54 degrees, and wings 177, when the turn ended; what it wears now goes all the way round with it (`BodyState.spin`).
+- A perched avatar carried by the pointer had no stretch and its cloth hung still, because the perch reported no speed while held. The cloth also felt no drag with `behavior.jelly` at 0.
+- With a scarf, cape or ribbon worn the animator was never at rest, so the renderer never dropped to its resting frame rate, asleep included. Cloth is now at rest when it only rides along with the body's breathing.
+- The cloth's swing from a landing depended on the frame rate: 1.8 times as far at 90 Hz as at 60 Hz. The kick and the cloth's kept motion are now measured over the sub-step actually taken (1.44 times at 90 Hz remains, from the solver being livelier on a shorter step).
+- `<Maru>` scrolled out of view drew a full frame on every pointer move anywhere on the page. It keeps to two frames a second there whatever wakes it.
+- `useAvatarEngine`: a `persistKey` that changed after mount overwrote the life stored under the new key, and a stored life that was not neutral caused a hydration mismatch on `data-mood`. `MaruSettings` caused one too when the server and the reader were in different parts of the day.
+- With reduced motion, dropping a perched avatar somewhere new never called `onAlignChange`.
+- A drag in progress when `interactive` turned off (or `calm` on) stayed held for ever. Ctrl+click, a right-click on a Mac, opened the action menu and poked it as well.
 - A clock set back was applied twice to times the engine works out from its own clock. A time read from the engine and handed back now means the same moment.
 - A listener that answered every change with another change could hang the page: the limit on events sent from listeners counted only those waiting, not the whole chain. At most 1 000 are now handled for each event sent from outside.
 - A request without an `id` was forgotten when one with an `id` joined it and was answered. It now stays waiting until an `input_resolved` without an id, or with an id it was never told about, answers it.
@@ -87,6 +112,24 @@ This project follows [Semantic Versioning](https://semver.org/). While the versi
 - The action menu no longer stays where the avatar was after the page scrolls or resizes.
 - The action menu does not animate under the system's reduced-motion setting when it opens below the avatar.
 - Superpower staging: the wash, zoom and shake of each stage use that stage's own scale, and the hair of Destroyer's Pride Form, the arm and the fingertip stop in Silver-Eyed Dodge are corrected.
+- A second question asked while the first answer is still up to be read is no longer dropped: an exchange under a new id, or an `answer_start` with no id, takes the place of an answer that is whole. This lost the second answer of `createConversation().ask()` called twice in a row.
+- A `needs_input` sent just after a verdict, with no turn begun, is cleared by the next verdict instead of leaving the avatar waiting for ever.
+- The same `input_resolved` sent twice no longer also answers a request that had no id.
+- A `listen_level` that trails in after an exchange has ended no longer sets it listening again.
+- An `answer` with only blank lines in it keeps it thinking, instead of showing an empty card.
+- While it listens, the newest words heard stay on show when there are too many to fit; before, it was the first 140 characters that stayed.
+- Text cut to its limit never ends on half an emoji.
+- An exchange going on keeps it awake: someone speaking, or an answer arriving, for longer than `sleepAfterMs` no longer sends it to sleep in the middle.
+- Late events are known for an exchange that ended up to 32 exchanges ago (was 8).
+- A `tool_end` or `subagent_end` for a call no longer tracked counts as hearing from the agent, so `stuckAfterMs` does not give up on a harness that is still talking.
+- New tool calls and subagents are drawn at once when a burst begins as the last one fades: `Frame.tools` and `Frame.subagents` put the running ones first and never hold more than `MAX_TOOL_ELECTRONS` and `MAX_SUBAGENT_ELECTRONS`.
+- Pastimes switched back on, or a kind switched on after every kind was off, wait a fresh gap instead of playing at once; and `pastimeEveryMs` changed during a wait changes what is left of that wait in proportion.
+- `look.kindProps` that is not an object (stored JSON) falls back to the default, instead of the flair layer throwing on every frame a tool runs.
+- `sanitizeSettings` drops a loaded pack's wearable stored in a slot it was not registered for.
+- `defineProps` reports a shape that is not an object instead of throwing.
+- `useAvatarEngine`: when `persistKey` changes, the old key keeps its own life (it was overwritten with the new key's), and a component that takes over a key in the same update gets the life as it stands.
+- Two `Maru` on one engine given different `powered` props no longer send it back and forth without end: each gives way after a few rounds. `MaruSettings` with an `engine` no longer sets that engine's powered form through its preview; its Power chip sends the change, shows what the engine holds, and powers down what it powered up when the panel goes.
+- A second finger landing on the avatar during a drag no longer turns the first finger's release into a poke.
 
 ### Removed
 
