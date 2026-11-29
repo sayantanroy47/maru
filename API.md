@@ -83,13 +83,13 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [The engine](#the-engine): `AvatarEngine`, `createAvatarEngine`, `EngineOptions`, `EngineDiagnosis`, `describeSnapshot`, `guessToolKind`
 - [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EmotionId`, `EMOTIONS`, `EMOTION_MS`, `EMOTION_LIFTS`, `MAX_SPEECH_CHARS`, `MAX_ANSWER_CHARS`, `TalkPhase`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeId`, `PastimeMood`
 - [Talking with it](#talking-with-it): `createConversation`, `Conversation`, `ConversationOptions`, `ConversationPhase`, `ListenIO`, `AnswerIO`, `AnswerResult`, `TalkTurn`
-- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `SUPERPOWER_WEAR`, `SuperpowerWear`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`, `LookOverrides`
+- [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PaletteId`, `paletteNamed`, `paletteNames`, `PERSONALITIES`, `PersonalityName`, `PersonalityId`, `personalityNamed`, `personalityNames`, `TRAILING`, `TrailingName`, `SUPERPOWER_WEAR`, `SuperpowerWear`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`, `LookOverrides`
 - [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `SETTINGS_VERSION`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
 - [Tools and props](#tools-and-props): `defineTools`, `ToolLook`, `ToolTableOptions`, `ToolTable`, `defineProps`, `PropDef`, `PropShape`, `PropPoint`, `PropHold`, `PropMotion`, `PropEmit`, `PropPaint`, `PropRegistry`, `BUILT_IN_PROPS`, `BuiltInProp`, `isBuiltInProp`, `MAX_PROP_SHAPES`, `DEFAULT_PROP_SIZE`, `checkProp`, `fitProp`, `PropFit`
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `PASTIME_RESTS`, `PastimeRest`, `pastimeFeelings`
 - [Superpowers](#superpowers): `SuperpowerDef`, `Costume`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
-- [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
-- [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingTraits`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
+- [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `OutfitId`, `outfitNames`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
+- [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registerOutfits`, `registerPalettes`, `registerPersonalities`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `OutfitDef`, `PaletteDef`, `PersonalityDef`, `FeelingDef`, `FeelingTraits`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
 - [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`, `ageStoredLife`
 - [World and ledges](#world-and-ledges): `World`, `Ledge`, `WorldMode`, `WorldOptions`, `WorldFrame`
@@ -1317,6 +1317,30 @@ type PaletteName = keyof typeof PALETTES;
 
 One of `'classic'`, `'violet'`, `'mint'`, `'rose'`, `'graphite'` or `'sun'`.
 
+### `PaletteId`
+
+```ts
+type PaletteId = PaletteName | (string & {});
+```
+
+A palette as a host names it: one of `PALETTES`, or one a pack registered with [`registerPalettes`](#registerpalettes). The `palette` prop, the settings and `withPalette` take one.
+
+### `paletteNamed`
+
+```ts
+function paletteNamed(name: unknown): Partial<AvatarColors> | null
+```
+
+The colours of the palette by that name, built in or from a pack, or `null` for any other name.
+
+### `paletteNames`
+
+```ts
+function paletteNames(): readonly PaletteId[]
+```
+
+Every palette: the built-in ones in `PALETTES` order, then those packs added, in the order they were registered. The same array until one is added, so a UI can compare it cheaply.
+
 ### `PERSONALITIES`
 
 ```ts
@@ -1375,6 +1399,30 @@ const DEFAULT_CONFIG: AvatarConfig;
 ```
 
 The designed character: every field of `look` and `behavior` at its default, and no custom props. The values are the defaults in the tables above. [`resolveConfig`](#resolveconfig) starts from it.
+
+### `PersonalityId`
+
+```ts
+type PersonalityId = PersonalityName | (string & {});
+```
+
+A temperament as a host names it: one of `PERSONALITIES`, or one a pack registered with [`registerPersonalities`](#registerpersonalities). An unknown name falls back to `balanced`.
+
+### `personalityNamed`
+
+```ts
+function personalityNamed(name: unknown): ConfigOverrides | null
+```
+
+The temperament by that name, built in or from a pack, or `null` for any other name.
+
+### `personalityNames`
+
+```ts
+function personalityNames(): readonly PersonalityId[]
+```
+
+Every temperament: the built-in ones in `PERSONALITIES` order, then those packs added. The same array until one is added.
 
 ### `resolveConfig`
 
@@ -2534,6 +2582,22 @@ type OutfitName = keyof typeof OUTFITS;
 
 The name of a ready-made outfit: one of the keys of [`OUTFITS`](#outfits).
 
+### `OutfitId`
+
+```ts
+type OutfitId = OutfitName | (string & {});
+```
+
+An outfit as a host names it: one of `OUTFITS`, or one a pack registered with [`registerOutfits`](#registeroutfits). `look.outfit` and `withOutfit` take one.
+
+### `outfitNames`
+
+```ts
+function outfitNames(): readonly OutfitId[]
+```
+
+Every outfit: the built-in ones in `OUTFITS` order, then those packs added, in the order they were registered. The same array until one is added.
+
 ### `OUTFIT_NAMES`
 
 ```ts
@@ -2698,6 +2762,9 @@ interface MaruPack {
   wearables?: Readonly<Record<string, WearableDef>>;
   pastimes?: Readonly<Record<string, PackPastimeDef>>;
   feelings?: Readonly<Record<string, FeelingDef>>;
+  outfits?: Readonly<Record<string, OutfitDef>>;
+  palettes?: Readonly<Record<string, PaletteDef>>;
+  personalities?: Readonly<Record<string, PersonalityDef>>;
 }
 ```
 
@@ -2711,6 +2778,9 @@ Everything one pack brings. Every part is optional except `name`.
 | `wearables` | Things to wear, by name, each a [`WearableDef`](#wearabledef). |
 | `pastimes` | Little things it does for itself, by name, each a [`PackPastimeDef`](#packpastimedef). |
 | `feelings` | Feelings it can act out, by name, each a [`FeelingDef`](#feelingdef). |
+| `outfits` | Ready-made outfits, by name, each an [`OutfitDef`](#outfitdef): built-in pieces, or this pack's or another's. |
+| `palettes` | Colour sets, by name, each a [`PaletteDef`](#palettedef). |
+| `personalities` | Temperaments, by name, each a [`PersonalityDef`](#personalitydef). |
 
 ### `registerPack`
 
@@ -2718,7 +2788,7 @@ Everything one pack brings. Every part is optional except `name`.
 function registerPack(pack: MaruPack): void
 ```
 
-Registers everything in a pack, in this order: its drawings, its feelings (so a pastime may end on one of them), its wearables, its pastimes and its superpowers. A pack whose `name` is already registered is ignored, and registering the same object twice is silent. Anything in the pack that cannot be used, or whose name is taken, is skipped and reported in one warning for the call, naming the pack. A pack that is not an object, or has no usable name, registers nothing.
+Registers everything in a pack, in this order: its drawings, its feelings (so a pastime may end on one of them), its wearables, its outfits (so they may wear its wearables), its pastimes, its superpowers, its palettes and its temperaments. A pack whose `name` is already registered is ignored, and registering the same object twice is silent. Anything in the pack that cannot be used, or whose name is taken, is skipped and reported in one warning for the call, naming the pack. A pack that is not an object, or has no usable name, registers nothing.
 
 ### `registerWearables`
 
@@ -2743,6 +2813,61 @@ function registerFeelings(feelings: Readonly<Record<string, FeelingDef>>): void
 ```
 
 Adds feelings by name. Each can then be asked for with `express`, `say` and `answer_end`, and a pastime may end on it.
+
+### `registerOutfits`
+
+```ts
+function registerOutfits(outfits: Readonly<Record<string, OutfitDef>>): void
+```
+
+Adds ready-made outfits by name. Each is then a choice for `look.outfit` and in the settings panel's Outfit row, after the built-in ones. Every piece must be worn in the slot it is given for, a built-in piece or one a pack registered for that slot first, and an outfit wears at least one thing. One that cannot be used is skipped and reported. Never throws.
+
+### `registerPalettes`
+
+```ts
+function registerPalettes(palettes: Readonly<Record<string, PaletteDef>>): void
+```
+
+Adds colour sets by name. Each is then a choice for the `palette` prop and in the settings panel, after the built-in ones. Its colours are keys of [`AvatarColors`](#avatarcolors) with hex values (`#rgb`, `#rrggbb` or `#rrggbbaa`), at least one. Never throws.
+
+### `registerPersonalities`
+
+```ts
+function registerPersonalities(personalities: Readonly<Record<string, PersonalityDef>>): void
+```
+
+Adds temperaments by name. Each is then a choice for the `personality` prop and in the settings panel: `behavior` and `look` start from it, under whatever the host sets itself. Every key must be one of [`AvatarBehavior`](#avatarbehavior) or [`AvatarLook`](#avatarlook), with a value of the same kind as its default. Never throws.
+
+### `OutfitDef`
+
+```ts
+interface OutfitDef extends Partial<Outfit> {
+  title?: string;
+}
+```
+
+An outfit a pack adds: a pick for any of `head`, `face`, `body` and `back`, and for `trailing`. A slot left out is bare. `title` is what a settings panel calls it; left out, a name is made from the id.
+
+### `PaletteDef`
+
+```ts
+interface PaletteDef {
+  colors: Partial<AvatarColors>;
+  title?: string;
+}
+```
+
+A colour set a pack adds: any of the avatar's colours, as hex. `title` is what a settings panel calls it.
+
+### `PersonalityDef`
+
+```ts
+interface PersonalityDef extends Omit<ConfigOverrides, 'customProps'> {
+  title?: string;
+}
+```
+
+A temperament a pack adds: a starting point for `behavior` and `look`, as the built-in `calm`, `balanced` and `playful` are. `title` is what a settings panel calls it.
 
 ### `registeredPacks`
 

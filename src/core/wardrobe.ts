@@ -13,7 +13,7 @@
  * whose header says how a drawing for that slot is laid out.
  */
 import type { TrailingName } from './config';
-import { addedWearable, addedWearableNames, type WearablePlace } from './registry';
+import { addedOutfit, addedOutfitNames, addedWearable, addedWearableNames, type WearablePlace } from './registry';
 
 /** The places it can wear something, one thing in each. */
 export const WEAR_SLOTS = ['head', 'face', 'body', 'back'] as const;
@@ -307,16 +307,38 @@ export type OutfitName = keyof typeof OUTFITS;
 
 export const OUTFIT_NAMES = Object.keys(OUTFITS) as OutfitName[];
 
-/** The outfit by that name, or null: for a name from storage or untyped code. */
+/** An outfit as a host names it: one of \`OUTFITS\`, or one a pack registered (\`registerOutfits\`). */
+export type OutfitId = OutfitName | (string & {});
+
+/** The outfit by that name, built in or from a pack, or null: for a name from storage or untyped code. */
 export function outfitNamed(name: unknown): Outfit | null {
-  return typeof name === 'string' && Object.hasOwn(OUTFITS, name) ? OUTFITS[name as OutfitName] : null;
+  if (typeof name !== 'string') return null;
+  if (Object.hasOwn(OUTFITS, name)) return OUTFITS[name as OutfitName];
+  return addedOutfit(name)?.outfit ?? null;
 }
 
-/** Which ready-made outfit this is, slot for slot, or null when it is a mix of its own. */
-export function outfitOf(wear: Readonly<Wearing>, trailing: TrailingName): OutfitName | null {
-  for (const name of OUTFIT_NAMES) {
-    const each: Outfit = OUTFITS[name];
-    if (each.trailing === trailing && WEAR_SLOTS.every((slot) => each[slot] === wear[slot])) return name;
+let outfitSeen: readonly string[] | null = null;
+let outfitAll: readonly OutfitId[] = OUTFIT_NAMES;
+
+/**
+ * Every outfit there is: the built-in ones in \`OUTFITS\` order, then those
+ * packs added, in the order they were registered. The same array until one
+ * is added, so a UI can compare it cheaply.
+ */
+export function outfitNames(): readonly OutfitId[] {
+  const added = addedOutfitNames();
+  if (added !== outfitSeen) {
+    outfitSeen = added;
+    outfitAll = added.length === 0 ? OUTFIT_NAMES : [...OUTFIT_NAMES, ...added];
+  }
+  return outfitAll;
+}
+
+/** Which ready-made outfit this is, slot for slot (a built-in one first), or null when it is a mix of its own. */
+export function outfitOf(wear: Readonly<Wearing>, trailing: TrailingName): OutfitId | null {
+  for (const name of outfitNames()) {
+    const each = outfitNamed(name);
+    if (each && each.trailing === trailing && WEAR_SLOTS.every((slot) => each[slot] === wear[slot])) return name;
   }
   return null;
 }

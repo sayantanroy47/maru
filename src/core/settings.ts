@@ -7,6 +7,8 @@
 
 import {
   PALETTES,
+  PERSONALITIES,
+  paletteNamed,
   resolveConfig,
   type AvatarBehavior,
   type AvatarColors,
@@ -14,7 +16,9 @@ import {
   type AvatarEmotes,
   type AvatarLook,
   type DeepPartial,
+  type PaletteId,
   type PaletteName,
+  type PersonalityId,
   type PersonalityName,
   TRAILING,
   type TrailingName,
@@ -22,7 +26,7 @@ import {
 import type { EngineOptions } from './engine';
 import { PASTIMES, type PastimeId } from './events';
 import { isPackName } from './registry';
-import { NOTHING_WORN, WARDROBE, WEAR_SLOTS, outfitNamed, slotOf, type OutfitName, type WearId, type WearSlot, type Wearing } from './wardrobe';
+import { NOTHING_WORN, WARDROBE, WEAR_SLOTS, outfitNamed, slotOf, type OutfitId, type WearId, type WearSlot, type Wearing } from './wardrobe';
 
 // ── the object ──────────────────────────────────────────────────────────────
 
@@ -73,8 +77,8 @@ export interface AvatarSettings {
   size: number;
   /** Status only: no play, no pastimes, quiet. */
   calm: boolean;
-  palette: PaletteName;
-  personality: PersonalityName;
+  palette: PaletteId;
+  personality: PersonalityId;
   eyeStyle: AvatarLook['eyeStyle'];
   /** How the body is shaded: two-tone, one flat colour, or a soft gradient. */
   shading: AvatarLook['shading'];
@@ -439,7 +443,8 @@ const COLOR_FALLBACKS: Record<keyof AvatarColors, string | null> = {
 
 // ── validation ──────────────────────────────────────────────────────────────
 
-const PERSONALITY_NAMES: readonly PersonalityName[] = ['calm', 'balanced', 'playful'];
+const PERSONALITY_NAMES = Object.keys(PERSONALITIES) as PersonalityName[];
+const PALETTE_NAMES = Object.keys(PALETTES) as PaletteName[];
 const EYE_STYLES: readonly AvatarLook['eyeStyle'][] = ['anime', 'glow'];
 const SHADINGS: readonly AvatarLook['shading'][] = ['cel', 'flat', 'soft'];
 const REDUCED: readonly AvatarSettings['reducedMotion'][] = ['auto', 'on', 'off'];
@@ -450,6 +455,12 @@ const within = (value: unknown, min: number, max: number, fallback: number): num
 const flag = (value: unknown, fallback: boolean): boolean => (typeof value === 'boolean' ? value : fallback);
 const oneOf = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
   typeof value === 'string' && (allowed as readonly string[]).includes(value) ? (value as T) : fallback;
+/**
+ * A built-in name, or a pack's: a pack's name is kept even when that pack is
+ * not loaded, so the setting comes back when it is.
+ */
+const oneOfOrPack = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T | (string & {}) =>
+  isPackName(value) ? value : oneOf(value, allowed, fallback);
 /** How many of a stored list are looked at for packs' pastimes: enough for any real set of packs, and a bound on hostile input. */
 const MAX_PACK_PASTIMES_OFF = 500;
 /**
@@ -513,7 +524,7 @@ function wornFrom(value: unknown): Wearing {
  * what trails behind, in one go. `none` takes everything off. A name that is
  * no outfit changes nothing.
  */
-export function withOutfit(settings: AvatarSettings, name: OutfitName | 'none'): AvatarSettings {
+export function withOutfit(settings: AvatarSettings, name: OutfitId | 'none'): AvatarSettings {
   if (name === 'none') return { ...settings, wear: { ...NOTHING_WORN }, trailing: 'none' };
   const outfit = outfitNamed(name);
   if (!outfit) return settings;
@@ -568,8 +579,8 @@ export function sanitizeSettings(value: unknown): AvatarSettings {
     enabled: flag(from.enabled, d.enabled),
     size: Math.round(within(from.size, 28, 96, d.size)),
     calm: flag(from.calm, d.calm),
-    palette: oneOf(from.palette, Object.keys(PALETTES) as PaletteName[], d.palette),
-    personality: oneOf(from.personality, PERSONALITY_NAMES, d.personality),
+    palette: oneOfOrPack(from.palette, PALETTE_NAMES, d.palette as PaletteName),
+    personality: oneOfOrPack(from.personality, PERSONALITY_NAMES, d.personality as PersonalityName),
     eyeStyle: oneOf(from.eyeStyle, EYE_STYLES, d.eyeStyle),
     shading: oneOf(from.shading, SHADINGS, d.shading),
     wear: wornFrom(from.wear),
@@ -603,9 +614,9 @@ export function sanitizeSettings(value: unknown): AvatarSettings {
 /** What `settingsToProps` returns: props of the avatar component, ready to spread. */
 export interface SettingsProps {
   size: number;
-  palette: PaletteName;
+  palette: PaletteId;
   colors: Partial<AvatarColors>;
-  personality: PersonalityName;
+  personality: PersonalityId;
   calm: boolean;
   look: Partial<AvatarLook>;
   behavior: DeepPartial<AvatarBehavior>;
@@ -711,7 +722,7 @@ export function fineValue(
         return settings[control.name as keyof AvatarSettings];
       case 'colors': {
         const key = control.name as keyof AvatarColors;
-        const palette: Partial<AvatarColors> = PALETTES[settings.palette];
+        const palette: Partial<AvatarColors> = paletteNamed(settings.palette) ?? {};
         if (settings.fine.colors[key] !== undefined) return settings.fine.colors[key];
         if (palette[key] !== undefined) return palette[key];
         // Glowing eyes are light unless a colour says otherwise.
@@ -769,7 +780,7 @@ export function resetFine(settings: AvatarSettings, section?: FineSectionName): 
  * behaviour controls move to its values, and fine-tuned behaviour is handed
  * back to it. The look, the colours and which pastimes are allowed stay.
  */
-export function withPersonality(settings: AvatarSettings, personality: PersonalityName): AvatarSettings {
+export function withPersonality(settings: AvatarSettings, personality: PersonalityId): AvatarSettings {
   const preset = resolveConfig(personality).behavior;
   return sanitizeSettings({
     ...settings,
@@ -792,10 +803,10 @@ export function withPersonality(settings: AvatarSettings, personality: Personali
  * Settings with another palette chosen. Single colours that would hide the
  * palette (the body, and any colour the palette sets itself) are handed back.
  */
-export function withPalette(settings: AvatarSettings, palette: PaletteName): AvatarSettings {
+export function withPalette(settings: AvatarSettings, palette: PaletteId): AvatarSettings {
   const colors: Partial<AvatarColors> = { ...settings.fine.colors };
   delete colors.body;
-  for (const key of Object.keys(PALETTES[palette] ?? {}) as (keyof AvatarColors)[]) delete colors[key];
+  for (const key of Object.keys(paletteNamed(palette) ?? {}) as (keyof AvatarColors)[]) delete colors[key];
   return sanitizeSettings({ ...settings, palette, fine: { ...settings.fine, colors } });
 }
 

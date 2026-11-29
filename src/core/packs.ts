@@ -16,7 +16,30 @@
  * attribute value.
  */
 import { MAX_SPRITE_SHAPES, SPRITES, addWearable, isWearableName, registerSprites, type Shape } from './shapes';
-import { PACK_NAME_PATTERN, MAX_PACK_NAME, WEARABLE_PLACES, isFeeling, isPackName, isPastime, storeFeeling, storePastime, type FeelingDef, type WearableDef, type WearablePlace } from './registry';
+import { COLOR_VARIABLES, DEFAULT_CONFIG, TRAILING } from './config';
+import {
+  PACK_NAME_PATTERN,
+  MAX_PACK_NAME,
+  WEARABLE_PLACES,
+  addedOutfit,
+  addedPalette,
+  addedPersonality,
+  isFeeling,
+  isPackName,
+  isPastime,
+  storeFeeling,
+  storeOutfit,
+  storePalette,
+  storePastime,
+  storePersonality,
+  type FeelingDef,
+  type OutfitDef,
+  type PaletteDef,
+  type PersonalityDef,
+  type WearableDef,
+  type WearablePlace,
+} from './registry';
+import { NOTHING_WORN, WEAR_SLOTS, wornIn, type Outfit } from './wardrobe';
 import { SUPERPOWERS, registerPackSuperpowers } from './superpowers';
 import type { PackPastimeDef } from './pastime-kit';
 import type { SuperpowerDef } from './superpower-kit';
@@ -35,6 +58,12 @@ export interface MaruPack {
   pastimes?: Readonly<Record<string, PackPastimeDef>>;
   /** Feelings it can act out, by name. */
   feelings?: Readonly<Record<string, FeelingDef>>;
+  /** Ready-made outfits, by name: built-in pieces, or this pack's or another's. */
+  outfits?: Readonly<Record<string, OutfitDef>>;
+  /** Colour sets, by name. */
+  palettes?: Readonly<Record<string, PaletteDef>>;
+  /** Temperaments, by name: starting points for how it behaves and looks. */
+  personalities?: Readonly<Record<string, PersonalityDef>>;
 }
 
 const packs = new Map<string, MaruPack>();
@@ -72,8 +101,11 @@ export function registerPack(pack: MaruPack): void {
     addSprites(pack.sprites, skipped);
     addFeelings(pack.feelings, skipped);
     addWearables(pack.wearables, skipped);
+    addOutfits(pack.outfits, skipped);
     addPastimes(pack.pastimes, skipped);
     addSuperpowers(pack.superpowers, skipped);
+    addPalettes(pack.palettes, skipped);
+    addPersonalities(pack.personalities, skipped);
     warn(source, skipped);
   } catch (error) {
     warn('registerPack', [`it could not be read (${String(error)})`]);
@@ -102,6 +134,30 @@ export function registerPastimes(pastimes: Readonly<Record<string, PackPastimeDe
 /** Add feelings, by name. Each can then be asked for with `express`, `say` and `answer_end`, and a pastime may end on it. Never throws. */
 export function registerFeelings(feelings: Readonly<Record<string, FeelingDef>>): void {
   registerAlone('registerFeelings', addFeelings, feelings);
+}
+
+/**
+ * Add ready-made outfits, by name. Each is then a choice for `look.outfit`
+ * and in the settings panel's Outfit row. Every piece must be worn in the
+ * slot it is given for: a built-in piece, or one a pack registered there
+ * first. Never throws.
+ */
+export function registerOutfits(outfits: Readonly<Record<string, OutfitDef>>): void {
+  registerAlone('registerOutfits', addOutfits, outfits);
+}
+
+/** Add colour sets, by name. Each is then a choice for the `palette` prop and in the settings panel. Colours are hex. Never throws. */
+export function registerPalettes(palettes: Readonly<Record<string, PaletteDef>>): void {
+  registerAlone('registerPalettes', addPalettes, palettes);
+}
+
+/**
+ * Add temperaments, by name. Each is then a choice for the `personality`
+ * prop and in the settings panel: `behavior` and `look` start from it, under
+ * whatever the host sets itself. Never throws.
+ */
+export function registerPersonalities(personalities: Readonly<Record<string, PersonalityDef>>): void {
+  registerAlone('registerPersonalities', addPersonalities, personalities);
 }
 
 function registerAlone<T>(source: string, add: (entries: T, skipped: string[]) => void, entries: T): void {
@@ -174,6 +230,39 @@ function addSuperpowers(superpowers: MaruPack['superpowers'], skipped: string[])
     else fine[name] = def;
   }
   if (Object.keys(fine).length > 0) registerPackSuperpowers(fine);
+}
+
+function addOutfits(outfits: MaruPack['outfits'], skipped: string[]): void {
+  for (const [name, def] of entriesOf(outfits)) {
+    const problem = nameProblem(name, addedOutfit(name) !== undefined) ?? outfitProblem(def);
+    if (problem) {
+      skipped.push(`${name} (outfit): ${problem}`);
+      continue;
+    }
+    const outfit: Outfit = { ...NOTHING_WORN, trailing: 'none' };
+    for (const slot of WEAR_SLOTS) {
+      const piece = def[slot];
+      if (typeof piece === 'string') outfit[slot] = piece;
+    }
+    if (def.trailing !== undefined) outfit.trailing = def.trailing;
+    storeOutfit(name, outfit, def.title);
+  }
+}
+
+function addPalettes(palettes: MaruPack['palettes'], skipped: string[]): void {
+  for (const [name, def] of entriesOf(palettes)) {
+    const problem = nameProblem(name, addedPalette(name) !== undefined) ?? paletteProblem(def);
+    if (problem) skipped.push(`${name} (palette): ${problem}`);
+    else storePalette(name, def.title === undefined ? { colors: { ...def.colors } } : { colors: { ...def.colors }, title: def.title });
+  }
+}
+
+function addPersonalities(personalities: MaruPack['personalities'], skipped: string[]): void {
+  for (const [name, def] of entriesOf(personalities)) {
+    const problem = nameProblem(name, addedPersonality(name) !== undefined) ?? personalityProblem(def);
+    if (problem) skipped.push(`${name} (personality): ${problem}`);
+    else storePersonality(name, def);
+  }
 }
 
 // ── what each definition needs ──────────────────────────────────────────────
@@ -263,6 +352,70 @@ function pastimeProblem(def: unknown): string | null {
     if (rests !== undefined && (!isObject(rests) || !optionalFinite(rests.fatigue) || !optionalFinite(rests.stress))) {
       return `${key} holds numbers for fatigue and stress`;
     }
+  }
+  if (!optionalText(def.title)) return 'title is text';
+  return null;
+}
+
+function outfitProblem(def: unknown): string | null {
+  if (!isObject(def)) return 'not an outfit';
+  let pieces = 0;
+  for (const slot of WEAR_SLOTS) {
+    const piece = def[slot];
+    if (piece === undefined || piece === 'none') continue;
+    if (typeof piece !== 'string' || !wornIn(slot, piece)) return `${slot} is not something worn there (register a pack's pieces with it, or before it)`;
+    pieces++;
+  }
+  if (def.trailing !== undefined && !(TRAILING as readonly unknown[]).includes(def.trailing)) return `trailing is one of ${TRAILING.join(', ')}`;
+  if (def.trailing !== undefined && def.trailing !== 'none') pieces++;
+  if (pieces === 0) return 'an outfit wears at least one thing';
+  if (!optionalText(def.title)) return 'title is text';
+  return null;
+}
+
+const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+
+function paletteProblem(def: unknown): string | null {
+  if (!isObject(def) || !isObject(def.colors)) return 'a palette has colours (an object)';
+  const entries = Object.entries(def.colors);
+  if (entries.length === 0) return 'a palette sets at least one colour';
+  for (const [key, colour] of entries) {
+    if (!Object.hasOwn(COLOR_VARIABLES, key)) return `${key} is not one of its colours`;
+    if (typeof colour !== 'string' || !HEX.test(colour)) return `${key} is a hex colour, like #4f6ef7`;
+  }
+  if (!optionalText(def.title)) return 'title is text';
+  return null;
+}
+
+/** Why `given` does not have the shape of `defaults`: a key it does not have, or a value of another kind. Null if it does. */
+function shapeProblem(given: Record<string, unknown>, defaults: Record<string, unknown>, where: string): string | null {
+  for (const [key, value] of Object.entries(given)) {
+    if (!Object.hasOwn(defaults, key)) return `${where}.${key} is not a setting`;
+    if (value === undefined) continue;
+    const expected = defaults[key];
+    if (isObject(expected) && !Array.isArray(expected)) {
+      if (!isObject(value) || Array.isArray(value)) return `${where}.${key} is an object`;
+      for (const [inner, entry] of Object.entries(value)) {
+        const kind = typeof entry;
+        if (entry !== undefined && kind !== 'boolean' && kind !== 'number' && kind !== 'string') return `${where}.${key}.${inner} is a plain value`;
+      }
+    } else if (typeof value !== typeof expected) return `${where}.${key} is a ${typeof expected}`;
+    else if (typeof value === 'number' && !Number.isFinite(value)) return `${where}.${key} is a number`;
+  }
+  return null;
+}
+
+function personalityProblem(def: unknown): string | null {
+  if (!isObject(def)) return 'not a temperament';
+  for (const key of Object.keys(def)) {
+    if (key !== 'behavior' && key !== 'look' && key !== 'title') return `${key} is not part of a temperament (behavior, look, title)`;
+  }
+  for (const part of ['behavior', 'look'] as const) {
+    const given = def[part];
+    if (given === undefined) continue;
+    if (!isObject(given)) return `${part} is an object`;
+    const problem = shapeProblem(given, DEFAULT_CONFIG[part] as unknown as Record<string, unknown>, part);
+    if (problem) return problem;
   }
   if (!optionalText(def.title)) return 'title is text';
   return null;

@@ -8,13 +8,14 @@
  * `events.ts`, and types. A lookup is one `Map` read, so the renderer can make
  * it every frame.
  */
-import type { AvatarEmotes } from './config';
+import type { AvatarColors, AvatarEmotes, ConfigOverrides } from './config';
 import { EMOTIONS, PASTIMES, type Emotion, type EmotionId, type PastimeId } from './events';
 import type { Targets } from './expressions';
 import type { ParticleSpec } from './flair';
 import type { PackPastimeDef } from './pastime-kit';
 import type { Shape } from './shapes';
 import type { Settle } from './sleepwear';
+import type { Outfit } from './wardrobe';
 
 // ── the naming rule ─────────────────────────────────────────────────────────
 
@@ -230,4 +231,87 @@ export function storeFeeling(name: string, def: FeelingDef): void {
 /** Whether a built-in feeling has this name. */
 export function isBuiltInFeeling(name: unknown): name is Emotion {
   return (EMOTIONS as readonly unknown[]).includes(name);
+}
+
+// ── outfits, palettes and temperaments from packs ───────────────────────────
+
+/**
+ * An outfit a pack adds: one pick for any of the four slots and for what
+ * trails behind, each a built-in piece or one a pack registered for that
+ * slot. A slot left out is left bare.
+ */
+export interface OutfitDef extends Partial<Outfit> {
+  /** What a settings panel calls it. Left out, a name is made from the id. */
+  title?: string;
+}
+
+/** A colour set a pack adds: any of the avatar's colours, as hex. */
+export interface PaletteDef {
+  colors: Partial<AvatarColors>;
+  /** What a settings panel calls it. Left out, a name is made from the id. */
+  title?: string;
+}
+
+/**
+ * A temperament a pack adds: a starting point for \`behavior\` and \`look\`, as
+ * the built-in \`calm\`, \`balanced\` and \`playful\` are.
+ */
+export interface PersonalityDef extends Omit<ConfigOverrides, 'customProps'> {
+  /** What a settings panel calls it. Left out, a name is made from the id. */
+  title?: string;
+}
+
+const outfits = new Map<string, { outfit: Outfit; title?: string }>();
+const palettes = new Map<string, PaletteDef>();
+const personalities = new Map<string, PersonalityDef>();
+let outfitList: readonly string[] = [];
+let paletteList: readonly string[] = [];
+let personalityList: readonly string[] = [];
+
+/** An outfit a pack added, every slot filled in, or undefined. Built-in outfits are not in here. */
+export function addedOutfit(name: unknown): { outfit: Outfit; title?: string } | undefined {
+  return outfits.get(name as string);
+}
+
+/** A colour set a pack added, or undefined. Built-in palettes are not in here. */
+export function addedPalette(name: unknown): PaletteDef | undefined {
+  return palettes.get(name as string);
+}
+
+/** A temperament a pack added, or undefined. Built-in personalities are not in here. */
+export function addedPersonality(name: unknown): PersonalityDef | undefined {
+  return personalities.get(name as string);
+}
+
+/** The outfits packs have added, in the order they were registered. The same array until one is added. */
+export function addedOutfitNames(): readonly string[] {
+  return outfitList;
+}
+
+/** The palettes packs have added, in the order they were registered. The same array until one is added. */
+export function addedPaletteNames(): readonly string[] {
+  return paletteList;
+}
+
+/** The temperaments packs have added, in the order they were registered. The same array until one is added. */
+export function addedPersonalityNames(): readonly string[] {
+  return personalityList;
+}
+
+/** Store an outfit, every slot filled in. The caller has checked the name and the pieces. */
+export function storeOutfit(name: string, outfit: Outfit, title: string | undefined): void {
+  outfits.set(name, title === undefined ? { outfit } : { outfit, title });
+  outfitList = [...outfitList, name];
+}
+
+/** Store a palette. The caller has checked the name and the colours. */
+export function storePalette(name: string, def: PaletteDef): void {
+  palettes.set(name, def);
+  paletteList = [...paletteList, name];
+}
+
+/** Store a temperament. The caller has checked the name and the settings. */
+export function storePersonality(name: string, def: PersonalityDef): void {
+  personalities.set(name, def);
+  personalityList = [...personalityList, name];
 }
