@@ -1801,7 +1801,7 @@ The checked table of tools, as returned by [`defineTools`](#definetools).
 function defineProps<const T extends Record<string, PropDef>>(props: T): T
 ```
 
-Declares your props. It returns them unchanged, typed. Any problem found by [`checkProp`](#checkprop) is written to the console once, as `[maru-kit] prop "name": ...`, so a typo in path data shows at start-up rather than as a missing drawing later. Build the registry outside the component, so it is not rebuilt on each render.
+Declares your props. It returns them unchanged, typed. Any problem found by [`checkProp`](#checkprop) is written to the console once, as `[maru] prop "name": ...`, so a typo in path data shows at start-up rather than as a missing drawing later. Build the registry outside the component, so it is not rebuilt on each render.
 
 ### `PropDef`
 
