@@ -1,68 +1,84 @@
 # Release: send maru-kit to the npm registry.
 #
-# This workflow runs only when someone starts it by hand (Actions tab, "Run
-# workflow", or `gh workflow run release.yml -f mode=stage`). Nothing starts
-# it automatically.
+# Two ways to start it:
 #
-# Modes (the `mode` input):
-#   dry-run  (default) Runs every check, lists the package contents and runs
-#            `npm publish --dry-run`. Sends nothing to the registry.
-#   stage    Runs the checks, then `npm stage publish`: the version is
-#            uploaded to the registry but held back, not installable, until a
-#            maintainer approves it with 2FA. Use this one when the npm account
-#            asks for a one-time code on publish, which a CI job cannot give.
+#   Automatically: push a version tag, `v` plus the version in package.json
+#   (for example v2.0.2). Creating a GitHub release with a new tag counts, as
+#   it pushes the tag. The workflow checks the tag matches package.json and
+#   stages that version on npm.
+#
+#   By hand: Actions tab, "release", "Run workflow", pick the branch and a
+#   mode. Or from a terminal:
+#     gh workflow run release.yml --ref <branch>                 # stage
+#     gh workflow run release.yml --ref <branch> -f mode=dry-run # check only
+#
+# Modes:
+#   stage    (default) Runs the checks, then `npm stage publish`: the version
+#            is uploaded to the registry but held back, not installable,
+#            until a maintainer approves it with 2FA. Needs no one-time code,
+#            so it works from CI with the stored token.
+#   dry-run  Runs the checks and shows what would be released. Sends nothing.
 #   publish  Runs the checks, then a plain `npm publish`. Works only with a
-#            token that may publish without 2FA (a granular token with
-#            "bypass 2FA", or a trusted publisher). With any other token npm
+#            token that may publish without 2FA. With any other token npm
 #            answers EOTP and nothing is published.
 #
-# Approving a staged version (needs your 2FA, so it is your step):
-#   npm stage list maru-kit          # shows the stage id
-#   npm stage view <stage-id>        # optional: check what was staged
-#   npm stage approve <stage-id>     # publishes it
-# or approve it on npmjs.com. `npm stage reject <stage-id>` throws it away.
-# The `npm stage` commands need npm 12 or later (Node ^22.22.2 or >=24.15),
-# for example `npx npm@12 stage list maru-kit`.
+# Every run ends with a summary on its page: the version, the dist-tag, the
+# package size, and for a staged version the exact command that approves it.
 #
-# One-time setup:
-#   1. Create an npm token with write access to maru-kit (npmjs.com, Access
-#      Tokens, Generate New Token, Granular). "Bypass 2FA" is not needed for
-#      the stage mode.
-#   2. Store it as the secret NPM_TOKEN in this repository's environment
-#      named NPM_TOKEN (Settings, Environments, NPM_TOKEN, Add environment
-#      secret). The job below runs in that environment, which is how it reads
-#      the secret.
+# Approving a staged version needs your 2FA, so it is your step:
+#   npx npm@12 stage approve <stage-id>   # the id is in the run summary
+# or approve it on npmjs.com. `npx npm@12 stage reject <stage-id>` throws it
+# away; `npx npm@12 stage list maru-kit` lists what is waiting. The `npm
+# stage` commands need npm 12, which needs Node ^22.22.2 or >=24.15.
 #
 # Release routine:
 #   1. Update `version` in package.json and move the Unreleased entries in
 #      CHANGELOG.md under the new version heading. Commit and push.
-#   2. Run this workflow in dry-run mode and read the package listing.
-#   3. Run it in stage mode, then approve the staged version.
-#   The workflow refuses a version that is already published. A version that
-#   is already staged is refused by the registry itself. It does not create
-#   git tags or GitHub releases; do that yourself if you want them.
+#   2. Optional: run this workflow by hand in dry-run mode.
+#   3. Stage it: push the tag (`git tag -a v2.0.2 -m "Release 2.0.2"` then
+#      `git push origin v2.0.2`), or run the workflow by hand in stage mode.
+#   4. Approve the staged version with the command in the run summary.
 #
-# Provenance: the repository is public, so the package is staged or
-# published with `--provenance`, which records on npm which commit and
-# workflow run built it. That needs the `id-token: write` permission below.
+# The workflow stops early, with a message saying why, when the version is
+# already published, already staged, or does not match the tag.
+#
+# The dist-tag: leave the `dist_tag` input empty and the workflow picks
+# `latest` for a plain version (2.0.2) and `next` for a prerelease
+# (2.1.0-beta.1). Fill it in to choose another.
+#
+# One-time setup: the npm token is stored as the secret NPM_TOKEN in this
+# repository's environment named NPM_TOKEN (Settings, Environments). The job
+# runs in that environment, which is how it reads the secret. A granular
+# token with write access to maru-kit is enough; it does not need
+# "bypass 2FA" for the stage mode.
+#
+# Provenance: every staged or published version carries a signed record of
+# the commit and workflow run that built it (`--provenance`, which needs the
+# `id-token: write` permission below).
 
 name: release
+run-name: >-
+  release ${{ github.ref_name }}
+  (${{ github.event_name == 'push' && 'stage, from tag' || inputs.mode }})
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run sends nothing; stage uploads for approval with 2FA; publish needs a token that may skip 2FA"
+        description: "stage: upload for approval with 2FA. dry-run: check only, sends nothing. publish: needs a token that may skip 2FA."
         type: choice
         options:
-          - dry-run
           - stage
+          - dry-run
           - publish
-        default: dry-run
-      tag:
-        description: "npm dist-tag to publish under"
+        default: stage
+      dist_tag:
+        description: "npm dist-tag. Leave empty: latest for a plain version, next for a prerelease."
         type: string
-        default: latest
+        default: ""
 
 permissions:
   contents: read
@@ -74,13 +90,15 @@ concurrency:
 
 jobs:
   release:
-    name: release (${{ inputs.mode }})
+    name: release (${{ github.event_name == 'push' && 'stage' || inputs.mode }})
     runs-on: ubuntu-latest
     # The environment that holds the NPM_TOKEN secret.
     environment: NPM_TOKEN
     timeout-minutes: 20
     env:
-      TAG: ${{ inputs.tag }}
+      MODE: ${{ github.event_name == 'push' && 'stage' || inputs.mode }}
+      DIST_TAG_INPUT: ${{ inputs.dist_tag }}
+      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
@@ -98,67 +116,178 @@ jobs:
           npm install -g npm@12
           echo "npm $(npm -v) on Node $(node -v)"
 
+      - name: Work out what is being released
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          if [ -n "$DIST_TAG_INPUT" ]; then
+            DIST_TAG="$DIST_TAG_INPUT"
+          elif [[ "$VERSION" == *-* ]]; then
+            DIST_TAG=next
+          else
+            DIST_TAG=latest
+          fi
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error title=Tag and version differ::The tag is $GITHUB_REF_NAME but package.json says $VERSION. Tag the commit as v$VERSION, or change the version in package.json."
+            exit 1
+          fi
+          {
+            echo "NAME=$NAME"
+            echo "VERSION=$VERSION"
+            echo "DIST_TAG=$DIST_TAG"
+          } >> "$GITHUB_ENV"
+          {
+            echo "## $NAME@$VERSION ($MODE)"
+            echo
+            echo "| | |"
+            echo "| --- | --- |"
+            echo "| Package | \`$NAME\` |"
+            echo "| Version | \`$VERSION\` |"
+            echo "| dist-tag | \`$DIST_TAG\` |"
+            echo "| Mode | $MODE |"
+            echo "| Built from | \`$GITHUB_REF_NAME\` at \`${GITHUB_SHA:0:7}\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "Releasing $NAME@$VERSION under dist-tag $DIST_TAG in $MODE mode."
+
+      - name: Stop if this version is already published or staged
+        run: |
+          set +e
+          OUT=$(npm view "$NAME@$VERSION" version 2>&1)
+          CODE=$?
+          set -e
+          if [ "$CODE" -eq 0 ] && [ -n "$OUT" ]; then
+            if [ "$MODE" = "dry-run" ]; then
+              echo "::warning title=Already published::$NAME@$VERSION is already on the npm registry. The dry run carries on, but staging or publishing it would be refused. Bump the version in package.json first."
+              echo "**Note:** $NAME@$VERSION is already published; staging it would be refused. Bump the version in package.json first." >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "::error title=Already published::$NAME@$VERSION is already on the npm registry. Bump the version in package.json, commit, and release again."
+            echo "**Stopped:** $NAME@$VERSION is already published. Bump the version in package.json." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          if [ "$CODE" -ne 0 ] && ! echo "$OUT" | grep -q 'E404'; then
+            echo "::error title=Registry unreachable::Could not ask the registry about $NAME@$VERSION (npm exit $CODE). Output:"
+            echo "$OUT"
+            exit 1
+          fi
+          echo "$NAME@$VERSION is not published yet."
+
+          # Staged versions are not visible to `npm view`; ask the stage list.
+          set +e
+          STAGED=$(npm stage list "$NAME" --json 2>/dev/null)
+          CODE=$?
+          set -e
+          if [ "$CODE" -ne 0 ]; then
+            echo "::warning title=Stage list unavailable::Could not list the staged versions of $NAME (npm exit $CODE). Carrying on; the registry refuses a version that is already staged."
+            exit 0
+          fi
+          echo "Staged versions of $NAME: $STAGED"
+          STAGE_ID=$(printf '%s' "$STAGED" | node -e '
+            let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+              let items = []; try { items = JSON.parse(s) } catch {}
+              const hit = (Array.isArray(items) ? items : []).find(i => i.version === process.argv[1])
+              process.stdout.write(hit ? String(hit.id) : "")
+            })' "$VERSION")
+          if [ -n "$STAGE_ID" ] && [ "$MODE" = "dry-run" ]; then
+            echo "::warning title=Already staged::$NAME@$VERSION is already staged with id $STAGE_ID, waiting for approval: npx npm@12 stage approve $STAGE_ID"
+            {
+              echo
+              echo "**Note:** $NAME@$VERSION is already staged, waiting for approval: \`npx npm@12 stage approve $STAGE_ID\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ -n "$STAGE_ID" ]; then
+            echo "::error title=Already staged::$NAME@$VERSION is already staged with id $STAGE_ID. Approve it (npx npm@12 stage approve $STAGE_ID) or reject it (npx npm@12 stage reject $STAGE_ID) before staging it again."
+            {
+              echo
+              echo "**Stopped:** $NAME@$VERSION is already staged, waiting for approval. To publish it:"
+              echo
+              echo '```'
+              echo "npx npm@12 stage approve $STAGE_ID"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "$NAME@$VERSION is not staged yet."
+
       - name: Install dependencies
         run: npm ci
 
       - name: Run the checks
         run: npm run check
 
-      - name: Refuse a version that is already published
-        run: |
-          NAME=$(node -p "require('./package.json').name")
-          VERSION=$(node -p "require('./package.json').version")
-          set +e
-          OUT=$(npm view "$NAME@$VERSION" version 2>&1)
-          CODE=$?
-          set -e
-          if [ "$CODE" -eq 0 ] && [ -n "$OUT" ]; then
-            echo "::error::$NAME@$VERSION is already on the npm registry. Bump the version in package.json before releasing."
-            exit 1
-          fi
-          if [ "$CODE" -eq 0 ]; then
-            echo "$NAME@$VERSION is not on the registry yet."
-            exit 0
-          fi
-          # npm exits non-zero with E404 when the package or this version does not exist.
-          if echo "$OUT" | grep -q 'E404'; then
-            echo "$NAME@$VERSION is not on the registry yet."
-            exit 0
-          fi
-          echo "::error::Could not ask the registry about $NAME@$VERSION (npm exit $CODE). Output:"
-          echo "$OUT"
-          exit 1
-
       - name: List the package contents
-        run: npm pack --dry-run
-
-      - name: Publish dry run
-        if: ${{ inputs.mode == 'dry-run' }}
-        run: npm publish --dry-run --access public --tag "$TAG"
-
-      - name: Stage for approval
-        if: ${{ inputs.mode == 'stage' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
-          npm stage publish --provenance --access public --tag "$TAG"
-          NAME=$(node -p "require('./package.json').name")
-          VERSION=$(node -p "require('./package.json').version")
+          # The checks above built dist/, so the listing skips the rebuild.
+          npm pack --dry-run --ignore-scripts
+          npm pack --dry-run --ignore-scripts --json 2>/dev/null | node -e '
+            let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+              try {
+                const p = JSON.parse(s)[0]
+                const kb = n => (n / 1024).toFixed(1) + " kB"
+                console.log(`| Package size | ${kb(p.size)} |`)
+                console.log(`| Unpacked size | ${kb(p.unpackedSize)} |`)
+                console.log(`| Files | ${p.entryCount} |`)
+              } catch {}
+            })' >> "$GITHUB_STEP_SUMMARY" || true
+
+      # The publishing steps below use --ignore-scripts: the checks built
+      # dist/ from this commit, and the listing above shows exactly that.
+      - name: Dry run
+        if: ${{ env.MODE == 'dry-run' }}
+        run: |
+          npm publish --dry-run --ignore-scripts --access public --tag "$DIST_TAG"
           {
-            echo "### $NAME@$VERSION is staged"
             echo
-            echo "It is not installable until you approve it with your 2FA:"
-            echo
-            echo '```'
-            echo "npx npm@12 stage list $NAME"
-            echo "npx npm@12 stage approve <stage-id>"
-            echo '```'
-            echo
-            echo "or approve it on npmjs.com."
+            echo "**Dry run: nothing was sent to the registry.** To stage this version, push the tag \`v$VERSION\` or run this workflow again in stage mode."
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Stage for approval
+        if: ${{ env.MODE == 'stage' }}
+        run: |
+          npm stage publish --ignore-scripts --provenance --access public --tag "$DIST_TAG" --json > stage.json
+          cat stage.json
+          # npm prints the result either flat or keyed by the package name.
+          STAGE_ID=$(node -e '
+            const out = JSON.parse(require("fs").readFileSync("stage.json", "utf8"))
+            const id = out.stageId || (out[process.argv[1]] || {}).stageId
+              || (Object.values(out).find(v => v && v.stageId) || {}).stageId
+            process.stdout.write(id ? String(id) : "")' "$NAME" 2>/dev/null || true)
+          if [ -z "$STAGE_ID" ]; then
+            STAGE_ID=$(npm stage list "$NAME" --json 2>/dev/null | node -e '
+              let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
+                let items = []; try { items = JSON.parse(s) } catch {}
+                const hit = (Array.isArray(items) ? items : []).find(i => i.version === process.argv[1])
+                process.stdout.write(hit ? String(hit.id) : "")
+              })' "$VERSION" || true)
+          fi
+          echo "Staged $NAME@$VERSION${STAGE_ID:+ with id $STAGE_ID}."
+          {
+            echo
+            echo "### Staged: approve it to publish"
+            echo
+            echo "$NAME@$VERSION is on the registry but not installable until you approve it with your 2FA. Run this (npm 12 needs Node ^22.22.2 or >=24.15):"
+            echo
+            echo '```'
+            if [ -n "$STAGE_ID" ]; then
+              echo "npx npm@12 stage approve $STAGE_ID"
+            else
+              echo "npx npm@12 stage list $NAME   # shows the stage id"
+              echo "npx npm@12 stage approve <stage-id>"
+            fi
+            echo '```'
+            echo
+            echo "or approve it on npmjs.com. To throw it away instead: \`npx npm@12 stage reject ${STAGE_ID:-<stage-id>}\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$STAGE_ID" ]; then
+            echo "::notice title=Staged $NAME@$VERSION::Approve with: npx npm@12 stage approve $STAGE_ID"
+          fi
+
       - name: Publish
-        if: ${{ inputs.mode == 'publish' }}
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --provenance --access public --tag "$TAG"
+        if: ${{ env.MODE == 'publish' }}
+        run: |
+          npm publish --ignore-scripts --provenance --access public --tag "$DIST_TAG"
+          {
+            echo
+            echo "**Published:** \`npm install $NAME@$VERSION\`."
+          } >> "$GITHUB_STEP_SUMMARY"
