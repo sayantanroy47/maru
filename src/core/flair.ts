@@ -1,4 +1,5 @@
 import { TRAILING, type AvatarConfig, type TrailingName } from './config';
+import { fixed2 } from './format';
 import type { Costume } from './superpower-kit';
 import type { AvatarView, BaseState, Emotion, EmotionId, PastimeId, TalkPhase } from './events';
 import {
@@ -1992,12 +1993,30 @@ export class Flair {
     held: SpriteFrame[],
     step: (spring: Spring) => number,
   ): void {
-    const sorted = [...reach].sort((a, b) => a.x - b.x);
+    // The leftmost job goes to the left hand and the rightmost to the right:
+    // the first and last a stable sort by x would give, found in one pass.
     const jobs: (Reach | undefined)[] = [undefined, undefined];
-    const only = sorted[0];
-    if (sorted.length >= 2) {
-      jobs[0] = sorted[0];
-      jobs[1] = sorted[sorted.length - 1];
+    const only = reach[0];
+    if (reach.length >= 2) {
+      let left = only as Reach;
+      let right = only as Reach;
+      let ordered = Number.isFinite(left.x);
+      for (let i = 1; i < reach.length && ordered; i++) {
+        const job = reach[i] as Reach;
+        if (!Number.isFinite(job.x)) ordered = false;
+        else {
+          if (job.x < left.x) left = job;
+          if (job.x >= right.x) right = job;
+        }
+      }
+      if (!ordered) {
+        // A hand with no real place: as the sort it replaces would order them.
+        const sorted = [...reach].sort((a, b) => a.x - b.x);
+        left = sorted[0] as Reach;
+        right = sorted[sorted.length - 1] as Reach;
+      }
+      jobs[0] = left;
+      jobs[1] = right;
     } else if (only) {
       jobs[only.x < 0 ? 0 : 1] = only;
     }
@@ -2994,7 +3013,8 @@ function customProp(config: AvatarConfig, name: string): PropDef | undefined {
 }
 
 
-const n2 = (value: number): string => (Math.round(value * 100) / 100).toString();
+/** A number for a path, to two decimals (see `format.ts`). */
+const n2 = fixed2;
 
 const NO_TRAITS: FeelingTraits = {};
 

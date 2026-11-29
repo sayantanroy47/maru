@@ -13,6 +13,11 @@ This project follows [Semantic Versioning](https://semver.org/).
 - `PackPastimeDef.restsBadly`: what a pack's pastime does for its inner life when it does not go well. Before, only one that went well could do anything.
 - Frame-parity tests under `parity/`. Every built-in feeling, pastime (in every version and mood), piece of the wardrobe, outfit, superpower and agent state is played on the seeded simulator, and its frames are fingerprinted, along with the inner life it leaves behind. A few takes go through the mounted `<Maru>` component and fingerprint its markup. A change that alters what is drawn fails the take that shows it. They are there so the built-in content can be moved onto the pack API without anything changing on screen.
 
+### Performance
+
+- Numbers written into paths and transforms are turned into text about three times as fast, with exactly the same text (`fixed2`, `fixed3` in `src/core/format.ts`, checked over millions of values). Painting a frame takes 15–36% less script time in every situation, and a powered-up frame about a quarter less at the median. In a real browser the main thread does 6–16% less work per second idle, asleep, waiting and during a pastime.
+- The electrons and the hands no longer make iterators, sort copies or new arrays every frame.
+
 ### Changed
 
 - The built-in feelings each have a file of their own under `src/core/feelings/`, written in one shape close to a pack's feeling: pose, mouth, hands, what it does as it begins, the marks that stay while it plays, and eyes of its own. Before, each feeling was spread over half a dozen switches in the renderer. Nothing changes on screen: every parity take is the same, frame for frame.

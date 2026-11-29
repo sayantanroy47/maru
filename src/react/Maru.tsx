@@ -46,6 +46,7 @@ import {
   type PersonalityName,
 } from '../core/config';
 import { AvatarEngine, createAvatarEngine, describeSnapshot, type EngineOptions } from '../core/engine';
+import { fixed3 } from '../core/format';
 import type { AvatarSnapshot } from '../core/events';
 import type { Conversation, ConversationPhase } from '../core/talk';
 import { stageZoom } from '../core/superpowers';
@@ -2253,7 +2254,8 @@ function usePrefersStill(setting: boolean | 'auto'): boolean {
   return setting === 'auto' ? system : setting;
 }
 
-const n = (value: number): string => (Math.round(value * 1000) / 1000).toString();
+/** A number for an attribute, to three decimals (see `core/format.ts`). */
+const n = fixed3;
 
 /**
  * Every colour is a CSS custom property, set from the `colors` and `palette`
