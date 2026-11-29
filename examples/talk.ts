@@ -2,7 +2,7 @@
  * Talking with the avatar: one way to supply the two things
  * `createConversation` asks for. Copy this file and change what does not fit.
  *
- *   import { createConversation } from 'maru-buddy/core';
+ *   import { createConversation } from 'maru-kit/core';
  *   import { answerFromEndpoint, listenWithSpeechRecognition } from './talk';
  *
  *   const talk = createConversation(avatar, {

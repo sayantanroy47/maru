@@ -4,7 +4,7 @@ This describes `<MaruSettings>` exactly enough to rebuild it in another toolkit,
 
 The reference implementation is [src/react/Settings.tsx](src/react/Settings.tsx). Run `npm run dev` and open `#settings` to see it beside a composer it controls, in light and dark.
 
-Everything the panel knows lives in [src/core/settings.ts](src/core/settings.ts) and needs no React: the settings object, its validation, the functions that apply it, and `FINE_CONTROLS`, the table that every fine-tuning control is drawn from. Import them from `maru-buddy/core`. A rebuilt panel that renders from that table gets every control, its limits and its labels for free, and stays right when controls are added.
+Everything the panel knows lives in [src/core/settings.ts](src/core/settings.ts) and needs no React: the settings object, its validation, the functions that apply it, and `FINE_CONTROLS`, the table that every fine-tuning control is drawn from. Import them from `maru-kit/core`. A rebuilt panel that renders from that table gets every control, its limits and its labels for free, and stays right when controls are added.
 
 ## 1. The contract
 
@@ -19,7 +19,7 @@ The panel edits one plain object and nothing else. It holds no state of its own 
 - Turn settings into avatar props with `settingsToProps(settings)` and spread the result on `<Maru>`. Render `<Maru>` only when `settings.enabled`.
 - One setting belongs to the engine and not to the component: `avatar.setOptions(settingsToEngineOptions(settings))`, whenever the settings change.
 
-A rebuilt panel must produce the same object. Reuse these functions from `maru-buddy/core` rather than reimplementing them:
+A rebuilt panel must produce the same object. Reuse these functions from `maru-kit/core` rather than reimplementing them:
 
 | Function | Use |
 |---|---|

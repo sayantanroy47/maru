@@ -1,9 +1,9 @@
 /**
- * `maru-buddy/dom`: the avatar for an application that is not written in
+ * `maru-kit/dom`: the avatar for an application that is not written in
  * React. Give `mount` an element and it draws the avatar there; what comes
  * back is the engine to send events to, and a few things to call:
  *
- *   import { mount } from 'maru-buddy/dom';
+ *   import { mount } from 'maru-kit/dom';
  *
  *   const maru = mount(document.getElementById('avatar')!, { size: 'medium' });
  *   maru.send({ type: 'message_sent' });

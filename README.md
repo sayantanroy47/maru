@@ -41,7 +41,7 @@
 
 **See it move:** [the agent's states](#wiring-it-into-a-harness) · [feelings](#feelings) · [standing on your UI](#standing-on-your-ui) · [saying and talking](#saying-something) · [pastimes](#pastimes) · [a day of its inner life](#its-inner-life) · [superpowers](#superpowers) · [the wardrobe](#look) · [asleep in its clothes](#asleep-in-its-clothes)
 
-The package is called `maru-buddy`. Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
+The package is called `maru-kit`. Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
 
 ## Try it
 
@@ -85,7 +85,7 @@ The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready 
    npm publish                               # prepack builds first, so what is published is current
    ```
 
-   An app then installs it with `npm install maru-buddy`. The name must be free on the registry: `npm view maru-buddy` shows whether it is taken. If it is, use a scoped name (`"name": "@your-scope/maru-buddy"`) and publish with `npm publish --access public`; the app installs that name instead.
+   An app then installs it with `npm install maru-kit`. The name must be free on the registry: `npm view maru-kit` shows whether it is taken. If it is, use a scoped name (`"name": "@your-scope/maru-kit"`) and publish with `npm publish --access public`; the app installs that name instead.
 
 2. **A private or company registry**, when a company does not allow packages from the public registry or wants its own copy. Publish the same package there by setting `publishConfig.registry` in `package.json` (and a scope in `name` if that registry needs one), then run the `npm publish` above. The app installs it from that registry as it would any other package.
 
@@ -93,27 +93,27 @@ The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready 
 
    ```
    npm run check                             # typecheck, tests, build
-   npm pack                                  # builds, then writes maru-buddy-1.0.0.tgz
+   npm pack                                  # builds, then writes maru-kit-2.0.0.tgz
    ```
 
    In the app that uses it:
 
    ```
-   npm install /path/to/maru-buddy-1.0.0.tgz
+   npm install /path/to/maru-kit-2.0.0.tgz
    ```
 
    This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 147 files, 1.2 MB packed, 4.2 MB unpacked.
 
 `npm run check` runs the typecheck, the tests and the build. There is no limit on the size of the bundle; the build prints the size of each file. The repository has two GitHub workflows, `check` (the same checks) and `release` (publishing). Both run only when someone starts them by hand: from the Actions tab with "Run workflow", or with `gh workflow run check.yml` or `gh workflow run release.yml`. Nothing runs on push. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
 
-It has four entry points: `maru-buddy` (the React components and everything else), `maru-buddy/core` (the headless engine, with no React), `maru-buddy/dom` (the avatar mounted with `mount` on a page not written in React) and `maru-buddy/superpowers` (the special moves, for carrying them in your own bundle). It is ES modules only, with type declarations and no `require` build. React and React DOM 18 or later are optional peer dependencies: `maru-buddy` and `maru-buddy/dom` need them, and `maru-buddy/core` uses neither. `engines.node` is 18 or later.
+It has four entry points: `maru-kit` (the React components and everything else), `maru-kit/core` (the headless engine, with no React), `maru-kit/dom` (the avatar mounted with `mount` on a page not written in React) and `maru-kit/superpowers` (the special moves, for carrying them in your own bundle). It is ES modules only, with type declarations and no `require` build. React and React DOM 18 or later are optional peer dependencies: `maru-kit` and `maru-kit/dom` need them, and `maru-kit/core` uses neither. `engines.node` is 18 or later.
 
 Sizes, as built (your bundler minifies further): an application loads 832 kB raw (221 kB gzipped) up front, in eight files: the core, the React layer, the `dom` entry and the shared chunks. The superpowers are a separate 2.66 MB chunk (722 kB gzipped), fetched only once superpowers are switched on. Before they were split out, everything was one 3.24 MB chunk (868 kB gzipped). The type declarations in `dist` total about 0.28 MB. The shading uses CSS `color-mix()`, which Electron's Chromium supports.
 
 ## Use it
 
 ```tsx
-import { Maru, useAvatarEngine } from 'maru-buddy';
+import { Maru, useAvatarEngine } from 'maru-kit';
 
 function Composer() {
   const avatar = useAvatarEngine();
@@ -148,10 +148,10 @@ function Composer() {
 
 ### Without React in your app
 
-`maru-buddy/dom` draws the avatar inside any element of the page, and the application writes no React of its own:
+`maru-kit/dom` draws the avatar inside any element of the page, and the application writes no React of its own:
 
 ```ts
-import { mount } from 'maru-buddy/dom';
+import { mount } from 'maru-kit/dom';
 
 const maru = mount(document.getElementById('avatar')!, { size: 'medium' });
 maru.send({ type: 'message_sent' });
@@ -171,7 +171,7 @@ maru.unmount();
 | `update(props)` | Changes some props. Those not named keep their value; `undefined` goes back to the default |
 | `unmount()` | Takes it off the page and stops its work. The engine is left as it is |
 
-The options also take `engine`, an engine of your own to share, or `engineOptions`, for the engine `mount` makes. It throws a `TypeError` if the container is not an element. `react` and `react-dom` (18 or later) must still be installed, because the drawing is done by the React component. `mount` stores nothing: the `persistKey` option of `useAvatarEngine` is not there. To keep the avatar's inner life across sessions, save `handle.engine.getLife()` yourself and pass it back on the next start as `engineOptions: { life }`. [API.md](API.md#maru-buddydom) lists the types.
+The options also take `engine`, an engine of your own to share, or `engineOptions`, for the engine `mount` makes. It throws a `TypeError` if the container is not an element. `react` and `react-dom` (18 or later) must still be installed, because the drawing is done by the React component. `mount` stores nothing: the `persistKey` option of `useAvatarEngine` is not there. To keep the avatar's inner life across sessions, save `handle.engine.getLife()` yourself and pass it back on the next start as `engineOptions: { life }`. [API.md](API.md#maru-kitdom) lists the types.
 
 ## Wiring it into a harness
 
@@ -210,7 +210,7 @@ The avatar has one input, `avatar.send(event)`. Everything it shows follows from
 **Say what your tools are; nothing is guessed.** Declare each tool once, and the declaration is checked when it is made:
 
 ```ts
-import { defineTools } from 'maru-buddy/core';
+import { defineTools } from 'maru-kit/core';
 
 const tools = defineTools(
   {
@@ -288,7 +288,7 @@ Ledges narrower than the avatar, or less than 2 px tall, are ignored. The layer'
 
 Without `perch` it renders in place and you position it yourself; it then stays where you put it. Rings, props and symbols paint outside the `size` box either way.
 
-The package knows nothing about the harness. `maru-buddy/core` is the framework-free part (engine, animator, config) for a different renderer.
+The package knows nothing about the harness. `maru-kit/core` is the framework-free part (engine, animator, config) for a different renderer.
 
 ## The action menu
 
@@ -356,7 +356,7 @@ It is for a result worth a glance: tests passed, a build number, "3 files change
 The avatar neither hears nor thinks. A host that wants people to talk to it supplies two async functions: `listen`, which turns speech into words, and `answer`, which turns words into an answer. `createConversation` does everything in between. It keeps the phases in order, shows what is happening over the avatar's head, and makes sure that nothing going wrong (a microphone refused, a model that never replies, a person who starts again mid-answer) leaves the avatar stuck or showing an answer to an earlier question.
 
 ```ts
-import { createAvatarEngine, createConversation } from 'maru-buddy/core';
+import { createAvatarEngine, createConversation } from 'maru-kit/core';
 import { answerFromEndpoint, listenWithSpeechRecognition } from './talk'; // examples/talk.ts
 
 const avatar = createAvatarEngine();
@@ -413,7 +413,7 @@ A host with its own pipeline can send the same events without `createConversatio
 The six tool kinds each have a built-in prop. For a tool of your own you can draw one, say how it is held and how it moves, and name it when the tool starts:
 
 ```tsx
-import { Maru, defineProps } from 'maru-buddy';
+import { Maru, defineProps } from 'maru-kit';
 
 // Once, outside the component.
 const props = defineProps({
@@ -572,7 +572,7 @@ Pure entertainment, off by default. Switch on `behavior.superpowers` (the **Supe
 
 There is nothing to earn and nothing to unlock. Asking plays one at random, and none comes round again until every one has played. Asking again while one is playing does not cut it off mid-frame: the one playing ends and fades out, about a fifth of a second, and then the one asked for begins, with the camera gliding from one framing to the next. Only the latest request is kept.
 
-**Loaded when wanted.** The moves and their drawings are not in the base library. The first time an avatar with `behavior.superpowers` on is drawn, they are fetched as a separate chunk, and a request made while they are on their way waits for them, for up to 15 seconds. To have them ready earlier, call `loadSuperpowers()` when the setting is switched on. To carry them in your own bundle from the start instead, import `SUPERPOWER_LIBRARY` from `maru-buddy/superpowers` and call `registerSuperpowers(SUPERPOWER_LIBRARY)`; a bundler that cannot split code, or an offline app, is the usual reason. Until they are loaded, `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty and `superpowerTitle(id)` returns the id.
+**Loaded when wanted.** The moves and their drawings are not in the base library. The first time an avatar with `behavior.superpowers` on is drawn, they are fetched as a separate chunk, and a request made while they are on their way waits for them, for up to 15 seconds. To have them ready earlier, call `loadSuperpowers()` when the setting is switched on. To carry them in your own bundle from the start instead, import `SUPERPOWER_LIBRARY` from `maru-kit/superpowers` and call `registerSuperpowers(SUPERPOWER_LIBRARY)`; a bundler that cannot split code, or an offline app, is the usual reason. Until they are loaded, `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty and `superpowerTitle(id)` returns the id.
 
 | Id | Title | What it does |
 |---|---|---|
@@ -814,7 +814,7 @@ The playground has a page for them, `#super`: a stage with room round it, a butt
 `<MaruSettings>` is a ready-made panel with every choice a person has, and a live preview that shows what each one does as it is changed. The everyday choices come first; a "Fine tuning" group folds away every other dial in the library, 70 of them: each colour, eye proportions, shading, which parts and emotes show, bounce and snap, the timings, and the size superpowers are framed for.
 
 ```tsx
-import { Maru, MaruSettings, sanitizeSettings, settingsToEngineOptions, settingsToProps, useAvatarEngine } from 'maru-buddy';
+import { Maru, MaruSettings, sanitizeSettings, settingsToEngineOptions, settingsToProps, useAvatarEngine } from 'maru-kit';
 
 const [settings, setSettings] = useState(() => sanitizeSettings(loadFromYourStore()));
 useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, settings]); // when it falls asleep
@@ -826,7 +826,7 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 
 - **One plain object.** `AvatarSettings` is JSON: store it however you store settings. `sanitizeSettings` makes whatever comes back whole again (missing keys, values out of range, settings from an older version), and `settingsToProps` turns it into the avatar's props.
 - **Nothing left out.** A test fails if the configuration gains an option that the panel has no control for. Fine-tuned values are kept only where the person changed something, each can be handed back on its own, and a temperament or colour set chosen later still shows through.
-- **Built from a table.** The settings object, its validation and the table of controls (`FINE_CONTROLS`) are in `maru-buddy/core` and need no React, so a panel in another toolkit can draw the same controls from the same table.
+- **Built from a table.** The settings object, its validation and the table of controls (`FINE_CONTROLS`) are in `maru-kit/core` and need no React, so a panel in another toolkit can draw the same controls from the same table.
 - **A preview that answers.** Its own avatar on a little stage, with buttons to try each state (thinking, working, done, failed, needs you, asleep, a pastime, the power-up). Switching a pastime on plays it; letting go of the loudness slider shows "needs you" at that loudness.
 - **Keyboard.** Each set of choices (the colour swatches, the wardrobe and the segmented controls) is one Tab stop that the arrow keys, Home and End move through, as a native radio group would.
 - **Announcements.** The "Announces to screen readers" switch sets `announce`, which reads out important changes politely; it is on by default and still applies in calm mode.
@@ -842,7 +842,7 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 A pack is content for the avatar that lives outside this library: things to wear, feelings it can act out, pastimes it plays by itself, drawings and superpowers. A pack is one plain value, a `MaruPack`, in which every part is optional except `name`. `registerPack` adds all of it at once. This is the smallest useful one, a single wearable, trimmed from [examples/pack-example.ts](examples/pack-example.ts), which has a feeling, a pastime and a drawing as well:
 
 ```ts
-import { registerPack, type MaruPack } from 'maru-buddy';
+import { registerPack, type MaruPack } from 'maru-kit';
 
 const examplePack: MaruPack = {
   name: 'example',
@@ -882,17 +882,17 @@ Once registered, a pack's names work wherever a built-in name does. Events accep
 
 **Limits.** A registered feeling's marks and particles are fired once, as it begins, and it has no per-frame marks of its own. A pack wearable is a fixed drawing and has none of the moving parts that some built-in wearables have. The settings panel reads its lists when it renders, so registering does not by itself redraw it: register before the panel is shown, or render it again. Drawing styles cannot be registered.
 
-**Publishing a pack.** A pack is an npm package of its own. It lists `maru-buddy` as a peer dependency, so the host's copy is the one it registers with, imports only types and helpers from it, and exports the pack value. Registration happens in the host, not on import, so a bundler can leave the package out when it is not used:
+**Publishing a pack.** A pack is an npm package of its own. It lists `maru-kit` as a peer dependency, so the host's copy is the one it registers with, imports only types and helpers from it, and exports the pack value. Registration happens in the host, not on import, so a bundler can leave the package out when it is not used:
 
 ```ts
-// package.json: "peerDependencies": { "maru-buddy": ">=1.0.0" }
-import type { MaruPack } from 'maru-buddy';
+// package.json: "peerDependencies": { "maru-kit": ">=2.0.0" }
+import type { MaruPack } from 'maru-kit';
 
 export const acmePack: MaruPack = { name: 'acme', wearables: { /* … */ } };
 
 // In the host, once at start-up:
-import { registerPack } from 'maru-buddy';
-import { acmePack } from 'maru-buddy-acme-pack';
+import { registerPack } from 'maru-kit';
+import { acmePack } from 'maru-kit-acme-pack';
 registerPack(acmePack);
 ```
 
@@ -1234,4 +1234,4 @@ From the research (web research by subagents; product details are from secondary
 
 ## Licence
 
-Apache License 2.0. Copyright 2026 Sayantan Roy. See [LICENSE](LICENSE) and [NOTICE](NOTICE). A product that redistributes maru-buddy must keep those two files with it, as the licence requires. Changes from one version to the next are listed in [CHANGELOG](CHANGELOG.md).
+Apache License 2.0. Copyright 2026 Sayantan Roy. See [LICENSE](LICENSE) and [NOTICE](NOTICE). A product that redistributes maru-kit must keep those two files with it, as the licence requires. Changes from one version to the next are listed in [CHANGELOG](CHANGELOG.md).

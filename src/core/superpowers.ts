@@ -61,7 +61,7 @@ export function registerPackSuperpowers(moves: Readonly<Record<string, Superpowe
  * Make these superpowers available: the moves, and the drawings they use. A
  * name already there keeps the move it has. `loadSuperpowers` calls this
  * with the built-in library; call it yourself with `SUPERPOWER_LIBRARY` from
- * `maru-buddy/superpowers` to carry them in your own bundle from the start.
+ * `maru-kit/superpowers` to carry them in your own bundle from the start.
  */
 export function registerSuperpowers(library: SuperpowerLibrary): void {
   if (library === null || typeof library !== 'object') return;

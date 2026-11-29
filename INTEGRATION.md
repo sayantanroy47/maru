@@ -1,4 +1,4 @@
-# Integrating maru-buddy into a harness
+# Integrating maru-kit into a harness
 
 A procedure for an agent (or a person) wiring this library into an AI coding harness. Follow the steps in order. Each step says what to produce and how to check it.
 
@@ -31,7 +31,7 @@ Read these, all short:
 | [SETTINGS.md](SETTINGS.md) | The settings panel: what it controls, and how to rebuild it in the harness's own toolkit |
 | [src/core/events.ts](src/core/events.ts) | Every event, with comments. The source of truth |
 
-The examples import from `../src`. In the harness, import from `maru-buddy` (React component and everything else) or `maru-buddy/core` (no React; use this in the bridge).
+The examples import from `../src`. In the harness, import from `maru-kit` (React component and everything else) or `maru-kit/core` (no React; use this in the bridge).
 
 Ask the human these before writing code, because you cannot find the answers in the codebase:
 
@@ -52,27 +52,27 @@ npm run check
 npm pack
 ```
 
-That checks, builds and writes `maru-buddy-1.0.0.tgz`. In the harness, install it from a registry:
+That checks, builds and writes `maru-kit-2.0.0.tgz`. In the harness, install it from a registry:
 
 ```
-npm install maru-buddy
+npm install maru-kit
 ```
 
 If no registry is acceptable, install that tarball instead, from its path:
 
 ```
-npm install /path/to/maru-buddy-1.0.0.tgz
+npm install /path/to/maru-kit-2.0.0.tgz
 ```
 
 The commands for each route (public registry, private registry, tarball) are in [Distributing it](README.md#distributing-it) in the README.
 
-Requirements: React and React DOM 18 or later for `maru-buddy` (`maru-buddy/core` needs neither), a bundler (the type declarations assume `moduleResolution: "bundler"`), and a browser engine with CSS `color-mix()` (Chromium 111 or later; any current Electron). The package is ES modules only, with no `require` build.
+Requirements: React and React DOM 18 or later for `maru-kit` (`maru-kit/core` needs neither), a bundler (the type declarations assume `moduleResolution: "bundler"`), and a browser engine with CSS `color-mix()` (Chromium 111 or later; any current Electron). The package is ES modules only, with no `require` build.
 
 **Check**: this compiles in the harness.
 
 ```ts
-import { Maru, useAvatarEngine } from 'maru-buddy';
-import { AvatarEngine, defineTools } from 'maru-buddy/core';
+import { Maru, useAvatarEngine } from 'maru-kit';
+import { AvatarEngine, defineTools } from 'maru-kit/core';
 ```
 
 ## Step 2. Survey the harness
@@ -109,7 +109,7 @@ If the harness has no notion of "thinking" (row 10), skip it. While a turn is op
 Create one module. Start from [examples/bridge.ts](examples/bridge.ts) and replace the stand-in `Harness` with the real event source.
 
 ```ts
-import { defineTools, type AvatarEngine } from 'maru-buddy/core';
+import { defineTools, type AvatarEngine } from 'maru-kit/core';
 
 const tools = defineTools({ read_file: { kind: 'read' }, run_command: { kind: 'shell' } /* every tool */ });
 
@@ -152,10 +152,10 @@ If the harness can record a real session's events, replay a recording through th
 
 ## Step 3, on the Copilot SDK
 
-If the harness is built on `@microsoft/copilot-sdk`, do not write the bridge from scratch. Copy [examples/copilot-bridge.ts](examples/copilot-bridge.ts) into the harness, change its import to `maru-buddy/core`, and call it once per session:
+If the harness is built on `@microsoft/copilot-sdk`, do not write the bridge from scratch. Copy [examples/copilot-bridge.ts](examples/copilot-bridge.ts) into the harness, change its import to `maru-kit/core`, and call it once per session:
 
 ```ts
-import { defineTools } from 'maru-buddy/core';
+import { defineTools } from 'maru-kit/core';
 import { connectCopilotSession } from './copilot-bridge';
 import { MY_PROPS } from './avatar-props';
 
@@ -252,7 +252,7 @@ useEffect(() => connectAvatar(harness, avatar), [harness, avatar]);
 
 ## Step 5. Mount it
 
-Start from [examples/Composer.tsx](examples/Composer.tsx). A harness that is not written in React can mount the avatar with `mount` from `maru-buddy/dom` instead; see [API.md](API.md#maru-buddydom).
+Start from [examples/Composer.tsx](examples/Composer.tsx). A harness that is not written in React can mount the avatar with `mount` from `maru-kit/dom` instead; see [API.md](API.md#maru-kitdom).
 
 ```tsx
 <Maru
@@ -267,7 +267,7 @@ Start from [examples/Composer.tsx](examples/Composer.tsx). A harness that is not
 />
 ```
 
-`settings.wear` says what it wears in each of four slots (`head`, `face`, `body` and `back`), one thing or `'none'` in each. To dress it in a ready-made outfit instead, such as `wizard` or `pyjamas`, use `withOutfit(settings, name)` from `maru-buddy/core`, which sets every slot and the trailing cloth at once; `withWear(settings, slot, name)` changes one slot. Settings saved by an earlier version are brought up to date by `sanitizeSettings`, which moves the old single `wearable` into its slot.
+`settings.wear` says what it wears in each of four slots (`head`, `face`, `body` and `back`), one thing or `'none'` in each. To dress it in a ready-made outfit instead, such as `wizard` or `pyjamas`, use `withOutfit(settings, name)` from `maru-kit/core`, which sets every slot and the trailing cloth at once; `withWear(settings, slot, name)` changes one slot. Settings saved by an earlier version are brought up to date by `sanitizeSettings`, which moves the old single `wearable` into its slot.
 
 What each reference must be:
 
@@ -303,7 +303,7 @@ The two numbers should be within about 3 px. Then show a panel above the compose
 Everything a person can choose is one plain object, `AvatarSettings`. Store it per user as JSON; hiding is done by not rendering the component.
 
 ```tsx
-import { Maru, MaruSettings, sanitizeSettings, settingsToEngineOptions, settingsToProps } from 'maru-buddy';
+import { Maru, MaruSettings, sanitizeSettings, settingsToEngineOptions, settingsToProps } from 'maru-kit';
 
 const [settings, setSettings] = useState(() => sanitizeSettings(store.get('avatar')));
 useEffect(() => store.set('avatar', settings), [settings]);
@@ -327,7 +327,7 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 - Always read stored settings through `sanitizeSettings`. It fills in anything missing, clamps anything out of range and drops anything it does not know, so settings saved by an older version never break a newer one.
 - `<MaruSettings>` is the panel, complete: a live preview, a try-it row, the everyday controls, and a "Fine tuning" group that folds away every other dial the library has (each colour, eye proportions, shading, which parts and emotes show, bounce and snap, timings). Use it as it is where the harness's settings screen can host a React component.
 - Everything a person can change is in that one object, so there is nothing left that needs a prop set by hand. What stays in code is wiring, not taste: the tool table, your own props, where it stands (`perch`) and what it looks at.
-- If the settings screen must be built in the harness's own toolkit, follow [SETTINGS.md](SETTINGS.md). It specifies every control, the key it changes, its range and default, the layout and the behaviour, and how to check a rebuilt panel against this one. The model needs no React: import `sanitizeSettings`, `settingsToProps` and the control table `FINE_CONTROLS` from `maru-buddy/core` and draw the controls from the table.
+- If the settings screen must be built in the harness's own toolkit, follow [SETTINGS.md](SETTINGS.md). It specifies every control, the key it changes, its range and default, the layout and the behaviour, and how to check a rebuilt panel against this one. The model needs no React: import `sanitizeSettings`, `settingsToProps` and the control table `FINE_CONTROLS` from `maru-kit/core` and draw the controls from the table.
 - Position along the composer (`align`) is not a control: save it from `perch.onAlignChange` when the user drags the avatar.
 - Reduced motion needs no setting: `reducedMotion` defaults to `'auto'` and follows the operating system.
 - The right-click menu over the avatar's head is the natural place for Hide, Calm mode and "Settings…": pass them as `actions` (README, "The action menu"). It already has the side chat and, while superpowers are on, "Play a superpower". Pass `onOpenMenu` only if you also want a native menu behind a "More…" item.
@@ -344,7 +344,7 @@ The flag says the mode is on; the avatar decides how hard to show it. It charges
 
 **Superpowers.** Off unless the user switches them on (`superpowers` in the settings object). On, an Alt+click makes it perform a special move, a different one each time, and the right-click menu gains "Play a superpower"; there is nothing to wire. Only with `actionMenu={false}` and a menu of your own do you add a "Superpower" item, shown only while the setting is on, that calls `avatar.send({ type: 'superpower' })`. Never send that event from a timer or in response to what the agent does: they play only when the user asks. They draw outside the avatar's box for a few seconds (a beam off to the right, a glow around it), so do not clip the avatar's container.
 
-The moves are a separate chunk, fetched the first time one is wanted, so a request made meanwhile waits for it (up to 15 seconds). To have them ready when the setting is switched on, call `loadSuperpowers()` then. To have them in the main bundle instead (a bundler that cannot split code, an offline app, or a server), import `SUPERPOWER_LIBRARY` from `maru-buddy/superpowers` and call `registerSuperpowers(SUPERPOWER_LIBRARY)` once at start-up.
+The moves are a separate chunk, fetched the first time one is wanted, so a request made meanwhile waits for it (up to 15 seconds). To have them ready when the setting is switched on, call `loadSuperpowers()` then. To have them in the main bundle instead (a bundler that cannot split code, an offline app, or a server), import `SUPERPOWER_LIBRARY` from `maru-kit/superpowers` and call `registerSuperpowers(SUPERPOWER_LIBRARY)` once at start-up.
 
 **Its mood.** Also nothing to wire. Finished turns lift its spirits, failures and failing tools wind it up, long work wears it out, and rest undoes all three; that shows on its face and in what it does with its free time. The one word for it is `avatar.getSnapshot().mood`. Do not set it from the harness: it is only honest if it follows the events.
 
@@ -446,7 +446,7 @@ When it looks stuck, ask it. `avatar.explain()` returns what it is showing, why,
 
 ## Do not
 
-- Do not modify the library or depend on anything not exported from `maru-buddy` or `maru-buddy/core`.
+- Do not modify the library or depend on anything not exported from `maru-kit` or `maru-kit/core`.
 - Do not compute the avatar's state in the harness and try to force it. There is no "set state" call on purpose.
 - Do not add timers, throttles or queues to the bridge.
 - Do not render more than one avatar for the same engine in the same window.
