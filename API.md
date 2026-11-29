@@ -86,7 +86,7 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `SUPERPOWER_WEAR`, `SuperpowerWear`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`, `LookOverrides`
 - [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `SETTINGS_VERSION`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
 - [Tools and props](#tools-and-props): `defineTools`, `ToolLook`, `ToolTableOptions`, `ToolTable`, `defineProps`, `PropDef`, `PropShape`, `PropPoint`, `PropHold`, `PropMotion`, `PropEmit`, `PropPaint`, `PropRegistry`, `BUILT_IN_PROPS`, `BuiltInProp`, `isBuiltInProp`, `MAX_PROP_SHAPES`, `DEFAULT_PROP_SIZE`, `checkProp`, `fitProp`, `PropFit`
-- [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `pastimeFeelings`
+- [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `PASTIME_RESTS`, `PastimeRest`, `pastimeFeelings`
 - [Superpowers](#superpowers): `SuperpowerDef`, `Costume`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
 - [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
 - [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingTraits`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
@@ -2084,7 +2084,7 @@ interface PoseMoment {
 }
 ```
 
-Where a pastime is at this moment, passed to its `pose`.
+Where a pastime is at this moment, passed to its `pose`. It is the same object every frame, filled in again: read from it during the call, and do not keep it.
 
 | Field | Description |
 |---|---|
@@ -2123,7 +2123,7 @@ interface StageKit {
 }
 ```
 
-Everything a pastime's `stage` function receives each frame. Positions are in body units, relative to the body's centre, where +x is right and +y is down.
+Everything a pastime's `stage` function receives each frame. Positions are in body units, relative to the body's centre, where +x is right and +y is down. It is the same object every frame, filled in again: read from it during the call, and do not keep it or its functions for later.
 
 | Member | Description |
 |---|---|
@@ -2177,6 +2177,25 @@ const PASTIME_LEANINGS: Record<PastimeName, Partial<Record<DayPart | 'happy' | '
 ```
 
 What each pastime suits: a time of day or a state of mind. The values are the `leans` of [`PastimeDef`](#pastimedef), and an empty map for a pastime that has none.
+
+### `PASTIME_RESTS`
+
+```ts
+const PASTIME_RESTS: Readonly<Partial<Record<PastimeName, { rests?: PastimeRest; restsBadly?: PastimeRest }>>>;
+```
+
+What the built-in pastimes do for its inner life, besides lifting its spirits a little when one goes well and fraying it a little when one does not. `rests` applies when it went well (the first version), `restsBadly` when it did not, in the same terms as a pack's [`PackPastimeDef`](#packpastimedef). Coffee and food ease fatigue when they go well; meditation and the squeeze toy ease stress, less when interrupted; a stretch, brushing its teeth, a doze, music, a dance and stargazing help either way; a workout eases stress and tires it. A pastime not listed does nothing more.
+
+### `PastimeRest`
+
+```ts
+interface PastimeRest {
+  fatigue?: number;
+  stress?: number;
+}
+```
+
+How far a pastime eases fatigue and stress toward nothing, 0 to 1 each. A negative amount pushes that one up instead.
 
 ### `pastimeFeelings`
 

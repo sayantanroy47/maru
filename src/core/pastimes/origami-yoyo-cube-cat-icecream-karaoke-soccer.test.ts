@@ -6,7 +6,7 @@ import { EMOTIONS, PASTIME_MOODS, type Emotion, type PastimeName } from '../even
 import { PASTIME_MS, PASTIME_VERSIONS } from '../pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES, type SpriteKind } from '../shapes';
 import { SPRITES_B } from '../sprites/pack-b';
-import { PASTIMES_B } from './pack-b';
+import { BUILT_IN_PASTIMES } from './index';
 
 /** A fixed time of day, and already greeted, so nothing here depends on when the tests run. */
 const AFTERNOON = { wallClock: () => new Date(2026, 0, 15, 14, 0), life: { greeted: '2026-01-15' } };
@@ -46,10 +46,10 @@ const assertDrawable = (frame: Frame, label: string): void => {
   if (/NaN/.test(frame.mouth.d) || /NaN/.test(frame.bodyPath)) throw new Error(`${label}: NaN in a path`);
 };
 
-describe('pastime pack B', () => {
+describe('origami, yoyo, cube, cat, icecream, karaoke and soccer', () => {
   it('fills in all seven, each with at least four versions', () => {
     for (const name of NAMES) {
-      const def = PASTIMES_B[name];
+      const def = BUILT_IN_PASTIMES[name];
       expect(def, name).toBeDefined();
       expect(def?.versions.length, name).toBeGreaterThanOrEqual(4);
       expect(PASTIME_VERSIONS[name], name).toBe(def?.versions);
@@ -79,7 +79,7 @@ describe('pastime pack B', () => {
   it('only leans on real times of day and states of mind, and greets only at real times', () => {
     const keys = new Set(['morning', 'day', 'evening', 'night', 'happy', 'glum', 'stressed', 'tired']);
     for (const name of NAMES) {
-      const def = PASTIMES_B[name];
+      const def = BUILT_IN_PASTIMES[name];
       for (const [key, value] of Object.entries(def?.leans ?? {})) {
         expect(keys.has(key), `${name}: ${key}`).toBe(true);
         expect(value, `${name}: ${key}`).toBeGreaterThanOrEqual(0);

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMOTIONS, EMOTION_MS, PASTIMES } from './events';
-import { EXTRA_PASTIMES } from './pastimes/index';
-import { PASTIMES_A } from './pastimes/pack-a';
-import { PASTIMES_B } from './pastimes/pack-b';
+import { BUILT_IN_PASTIMES } from './pastimes/index';
 import { PASTIME_MS, PASTIME_VERSIONS } from './pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES } from './shapes';
 import { SPRITES_A } from './sprites/pack-a';
@@ -34,12 +32,8 @@ describe('sprite packs', () => {
 });
 
 describe('pastime packs', () => {
-  it('define only pastimes that are registered, each in one pack', () => {
-    const a = Object.keys(PASTIMES_A);
-    const b = Object.keys(PASTIMES_B);
-    for (const name of [...a, ...b]) expect(PASTIMES as readonly string[], name).toContain(name);
-    expect(a.filter((name) => b.includes(name))).toEqual([]);
-    expect(Object.keys(EXTRA_PASTIMES).length).toBe(a.length + b.length);
+  it('define every built-in pastime once, and nothing that is not one', () => {
+    expect(Object.keys(BUILT_IN_PASTIMES)).toEqual([...PASTIMES]);
   });
 
   it('give every pastime a length, versions that go well first, and real feelings', () => {

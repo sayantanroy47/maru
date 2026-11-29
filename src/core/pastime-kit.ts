@@ -11,7 +11,7 @@
 import type { AvatarConfig, AvatarEmotes } from './config';
 import type { Emotion, EmotionId, PastimeMood } from './events';
 import type { Targets } from './expressions';
-import type { BodyState, FlairContext, ParticleSpec } from './flair';
+import type { BodyState, FlairContext, ParticleSpec, SpriteFrame } from './flair';
 import type { DayPart, LifeMood } from './life';
 import type { SpriteKind } from './shapes';
 import { smoothstep } from './spring';
@@ -43,7 +43,7 @@ export const bell = (q: number, a: number, b: number, c: number, d: number): num
 /** Where its mouth is, near enough, in body units. */
 export const MOUTH = { x: 0, y: 11.6 };
 
-/** Where it is in the pastime, for `pose`. */
+/** Where it is in the pastime, for `pose`. The same object every frame, filled in again: do not keep it. */
 export interface PoseMoment {
   /** 0..1 through the pastime. */
   q: number;
@@ -57,7 +57,11 @@ export interface PoseMoment {
   ctx: FlairContext;
 }
 
-/** Everything `stage` needs. Positions are in body units, relative to the body's centre; +x is right, +y is down. */
+/**
+ * Everything `stage` needs. Positions are in body units, relative to the
+ * body's centre; +x is right, +y is down. The same object every frame, filled
+ * in again: do not keep it, or its functions, for later.
+ */
 export interface StageKit {
   q: number;
   e: number;
@@ -160,4 +164,34 @@ export interface PackPastimeDef extends Omit<PastimeDef, 'versions' | 'stage'> {
   restsBadly?: { fatigue?: number; stress?: number };
   /** What a settings panel calls it. Left out, a name is made from the id. */
   title?: string;
+}
+
+// ── the library's own pastimes ──────────────────────────────────────────────
+
+/** A particle with nothing moving it: spread first, then say what changes. */
+export const FREE = { x: 0, y: 0, vx: 0, vy: 0, gravity: 0, wobble: 0, wobbleRate: 0, scale0: 1, scale1: 1, rot0: 0, spin: 0 };
+
+/** A stage with nothing on it: the mouth and head left to the rest of the avatar. */
+export const NOTHING: PastimeStage = { mouth: null, head: null };
+
+/**
+ * What a built-in pastime's `stage` is handed: the kit every pastime gets, and
+ * what only the built-in ones use so far, the gaps left between a pack's
+ * pastime and the library's own: the hands and the held props as the arrays
+ * they go into, a ripple of the body, and a particle let go exactly as given.
+ * Internal: not exported from the package.
+ */
+export interface BuiltInStageKit extends StageKit {
+  hands: { x: number; y: number; wx?: number; wy?: number }[];
+  held: SpriteFrame[];
+  ripple(now: number, from: number, to: number, strength: number, life: number): void;
+  emit(particle: ParticleSpec): void;
+}
+
+/**
+ * A built-in pastime, one file each under `pastimes/`: a `PastimeDef`, whose
+ * `stage` may use the whole of `BuiltInStageKit`. Internal.
+ */
+export interface BuiltInPastime extends Omit<PastimeDef, 'stage'> {
+  stage(kit: BuiltInStageKit): PastimeStage | null;
 }

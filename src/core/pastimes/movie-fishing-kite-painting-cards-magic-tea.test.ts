@@ -6,7 +6,7 @@ import { EMOTIONS, PASTIME_MOODS, type PastimeName } from '../events';
 import { PASTIME_MS, PASTIME_VERSIONS } from '../pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES } from '../shapes';
 import { SPRITES_A } from '../sprites/pack-a';
-import { PASTIMES_A } from './pack-a';
+import { BUILT_IN_PASTIMES } from './index';
 
 const PACK: readonly PastimeName[] = ['movie', 'fishing', 'kite', 'painting', 'cards', 'magic', 'tea'];
 
@@ -53,10 +53,10 @@ function assertDrawable(frame: Frame, label: string): void {
   if (/NaN/.test(frame.mouth.d) || /NaN/.test(frame.bodyPath)) throw new Error(`${label}: NaN in a path`);
 }
 
-describe('pastime pack A', () => {
+describe('movie, fishing, kite, painting, cards, magic and tea', () => {
   it('defines all seven, each with at least four versions, the first going well', () => {
     for (const name of PACK) {
-      const def = PASTIMES_A[name];
+      const def = BUILT_IN_PASTIMES[name];
       expect(def, name).toBeDefined();
       if (!def) continue;
       expect(def.versions.length, name).toBeGreaterThanOrEqual(4);
@@ -153,7 +153,7 @@ describe('pastime pack A', () => {
 
   it('gives a hello only where one goes well', () => {
     for (const name of PACK) {
-      const def = PASTIMES_A[name];
+      const def = BUILT_IN_PASTIMES[name];
       if (def?.greets) expect(def.greets.length, name).toBeGreaterThan(0);
     }
   });

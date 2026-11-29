@@ -8,6 +8,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 - `FeelingDef.traits` (`FeelingTraits`): a pack's feeling can bring the marks the built-in feelings have, drawn by the avatar itself. `gloom` is `'cloud'` (as `sad`) or `'tears'` (as `cry`), `impact` gives focus lines as it begins (as `shock`, `determined` and `angry`), and `heartEyes` gives hearts for eyes (as `love`). The built-in feelings now take these marks from the same table, so the two can no longer drift apart.
 - `WearableDef.settle`: a pack's wearable can settle when its wearer falls asleep, as the built-in pieces do, with the same `Settle` they use. Before, a pack's wearable always stayed as it was worn.
+- `PASTIME_RESTS` and `PastimeRest`: what each built-in pastime does for its fatigue and stress, as data in the terms a pack's pastime uses (`rests`, `restsBadly`). It was a switch inside `afterPastime`.
 - `EMOTION_LIFTS`: which built-in feelings cheer it up and which sadden it, as data beside `EMOTION_MS`. The engine used to keep that list to itself.
 - `PackPastimeDef.restsBadly`: what a pack's pastime does for its inner life when it does not go well. Before, only one that went well could do anything.
 - Frame-parity tests under `parity/`. Every built-in feeling, pastime (in every version and mood), piece of the wardrobe, outfit, superpower and agent state is played on the seeded simulator, and its frames are fingerprinted, along with the inner life it leaves behind. A few takes go through the mounted `<Maru>` component and fingerprint its markup. A change that alters what is drawn fails the take that shows it. They are there so the built-in content can be moved onto the pack API without anything changing on screen.
@@ -15,6 +16,8 @@ This project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - The built-in feelings each have a file of their own under `src/core/feelings/`, written in one shape close to a pack's feeling: pose, mouth, hands, what it does as it begins, the marks that stay while it plays, and eyes of its own. Before, each feeling was spread over half a dozen switches in the renderer. Nothing changes on screen: every parity take is the same, frame for frame.
+- The built-in pastimes each have a file of their own under `src/core/pastimes/`, named after the pastime: all 39 in the shape of a pack's pastime (`ms`, `versions`, `leans`, `pose`, `stage`), and `pastimes.ts` only schedules them. Before, 25 were drawn inside two switches of 1 500 and 1 900 lines in the scheduler, with their lengths, versions and leanings in tables beside it, and the other 14 lived seven to a file. Nothing changes on screen: every parity take is the same, frame for frame, and so is the inner life each version leaves.
+- A pastime's `pose` and `stage` are handed the same `PoseMoment` and `StageKit` objects every frame, filled in again, instead of new ones. Read from them during the call; do not keep them. A frame of a pastime is faster for it, by up to a tenth.
 - `MAX_SPRITE_SHAPES` is 64; it was 16. A drawing's paths are built once, when it first shows, and only moved after that, so the higher limit costs elements on the page, not work per frame. `MAX_PROP_SHAPES` stays 16.
 
 ## [2.0.1] - 2026-11-29

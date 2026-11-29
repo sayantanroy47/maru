@@ -91,8 +91,8 @@ export interface BuiltInFeeling {
 
 // ── shared by the feelings and the renderer ────────────────────────────────
 
-/** A particle with nothing moving it: spread first, then say what changes. */
-export const FREE = { x: 0, y: 0, vx: 0, vy: 0, gravity: 0, wobble: 0, wobbleRate: 0, scale0: 1, scale1: 1, rot0: 0, spin: 0 };
+/** A particle with nothing moving it: one definition, shared with the pastimes. */
+export { FREE } from '../pastime-kit';
 
 /** With motion reduced, the later feelings are held at this moment of their act. */
 export const STILL_AT_MS = 900;

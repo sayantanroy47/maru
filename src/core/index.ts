@@ -67,7 +67,7 @@ export {
 export type { SuperpowerLibrary } from './superpowers';
 export type { Costume, SuperKit, SuperpowerDef } from './superpower-kit';
 export type { PackPastimeDef, PackPastimeVersion, PackStageKit, PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
-export { NEUTRAL_LIFE, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
+export { NEUTRAL_LIFE, PASTIME_RESTS, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
 export { defineTools } from './tools';
 export {
   DEFAULT_SETTINGS,
@@ -100,7 +100,7 @@ export type {
   SettingsProps,
 } from './settings';
 export type { ToolLook, ToolTable, ToolTableOptions } from './tools';
-export type { AvatarLife, DayPart, LifeMood } from './life';
+export type { AvatarLife, DayPart, LifeMood, PastimeRest } from './life';
 export type { PastimeVersion } from './pastimes';
 export { BUILT_IN_PROPS, DEFAULT_PROP_SIZE, MAX_PROP_SHAPES, checkProp, defineProps, fitProp, isBuiltInProp } from './props';
 export type {
