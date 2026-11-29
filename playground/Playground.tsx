@@ -83,8 +83,8 @@ class Run {
   }
 }
 const CANCELLED = Symbol('cancelled');
-const SIZE_KEY = 'maru-buddy:size';
-const ALIGN_KEY = 'maru-buddy:align';
+const SIZE_KEY = 'maru-kit:size';
+const ALIGN_KEY = 'maru-kit:align';
 
 /** A panel or notification stacked above the composer. */
 interface Panel {

@@ -198,7 +198,7 @@ export function defineProps<const T extends Record<string, PropDef>>(props: T): 
   for (const [name, def] of Object.entries(props)) {
     const problems = checkProp(def);
     if (problems.length > 0 && typeof console !== 'undefined') {
-      console.warn(`[maru-buddy] prop "${name}": ${problems.join('; ')}`);
+      console.warn(`[maru] prop "${name}": ${problems.join('; ')}`);
     }
   }
   return props;

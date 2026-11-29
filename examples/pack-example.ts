@@ -19,12 +19,12 @@
  * slot it is worn in), `behavior.pastimeKinds`, and the settings panel's
  * wardrobe and pastime list.
  *
- * Publishing one. A pack is an npm package of its own. It lists `maru-buddy`
+ * Publishing one. A pack is an npm package of its own. It lists `maru-kit`
  * as a peer dependency (so the host's copy is the one it registers with),
  * imports only types and helpers from it, and exports the pack value:
  *
- *   // package.json: "peerDependencies": { "maru-buddy": ">=1.0.0" }
- *   import type { MaruPack } from 'maru-buddy';
+ *   // package.json: "peerDependencies": { "maru-kit": ">=2.0.0" }
+ *   import type { MaruPack } from 'maru-kit';
  *   export const acmePack: MaruPack = { name: 'acme', wearables: { … } };
  *
  * Nothing is registered when the package is imported; the host decides when,

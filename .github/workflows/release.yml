@@ -1,4 +1,4 @@
-# Release: publish maru-buddy to the npm registry.
+# Release: publish maru-kit to the npm registry.
 #
 # This workflow runs only when someone starts it by hand (Actions tab, "Run
 # workflow", or `gh workflow run release.yml`). Nothing starts it automatically.
@@ -9,9 +9,11 @@
 #
 # One-time setup:
 #   1. Create an npm automation token (npmjs.com, Access Tokens, Generate New
-#      Token, Granular or Automation, with publish rights to maru-buddy).
-#   2. Store it in this repository as the Actions secret NPM_TOKEN
-#      (Settings, Secrets and variables, Actions, New repository secret).
+#      Token, Granular or Automation, with publish rights to maru-kit).
+#   2. Store it as the secret NPM_TOKEN in this repository's environment
+#      named NPM_TOKEN (Settings, Environments, NPM_TOKEN, Add environment
+#      secret). The job below runs in that environment, which is how it reads
+#      the secret. A repository secret of the same name works as well.
 #
 # Release routine:
 #   1. Update `version` in package.json and move the Unreleased entries in
@@ -53,6 +55,8 @@ jobs:
   release:
     name: ${{ inputs.dry_run && 'release (dry run)' || 'release (publish)' }}
     runs-on: ubuntu-latest
+    # The environment that holds the NPM_TOKEN secret.
+    environment: NPM_TOKEN
     timeout-minutes: 20
     env:
       TAG: ${{ inputs.tag }}

@@ -4,6 +4,13 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-11-29
+
+### Changed
+
+- The package is now called `maru-kit`; it was `maru-buddy`. Every import changes with it: `maru-buddy` becomes `maru-kit`, and `maru-buddy/core`, `maru-buddy/dom` and `maru-buddy/superpowers` become `maru-kit/core`, `maru-kit/dom` and `maru-kit/superpowers`. A pack lists `maru-kit` as its peer dependency. Nothing else in the API changed, which is why the entries below still say `maru-buddy`.
+- `defineProps` reports under `[maru]`, like every other message, instead of `[maru-buddy]`.
+
 ## [1.0.0] - 2026-11-29
 
 ### Added

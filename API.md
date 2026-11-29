@@ -1,33 +1,33 @@
 # Maru API reference
 
-Maru is an animated SVG mascot that mirrors the state of an AI coding tool. It is published as the npm package `maru-buddy`, with a headless TypeScript engine and React components. This page documents every public export of all four entry points. They are ES modules only: there is no `require` build.
+Maru is an animated SVG mascot that mirrors the state of an AI coding tool. It is published as the npm package `maru-kit`, with a headless TypeScript engine and React components. This page documents every public export of all four entry points. They are ES modules only: there is no `require` build.
 
 For narrative guides, see [README.md](README.md) (overview and guides), [INTEGRATION.md](INTEGRATION.md) (step-by-step wiring) and [SETTINGS.md](SETTINGS.md) (the settings panel and every control). Signatures here are condensed from `src/core` and `src/react`; the source is the authority.
 
 ## Entry points
 
-### `maru-buddy`
+### `maru-kit`
 
-The React components and hooks. It also re-exports everything from `maru-buddy/core`. React and React DOM 18 or later are optional peer dependencies: this entry point needs them, and `maru-buddy/core` needs neither.
+The React components and hooks. It also re-exports everything from `maru-kit/core`. React and React DOM 18 or later are optional peer dependencies: this entry point needs them, and `maru-kit/core` needs neither.
 
 ```ts
-import { Maru, useAvatarEngine, createAvatarEngine, resolveConfig } from 'maru-buddy';
+import { Maru, useAvatarEngine, createAvatarEngine, resolveConfig } from 'maru-kit';
 ```
 
-### `maru-buddy/core`
+### `maru-kit/core`
 
 The headless engine. It has no React dependency and can be used from any framework. Its entry point is `src/core/index.ts`.
 
 ```ts
-import { createAvatarEngine, describeSnapshot, guessToolKind } from 'maru-buddy/core';
+import { createAvatarEngine, describeSnapshot, guessToolKind } from 'maru-kit/core';
 ```
 
-### `maru-buddy/dom`
+### `maru-kit/dom`
 
 Draws the avatar on a page that is not written in React. Its entry point is `src/dom.ts`. The drawing is done by the React component, so `react` and `react-dom` 18 or later must be installed; the application writes no React of its own. The README's [Without React in your app](README.md#without-react-in-your-app) shows the same thing in context.
 
 ```ts
-import { mount, type MaruHandle, type MountOptions, type MountProps } from 'maru-buddy/dom';
+import { mount, type MaruHandle, type MountOptions, type MountProps } from 'maru-kit/dom';
 
 const maru: MaruHandle = mount(document.getElementById('avatar')!, { size: 'medium' });
 maru.say('Build passed');
@@ -65,20 +65,20 @@ interface MaruHandle {
 
 `mount` stores nothing. The `persistKey` option of `useAvatarEngine` is not available here. To keep the avatar's inner life across sessions, save `handle.engine.getLife()` yourself and pass it back on the next start as `engineOptions: { life }`. [`ageStoredLife`](#agestoredlife) ages a saved record by the time that has passed, which is what `useAvatarEngine` does with a `persistKey`.
 
-### `maru-buddy/superpowers`
+### `maru-kit/superpowers`
 
 The special moves as one module, for an application that wants them in its own bundle from the start rather than fetched when first wanted. It exports `SUPERPOWER_LIBRARY`. See [Superpowers](#superpowers).
 
 ```ts
-import { registerSuperpowers } from 'maru-buddy';
-import { SUPERPOWER_LIBRARY } from 'maru-buddy/superpowers';
+import { registerSuperpowers } from 'maru-kit';
+import { SUPERPOWER_LIBRARY } from 'maru-kit/superpowers';
 
 registerSuperpowers(SUPERPOWER_LIBRARY);
 ```
 
 ## Contents
 
-- [Entry points](#entry-points): `maru-buddy`, `maru-buddy/core`, `maru-buddy/dom` (`mount`, `MountOptions`, `MountProps`, `MaruHandle`), `maru-buddy/superpowers`
+- [Entry points](#entry-points): `maru-kit`, `maru-kit/core`, `maru-kit/dom` (`mount`, `MountOptions`, `MountProps`, `MaruHandle`), `maru-kit/superpowers`
 - [React components and hooks](#react-components-and-hooks): `Maru`, `MaruProps`, `MaruSprite`, `MaruSpriteProps`, `MaruSettings`, `MaruSettingsProps`, `useAvatarEngine`, `AVATAR_SIZES`, `AvatarSize`, `AvatarPerch`, `ElementLike`, `MaruAction`
 - [The engine](#the-engine): `AvatarEngine`, `createAvatarEngine`, `EngineOptions`, `EngineDiagnosis`, `describeSnapshot`, `guessToolKind`
 - [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EmotionId`, `EMOTIONS`, `EMOTION_MS`, `MAX_SPEECH_CHARS`, `MAX_ANSWER_CHARS`, `TalkPhase`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeId`, `PastimeMood`
@@ -97,7 +97,7 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 
 ## React components and hooks
 
-Imported from `maru-buddy`. These need React and React DOM 18 or later.
+Imported from `maru-kit`. These need React and React DOM 18 or later.
 
 ### `Maru`
 
@@ -314,7 +314,7 @@ One item of the [`Maru`](#maru) action menu, as given in `actions`. `id` is uniq
 
 ## The engine
 
-Imported from `maru-buddy/core`. The engine turns a stream of harness events into one state at a time. Facts (what is running, what is pending) update at once. The state that is shown follows them: a more urgent state takes over immediately, and a calmer one waits out a minimum hold so the avatar does not flicker. See the README section [An engine that is hard to break](README.md#an-engine-that-is-hard-to-break) and the INTEGRATION section [Reference](INTEGRATION.md#reference) for the precedence rules.
+Imported from `maru-kit/core`. The engine turns a stream of harness events into one state at a time. Facts (what is running, what is pending) update at once. The state that is shown follows them: a more urgent state takes over immediately, and a calmer one waits out a minimum hold so the avatar does not flicker. See the README section [An engine that is hard to break](README.md#an-engine-that-is-hard-to-break) and the INTEGRATION section [Reference](INTEGRATION.md#reference) for the precedence rules.
 
 ### `AvatarEngine`
 
@@ -520,7 +520,7 @@ Guesses the kind of a tool from its name, for trying things out. It tests the lo
 
 ## Events and state
 
-Imported from `maru-buddy/core`. Events go in through [`send`](#sendevent-at), and state comes out through [`read`](#readat) and [`getSnapshot`](#getsnapshot).
+Imported from `maru-kit/core`. Events go in through [`send`](#sendevent-at), and state comes out through [`read`](#readat) and [`getSnapshot`](#getsnapshot).
 
 ### `AvatarEvent`
 
@@ -880,7 +880,7 @@ Everything the renderer needs for one frame, including the continuous values. It
 
 ## Talking with it
 
-Imported from `maru-buddy/core`. The avatar neither hears nor thinks: the host supplies a `listen` function (speech to words) and an `answer` function (words to an answer), and `createConversation` drives the engine through the exchange in between. The README section [Talking with it](README.md#talking-with-it) explains the whole, with an example. The implementation is `src/core/talk.ts`; the browser's speech recognition and an endpoint that streams answers are written in `examples/talk.ts`.
+Imported from `maru-kit/core`. The avatar neither hears nor thinks: the host supplies a `listen` function (speech to words) and an `answer` function (words to an answer), and `createConversation` drives the engine through the exchange in between. The README section [Talking with it](README.md#talking-with-it) explains the whole, with an example. The implementation is `src/core/talk.ts`; the browser's speech recognition and an endpoint that streams answers are written in `examples/talk.ts`.
 
 ### `createConversation`
 
@@ -1019,7 +1019,7 @@ Where the conversation is: waiting, hearing the user out, working on the answer,
 
 ## Configuration
 
-Imported from `maru-buddy/core`. The configuration holds everything about the avatar that can change without touching code: colours, how it is drawn, and how it behaves. Every field is optional when you override it. The defaults are the designed character. The README's [look](README.md#look) and [behavior](README.md#behavior) tables describe the dials in more depth.
+Imported from `maru-kit/core`. The configuration holds everything about the avatar that can change without touching code: colours, how it is drawn, and how it behaves. Every field is optional when you override it. The defaults are the designed character. The README's [look](README.md#look) and [behavior](README.md#behavior) tables describe the dials in more depth.
 
 ### `AvatarConfig`
 
@@ -1394,7 +1394,7 @@ What [`resolveConfig`](#resolveconfig) accepts on top of a personality: any part
 
 ## Settings
 
-Imported from `maru-buddy/core`. These are the choices a person makes about their avatar, held in one plain object, together with the table of controls that a settings screen is built from. Nothing here needs React. The settings panel itself is described in [SETTINGS.md](SETTINGS.md), and the object's shape is in its [section 2](SETTINGS.md#2-the-settings-object).
+Imported from `maru-kit/core`. These are the choices a person makes about their avatar, held in one plain object, together with the table of controls that a settings screen is built from. Nothing here needs React. The settings panel itself is described in [SETTINGS.md](SETTINGS.md), and the object's shape is in its [section 2](SETTINGS.md#2-the-settings-object).
 
 ### `AvatarSettings`
 
@@ -1709,7 +1709,7 @@ Returns the settings with another palette chosen. Single colours that would hide
 
 ## Tools and props
 
-Imported from `maru-buddy/core`. The host declares each of its tools once, with [`defineTools`](#definetools), and draws its own props with [`defineProps`](#defineprops). Nothing is guessed from a tool's name. The README sections [Props for your own tools](README.md#props-for-your-own-tools) and [Events](README.md#events) explain the flow.
+Imported from `maru-kit/core`. The host declares each of its tools once, with [`defineTools`](#definetools), and draws its own props with [`defineProps`](#defineprops). Nothing is guessed from a tool's name. The README sections [Props for your own tools](README.md#props-for-your-own-tools) and [Events](README.md#events) explain the flow.
 
 ### `defineTools`
 
@@ -1801,7 +1801,7 @@ The checked table of tools, as returned by [`defineTools`](#definetools).
 function defineProps<const T extends Record<string, PropDef>>(props: T): T
 ```
 
-Declares your props. It returns them unchanged, typed. Any problem found by [`checkProp`](#checkprop) is written to the console once, as `[maru-buddy] prop "name": ...`, so a typo in path data shows at start-up rather than as a missing drawing later. Build the registry outside the component, so it is not rebuilt on each render.
+Declares your props. It returns them unchanged, typed. Any problem found by [`checkProp`](#checkprop) is written to the console once, as `[maru-kit] prop "name": ...`, so a typo in path data shows at start-up rather than as a missing drawing later. Build the registry outside the component, so it is not rebuilt on each render.
 
 ### `PropDef`
 
@@ -2000,7 +2000,7 @@ How a drawing maps onto the avatar, as [`fitProp`](#fitprop) returns it.
 
 ## Pastimes
 
-Imported from `maru-buddy/core`. A pastime is a short story the avatar plays for itself, such as a coffee or a game, with more than one way of turning out. Each one is written against the kit in `src/core/pastime-kit.ts`. The README section [Pastimes](README.md#pastimes) explains how they are chosen. The names are listed under [`PASTIMES`](#pastimes) in the events section.
+Imported from `maru-kit/core`. A pastime is a short story the avatar plays for itself, such as a coffee or a game, with more than one way of turning out. Each one is written against the kit in `src/core/pastime-kit.ts`. The README section [Pastimes](README.md#pastimes) explains how they are chosen. The names are listed under [`PASTIMES`](#pastimes) in the events section.
 
 The types `BodyState` and `FlairContext` appear in the signatures below, but the package does not re-export them. Their fields are given here as they are written in `src/core/flair.ts`. The face targets that `pose` receives (`Targets`, from `src/core/expressions.ts`) are internal too.
 
@@ -2180,7 +2180,7 @@ The feelings one version of a pastime may end on. An unknown or missing version 
 
 ## Superpowers
 
-Imported from `maru-buddy/core`. A superpower is a short, spectacular move, about six to eight seconds long, that the avatar performs when asked. It is switched on by `behavior.superpowers` and started by a `superpower` event, or by a right-click or Alt+click on the avatar. Each one is written as a [`SuperpowerDef`](#superpowerdef) in a pack file under `src/core/superpowers/`. The packs are merged into [`SUPERPOWERS`](#superpowers-1) by name. The moves are not part of the base library: they are fetched the first time an avatar with `behavior.superpowers` on is drawn (see [`loadSuperpowers`](#loadsuperpowers)). Until they are loaded, `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty, and a request waits for them, for up to 15 seconds, before it is forgotten. The README section [Superpowers](README.md#superpowers) describes the moves and their staging. A request made while one is playing is held: the one playing ends and fades out, then the requested one starts, and only the latest request is kept.
+Imported from `maru-kit/core`. A superpower is a short, spectacular move, about six to eight seconds long, that the avatar performs when asked. It is switched on by `behavior.superpowers` and started by a `superpower` event, or by a right-click or Alt+click on the avatar. Each one is written as a [`SuperpowerDef`](#superpowerdef) in a pack file under `src/core/superpowers/`. The packs are merged into [`SUPERPOWERS`](#superpowers-1) by name. The moves are not part of the base library: they are fetched the first time an avatar with `behavior.superpowers` on is drawn (see [`loadSuperpowers`](#loadsuperpowers)). Until they are loaded, `SUPERPOWERS` and `SUPERPOWER_NAMES` are empty, and a request waits for them, for up to 15 seconds, before it is forgotten. The README section [Superpowers](README.md#superpowers) describes the moves and their staging. A request made while one is playing is held: the one playing ends and fades out, then the requested one starts, and only the latest request is kept.
 
 ### `SuperpowerDef`
 
@@ -2313,13 +2313,13 @@ What [`registerSuperpowers`](#registersuperpowers) takes: the moves by name, and
 
 ### `SUPERPOWER_LIBRARY`
 
-Imported from `maru-buddy/superpowers`, not from `maru-buddy/core`.
+Imported from `maru-kit/superpowers`, not from `maru-kit/core`.
 
 ```ts
 const SUPERPOWER_LIBRARY: SuperpowerLibrary;
 ```
 
-The built-in library: all 208 moves and their drawings. Import it to carry the superpowers in your own bundle, as shown in [`maru-buddy/superpowers`](#maru-buddysuperpowers) above. A bundler that cannot split code, an offline app that must not fetch a chunk late, and server-side lists of the moves all want this.
+The built-in library: all 208 moves and their drawings. Import it to carry the superpowers in your own bundle, as shown in [`maru-kit/superpowers`](#maru-kitsuperpowers) above. A bundler that cannot split code, an offline app that must not fetch a chunk late, and server-side lists of the moves all want this.
 
 ## Wardrobe
 
@@ -2659,7 +2659,7 @@ The values of `behavior.sleepStyle`.
 
 ## Packs
 
-Imported from `maru-buddy` or `maru-buddy/core`. A pack is content the avatar does not have built in, usually published as an npm package of its own; the README section [Packs: adding your own](README.md#packs-adding-your-own) explains how one is made and published. Nothing is registered at import. Every registration function here is safe at any time and any number of times, never throws, and reports what it skipped once, through `console.warn`, naming the pack or the call.
+Imported from `maru-kit` or `maru-kit/core`. A pack is content the avatar does not have built in, usually published as an npm package of its own; the README section [Packs: adding your own](README.md#packs-adding-your-own) explains how one is made and published. Nothing is registered at import. Every registration function here is safe at any time and any number of times, never throws, and reports what it skipped once, through `console.warn`, naming the pack or the call.
 
 ### `MaruPack`
 
@@ -2928,7 +2928,7 @@ See [`WearableId`](#wearableid), the name type a pack's wearables take. `Pastime
 
 ## Physics
 
-Imported from `maru-buddy/core`. Small, exact physics for things that fly: thrown rubble, a bouncing ball, a body that recoils and settles. Everything here is a plain function of time, so a movement looks the same on every run and at any frame rate.
+Imported from `maru-kit/core`. Small, exact physics for things that fly: thrown rubble, a bouncing ball, a body that recoils and settles. Everything here is a plain function of time, so a movement looks the same on every run and at any frame rate.
 
 ### `Toss`
 
@@ -3015,7 +3015,7 @@ A steady, repeatable jitter between -1 and 1 for the time `now`, in milliseconds
 
 ## Life and day
 
-Imported from `maru-buddy/core`. The avatar's inner life is three slow numbers that follow what has really happened in the session: spirits, stress and fatigue. Nothing in it is random. Every change has a cause in an event the host sent. The README section [Its inner life](README.md#its-inner-life) describes how it shows. The helpers that change the numbers (`feel`, `passTime`, `afterPastime`, `copyLife`) are internal and are not exported.
+Imported from `maru-kit/core`. The avatar's inner life is three slow numbers that follow what has really happened in the session: spirits, stress and fatigue. Nothing in it is random. Every change has a cause in an event the host sent. The README section [Its inner life](README.md#its-inner-life) describes how it shows. The helpers that change the numbers (`feel`, `passTime`, `afterPastime`, `copyLife`) are internal and are not exported.
 
 ### `AvatarLife`
 
@@ -3097,7 +3097,7 @@ Ages a saved life, in place, by the time that has passed since it was put away: 
 
 ## World and ledges
 
-Imported from `maru-buddy/core`. Where the avatar stands. The host's UI is reduced to ledges: the top edges of the composer and of whatever panels are stacked above it. The avatar rides the topmost ledge at its position. When a ledge appears under it, it hops up; when one goes away, it falls to the next; when thrown, it lands on whichever ledge it meets. The class is framework-free. Positions are viewport pixels and time is seconds, and `x` and `y` is the point between the avatar's feet.
+Imported from `maru-kit/core`. Where the avatar stands. The host's UI is reduced to ledges: the top edges of the composer and of whatever panels are stacked above it. The avatar rides the topmost ledge at its position. When a ledge appears under it, it hops up; when one goes away, it falls to the next; when thrown, it lands on whichever ledge it meets. The class is framework-free. Positions are viewport pixels and time is seconds, and `x` and `y` is the point between the avatar's feet.
 
 ### `Ledge`
 
@@ -3218,7 +3218,7 @@ The avatar's position and movement on the ledges. The public fields are the stat
 
 ## Rendering your own (low level)
 
-Imported from `maru-buddy/core`. Use these if you draw the avatar with something other than [`Maru`](#maru). The [`Animator`](#animator) turns the engine's view into a [`Frame`](#frame) every frame. The frame holds plain numbers and SVG path strings, so any renderer can paint it. All lengths are in avatar units, where the body is roughly a circle of radius [`BODY_RADIUS`](#body_radius) centred on the origin. The React component's own painter is not exported.
+Imported from `maru-kit/core`. Use these if you draw the avatar with something other than [`Maru`](#maru). The [`Animator`](#animator) turns the engine's view into a [`Frame`](#frame) every frame. The frame holds plain numbers and SVG path strings, so any renderer can paint it. All lengths are in avatar units, where the body is roughly a circle of radius [`BODY_RADIUS`](#body_radius) centred on the origin. The React component's own painter is not exported.
 
 ### `Animator`
 

@@ -1,6 +1,6 @@
 {
-  "name": "maru-buddy",
-  "version": "1.0.0",
+  "name": "maru-kit",
+  "version": "2.0.0",
   "description": "A small eyes-only companion that mirrors AI agent state. Headless TypeScript core plus a configurable React SVG component.",
   "keywords": [
     "avatar",
