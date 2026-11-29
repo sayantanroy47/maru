@@ -159,18 +159,19 @@ jobs:
             if [ "$MODE" = "dry-run" ]; then
               echo "::warning title=Already published::$NAME@$VERSION is already on the npm registry. The dry run carries on, but staging or publishing it would be refused. Bump the version in package.json first."
               echo "**Note:** $NAME@$VERSION is already published; staging it would be refused. Bump the version in package.json first." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
+              echo "PUBLISHED=1" >> "$GITHUB_ENV"
+            else
+              echo "::error title=Already published::$NAME@$VERSION is already on the npm registry. Bump the version in package.json, commit, and release again."
+              echo "**Stopped:** $NAME@$VERSION is already published. Bump the version in package.json." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
             fi
-            echo "::error title=Already published::$NAME@$VERSION is already on the npm registry. Bump the version in package.json, commit, and release again."
-            echo "**Stopped:** $NAME@$VERSION is already published. Bump the version in package.json." >> "$GITHUB_STEP_SUMMARY"
-            exit 1
-          fi
-          if [ "$CODE" -ne 0 ] && ! echo "$OUT" | grep -q 'E404'; then
+          elif [ "$CODE" -ne 0 ] && ! echo "$OUT" | grep -q 'E404'; then
             echo "::error title=Registry unreachable::Could not ask the registry about $NAME@$VERSION (npm exit $CODE). Output:"
             echo "$OUT"
             exit 1
+          else
+            echo "$NAME@$VERSION is not published yet."
           fi
-          echo "$NAME@$VERSION is not published yet."
 
           # Staged versions are not visible to `npm view`; ask the stage list.
           set +e
@@ -236,6 +237,16 @@ jobs:
       - name: Dry run
         if: ${{ env.MODE == 'dry-run' }}
         run: |
+          if [ "${PUBLISHED:-}" = "1" ]; then
+            # npm's own dry run refuses a version that is already out; the
+            # listing above has already shown what the package holds.
+            echo "$NAME@$VERSION is already published, so npm's publish dry run is skipped. The listing above shows the package."
+            {
+              echo
+              echo "**Dry run: nothing was sent to the registry.** This version is already published, so bump \`version\` in package.json before staging."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           npm publish --dry-run --ignore-scripts --access public --tag "$DIST_TAG"
           {
             echo
