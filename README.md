@@ -93,13 +93,13 @@ The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready 
 
    ```
    npm run check                             # typecheck, tests, build
-   npm pack                                  # builds, then writes maru-buddy-0.1.0.tgz
+   npm pack                                  # builds, then writes maru-buddy-1.0.0.tgz
    ```
 
    In the app that uses it:
 
    ```
-   npm install /path/to/maru-buddy-0.1.0.tgz
+   npm install /path/to/maru-buddy-1.0.0.tgz
    ```
 
    This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 147 files, 1.2 MB packed, 4.2 MB unpacked.
@@ -885,7 +885,7 @@ Once registered, a pack's names work wherever a built-in name does. Events accep
 **Publishing a pack.** A pack is an npm package of its own. It lists `maru-buddy` as a peer dependency, so the host's copy is the one it registers with, imports only types and helpers from it, and exports the pack value. Registration happens in the host, not on import, so a bundler can leave the package out when it is not used:
 
 ```ts
-// package.json: "peerDependencies": { "maru-buddy": ">=0.1.0" }
+// package.json: "peerDependencies": { "maru-buddy": ">=1.0.0" }
 import type { MaruPack } from 'maru-buddy';
 
 export const acmePack: MaruPack = { name: 'acme', wearables: { /* … */ } };

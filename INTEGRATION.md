@@ -52,7 +52,7 @@ npm run check
 npm pack
 ```
 
-That checks, builds and writes `maru-buddy-0.1.0.tgz`. In the harness, install it from a registry:
+That checks, builds and writes `maru-buddy-1.0.0.tgz`. In the harness, install it from a registry:
 
 ```
 npm install maru-buddy
@@ -61,7 +61,7 @@ npm install maru-buddy
 If no registry is acceptable, install that tarball instead, from its path:
 
 ```
-npm install /path/to/maru-buddy-0.1.0.tgz
+npm install /path/to/maru-buddy-1.0.0.tgz
 ```
 
 The commands for each route (public registry, private registry, tarball) are in [Distributing it](README.md#distributing-it) in the README.

@@ -1,8 +1,10 @@
 # Changelog
 
-This project follows [Semantic Versioning](https://semver.org/). While the version is 0.x, a minor release may change the API.
+This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.0.0] - 2026-11-29
 
 ### Added
 
