@@ -4,6 +4,17 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-11-29
+
+Documents and package details only. The code is the same as 2.0.0.
+
+### Fixed
+
+- The README's animations show on the package's npm page. They were addressed relative to the repository, which the registry cannot follow; each now has a full address.
+- `package.json` names the repository, its home page and where to report a problem, so the npm page links to them.
+- The README says the package is on the public npm registry and gives `npm install maru-kit` first. It said nothing had been published.
+- `API.md` gives the console prefix of `defineProps` as `[maru]`, which is what it writes. It said `[maru-kit]`.
+
 ## [2.0.0] - 2026-11-29
 
 ### Changed

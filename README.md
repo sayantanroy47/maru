@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/banner.png">
-    <img src="media/banner.webp" alt="Maru drawn as a manga splash page beside the kanji 丸 and the word MARU: a round blue character at work in the centre with tool calls orbiting it, powering up in a golden burst and celebrating; in two smaller panels it sleeps under the moon dressed as a wizard, and changes outfits in puffs of smoke" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/banner.webp" alt="Maru drawn as a manga splash page beside the kanji 丸 and the word MARU: a round blue character at work in the centre with tool calls orbiting it, powering up in a golden burst and celebrating; in two smaller panels it sleeps under the moon dressed as a wizard, and changes outfits in puffs of smoke" width="100%">
   </picture>
 </p>
 
@@ -41,7 +41,7 @@
 
 **See it move:** [the agent's states](#wiring-it-into-a-harness) · [feelings](#feelings) · [standing on your UI](#standing-on-your-ui) · [saying and talking](#saying-something) · [pastimes](#pastimes) · [a day of its inner life](#its-inner-life) · [superpowers](#superpowers) · [the wardrobe](#look) · [asleep in its clothes](#asleep-in-its-clothes)
 
-The package is called `maru-kit`. Status: prototype. It runs in the playground, and it installs cleanly into another project as a tarball (see [Distributing it](#distributing-it)); it has not yet been wired into a real harness.
+The package is called `maru-kit` and is on the public npm registry: `npm install maru-kit` (see [Distributing it](#distributing-it) for the other routes). Status: prototype. It runs in the playground and installs cleanly into another project; it has not yet been wired into a real harness.
 
 ## Try it
 
@@ -74,9 +74,15 @@ python tools/reel.py .frames/perch media/perch --still 70  # media/perch.webp, a
 
 ## Distributing it
 
-The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready to publish. Nothing has been published yet. There are three routes, in this order; all three carry the same package, and the superpowers are inside it in every case. They are a separate chunk in `dist` that an app's bundler splits off and fetches only when superpowers are switched on, so nothing extra needs to be shipped or installed for them.
+The package is licensed under Apache-2.0 (see [Licence](#licence)) and is published on the public npm registry as `maru-kit`. There are three routes, in this order; all three carry the same package, and the superpowers are inside it in every case. They are a separate chunk in `dist` that an app's bundler splits off and fetches only when superpowers are switched on, so nothing extra needs to be shipped or installed for them.
 
-1. **The public npm registry.** In this repository:
+1. **The public npm registry.** In the app that uses it:
+
+   ```
+   npm install maru-kit
+   ```
+
+   A new version is published from this repository:
 
    ```
    npm run check                             # typecheck, tests, build
@@ -85,7 +91,7 @@ The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready 
    npm publish                               # prepack builds first, so what is published is current
    ```
 
-   An app then installs it with `npm install maru-kit`. The name must be free on the registry: `npm view maru-kit` shows whether it is taken. If it is, use a scoped name (`"name": "@your-scope/maru-kit"`) and publish with `npm publish --access public`; the app installs that name instead.
+   To publish a copy of your own, give it a name that is free on the registry: `npm view <name>` shows whether one is taken. A scoped name (`"name": "@your-scope/maru-kit"`) is published with `npm publish --access public`, and the app installs that name instead.
 
 2. **A private or company registry**, when a company does not allow packages from the public registry or wants its own copy. Publish the same package there by setting `publishConfig.registry` in `package.json` (and a scope in `name` if that registry needs one), then run the `npm publish` above. The app installs it from that registry as it would any other package.
 
@@ -93,18 +99,18 @@ The package is licensed under Apache-2.0 (see [Licence](#licence)) and is ready 
 
    ```
    npm run check                             # typecheck, tests, build
-   npm pack                                  # builds, then writes maru-kit-2.0.0.tgz
+   npm pack                                  # builds, then writes maru-kit-2.0.1.tgz
    ```
 
    In the app that uses it:
 
    ```
-   npm install /path/to/maru-kit-2.0.0.tgz
+   npm install /path/to/maru-kit-2.0.1.tgz
    ```
 
-   This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 147 files, 1.2 MB packed, 4.2 MB unpacked.
+   This route has been tested end to end: installed into a fresh app, type-checked and bundled. The tarball can also be committed into the consuming repository and installed from a relative path. It holds `dist`, the examples (without their tests), the docs (README, INTEGRATION, API, SETTINGS and CHANGELOG), `LICENSE` and `NOTICE`: 149 files, 1.2 MB packed, 4.3 MB unpacked.
 
-`npm run check` runs the typecheck, the tests and the build. There is no limit on the size of the bundle; the build prints the size of each file. The repository has two GitHub workflows, `check` (the same checks) and `release` (publishing). Both run only when someone starts them by hand: from the Actions tab with "Run workflow", or with `gh workflow run check.yml` or `gh workflow run release.yml`. Nothing runs on push. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` repository secret.
+`npm run check` runs the typecheck, the tests and the build. There is no limit on the size of the bundle; the build prints the size of each file. The repository has two GitHub workflows, `check` (the same checks) and `release` (publishing). Both run only when someone starts them by hand: from the Actions tab with "Run workflow", or with `gh workflow run check.yml` or `gh workflow run release.yml`. Nothing runs on push. `release` is a dry run unless its `dry_run` input is turned off, and publishing needs the `NPM_TOKEN` secret, kept in the repository environment of the same name.
 
 It has four entry points: `maru-kit` (the React components and everything else), `maru-kit/core` (the headless engine, with no React), `maru-kit/dom` (the avatar mounted with `mount` on a page not written in React) and `maru-kit/superpowers` (the special moves, for carrying them in your own bundle). It is ES modules only, with type declarations and no `require` build. React and React DOM 18 or later are optional peer dependencies: `maru-kit` and `maru-kit/dom` need them, and `maru-kit/core` uses neither. `engines.node` is 18 or later.
 
@@ -178,7 +184,7 @@ The options also take `engine`, an engine of your own to share, or `engineOption
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/states.png">
-    <img src="media/states.webp" alt="Six panels running at once: the avatar thinking under a thought cloud; working with a prop for each kind of tool call as electrons orbit it; stalled when nothing arrives; turned orange and pleading when it needs an answer; crushed with a bandage when a turn fails, then trying again; and celebrating in a party hat when a turn is done" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/states.webp" alt="Six panels running at once: the avatar thinking under a thought cloud; working with a prop for each kind of tool call as electrons orbit it; stalled when nothing arrives; turned orange and pleading when it needs an answer; crushed with a bandage when a turn fails, then trying again; and celebrating in a party hat when a turn is done" width="100%">
   </picture>
 </p>
 
@@ -240,7 +246,7 @@ Three habits make it work well:
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/feelings.png">
-    <img src="media/feelings.webp" alt="A grid of thirty avatars, each acting out one feeling, labelled in Japanese and English, from joy and laughter to sulking, exhaustion and panic, with a red spotlight moving from one to the next" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/feelings.webp" alt="A grid of thirty avatars, each acting out one feeling, labelled in Japanese and English, from joy and laughter to sulking, exhaustion and panic, with a red spotlight moving from one to the next" width="100%">
   </picture>
 </p>
 
@@ -271,7 +277,7 @@ There are thirty feelings (`EMOTIONS` exports the list): `joy`, `laugh`, `love`,
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/perch.png">
-    <img src="media/perch.webp" alt="A mock agent window: as an approval panel and then a notification appear above the composer, the avatar hops up onto each; as they go it falls back down; then it is picked up with the mouse, thrown against the window edge and lands dizzy" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/perch.webp" alt="A mock agent window: as an approval panel and then a notification appear above the composer, the avatar hops up onto each; as they go it falls back down; then it is picked up with the mouse, thrown against the window edge and lands dizzy" width="100%">
   </picture>
 </p>
 
@@ -327,7 +333,7 @@ To the keyboard and screen readers it is a menu: the first item takes focus when
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/talk.png">
-    <img src="media/talk.webp" alt="Three panels: the avatar says three short lines with joy, nerves and pride; another listens to a spoken question with sound arcs, thinks, and speaks the answer as it streams; a third, with a soft body and a cape, wobbles at each poke and turns dizzy after four quick ones" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/talk.webp" alt="Three panels: the avatar says three short lines with joy, nerves and pride; another listens to a spoken question with sound arcs, thinks, and speaks the answer as it streams; a third, with a soft body and a cape, wobbles at each poke and turns dizzy after four quick ones" width="100%">
   </picture>
 </p>
 
@@ -449,7 +455,7 @@ avatar.send({ type: 'tool_start', id, kind: 'shell', prop: 'flask' });
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/pastimes.png">
-    <img src="media/pastimes.webp" alt="Six panels of pastimes and how they end: a paper plane that bonks it, bubble gum that floats it away, a music jam that ends in love, a game it rage-quits, coffee that scalds, and a horror film eaten with popcorn in the dark" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/pastimes.webp" alt="Six panels of pastimes and how they end: a paper plane that bonks it, bubble gum that floats it away, a music jam that ends in love, a game it rage-quits, coffee that scalds, and a horror film eaten with popcorn in the dark" width="100%">
   </picture>
 </p>
 
@@ -521,7 +527,7 @@ The first 25 pastimes are drawn in [src/core/pastimes.ts](src/core/pastimes.ts).
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/day.png">
-    <img src="media/day.webp" alt="One avatar through a day, with a clock and three gauges for spirits, stress and tiredness: it says good morning, is pleased by a good turn, is crushed and in tears by two failed ones as stress rises, yawns through a tired evening, and falls asleep in a nightcap under the moon" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/day.webp" alt="One avatar through a day, with a clock and three gauges for spirits, stress and tiredness: it says good morning, is pleased by a good turn, is crushed and in tears by two failed ones as stress rises, yawns through a tired evening, and falls asleep in a nightcap under the moon" width="100%">
   </picture>
 </p>
 
@@ -557,14 +563,14 @@ What they change:
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/superpowers.png">
-    <img src="media/superpowers.webp" alt="The avatar powers up in a golden aura, then performs three special moves back to back: a charged palm beam, a domain of a fanged shrine with slicing cuts, and a gathered energy sphere thrown at a boulder" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/superpowers.webp" alt="The avatar powers up in a golden aura, then performs three special moves back to back: a charged palm beam, a domain of a fanged shrine with slicing cuts, and a gathered energy sphere thrown at a boulder" width="100%">
   </picture>
 </p>
 
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/roulette.png">
-    <img src="media/roulette.webp" alt="Eight manga panels, each with an avatar performing a different special move at the same time: fire from a finger snap, a long-haired golden ascension, a red sphere, a spirit wave, frost and flame, a purple wave cannon, a mirror-step merge and a void realm" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/roulette.webp" alt="Eight manga panels, each with an avatar performing a different special move at the same time: fire from a finger snap, a long-haired golden ascension, a red sphere, a spirit wave, frost and flame, a purple wave cannon, a mirror-step merge and a void realm" width="100%">
   </picture>
 </p>
 
@@ -1034,7 +1040,7 @@ Any CSS colour. Each can also be set as a CSS custom property on an ancestor (`-
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/wardrobe.png">
-    <img src="media/wardrobe.webp" alt="Five avatars in a row at sizes from large to small, each in a different palette, swapping ready-made outfits in a puff of smoke one after another until all forty have been worn, each named on a label beneath" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/wardrobe.webp" alt="Five avatars in a row at sizes from large to small, each in a different palette, swapping ready-made outfits in a puff of smoke one after another until all forty have been worn, each named on a label beneath" width="100%">
   </picture>
 </p>
 
@@ -1133,7 +1139,7 @@ Body clothes are cut to the body's outline, so they squash and wobble with it, a
 <p align="center">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="media/sleep.png">
-    <img src="media/sleep.webp" alt="Six night panels: avatars dressed as a wizard, a knight, a hermit, an astronaut, a cat and an angel fall asleep one by one, each in its own signature way, then wake and spring back" width="100%">
+    <img src="https://raw.githubusercontent.com/sayantanroy47/maru/main/media/sleep.webp" alt="Six night panels: avatars dressed as a wizard, a knight, a hermit, an astronaut, a cat and an angel fall asleep one by one, each in its own signature way, then wake and spring back" width="100%">
   </picture>
 </p>
 
