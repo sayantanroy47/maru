@@ -202,7 +202,19 @@ function wearableProblem(def: unknown): string | null {
   const place = def.place;
   if (place !== undefined && !WEARABLE_PLACES.includes(place as WearablePlace)) return `place is one of ${WEARABLE_PLACES.join(', ')}`;
   if (!optionalText(def.title)) return 'title is text';
+  if (def.settle !== undefined && settleProblem(def.settle)) return settleProblem(def.settle);
   return spriteProblem(def.sprite);
+}
+
+const SETTLE_NUMBERS = ['x', 'y', 'rot', 'scale', 'wide', 'opacity', 'breath', 'swell', 'rock'] as const;
+
+function settleProblem(settle: unknown): string | null {
+  if (!isObject(settle)) return 'settle says how it settles (an object)';
+  for (const key of SETTLE_NUMBERS) if (!optionalFinite(settle[key])) return `settle.${key} is a number`;
+  const about = settle.about;
+  if (about !== undefined && !(Array.isArray(about) && about.length === 2 && about.every(finite))) return 'settle.about is a point, [x, y]';
+  if (settle.down !== undefined && typeof settle.down !== 'boolean') return 'settle.down is true or false';
+  return null;
 }
 
 function feelingProblem(def: unknown): string | null {
@@ -211,6 +223,13 @@ function feelingProblem(def: unknown): string | null {
   if (!isFunction(def.pose)) return 'pose is a function';
   if (!optionalFunction(def.mouth) || !optionalFunction(def.hands) || !optionalFunction(def.begin)) return 'mouth, hands and begin are functions';
   if (def.lifts !== undefined && def.lifts !== 'cheer' && def.lifts !== 'sadden') return 'lifts is cheer or sadden';
+  const traits = def.traits;
+  if (traits !== undefined) {
+    if (!isObject(traits)) return 'traits says which marks it brings (an object)';
+    if (traits.gloom !== undefined && traits.gloom !== 'cloud' && traits.gloom !== 'tears') return 'traits.gloom is cloud or tears';
+    if (traits.impact !== undefined && typeof traits.impact !== 'boolean') return 'traits.impact is true or false';
+    if (traits.heartEyes !== undefined && typeof traits.heartEyes !== 'boolean') return 'traits.heartEyes is true or false';
+  }
   if (!optionalText(def.title)) return 'title is text';
   return null;
 }
@@ -239,8 +258,11 @@ function pastimeProblem(def: unknown): string | null {
   if (def.greets !== undefined && (!Array.isArray(def.greets) || !def.greets.every((part) => DAY_PARTS.includes(part)))) {
     return 'greets lists times of day: morning, day, evening, night';
   }
-  if (def.rests !== undefined && (!isObject(def.rests) || !optionalFinite(def.rests.fatigue) || !optionalFinite(def.rests.stress))) {
-    return 'rests holds numbers for fatigue and stress';
+  for (const key of ['rests', 'restsBadly'] as const) {
+    const rests = def[key];
+    if (rests !== undefined && (!isObject(rests) || !optionalFinite(rests.fatigue) || !optionalFinite(rests.stress))) {
+      return `${key} holds numbers for fatigue and stress`;
+    }
   }
   if (!optionalText(def.title)) return 'title is text';
   return null;

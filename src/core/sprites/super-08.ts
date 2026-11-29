@@ -4,7 +4,7 @@
  * and a little wooden box with someone small inside.
  *
  * A sprite is a short list of shapes around its own origin, painted back to
- * front, in body units (the body is a circle of radius 26). At most 16 shapes
+ * front, in body units (the body is a circle of radius 26). At most MAX_SPRITE_SHAPES shapes
  * each. Names must not repeat a name in another pack or in the core set; new
  * drawings carry the pack's prefix, `p08…`.
  *

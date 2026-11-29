@@ -1,0 +1,3444 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`pastimes draw exactly as before > balloon: animal, easy 1`] = `
+"
+    0: 8f4c622d92 f83f1278cf d3cbd5aef0 1769689e18 201a64a2e4 ffdd854a53 1942a2e87b 40e0426416
+  240: b7c2b1aa2a d7b72e9e58 6f9bb53b7c db18894d74 53d7153f80 aac03bd055 e8f335b2cd 5542e18f77
+  480: 9b89fa1324 f265e69b94 76e021297b f51aef2032 61566ca272 ead61428ea 004499de26 d710e8e926
+  720: 670eb010d5
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: away, easy 1`] = `
+"
+    0: abd41239c2 5c1b9dbd88 6326eef356 aaf8ecb58d 9378ea0f5d d37f8dd6ea 1afbcab961 f165b04ab1
+  240: 32c062d95d 14222c9dc7 40d28da40d 13e8e056e4 cacdd08fa5 63d61bd6eb 0eda80ac8e 8c7d919d7b
+  480: c390a2d602 0da36c83bb 89dfc51286 092e05418e 869068109c fa9f8eb784 9d0be7e6e8 637fbde99a
+  720: e8f21b6789
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: deflate, easy 1`] = `
+"
+    0: 2254491e5f 31a7183962 769b5343ab 43d77eb731 29c0e5d407 3fa5620a81 39f608773d 48a5530461
+  240: de02a2cbd3 a089cab16d b92f7cd08a 1c80fdaefa eadf89837f f8cffe357a c99f856f7f f23ab3ca74
+  480: 668cdb6382 d5b5f557ed a444c03bf4 d7345d98b2 869068109c fa9f8eb784 9d0be7e6e8 637fbde99a
+  720: e8f21b6789
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: popped, cheerful 1`] = `
+"
+    0: 10246d5c71 7cdc890d74 5b31419fbe f3f9ca460e 0ecc2bc97b b4e86be8ca 8c11e8aeb7 3c5ea9228f
+  240: aef6cf8823 37f5513a13 48ea56d0f1 a2270328e7 fcf119e58e 450e6fed62 9aa7d8c0ed 31cf993732
+  480: 488b997b25 9d3ffa8853 3398d6ff5b 6c36b3830b a59244ef06 d39da0e022 b5d8225360 379ee1a28e
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: popped, dreamy 1`] = `
+"
+    0: ddfa838cf5 3258b373fd c5a8e4433d f60234cdbd 174b6b1a9f 231fac8162 79d445446f 1913a50460
+  240: be6481e7ec 47af691e66 1b98855e0c b117bfe46c 98e579ebaf 84568f506a cafe507208 156cf0bf34
+  480: 292f1a8307 5feec34738 a66c78ca93 b4e0339902 c4089c6db4 9451dec82c d737abfed0 0216bfaf92
+  720: 172b86142d af7deac638 ae64645f26
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: popped, easy 1`] = `
+"
+    0: 4ff51d4746 f86cea2a69 fc92763016 a97e6a80aa 31b48b22c5 13b7e6c666 ae54b64c5f e44e7f3835
+  240: c89eb54cf2 0cb699c476 889e88b338 87c39f1aa9 cdf4896ebc 7409e45bb5 74905e9383 7d79f771ae
+  480: 6560db970f 1b44396eed b7b4fd3826 a353bb5d6c b0dcec00c4 195296e3ff e9aab15160 931bcfea9e
+  720: 4808f53ebe
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: popped, grumpy 1`] = `
+"
+    0: 68f7fe2694 4280c53f92 efa690d758 78dc0d710f 630b8792eb fa8c224e5a c6d1cb8565 51f6bec775
+  240: 2ebdc12ef3 3ba67d2387 15ff7f9ac8 197049ac2d 578703d045 7680d2e74e 6427104a58 b3a491a0bb
+  480: f817ade010 fd3e57e849 8c14f74abb 063d954055 15f594556b 5b44973c6a b7879cf887 556cc9d8d3
+  720: 40521d68e0 7bfccad758
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: popped, hyper 1`] = `
+"
+    0: 02c429e813 c90089eae5 3bf2de19f2 1fd5100ec2 b2e1d899e1 96be8dfd0d 0e37020677 98f72f9070
+  240: 52bdbaba4e 18a3203c26 d2df4e0c03 18b26649b0 0d4537aeda bb41df0e90 50e11a6a9c 7cc4e7c677
+  480: dc4bed6018 2370a72212 022032c114 eb3a01ade0 1912028268
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > balloon: popped, sleepy 1`] = `
+"
+    0: 516f49e56b 6a405f4967 a98aabb020 fbc61acfc1 15484530db c5125e757f 45d47e0db6 f4fe5b99f7
+  240: 000aef7b86 2d935281b9 e767b26c14 57635638e0 03c5436569 aac4c836aa 0a4ff37d78 ff284b23a4
+  480: ab6fc7ff36 091d04408e 3b4e768e47 41b4165275 dd69a8b9fc bb9c5eed37 0c4b17559e 601182472f
+  720: 11cde95c0c 4892611ab1 d117296d1b cd14057413 94d6bbd0ab 88135e56c4
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: drift, cheerful 1`] = `
+"
+    0: 61a7c8b327 aca24707f8 997dac4dba fa5b56863e 9de98990a7 998e1f70d7 06db369c7e 47f0e05593
+  240: e5ae96eac4 2c6b42489c 63b7dcb2de e51efbe4ca 392fdf261e 2cf0523170 9fab362f71 d1599443b6
+  480: d5026da3f0 1ac8c5dca4 465c0146eb 507346e873 ac1a39eb93 3389fb1bc2 e67a9dd4f3 c9de9a311d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: drift, dreamy 1`] = `
+"
+    0: cbc5f3f3dc 559e5500ac d6de23b40f ef4ad30cca 4ed4d911e8 cde7d8553e 262c85dd94 1e5ecd65e5
+  240: d3442569cc fbd754766b 805c28a292 cc79e040df 953d5b330b c111499127 56100e6244 8b74fd3d1a
+  480: 7283130778 98b5b21af1 e2d3b25f63 67cf5e292b 7b8b8e1ddf a285893bd0 0704ea1bd8 a37c9576c9
+  720: 70e63c83dd b5813399ab c73ba7194d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: drift, easy 1`] = `
+"
+    0: 67c77c868b ce00b5f6c7 5f7818a88b 82637609f7 296bf0209f 8c3ee2cd8e 95554b702c a6d4ade79f
+  240: 2c741601bd 90089ad42e 14cf086917 9d17955736 c9c21c8487 30c2255614 cb328d6f1e aaa7faa3b9
+  480: 2765a6e29f 69e5749efb 5187f8f14c d910164df4 486e266003 46630a77d6 5b355e04d4 5606407427
+  720: 039986fe60
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: drift, grumpy 1`] = `
+"
+    0: e87e1255bc a9b0f03710 4ce3c60e54 5bd33b68b3 19efc73de8 87bad4767a 7c32e604d7 e8fe2b9689
+  240: 415b08717a 2e0b3d6a3c 8f5c17db27 2e6d2ac422 c07d5de817 ee7d444dca e72adeeade a414f3a3ab
+  480: 0ba3cd0a88 cd5f24cdf4 4c95a03f7b a54dcb010c 736aab510c 4dbe85d7cb 08ce32ac2d 4384fe55a3
+  720: af14287fad 1c4e757d93
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: drift, hyper 1`] = `
+"
+    0: 7bc85e8574 3f26dd97d2 b918ea64a1 daf6a28bea 3e059dc29b d97a7cd0a7 3b337338be 211335d0dd
+  240: 26e23942b3 1102df1b15 cd5c6f5b6f b591884e8d 5e52692550 9a999081cc 8e1294d0dc 28b0fce16c
+  480: 80da94329a 1350adf657 025deaeb5d 39cbdbac0f bf1924e810
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: drift, sleepy 1`] = `
+"
+    0: 983aa35edb d16df99b04 971db9ab67 5075b2c097 e448b36b29 4ac5cfe7f3 8cdb8d6bfb 9b6c6fb4e6
+  240: 6d5f2ad826 90493ed7bf 520cbb4b2b 842a3ccf1f 018a03cd3d 9e48c0dda5 d781686f65 4272058acd
+  480: e8542c4535 90fee9c480 2764b5c8bb dd083bff86 ecf23b6f9e 02fa8f540f bf126f18ab ef847e762c
+  720: bab729ea93 ed1519e526 bd8aa9d70f 80b46e170d c4087e09fd
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: dud, easy 1`] = `
+"
+    0: 55ee527cb4 5a5efa6af7 35f9fdbcfc 6edc66eaac 04054e8058 775635a428 d128f7140d b008fb64d8
+  240: 4d28f34826 04eee3f085 6e29af855f 92cdf3f7c9 8b119016fb 90197133de 174473bfd5 b7304da7ff
+  480: 3444920cd0 62082dfada fb3fa4e256 33fae5cb97 2dcf7ad7cb 3eb817dbcc ed4957fe84 d8d3dc0ce4
+  720: f103ebd783
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: giant, easy 1`] = `
+"
+    0: 98a29283ea 96b509ec1e 9cc0451090 a44d0b06ca c86bb11eb3 399ef80a3c 7f8a37cd4f ac0cb6f5c8
+  240: ed82543341 9e55f11ae0 f9b2d0780b c237f2152f 9b414259f1 c7986a5426 ac224dad90 b763392369
+  480: 3a3ae9b776 968b40d93f 7f50d01d9f 3e178639b9 bf6d2b29f9 b81a2450d7 fa126341f4 a3ae4f98fd
+  720: 7895e871e2
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > bubbles: nose, easy 1`] = `
+"
+    0: 7321e2def9 b70c0270d1 d079fce14e 6cb2c0c9f2 a782499c2d ce09307e2c cbe62dfd81 243423d214
+  240: f86ba0a9c2 7429cd11d3 ce17c0b54b 87de31eaed 44be2f8f4a ccdf1a3da2 7b56bea42e 55a7f808b7
+  480: 50a8b38223 5275d39917 28783b5b6e 4d89124c44 c86d86c22a 9fc3d7c967 b5ec56c1ce 7615b26fdf
+  720: dda9c25898
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: friends, easy 1`] = `
+"
+    0: 190876ba57 bf77328ac1 263eceb128 98a42e5027 8acc067ae5 8b4cfbff20 ff60b5ba69 b240caead7
+  240: 2b4cce9fab 4eaf4166e7 3e1bdfc24b 147bc68aab 8299f810d6 e832abcf5b 16fa085720 b3e372f296
+  480: 06b1ee1cb9 41252a09b8 72a8faf5ee 60cdd6c0a2 3a1330f010 b7bb532ba5 978b35a677 191365734f
+  720: 25854a3704 b8275542d2 2a0a3ab442 519e4d5769
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: shy, easy 1`] = `
+"
+    0: 34ed5b28e8 6525351e09 d8e675e1db aed7d9645d e85dd7e94f 38dfa08c44 550da052fe 6dc5a042c6
+  240: bbb54476de 7f099d17b5 6f7c9b3761 b1b01f8cdc 22c6c3872f 087f52285c a8161781bb 99930a9e1f
+  480: 115101b868 92197a9583 d746484508 d663ab76bc b0e2d5acbe 0fe8824cd2 01a29c664d c175dfc292
+  720: aabc88ead3 61e7e4f368 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: sneeze, easy 1`] = `
+"
+    0: e48b8fc413 7c90a1983f e9a54240f7 be1a29c49e 9e3ef57b47 2d1a0c509d faa317b3e4 a2dbdf57f0
+  240: 0d63879bda be57b7f8a5 041c20833d 074c11448b 5450a287e6 bac88c2283 9ce539d077 5adbc643a0
+  480: 86dc9500e7 0f4c679dbf 8fdbdd60e3 b9b4ca3bbe 485a9b8d73 fb5b19be8d 83bfc2ded9 cb56f248cc
+  720: c15d0f1cfd 85e3bd036d cc7ffe421c 770aaa4516
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: stays, cheerful 1`] = `
+"
+    0: e160ac1130 8f32ddd278 ec18caf361 aba08ed7d6 77f41e48db 5202439421 2c3914170e 244fa0ba3f
+  240: 0c9f005fe7 0eccac3ac8 a66047b601 fa06de6267 6aa5e37681 38d4f953c8 2bf2361e4e 1e106aa5c4
+  480: f352f60b1b 5340c81e00 31f872f9ae d436f50a25 fb0c54b5a5 3e1813dbdd 6a50500d7c ca74b837a9
+  720: 8f5bb0e7f2 f9015ef799 22e06f8487
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: stays, dreamy 1`] = `
+"
+    0: 8f24d76ce3 28799980f0 2a628f0606 7233e3f9fd c4f381e524 754eed1291 acabf0db9e 8002746dd3
+  240: 8c6de0204b 22523b9dd2 fa442620ee 1d9bfebde1 3eb9f4bf51 24d66371c7 486a87ddb9 349b287907
+  480: 4b6c81e61b c7c707955f 42fa2a9156 54c3f290ab 5d7ab07a26 324dbb3a06 ddddd61feb c529dfe5e4
+  720: 215084dc82 c2ca7278b5 3e4fffafa6 7f5711360c 577c6a4793 b127f4810c 6f9f5b5322
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: stays, easy 1`] = `
+"
+    0: 53cc053093 afb81b1f22 f8bb528ade 60efe28f53 ee08e997b5 8125ced642 8e9cd51418 ecd01937cd
+  240: 14cf1c48c7 460d65546a c4071ef24a 67ca0e9d13 8e632a14f6 511f1cdbf5 9139fe8390 91aa907560
+  480: 56521f5bd4 22e1b7ca5b da54b99f00 c3fd979fb8 017c12e9ec 716245302e 5191a4abdd 7e1a804f41
+  720: 388aedc27e 3ff54f09ff d59d9f66a5 5b5f6130b7
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: stays, grumpy 1`] = `
+"
+    0: cb7dfd5635 fcf7822030 7a0ee7fcd2 4b7990d149 9c69dc5ab0 57f5fc9858 f505a3a39e ca366c5098
+  240: e539001d0f 0e70d2b798 3a43df3ca7 7a73a2048b f00b93e763 3bb66aa918 467a920897 e8691ba75f
+  480: 35ab53110f 925bb4b989 77af7d85b1 1bdffb3a7e b672b3a8c6 fec9e7f159 ae4337592a d3250b2645
+  720: 8d70a3d383 aa8f86415b 9c959dc011 a9de2898c9 54eca5673f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: stays, hyper 1`] = `
+"
+    0: f3dc85317a 8e10f5d662 41ca649407 c6cf43633a f0f00eee5e e5b1db2bc6 5c9bb9c71f 4b819953e5
+  240: 534ecb5152 35713a753f 3d4cd1e31b 8139beecb7 db0d4f4331 8588c5e8cc 2b1af0412e f79afb5f9d
+  480: 2a4f844d7c 955795f682 ce96a205c3 785d3e67df 242c6ccf63 ef5c9c0e9f d009e18015
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > butterfly: stays, sleepy 1`] = `
+"
+    0: 78e4bb3d72 4aec9727d6 63fa940aba 727c138d2a 16e62a30ba c659a531b2 34f028eb0c 28ab60b5a1
+  240: e21eb03497 98c8784d14 47cda5c818 85315b34a2 cb70f755c4 be5d42852e c69bf816fb 6ef48cd92e
+  480: 3efbe915d7 545f545ce2 7d10e87b77 df15ce6b4d 686bea496e 08e9f31e2a 5810bfe75f 595c322042
+  720: 126cf4e2d8 a23cddd667 c1153b82db e5c1d76aef 4ce7a38501 3e80bf2a75 47e4be02c7 98bc959d47
+  960: fcb36b9dbe
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: breath, easy 1`] = `
+"
+    0: 3e6145be47 72396e7a23 e12745038a 7b24106f08 4d0c45bc31 320b244d6e c04adc97ab 9c268a6058
+  240: df68023f3f 403d7cfc9d c6b9a1e0b6 e68c845ec7 3589505686 c959c2aca2 c84a4a8354 8e286f9fc8
+  480: 9bbb5b4290 0c026d70bb 001f4ab049 7da87b4c68 28fa8f173b 045262038d e4e13e3959 ab82056989
+  720: db169ed740 8748a4a2ca f593aa77e4 375fbb21d3 a0849f7a50 70e8db4a18 cc458a4606
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: collapse, easy 1`] = `
+"
+    0: 7cced22c7d 6753a5acd1 fd3600c0b2 32c096a3cd 2bb2b0a1f3 6204a4acda 313b97acdb e387b1b7ab
+  240: 31e34eb9c3 5620e68cf2 2ffe88a34b 8833aead06 7def1738a0 e1dbec44d4 2ec8ad88cd d79135f34a
+  480: 6a3eda60e8 8894ea154d 2fb511e8dc 70afc923af 9838046981 cbf9b82b61 8071e84a17 642fe4c1df
+  720: a3e5279e5d ab8c4a95cb 27bd9a28f5 0e9efe259a 04b8a38748 53773d2894 c6fc30f100
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: sneeze, easy 1`] = `
+"
+    0: cfb8995124 6a6db8c9a3 2fcacfcc2a c0cbdfee6b 60e5f5c04f 0d9cc42f03 eb02d7712d 3c116882a9
+  240: 93490687a2 1d437bd53a 71a31ed3af 8d02e06d5d 0fef44800c 9cb6d21c53 4e794041c7 bc57721b36
+  480: c64e1db969 c9ff4ed28f 3c3597781c ffb656158e bff4f3588c 8544e85d89 7f055bf070 8255fb755f
+  720: 8e8312a815 c38731342b 7535dee3ee dfb7c4cddd a601854143 9933dd0087 87b5a29184
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: stands, cheerful 1`] = `
+"
+    0: b4d35b58f5 4f14d9647a 4a573b7f76 b25c7d31db 3160db11b1 547d029e86 8a89f422ba 03fb1622ca
+  240: 610b369efd 2edbfd3fd6 5ad9e48fd5 c58bf77005 fce6b21755 90141c4705 402d805a33 5266633d0d
+  480: 63e675ff23 e7a85bd2e6 281d4db0ff 71198a3b8e ebd7c62e0c 9e0224d678 12d3da9f7d ffd5750b54
+  720: fb69c38eea ecf5c66515 d9491b0dad 7bcfb805e1 30d1fc8f36
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: stands, dreamy 1`] = `
+"
+    0: a682640e1f a605290c5a a60b1701f1 c569d7e161 7b5ded7aee 49d0c6027a 46d096db26 3d3ff51b4a
+  240: 60b921e113 a34adadeaa df2ec766c8 0c82ee8316 e45db8a8da 5fbc43ec95 f576f44b65 c8ccd049a7
+  480: cd261220ce 085a7cb4fb 41f9cd29f9 c82df96805 b8cafd4d9f 8a87d2a640 fa57f7153c ed3358bd4a
+  720: f3bfff2cac ab317622e8 25807718bf 683bd0f0d7 7ad0430470 98dffe7303 aa0a16c6a9 d16a0839a2
+  960: 40091589f0 a20715bb20
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: stands, easy 1`] = `
+"
+    0: 7df41f061e 71fe5eaa66 a2e4429ba7 3bef9546f7 f76eef15de 989e92d9da c71c4bc0c3 6919aef79d
+  240: d036a9f721 a0c59e9c18 6fe65d53b3 3607df7787 27066c7877 d2f47d0d44 05d5fd32df d2293635d8
+  480: 84ede20f3b 0ec0224ea8 7443778493 f6700372e3 90e813aac1 041feac59b 7877fc3ef1 fb68376b0e
+  720: 3a48510d6f 878c50943f 0550805199 71cd849feb 2c064a44ec 4f3027d2a2 e2aceb9012
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: stands, grumpy 1`] = `
+"
+    0: 67db690a18 ff44f131fc ae7b5627e5 dd0cce0b54 3ce273ea88 f8e61395d8 149e7543b8 77644bfe53
+  240: 6cbd1ec5cb 533b859490 8ae6506364 fce2af266d 036fd797fe b835f56944 4ee0f68688 7d6adfb65a
+  480: 6fa6921602 297a2a6c39 060eb70c68 9834c6f8c5 481e04111d 39587ea1fe 9514b9e785 4897ab059f
+  720: 9924bbe3cf 29e5466e40 c44f8d025d 33e9792092 8e96208353 eb320ed5c6 dd4bcd9946 7a3c859f69
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: stands, hyper 1`] = `
+"
+    0: 322afbaff9 afdc4706db a838fbdc86 55f78d7d7c 9af4739e71 f05e470e13 351c266ccf e7f3cd382c
+  240: 3586afd7b7 792226c057 69c702b13e 5a9ff82f79 43f7dc60d5 59bc9a72ca 4511ea24db 16fab23032
+  480: 4d7e4812bf d79f10864e f9b6a661f0 752c41e4b9 e33c49aec9 d3aae29323 92c042ddbc becafa93f2
+  720: 8f69842220
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cards: stands, sleepy 1`] = `
+"
+    0: d0c6ae1981 833e6eef59 bb1abdc9f5 c6b143f00f 398b1cb7af d7515fba71 12d5950f7d e4c6cdec6c
+  240: e90fd753fc a974ba2eda 57728656c7 18999b1f4b d4d889790b 8a0ddd8794 4244de96ff 30640da130
+  480: 1a7a2c6bfd 18a0370107 e4762ee951 d8eb1e176e bddd46a8b8 749a067c4b 0a9b1a3bc6 061f81fd09
+  720: 4ee02782d1 48ae2f084c 7ab4f68d6c bc641d027c ad1a5c927e fbf0196f24 b4d3051bf5 6b0c9f0963
+  960: 097a94f643 e3c74616a1 a7629eb0a7 02b8a8ba1d 36c30427ea
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: nap, easy 1`] = `
+"
+    0: 2d38840ece d4601a69e5 9d5058c34a 2df25ab4d1 2de5f4d7d2 bed7807ece 3d8ea2ee4b b6eb63cd31
+  240: 28b6afc371 55fc9f64e6 c706cd2df8 db7eb05dd7 acf24d0111 91c269ca78 20cbbd447b 7ae00e09ed
+  480: e712f6969a 8f4aa4e18c ae323de76a 9bd3a4a562 b3df378c93 75b0a56e69 be7c9bf21e b9c85ce46f
+  720: 01b004d921 bf74f36eca 7af80f993a e45b31b082 7d0726bb6b e5dfb1f3c2
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: purr, cheerful 1`] = `
+"
+    0: a989890b2c 34b10a7a6a 0373b196a4 0f62d0d3b4 bee32300c3 95f6b6a4fd e80c6c2b13 7e9315ad75
+  240: d00c193752 53a1da1f72 f100b27d3d 9e1b01a7ae 3fa39b126e fcde6a2c55 bb1540505d f0e890f5ce
+  480: 245c873fb0 991db529f9 6cf16aba60 02158c7e7d c114e9768a edfb0606f8 6464491e87 58c3bd8676
+  720: 30e9059051 31c8c5ca8d 7b2cd254fb 332d2d37e2
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: purr, dreamy 1`] = `
+"
+    0: 895180269e ea3f2f658d bd1097037c 48dfd96406 487967676f 4052062114 1941003a1f ef49a493fc
+  240: e612ae00de 1fc26b194f 46b747c00a b9f5f147e7 453c85aeee ea46f28f18 9fbdceed14 b9762d67a1
+  480: 6c3d1955dd 3cfb66cc87 18477f60a6 8a7526f900 8db19b7187 1aff64b50b 57efe35b2d e0fd260d0c
+  720: 8aa0c6168b 240c6044b0 bf6f0b517d 97001b394e 7910beaf60 0746ec317c 1574dc1ace 4a78131c4c
+  960: b1824323fd
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: purr, easy 1`] = `
+"
+    0: 21a2e80303 84486ffb74 8c2a9b7e22 cc71c4aa7c 462b1e1b7e 8733458890 df2a83b555 adabebb27a
+  240: b7381041c9 916f3cff78 a3f2edfdb2 c5d5b00b18 6c9ce5b4b7 921f293d11 4ea2fa11da 9041def525
+  480: b5c0c823ed cc73de809d 66649b97ec 5d1130f015 2ec5db9be1 969ba5b983 b77b111de6 e9921b3531
+  720: 31a58f19d1 e6dae53b7d b14b23c33e 90b4362a50 7299e313fe 796c6d9b06
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: purr, grumpy 1`] = `
+"
+    0: f68eb5b4bb 33a4313103 adb6823aeb ea166b55da 572f957aa2 2fa98321cd 26a150929b ef639b57dd
+  240: 45352bf860 3b4f421192 8e08b4e065 f1fe2fe4aa 26a3a44177 340eeb1024 2d41c7bd31 55666294ba
+  480: 0791b7730a 0fe9202fb0 2600463bec 514bdcc7c8 89d0268722 c91ce15e06 719c426cdb 9e052c39a6
+  720: 6e8bee1d1c a0c595bfd1 eddd4dfd08 11c2e63a53 46c4789969 f6d726339c cb5b3f9a9c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: purr, hyper 1`] = `
+"
+    0: 69b742878e 6a8fcd7a15 311c666d60 8755a81598 0ea58bbcc6 c6aa338c7d 9085891391 99f25de922
+  240: 1277d676d5 e8a2f3a51b 913e49c91f 53f829e55b 0d39fb2f17 22dd06162b 6a4b7005b0 70deb0f6f8
+  480: a88d3f56c1 132a32e66e e33449fdef 0b2322a26e 64795e18d2 cdb53efd5c 90bc66efe7 512ecd55db
+  720: 143e6288bf
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: purr, sleepy 1`] = `
+"
+    0: df9001f636 7310a047b1 0eca71e53f a1e7e41d0b 1a31fbbf1c 802e3f4d2c ed0548467c 2f208c9b8f
+  240: 125606dded 5a9426847b c56f353d58 2be617c3fd 5db80c6cfe 89afb30170 52c096dccd 14ba8af179
+  480: 2ac69d6cb2 8be414911f ceddc2b207 bc490fac4d f8ad2ae5db 99a4c19cfd 04171debaa 70ab89ff46
+  720: ef7bd990c8 1ed62b6f48 b13ec1bf49 c23178e542 97cd8f8ea3 0ce1226b91 051494ad0c 0e76501f0c
+  960: 4c1c3e826a d9509a8a07 635d1f347a 2a3cd5c620
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: scratch, easy 1`] = `
+"
+    0: d89428be68 8d63803b2e e9e41942df d14f4a6e96 a3d69301f3 324b786428 67ad6a37c3 ff4d8c29fc
+  240: e72a6bc3ed b3ba330d2a e6f35b5edb 9a30585d4c 26f13767dc 6ba7c73714 f5ad44390f e00d1c9b03
+  480: bf4804b93d d30c67de43 36e07b76c3 695145ccfe 5c65d13b8b bd82ea26d9 761b1b3b67 a0e2dafbf3
+  720: cd1fd36828 649088ff84 8b7b63499f a0c17899f8 f5ffd1ca61 5d37515651
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cat: snub, easy 1`] = `
+"
+    0: c75c589e50 cd13a3898e c4b669db00 f746fa997c be38c3ce8c bd3a04077f 1538473918 52b818f631
+  240: 81b71ef668 9e80b44433 f57d91f542 2abda83559 3b9bc4a83f 3e0f8c2317 32748498a3 a2e64980f2
+  480: 9ca8f2cce3 b5fc5ff9d3 1f7c22f66b 5407082b18 1769b758f9 8fe529de53 039647cbf8 21007a7f06
+  720: b0dd5ed0b8 83324da234 9034755c2d bddf2d7852 f5ffd1ca61 5d37515651
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: bitter, easy 1`] = `
+"
+    0: c326da182e e9d33aa8eb 733f1228e5 f6fee41121 e6b50c8adf 8ce4a91652 ab696e42b0 24d5fabec4
+  240: c23b3e47b4 ce7d3359c0 7fcb6c0807 35dae4de74 df7e1594cc 35c86288be 74a5534970 c01d5790ec
+  480: bf0900b883 3bb1d285b6 6229b50120 55bce99ac3 91f3db4af1 5b7e92c912 bf77554253 521de3dced
+  720: 4429eec933 7cc5ce3c7c ee3c5dc666 82ca428bff
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: empty, easy 1`] = `
+"
+    0: 39e440e139 d45a57ae54 bad3e512af 128e3f89b4 d84536af99 ece4a0d319 03e1ee209f fbb7781fe4
+  240: 4517d5c299 2c0304a8bd ad69e79440 7d5420ea8b 8599b6de33 caa27e7e66 e04ab72acf a35536d977
+  480: 8043f76a1e eaf6bb2224 9b8756305a 40f6d45a80 90a38f226c bcf971058e 08a0bb9dee c175dfc292
+  720: aabc88ead3 61e7e4f368 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: good, cheerful 1`] = `
+"
+    0: 95d8833cd2 d541ff4f4b 0700c58d71 f14417a893 3143b458e5 8f1e34be8d d21667b090 c1b38742c5
+  240: c86de2cb71 8a9ad1d988 842d827dcd 24bddc0360 b83e2939bd 3a7f1efb9f b6a7420f44 7fcbe9ad3a
+  480: ca15b079e0 06dbbfa910 1cf40a5999 e422fc575d 64970a67e6 e64a8043cf 78d45da847 c61c4a149a
+  720: a397b8b98f 7429de6c30 118c2b0b5a
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: good, dreamy 1`] = `
+"
+    0: 634bae94ef 1b88875dfb 19924f548b e81b0ae1fd 03ce8b314f 49b9f5149d 99856cb86a 12deac5d02
+  240: 37aec0e1bf 0a8145b157 0bff2aa51d 5e6f92e768 11a5e79db0 c2fd8d6df0 9be07ec7b2 f7b0fd42d9
+  480: edaa2cf32e 7e6888ff69 f598f6e709 4fcff1f431 0bee6effe0 4012c8bfa8 9c26c95d51 66081a0484
+  720: 757d5b40d7 d98bf0f1a6 4028be6019 2ddeba1fe2 71f3e07c9f f2ce88ec76 e3c389eb27
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: good, easy 1`] = `
+"
+    0: 72bc5c5b0a 1068ee9b9f b81dedafbb 813c666fd3 319908cec2 eb6f6b714f 07c763797e edbfdcff53
+  240: 25922a993c 9fffda3fbe 843c0ad300 db29d75760 3169cf35ee ccf70611e9 f1aa447c0e 31bdc3681c
+  480: 934e60c4a7 2c5b2d8aa5 29f7147849 bf4b58bc16 edb72d94ef 5e90b54d30 ba22a7d4a1 4b01ba7d76
+  720: 21e618d87c 87bdff07e6 bbcdb7a383 41ffea2559
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: good, grumpy 1`] = `
+"
+    0: 0cccddf04c 81cdce26e3 9b81c168cc 504ffb0ec4 df1f9581a8 2fc5d17e0e 2cfdb68816 1b2d674ea3
+  240: 6f8f827181 b7f83592fc 2a65da2849 5073e83c7f 725e7aea49 150fb600f1 040322c4cd b1c1029edd
+  480: 9eaab0513f 2bdfe61055 7db4e020f7 8d83443c6b 51507f163c 30098a7f2a 26d2a5c0d3 4a5a98029d
+  720: 79ac19b6f4 5e5fac1ce1 361fbb4354 f8d0cf0bb1 e26d34f013
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: good, hyper 1`] = `
+"
+    0: 3dec527e9b 47b47e5dfe 420550ba55 b708258fa6 8cd6b8140a 8892013b5f 99ecf8adfc b479811c21
+  240: 1a553abf1b a5d1d89101 42947dbc4d d3afbe33bc 161339f31c 12010451d4 0c97db6480 0239cb8a91
+  480: 9ef0e736d1 ee126ab5bc 7e1a552ac9 fb5519c099 a4b8b3cea9 41eba47fb0 d3a552041f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: good, sleepy 1`] = `
+"
+    0: 3a6c00690a 68c7cc1c96 057a60e540 ea4a8e7f74 a0ed6db577 3a6cf730a2 2aa2dffdf7 10bcfb5084
+  240: 6c4841127d 71d705f21d ebc4495e36 d2de761b29 e8f64aa38b ecccba8931 3617481887 a6f2907b31
+  480: 4f88ee3b03 36d2d5c278 aa2e55d545 11e16d2a70 fa36cefa0f 83f37655c1 bc8533210e aef25cfaac
+  720: 3af22ab655 b7683314de d21c5c9a5e 7203f0f1d7 04a5617c7b 74e6ae14cf 76b9e601c2 fe07f9bf7c
+  960: 634917e1bb
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > coffee: hot, easy 1`] = `
+"
+    0: cad1820d49 33d665a1f0 761c4e5f12 726ec98893 c96ed4e547 13371e62db c154231190 82f5c9f3ec
+  240: 77ee45bf76 8deeb99274 3e05634e48 4e27dde364 72a1f2f4d6 57c0b93b8a 18fc70f6c4 1c60357cdc
+  480: 7674667602 3d54b9845b 7c4965118b 2f6972430b 2a2e26bc4a 34442b277f 9c8fdead50 efdfbc1977
+  720: 5705b0e531 bfdb9957be b7f76050ea 1a85b07637
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: funny, cheerful 1`] = `
+"
+    0: bd9603c897 008426fc0d 81c6e64a2c a450440df0 44ff06cbe5 02c22c85af 2e1abbe4ee c51fdaaa7e
+  240: 6f755d20d8 d378e42a60 657e8fb24c 5a6d1052a4 a3f47fbf6e df4d7beffd 36e00180e4 34db5badb2
+  480: ede0000e5b 8dde9af14e 3b5d4855f9 ab76007a3e ac009128b2 fa22a09d21 00ed19e495 cab134d7e0
+  720: e0706b3a4e e7c8656c46 538ffb204c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: funny, dreamy 1`] = `
+"
+    0: ebb35d6136 5857417887 0d16c18ca9 73c50b6d9f 4338b17cec bc7d1acc65 b3278346c9 87a99d95ee
+  240: 0a2463d26e 7517f214f7 482e35adae 6f084d7817 d966833e4c 63d6597568 196a9e2cbc 058f4b1f92
+  480: d580d86a7e 2a136cb9dc 0079a10aa6 4e710e974d 2a71103e00 b69093722e 741a46902e 8f414dc138
+  720: 476de91c60 2289852698 5ac0a31f04 5bf8742dcd 482da4e551 5448b033e5 66185026de
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: funny, easy 1`] = `
+"
+    0: 541a5f7989 87f1141395 ddeb600459 34ddf27148 3353b30d5e 776810def9 17111ac19f 5a3fcecdc9
+  240: 4dbd2f6d64 bd943cfe76 080031d098 1dbad4ca38 849d8b5dc3 b033ba8bd6 1534d31664 7ff1e41cca
+  480: 3fe76ee989 45bf54a740 58e0b9381f c6e7f30bd7 98cb60d2ff 625edbdd17 493c73b2ba aa36a96db9
+  720: c53a66337c 27bc27c2a3 f0ce26a084 6b0dfa5890
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: funny, grumpy 1`] = `
+"
+    0: ab7e0585e8 ef72280ae2 5a0141e3c3 8dbce22088 300a9a2f81 3f8e05b2ea 754502ac81 b42a04b022
+  240: 98567a5660 7cd6e5bc42 2217772729 12d5f8e9c8 a181ba99d5 a70b664211 7bad90e56a e29c382a1d
+  480: 7a85c6a036 e323114eca 474a1beda5 fec9499b7e 7e72898e82 762cba357c 4c1ebd04c3 2a1922cbf2
+  720: e8be22b3d3 0c426ff236 4c30dd8893 8a4f167b30 59964479b6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: funny, hyper 1`] = `
+"
+    0: cee6c79cf5 a0ea656943 297b03064f 98efbff413 656990f8de 95cc3dbeac e9e95eb048 cdea047ee5
+  240: 6fb6e959cc 46da0a7727 6e2687dfad e8add49e7e 74ff11783f c8713033ca b257d97cba acd8984ba7
+  480: 63266afd2a e27081cc1b e16e012ee6 3488a8f1c5 aa2ccfdbca 0af4019e98 8796fd16d7
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: funny, sleepy 1`] = `
+"
+    0: c20ca2f2dd 70f7358d2e 4f6e27f34f 073fe9bd36 19eeb9f410 4acd9cb95b e224647296 567a2e79a2
+  240: b3f1d48850 0658b1b727 7cbe10c30b d1e01f5137 ce1ba44576 59f00f89c4 dca5b124a7 1bfcf19443
+  480: e97e65cdbc fc94c41d49 d20934ef2b bb4258cc9e 5e96666edb 8969323656 ee31912d97 3d662659a8
+  720: dd29c1e86f ce7bd34579 31221e9bbf b609a4c2f2 834807690e 9874cf7a4d 4ec96b1f5c 90fa175b70
+  960: 88a84c68ef
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: romance, easy 1`] = `
+"
+    0: ae708d4726 fc601a3de7 2fbecec41f c0ae340966 a3a146b1ba 5575eb1d5f 125d95cdb1 fc641a77c2
+  240: bf6a55b7a7 70bea2e01d 3d296dd94f 31c02f4536 1bb0aaa7bb 0009bc46e2 0ae9935d65 1aa3e41d34
+  480: 532fc0dc1c 48aac4e28c 5a3e43de61 b89ca3b3ee 9c565c2595 714c5fa58e 80b75761d5 191365734f
+  720: 25854a3704 b8275542d2 2a0a3ab442 519e4d5769
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: sad, easy 1`] = `
+"
+    0: b374890a1b 57f730f692 bf4345486c abbf65b2f7 79dc3969ef fa5d4d4b2d b5ae192cb8 fb061f8ed6
+  240: 7c762098e2 623d44a0a8 f421d2658e 6591c3818a 8757fac768 81fcc159ed 3646cce2cd b453db3ca4
+  480: e6632686c9 85f5c05729 6eb08cb8fe 1f93fd8ff3 001773c423 10afd32306 011a186c92 903515745c
+  720: d7dfd0fd06 8a6c7f57a9 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: scary, easy 1`] = `
+"
+    0: 7349d87056 6a30dd7a6a b12a9a0be5 5b5ac18538 3785703eb7 e137e1f578 445f42652b b3e9f48e9a
+  240: a9e38e1a1b 8d05dd73f5 6823b58e69 332f657b4e d7ae9adf97 760de21241 12eb853207 2b120f6dcb
+  480: bd1c9d2bd0 8c0f8d5dc8 bef8c1a0c6 9b773f4d0a f53a83b3d8 91681987ed afd77c9f49 72900457c8
+  720: 202f8cf9ca f2e75226ec 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > comic: twist, easy 1`] = `
+"
+    0: 381028732b d49e03f10b 8cd34887f1 19fe54ae94 4f3d639d81 f45a8b8bcb 8024ab8485 71079b1155
+  240: a5f4c8f2da 8782ab3c7f 22673ff8c1 9624d329b7 f9de97090e 958f13771c 5378cc49c3 7b2586bd49
+  480: 56a2de513e fdc390371e f7d29569a0 98d680f2e2 54de7ae242 c8e7be35bd 0c90ee0b3b 467c3450a9
+  720: 2b548cdad5 25cf73ad5c 5cacbdab5c 3e9692efdb
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: dropped, easy 1`] = `
+"
+    0: ec5294b271 0bab660a0a 920d86b5eb a797be77af 58d1966a5a b8a8fec7f2 c37e4b97b0 dd71d656e4
+  240: 5ad4e0a10c cbc8f1e582 ebbcc4d9e0 ec483ba595 bca8ff402e 437902b5b3 c22fcbe973 cb501fd1f6
+  480: 0a10af8ecb 9562573de1 4220c46e85 8efbe0a6f7 66949c71a1 7483093418 4b10c4e374 607d42f405
+  720: 7560219f4f
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: raisin, easy 1`] = `
+"
+    0: 834cc855bf bf35ede498 73ceebeae2 8da55f880a 7b1acf3383 0c4d3ce9bc d76d02f05a 8c0bb0b2a1
+  240: 45b181a310 525908f39c 0e83e3b24a 79fb2d2f4b 50db6b040a fb6973a76d 139b7fe0b6 7541476e33
+  480: eb7385ee29 0bb61925b6 f54f413456 64eee514e7 3f963aaccd 0b7adf1864 16ffae1b8d 607d42f405
+  720: 7560219f4f
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: share, easy 1`] = `
+"
+    0: 7ed2d90072 b3a5fbf01f 7a55b38ad7 6521ac5ff2 7ce85e985a e568f0e38a abe8490c56 cfa19867c1
+  240: 5b1a375fc2 2adb3549d4 c7a9beb38e f4dfa6a049 dc6ee94e13 af08aae656 42fd9ffd4e 881754f512
+  480: 92f69e1a13 362f29c125 3d89619799 7deb0377b8 913dccd84d e6b6aa738b f75e0e7037 81d772797f
+  720: a815b97b9e
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: yum, cheerful 1`] = `
+"
+    0: 01158d74b6 087a83a226 2988b4179e 98c6671bc2 c012fa7920 9acd0ca416 8ea2268038 b145e9acf9
+  240: 52bfff5dfc 0b24dc039c 75787b46c0 4769825e3e c994d37724 7c1331b82c 99a1763c63 1c22dded10
+  480: 366c754c54 4475212849 ac3699c83d 38497b01a1 5abfd750f6 66cc88a4d4 c221393ecb ea47155cdc
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: yum, dreamy 1`] = `
+"
+    0: abc08d31e8 6ac2d0996c fddfb92a5d 26acec150f d6f5051e5e 756e5e6208 24a98c1902 be76955381
+  240: edd3435b82 e236a1cc51 07e84a2d93 5259315163 e895b13adc ef103be6c7 e6958a498a 31f38c3560
+  480: 9705e5d3aa cf8ecbbd8c de1e900dd7 2015416321 de113fdfb4 5647cd1713 ef84dcf380 b41111b3de
+  720: 9033a75d85 b2118623a6 d34fdf1ef4
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: yum, easy 1`] = `
+"
+    0: 6b3d51cded 6571939a9e 50626c509e 2ffc0003b8 af34804cae ce0f8c0c4b 70d0544d19 1ab582214b
+  240: bbb2945f62 45a1db9364 43d4c26d93 1012f0312a d09b298920 f4d49b13a8 93ba67ed2f 64bdc2155b
+  480: fe9ad49ca5 3779cb411b 31cf30ca33 329224b215 a9bc5dc9fc ec9ce043e2 46bb7edf74 8f31f50995
+  720: 06ec5e3235
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: yum, grumpy 1`] = `
+"
+    0: 47c9672de1 c043afb95c df82cc7ffb 12cdcb438c 6720021c6a 4de199bee3 b8c2dbf63f bb61f3d694
+  240: ac39c479f5 a66e1a269f 8b4a60b8ec 0b7c77f6f7 97c1d12c0c c5ceaf85bb 4faadc4749 968c3b71d9
+  480: 5511f1fa7b b4aabe0f91 eb48548265 45e747d4dd 5303df17d8 63305efdda b06f470f58 0f03973d89
+  720: 70794ede9d 36366a5e56
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: yum, hyper 1`] = `
+"
+    0: 27b100c454 2bc54d5ca3 35f9d50326 c6b22f815a 37ea777a44 cbf73e0972 2e8b5f1440 ef330e860c
+  240: b5cf9ef73e 389b6ad8e8 e5a958d0d0 2ea243fd3a 5e34ab7f82 c09567c7c4 a315a96d05 55ca4cd444
+  480: 59c87dfc10 aa0e6f4fb9 41101f7e7c 47cd7d0007 53a4205d80
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cookie: yum, sleepy 1`] = `
+"
+    0: 6e87eb9674 b43a1aac5b e4147f80d4 af56529507 6156ef3de7 54a799c440 68e784050f 078c38b237
+  240: fc53a535e8 a2d4e44b7d 27527fd435 54153edc84 1c81165102 85798b454b 08df1bb378 a278182d65
+  480: 4189ca1382 8d017939c4 a9141cc302 1cde6f9aa4 536f824f04 b0ca91e256 f74655f1b5 44596786f5
+  720: a75e088dbc 82fb3c50a9 6ef2ea2d71 c2e5534fd2 682df66eb8 cc7be41575
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: apart, easy 1`] = `
+"
+    0: d0a3cc60c0 75f96bfb2c fdb875e5f5 6edfea4b49 420db7829f 866cb78334 e8af63e4e2 f2d37c8226
+  240: ab96c90e8b aeede77eba e3c2ba4551 1d62f06f03 20a8b70bb7 2c4ef5d3d2 01004ba887 90dd050700
+  480: 66d8bfd2c3 20002370b1 c83561bd08 9183c8e06d 766c3e0f64 f7a2ae8b0d e87053d1b2 467c3450a9
+  720: 2b548cdad5 25cf73ad5c 5cacbdab5c 3e9692efdb
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: fluke, easy 1`] = `
+"
+    0: 1772ce71ef b8442fe48d db566ad5f7 fca551ce6f b24be8feb2 e6d58a9daf 001045fe43 0490a190f1
+  240: 6543d232c9 bbd4572a2b a38441f5b6 d3ef1ced2a 85f8df5623 4b63e64867 07001cc664 d059f8d9a8
+  480: f3a7e56423 ab1cc5e523 1a3c4e8432 231591d699 0fde91f68a 9adebc8207 eea055fa8e 9eb5b73ec1
+  720: 568e062815 26d842ea35 86d9cff93b 087dfcfc20
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: oneoff, easy 1`] = `
+"
+    0: 2b9a31e40b da76d5bbb0 091abb363e 17aecc0233 70c2d3ed09 f56118e690 74b6f6f5ef f1e6a98e33
+  240: e49ac0deff 8bfee6d587 958f96324c 12dc65fbfe d64d2f9ad6 165d2898e5 67160658e2 789efd3e1d
+  480: 8bd9b0bd29 250199c47e d7e65c12aa d7a48a7d57 e9de2f61c4 c0b28d4816 5b4a514c36 24f1186cf5
+  720: 6d61543880 8a6c7f57a9 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: peel, easy 1`] = `
+"
+    0: a11243fdae e204d459b6 999367c997 d495df8417 656d64ef9f 7b3b4f8de1 b5f037ac3f ecbe04efd8
+  240: 9181fbc37c 407696d19e 8072baa1c5 1bcc2c5560 36a8390fc5 8ec2b73e0b 463341c7cd b454f6f390
+  480: bd3cb3fa38 38e5edda6e c56aa2b129 82e65686e8 b6445df15c 293222626a e2c2a9b53d 6496dba677
+  720: c2ad144e8f 4967e1fdfa 39fb0b8cb7 f89c440ae6
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: solved, cheerful 1`] = `
+"
+    0: 7d94d17dc0 16556b51ab a671695e40 4f44fd6d30 6b095f4968 a27551bcd6 329732534e 49500723b0
+  240: 4778eb8d2c 6b7d2df762 e2f9064923 40be3e71a7 205b43a620 06f5ae04a3 9f63748d56 774842c65d
+  480: 89add44926 d2643d773d 4d5e59490a 0e7657346d 6f545906a2 547b85dd1c 2ea03d12cc 5c9b76a7d9
+  720: 127fcf749d 8ee22c6486 14daa0c803
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: solved, dreamy 1`] = `
+"
+    0: 94fe8db0aa 88bc3a915f a2d2114c58 ba06df68a3 cc57143154 e6423f5fc0 2129504c08 32ee807755
+  240: c4406b67ce e4c5bf0e0e 6fcfcc0ba9 7a18585329 2fbae514ff 5cbeba6893 85febab9f4 c3e60cbb95
+  480: 5efad7b7fa 729f8344e2 c229f234e2 e8b03ccccc 3675eb04b4 25eb0556fb bab4102ab1 4b7689abc0
+  720: eea0d0599f 77aac9feac cdfa075b3e c2e843f2b0 c5be0c77fb 6b29dfd271 bd496c5b5b
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: solved, easy 1`] = `
+"
+    0: b9d22a282d d599bd2288 199912ef87 c3bd8255cd da436cc838 5d2462026b 147f276089 1187083cf8
+  240: a0fc3319a0 ff4bc8659e 9d399659eb d99bd5b60b e5f4d6d602 c7a25332be cefabb5097 cfd4c21234
+  480: e9b351cc4f dc4f417cc9 fa054778a6 2a3ad33b0e 4fe923dfe0 f0052c1abd 0125e8edf5 d618c6e938
+  720: 7a8ca186ee eabf2b351e 9a73b35618 4b86647ea9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: solved, grumpy 1`] = `
+"
+    0: e37e9282b9 e3c86c83db 9fb77a51be ad600a7414 63d20b8113 7cee65526f 464c66663f f7345a2702
+  240: 3e8c15c8b6 63c809c43f 4201f416b1 d0cbf96e12 d0698043d3 07019607e6 2206dce5a5 c24ec425a4
+  480: 461ddb15cc a5d4affb8b 765dde5180 bc257def0a 74965541e0 a69b41192c a37edc7968 7ad0ffa5b1
+  720: 8f1e090e0a b7a63f271c ee7384620f c0150442a3 6e87f65478
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: solved, hyper 1`] = `
+"
+    0: e7cf40b13f 1e9b3310f0 3d9adb1ef8 5ed685c0f7 e36e890653 573b8abc7e 98ca4855de 4bde99e0c1
+  240: b70579343d 0ed731ada2 6ae7f47b3b 2692fe83a6 d2b30e819a 536de26fd9 1d7ec03bf4 c15e461067
+  480: 2fb36f40f0 c8241a80e1 dfb2fdbf1e bf7c2654ca 6ce2d938fc e7c56da06d fffaaf4bb5
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > cube: solved, sleepy 1`] = `
+"
+    0: e873f4f1fe 369a64d441 2b3036bf13 e5e3f0f76b 38685206b2 897db73fa7 47afbf2a3f fcf785c7ab
+  240: 92df28b04d daafb411fd 8837e1213b 16dfada3c6 8ecc0fb542 d1eac2a9d2 b6afbe8c7d 73e310338c
+  480: b261a73e8c c56d5a042b 90d0f58309 cfbc0537dd 55175be75a 706ffbf60f 1bf55c6a23 c106c41a82
+  720: 56b710f0d7 83e6c7d290 b8c683ea89 7f1b62a216 6bee575849 3f7f6d16ea 3a5fb07d54 09d4fd3386
+  960: cfa704b62e
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: nailed, cheerful 1`] = `
+"
+    0: 4f26bbb938 3aaee4682b feb639c876 3e12c97673 30317699d1 e23aeb9df5 8752b872b3 454e6a5ba3
+  240: c028cd7783 f0d2fd7e8b 721fd365cd 507cd138f0 1855bd77b7 e6ce794454 64f65c3c98 63753c56f3
+  480: 51398011a3 0505e4ecf4 72a9fe3dce 106c28cc2a cb8d4997f4 b0b0ab7dae 7983b2a9d2
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: nailed, dreamy 1`] = `
+"
+    0: 7231691cfe 2f25d439c9 83bbb0177b 1d1dfef1ae cafc7e2be9 9bc05d23fc a903bdd10c dfee7521b4
+  240: f25ff24123 c048dfab1c dc2da2a233 87eb5e43b3 21c06b9cc4 5264e7ca9b 9650cb79e7 6099dacbe2
+  480: 4bbd646189 769012fd61 8ad360b21a ecaabe475e c15971cb84 fff9d765db 8f697f25b7 751055a44c
+  720: 127fcf749d 7169041cbc
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: nailed, easy 1`] = `
+"
+    0: 2c6e58bd4b 0ef9b4fe93 eb981d5773 08a37280a1 31d7cad166 bb23a31ecc 21e0a016c9 29eaad26a5
+  240: 70293eb5d1 49ed0d92b3 7856095c3b 9076f8fca0 977f102b9a eb14918a5f de08628b47 152dc95be0
+  480: 12347a5e92 6447f1ad95 c0e07c086c 1f57169e86 61f66537a6 1eeb731bff b77aba82fa e720404961
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: nailed, grumpy 1`] = `
+"
+    0: 12cf190c0c b10fc1db98 68a0726f76 9f258ab691 b60afe5f2c dad0e2323b f3c251d387 46150b513c
+  240: d653652e7b 157ce868a6 be8a5e87b5 c5b61ef1c3 bf6ee236ed eb2b15e691 eb1d99b1c1 310ab54f1a
+  480: 4504b3f055 01d03b8fef 5540b35b1a ee62a40d20 65e00eb45c e4cf271645 dbf202db0b 67088ceacf
+  720: f286c20fbc
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: nailed, hyper 1`] = `
+"
+    0: 9292976564 aebea03ea0 eb9884f274 68d2b97e41 7a4456841a 85d954882c 9f2378982f 547c476479
+  240: cc3926e75b 0118fe5d08 ed46061e0e 90abbd4b04 264461c8e4 0edb8e628f dbf4640705 f1af8e9ed5
+  480: 94c8e900d6 8ead5435a0 46b5aa6f35 aec6a72654
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: nailed, sleepy 1`] = `
+"
+    0: eacad3f965 0058a7037e f290e597f6 3541ca3a4e 144e844eea 2a7ab70093 96f6deee3e 81ad5af545
+  240: 8d5372c90b 82add298e4 ee8ce48126 4ae9998c83 f03e1eb93a 052dcdbb9d e29684c232 c736a41906
+  480: 0c3510a814 2cf50c6a41 5472a5a064 2e329af938 333553bce6 1b6d89645f f2354a1d6e ef5ddc59d8
+  720: f63514d42c 148d5edb7f d117296d1b 99d3ab9de9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: spin, easy 1`] = `
+"
+    0: c8ecfa3a55 6bb9246921 983db91b1b 6a785f45df 24497b2317 5f64274bc9 459b64de4f bcfeeef96b
+  240: ec4e5ecbaf fce6fbb662 9b5c879dcc 6de075c3c8 32ab407050 af200a78ba 445ffcace2 bafe9c92fa
+  480: b953c7f3b0 29ebc30bab 2f8b259d7a 9f9d562d4c 2fef12778f 1e2f1b2281 b8446751f4 ca5479949b
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > dance: tripped, easy 1`] = `
+"
+    0: 9b9bf5e8ee 374ee7ed51 1faa5bd892 7c266f4983 3d4475e214 74fdbc7194 2bcf57d1b2 3bd81d6128
+  240: 98426a4768 20c6be5ded e162a6d020 7e5a2ade80 300cd0f4d2 cc6d8d6379 1ab6273ff1 e3c390336b
+  480: 892a2f8653 2b97bbe4c2 765b429e63 d79c5b04ab 2e7780ff72 b6b238909b 737432f168 cdd9c6a0d4
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: bubble, easy 1`] = `
+"
+    0: 04528d95a5 06f0709bcc f0cacc5e99 27f151248d eada5cdf59 934b2613b8 bfcdeb5242 88180b89f6
+  240: 76fd5788f9 49f432446d 12c0c6198b 1ef0baea42 5ab9500c10 6ca3e2172b 82505c9262 257e17fd46
+  480: bb0cd55be6 22c4572feb 8f2000d93d 70739d631e e475ea5e66 02e56222bd 75eb773575
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: caught, cheerful 1`] = `
+"
+    0: 83168b710a 54c851e70f f5b788bee2 02ca3370df 88ccf7aa52 f8f2c22f75 2c37d37d9b f64b0b5958
+  240: 66f3707a0d e607f86431 ec3aaed3ae 81c1ba53c5 a843727cdb 33cfe819e4 61c058e4fb af8a71829e
+  480: 4c4a00c681 fc8f513f62 916d1978cc e155a6b97b 0577a822e6 ee12639ca7
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: caught, dreamy 1`] = `
+"
+    0: 9b8d6dcf37 e6553425fa 8d40f85024 20ba56acdd 2168f8fa5f 7cb8608eaa c281792b7c 5279a3262d
+  240: cabb119736 093550c4e7 e74e721426 cdeb608bba c159bd8d78 74313c7ab6 fd3942459e 94c74306a2
+  480: 224ff30712 ef02236eaa 980f3399f7 27669bc1ce a65409f8ac b812b17f27 7d3fb661d9 954bd58308
+  720: 59a9fd45d3
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: caught, easy 1`] = `
+"
+    0: 44c8d830de e6f468c60c 79c60a4ce7 e8334f8a9c 746ba0d3dd 27fa58ec61 858f2c6eba ad3c320543
+  240: 4149da7125 c46d7c2abd b15cc9a7b7 6278342698 aae7ebb546 1e429a6f4f a7d5c09d98 507febe529
+  480: 5476c39d89 d865a5a8a3 bd65ec2f3a 005d090e16 0095618f9e f084bf21c1 9433ef1487
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: caught, grumpy 1`] = `
+"
+    0: 8e0f72a5c6 0399353a2c 9594c8775d ee33755cf4 75042730aa 1eb69b5b2d fe0072df4d 918e00f84c
+  240: 542065e22d 9528503d66 c5e6aa8ef0 c6a40c07f2 0a205a61fc 2ddb03a1e6 d55e022574 81c0249db6
+  480: 1d9f4bc52a 0c0f7ad1a4 fca6ff3972 8b97a3004a 2f60dad5a1 e2898ffd3c be86a8a4ed
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: caught, hyper 1`] = `
+"
+    0: bdb8d2a521 f010f0168c dff36876b2 7021dfb2d3 daf0dcc2cd e7d509ac1c 1328e8660b 49a93941ae
+  240: 0f8d23e2c3 4a63b3406b 588a049e66 d114f4a770 2cd3376342 ecb1689a36 c9cf2a1125 c565d7fdf8
+  480: ef3a69cdae 3e38baa667 09044e5069
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: caught, sleepy 1`] = `
+"
+    0: a5af0b4cac 111c9251dc 3cd69b3b84 8e64ffb6dd b5ba383e60 41b97631d7 d65b1da4c3 e4c7752de3
+  240: 0bf63f70ec b71c90e8e2 6afbef6426 dd47ec859f 7fd4ee740e 5d76eb4cae 53605f4192 a304e8ea58
+  480: 24b8464030 98a0e4bf0c c9400844e4 d1c0697e90 96bd6d604d c1b2d4234e 846c8453df d15992bc93
+  720: aa3e2be6ef 33f169d7e5 08ee5281ef
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: deep, easy 1`] = `
+"
+    0: 1e63d7ae6e c824fb48e7 a90bfb6928 78abe0be0e 0f79fbecdf f57cd334a6 be8b7be3a5 8a9aa2937e
+  240: c8167f93e5 c031a19ab1 92698172c0 9e4cb71d08 f68ea797f2 6ab4f75d9a 0c826e3304 de0093e974
+  480: 7a7e40fee9 41323a63fa 2f4e5118c7 085b7eaf9c e1048e6cd8 02e56222bd 75eb773575
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > doze: falling, easy 1`] = `
+"
+    0: c3d52308d6 33eb8585d5 6a09b07ae5 53b0083a67 5652bd406e 67a5423447 1f8987b07f 703f1ca37f
+  240: 5f7ba5b6a6 82625194fb 281b9a0661 e0bcf4cc3a 6c0a53a087 80eb5847a7 53bb08647f 7f9692afc8
+  480: 56ac030512 75cdb6cd19 66ca03d540 e02a28cc8b 142acc5dac 02e56222bd 75eb773575
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: bigCatch, cheerful 1`] = `
+"
+    0: a89c4d131b de61f58796 29077e8e4e 8b0899d4bb 5a46f97c64 8285f722d2 3994ffb398 8fc68ad0aa
+  240: 103a5e9ed6 1d34a9f388 17abc89a0e 712b503f46 f77dfb4852 c2f3fb4a41 5108a04c4d 3127688d63
+  480: f80d20b4f4 c99dad4582 f201a3ad29 4ff616805e 626adc1a14 67102cad0d 575adc1944 4ffb3f3f53
+  720: cd998e4f41 cfe720a3ac b8ecfd9bf5 c6d648d1ac 6cd86c8b6c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: bigCatch, dreamy 1`] = `
+"
+    0: 15e18a5fc7 3f68e9c722 161ad3c11a 902037aefb 3d40bf490a 3e56e07770 8a649aec4c df6ed71d2f
+  240: 1a2a06b4d2 a524249b75 fa0815f807 b1edbd554f d09fb13669 dae09c27fc 0c19d3d8e2 c5c47c149f
+  480: 68ecd6a692 60fc11fc38 2d6f5c5ff7 f15ca09f14 96fc245192 30f8b1207a 179a935d86 c253686125
+  720: 93ce6027e8 e46d2e846a 575c46a862 1fb3fa2318 d47b212795 0def7a0304 99e75795e5 c916173fcd
+  960: 8d6b950b9b d71e08b43a
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: bigCatch, easy 1`] = `
+"
+    0: bcbb8381a4 6442786d0d af9876ff34 68d2e82965 579d242eda b963774889 0f50aceac5 82c763e2c6
+  240: 1f1213ad3d 73d1cc50fe aac8cc8a6c 43b6e7f451 ee4a60d9ce 4334891688 15a937a836 58c6e4296d
+  480: 2132b16dc9 b86287805e a328de4e7f f65b94f22e 52735c8656 04f951ba75 a1f1a0ec79 faffa11ce1
+  720: f211a96401 5b6a7136e4 76311f59ff 90a83f67f0 7886999a47 85df667c29 5fb9252916
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: bigCatch, grumpy 1`] = `
+"
+    0: 8739dad3c4 55eef54df5 1f31b991c4 57442e5656 4a171a4d97 feedc44f69 5d49e443ec 5982dd57b1
+  240: 5256bad150 331db54f20 6b54a9cd75 9c65a033e2 c6c05041dc f74785da1b 48549ada01 6b20139d8f
+  480: 20373a739c 14132e7ac5 e2fa901a96 11f4526dc7 829eea4fcc ae645823ec a25e652846 207905cd24
+  720: 8e49dcb409 8f819e18e2 09aa3635b8 5c35ff1aee f8c97ecc39 d258e91cf6 b188c9b798 42b0a62aca
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: bigCatch, hyper 1`] = `
+"
+    0: e04b49d694 18a59f3e8a e7b625abe6 fa19038eb5 a2447c93ad b75bb1130e 34914daf26 23e8a8f186
+  240: 219bd376d0 1dab04a648 91b7b19e09 9ba20f9d8e 77d5989406 abe872d155 49648b892c 180c401e37
+  480: 4669a537ad 407376817f 91a6fa87c9 c4461154cf d71fc4964d 9bb7127a82 ccd1ce2694 07dfd2b309
+  720: 500550f8e9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: bigCatch, sleepy 1`] = `
+"
+    0: ad9795dbc8 df813e3c3d e01c543d80 584ad48e65 c5bce4758f 54a1a21172 717ab6286f 12c28ef295
+  240: 5c726eb820 40312e44b4 e9dfa19c71 89ca28a3d1 c6cea67630 7e106a81e3 95a2396112 f238ac4ca8
+  480: 38f3fcc7db 0df64186e2 2d172c9091 380fd01f8c 1ef7331167 f68d9de040 084e8dbfb8 095ad8b5a5
+  720: 744504649a 6ed7261d29 ba49262252 732999072a b07f11e6d7 260fc9a232 6ab14c6feb 70038070ef
+  960: d2d8770a0e 55dfea82ba e287cc97b6 27f9e90888 27be40c164
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: boot, easy 1`] = `
+"
+    0: 5c91dd5357 17436f6c18 62dd515cc3 c2d0f9822f 2f940bc6df e90075cf0f 7062affcc9 c94599e7fc
+  240: 7c7dd1ebf2 31d4d18cf2 75608ff541 3a080b32a9 7765dbf71e 22615e8d22 ad88f4b7c1 efeb39b4ac
+  480: c21ad3e064 a02bffdf38 027ceadeab e954700a93 89611e3e6f 18cea66419 8d8385996a 45ebbcdae8
+  720: a4f28926f8 6aec0d534a 4bd0de6f51 e635cff5f7 ff28b6c8dd 4f7d4ce087 22c7bd4bcf
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: nothing, easy 1`] = `
+"
+    0: e4418a78bd 9c1102d109 c80df2c27c bc7403120c 058174e97e 9cef7403eb 6f43301f3c 38c6672853
+  240: a7a4df8e06 62e8dc605e c3811b348a 1036cfba24 5ee9dc2b9b 3115793491 a498fd5332 68146c6228
+  480: 15feeb7822 4c3ab38dfe daeae666f7 50e1f875b7 9e41355bc3 67d9583caf 26cc56cc1d b7a46d13cd
+  720: 7f26d455d9 49c4b9f730 456d57289f 99f38287a3 acb963b82a b5f60f5d7f c71242a991
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: snapped, easy 1`] = `
+"
+    0: 1d3979b6b2 55e1d4cde9 0d92fd9422 83760057ca f8b9f9fd78 0a01ed6767 57f852ec5d 90ef5fbf3f
+  240: 73259a005f 0b72ad4430 4117213b2c 6c3ae5d26a b603c8612a ca09579053 0a6b7202cb 43b0411f15
+  480: 9f25811ef6 79af5f2099 75425e07e7 4096cf4d1b 95741cbb20 1351c14f18 82a4f2c29c 40572307fb
+  720: 07ab66c969 458d431038 cbd59dc8f5 c5e340f4ef d743a83c5c 979dffda27 6e0e3e0bd4
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > fishing: tiddler, easy 1`] = `
+"
+    0: ce9ceec914 1f75ea0cd7 603c108ecd 3b8f7955f8 36944e71ae c62bfbe7a2 beeb4b5264 5fc7e48958
+  240: f2c68d4032 777035979e 8d6070a9c3 641ba5e053 cc41f3c761 f6dfbb380a 32f9ad8d6b 8adcbd1453
+  480: b50dec8e54 42e9a4184c 91dae9ac00 dc4a1a1293 4bc2941c33 2ba83a38cb ca66cd3b6a d936ec7d25
+  720: ebe574534f c9642020d6 c7e1e781c9 34e322561e c618327fa0 6fb1ba496c 9d91dc3f40
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > game: battery, easy 1`] = `
+"
+    0: 579bb16bd0 2c8f8239ea 6d0b4a4c1d 28c55d8091 bb24a087f9 e07e7841b0 2af9d7eba9 a1c3690aeb
+  240: 4505eb9718 0a55174e5c 140a9a3a6e 34a160fa5d 55cbbd3ce4 5a6fba5ab3 e2fdcc4b0e f2dc701052
+  480: 5739883df1 b8f4ce9560 c2715c8967 178637a4c3 ee55a9c072 ebdd63590c f4d05de7ba b9a38de477
+  720: 130f18aa48 762722ca72 14de452f50 73ef77d4f9
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > game: highscore, easy 1`] = `
+"
+    0: 5e049fb02c 9ce17226b1 eb4349ea96 218e4f1b25 1294fc572d 351bd34974 7790be8681 2df78159e8
+  240: e9e11ae930 6bd1ca1654 c09c6a1f8a 096c018680 a5e976bb9a da56ea2260 ec4839bfb6 596598cb49
+  480: a0e8735a68 5a983b6f84 6209fa1c56 76911bc4a5 92a713c25e 5833d62b2d f960c15cbb 8652dab8bc
+  720: 204b09f0e0 e9ee4cb626 07aec7e5ca 0e00c444c0
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > game: lose, easy 1`] = `
+"
+    0: f22d54a169 2501c5d4fd 73d13782dd a9a4d9ccd3 a9e1eff21e 108f84e80c 0cbfd198f1 9989f7c594
+  240: 1403efe0b3 cfc825697e 62f236d15b 268a67326f 3f1439d43b ae0cbacf84 7cb03ed207 04735d1588
+  480: a3fb43245e dbb01d5a63 e0ea889824 4655d31f27 7822e1402f f086b114e1 60ea0c0063 a508e477af
+  720: 3dc41544c7 9d03adbc3b fece153df0 8341856213
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > game: ragequit, easy 1`] = `
+"
+    0: 535464c2ce e493599dae 62653cf32b 97b3d60139 1872e792dd 22350cf830 3c459dbfe1 08f1477d63
+  240: 0d6eaecd57 53b0a1d234 4e205a6e9a c6013d7d36 08d4623372 433dfde229 fce3682a6e 8401fe8afe
+  480: b2525dfb9c e38f62b733 c922102767 8ec028a018 7723241085 24edae8e6d ab1eac5602 3e1f1f8c2d
+  720: e583e1e982 543622e455 4ce34ca6ea 9eb42c1355
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > game: win, cheerful 1`] = `
+"
+    0: 75390ec847 ceb44123cf 9264e6e32b c517aa13b5 60991076b0 ac4b0522ac dd11a5e2e8 b591ccd0f9
+  240: 97483d4b48 46ed925ea0 5a614ee4fb 30261b28ec 8b23b42e9b 1e79a5835b 9916cd64d8 a279b3db4f
+  480: acc798ae3e 5ff0124d60 2a5e3504d0 8e70020586 21ec69bb65 48d3c120d6 01a2158de4 b5ce34b3ac
+  720: 74040aa9e7 790bfd6489 78403faa52
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > game: win, dreamy 1`] = `
+"
+    0: d6eec85713 8afae49c06 b2cb205fa3 a26d92123a d8f321eb74 6446868ea7 654825d8c5 18d4484dc8
+  240: f1ca00b383 a62f0c643c 1587cdff1d e351c14201 7e6d4b8b7c 4f22d40366 0c5b32b84c 72f8392448
+  480: 70a92be560 91fc3390e1 ecc28344e7 82bac9ccef c5f056f771 aeb1f059e0 07e4ed6570 d834286cbe
+  720: 6ebd979b72 46ac31c0b4 15541d0ce0 68c02c76df 13eb5374a1 858a5d0178 cb151143c9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > game: win, easy 1`] = `
+"
+    0: 0331609b02 a4c60ead72 374b9585a2 9a2df18aeb c2e71053df c9856b1e80 7e00deb3dd 51ee5f4c7a
+  240: 80947ef0ca 5df752f1c1 da0021480c ec6930f5c6 72e7647bbf aacd803cb0 65d63ab9f8 87f8165923
+  480: d1b9e064e5 8af286a47f 58bcbe2d97 1ef3750754 ded42284ca 7772d77dd5 6d8991d9e6 1907f6b2d9
+  720: 47ca797963 e24a4fd85c 129c3452e6 5e403d677d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > game: win, grumpy 1`] = `
+"
+    0: 4423d5e95c 39461a99c1 d16a4b6ded 8fffdfe7b2 4724887290 fd8968d00c 8aadbf3d46 164308c890
+  240: 7f66b1d721 80c0faeafc f6f083d952 ffdf364eb7 f90278f5ac e1064e6a67 fcee6b0cb6 d406e2d7ad
+  480: 106f32681e 001c82ee31 9928cfd03a 7fbc56395b 77fc05e955 1ea8955321 a86b35a855 146034f76f
+  720: 993d36b59e c4a0f68013 0242bd8f93 ca1fe2fdb2 b7a207d3c5
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > game: win, hyper 1`] = `
+"
+    0: 2ff3f5932d 4bef07ec17 1967c933cd 53d7c30d7b 9d1a93c616 e7519dc44b 11b973da6b d8ec4f06a2
+  240: 12ecb4d6bb d9b45557e9 1972016c42 9edf682179 aac5dbd174 f4b94d2fb3 859f649322 0962a23273
+  480: b4933b2f61 f04ad42f8f a222fb4600 84b1973959 d7d7aed80a bd992bcf96 2041cf3662
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > game: win, sleepy 1`] = `
+"
+    0: c06747ceb2 693ca464b9 fba2a922b0 3a20108fba aa2b815271 0bf962abd1 e98b9cc2ff d8067bbdc3
+  240: dfa2030c94 d316022178 76a93046b6 43bf75f8a8 6fb375e3c8 3e3504e27c 9d6cf1264d 8547aace42
+  480: a884365fec c1c3d6b8aa 22ae575d09 0d930c4a0f 64ff4185cb 681dcfab48 62058c6243 f86266eeb6
+  720: 2704d3d6fd acc6961061 c1e1194d59 926dac3af6 52ac6d0ea1 13a96b10e3 2b69d52fdc 76b22c3d68
+  960: 6bfa6975bc
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: float, easy 1`] = `
+"
+    0: 018f9d866a fcd2a8828d b895fb56a7 0415af73a1 dba9e08394 30916877a7 2066697c86 9d569e78c9
+  240: 1861878e71 619e5af989 9cc9e87c5d ade7f695fe 16e1de345d 74664d0816 d288c3f515 c69bc76b2a
+  480: 0c0e159251 faf85c3f21 f2ecb9b6c7 19282db14c 0f1ddc3279 169da88930 4a012d51f8
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: huge, easy 1`] = `
+"
+    0: f575902f56 c96f3daaac b166c70a7a ae324926d1 af00ac1216 192e6bb41d 29cc5e3d3f 416428a3bf
+  240: edb2ab9a4e b3082dbb10 989d511e30 1d48d2f250 0a08a377b4 1860aeef21 ff4c15cb6c a52190536a
+  480: ee3701bb1c 08138dfdde 75c3fb9621 7e267727bf 0d2917ff28 6956e36612 487001dfdd
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: popped, cheerful 1`] = `
+"
+    0: 015a53603a 933520cdd7 332a8fed07 0d20145091 a99162ea7e 8d836674cf 701f24a241 4a0baa2207
+  240: bb48d90a15 d96bddc427 2d0c3c6c97 9193b0b3d3 4eef43c1c9 bf96016377 2478024745 e67a219e7f
+  480: 6c0a6888e3 d590baa3a3 428cf357e0 4da519f502 2d978c6fb0 387745bbd3
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: popped, dreamy 1`] = `
+"
+    0: 022924d5ab 0e5e723ecf fc1ae007ab ce8ea8a281 8ec02e689b a5381c9bae cb8b55fd47 e7fa9246de
+  240: fc194aa8c3 42e290039b da15f4788b c61ea5785c 8fa1506862 2d7569c57d 1e920ac810 c4a1e86f5a
+  480: 4d5c49bbb2 57a60fc60a a113a93c98 1ea8bcc8ca b3e0629db4 aaae0b4722 0182b4c681 68d4054e6e
+  720: 56acc7aeb5
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: popped, easy 1`] = `
+"
+    0: 1c107fe74e 67bbf5a594 80c303f5c9 749d235480 f00d7945e5 a7f2cf3a57 f583718424 a2acb1011c
+  240: 33b7ba8212 b6bac885af 3b0dc3d559 27a4f92e44 46d3ae350d 1a18d1e066 e216654ade 518b58ce6f
+  480: 18fce5da1e e04923daf2 cfd42d3ad4 920a0d7973 cd62de9f97 e2898ffd3c 77fb9a086a
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: popped, grumpy 1`] = `
+"
+    0: 20baccb25b 319fba9ae6 f1a3926783 db53ea2d7e 4289765220 81a04c098d 320d927bba d89f56d0f7
+  240: d854c3a426 19ff0f8e7e 9f45675dd2 28c027d147 dee556f07f f9a6f3ad7a 2fcbdb0fd6 bce9526f2f
+  480: 083f0626e8 a0392600a8 0f7fd962f9 03f93352ca 4187774d07 1e0fbf0fa0 9bf259a872 3083ab6b28
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: popped, hyper 1`] = `
+"
+    0: 7229b93c2c 11ba4bcb2d 9a7dd38786 a9c26bbe7e 048ade9027 5172d6b4e1 164d9a3e16 2c349816b0
+  240: 9ae79775c4 502e6fbc6d 81e6710258 3106142788 bcf23446df c541df692d 3fbd49ec2b 7296f9d36b
+  480: b8d7724990 3e38baa667 2bbb476a19 0d792cebe3
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > gum: popped, sleepy 1`] = `
+"
+    0: 1d3bad63ea 191babea5a d2687d63c4 80c4f210f0 3a7f205eec 6c34d778aa 1068b14ec7 f532e3da22
+  240: 652ec3257a bdd9562c56 b5932c7458 bb0ffc382c 4734f4ce1a 38aea65726 37c8ec5a2d 03128455f4
+  480: 24eaad9dfb a02d2a6a83 a8a68dde5a bc16abed23 00b0a568aa 0d4b2165e0 3ba75e1a95 2a09739892
+  720: 53a8be97c9 33f169d7e5 f594228199
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: again, easy 1`] = `
+"
+    0: 0d6502d4ad 702e27ec51 9055a58c68 63c5d868df ec9bc731b7 3c99524427 ccfc01d033 5733237d86
+  240: e726a64e3d 6f25b6e217 80813322ca fd77a9ea88 05e36f7035 26d5a2f29a b213901a07 a932d66b7b
+  480: d24bbd6f91 3fa9eec9d1 8f2000d93d 70739d631e e475ea5e66 02e56222bd 75eb773575
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: cured, cheerful 1`] = `
+"
+    0: 64433bcfdf 8808ea0ffc 4bbbfd73d3 38325cb1ea 82cdb28622 817ae5b4fd 7ac0a69edf 8b1cec99f4
+  240: 75f5fe7361 5c21c0adc8 ba9603f03b f5e0ffdff5 b248604f9d 5e9d69ac2d 613dac3084 e70246c122
+  480: 86aa764ac5 cb7bb924a6 62920e69a0 12c586017f 4456954ad1 0b5e7d4836
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: cured, dreamy 1`] = `
+"
+    0: 0a2446e9b0 84ef1eba0f 54545e8f8f 3223004a2c 4c17cac580 b8cd329dd3 b4fa7a722d f32269eb76
+  240: 8eae77a2a5 68f586e154 6aaf3eb582 a86e35945b 80f4af7392 71234d6981 4325ade183 dc3392e586
+  480: 55f45dfd36 309dfefb2b a2156b01af 3d18411d15 1bec277263 7706c21e12 a892dbca98 14ec7813ce
+  720: f4dd95bef6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: cured, easy 1`] = `
+"
+    0: b3eefc8410 cfa146217b da7c2602b1 9794783985 82ef0296ba 53456a2346 0aa38b7e7a df21997a93
+  240: bc1387ea11 58d5b04f5f 6a6113f2a8 f1a8f10df3 972d76e235 f255ffb2fa 175ac99bde c3815b5b51
+  480: 2b6ddf414b 529fc5e499 9fc679691c f23f347d55 6215441022 172949335f ea58d9f859
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: cured, grumpy 1`] = `
+"
+    0: 238556dc46 63cb0bc4bf 582fcff97c ca2d692386 49b95ea2ab 8058fd19d9 92f9c65d3b c723e47124
+  240: 6772069c95 b1653b4942 fc060cdcdb 4a0552d99e 5df0015208 90e473d3ad c37d0be196 8cb4b4e8a6
+  480: 443d22a8ed 7bc3fe9ee4 aee1d84068 8bf168b0ab ce20ada135 ec617bc0e8 ec44802fd6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: cured, hyper 1`] = `
+"
+    0: 966fb39620 ebc1a67f7f 07641a8115 d8ceab97d4 f67df38135 436419bbb9 baee2d1a74 09c232efdd
+  240: 686f01c73e 476d04622f 38fb5281bc fb430d7289 01332c0485 83ef027b7d eac7cf5054 ea1e549d63
+  480: b6b0ff1cad 7d0043c648 d099cb7f4d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: cured, sleepy 1`] = `
+"
+    0: 7d81e1a76c 0b32b6cea9 326ffeb7f0 44cc160036 5d328711b6 62eb7edc7e f22c5523e4 82862a5713
+  240: 89574c17b5 e260b3b0a8 b0c276b642 403ce42833 1a8f1479bb 966864f968 1cfadc17f4 6a28957493
+  480: 5d131b3e19 facc12b185 9db097c736 104c5985f8 174cf9608c 8b8abaeb58 59fdf1c83f 7d8d8904bd
+  720: 127fcf749d ee47c46786 4f77210848
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > hiccup: jump, easy 1`] = `
+"
+    0: e96f4b3e64 3e0cca4053 dc188896e2 294972a102 1dde8171ac 907aef7feb 3c79359f39 0caca7c1c5
+  240: 99df19147c 866094666c 43a9972a59 87c1a38725 bc0dc7d998 258746ca85 33d4b8cdbc e7b4742a91
+  480: 96074283ca e1117d6dec 15659c8a6a 5c2742ca5b 1418495777 54899807c6 887fe64d22
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: catch, easy 1`] = `
+"
+    0: 8d7e56f6f9 ba6ef8df19 d013203a10 4d4414da07 e3cab0a4dd 088935928b bb51af8b97 d9b3f9d3d6
+  240: 732ae9a9e3 8faea35b22 bd8535c2d5 80c579202e d6e94bdc47 3ef60af94e 01767d355d 2d984d3ed8
+  480: 8582cc486b f5227f3f25 c106179915 317090fdba 756f3c0019 f74444b4e0 08f825cae3 a7e59e5794
+  720: fa701bdeb0 f949865c38 e611b039ba
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: dropped, easy 1`] = `
+"
+    0: a85d7be37e bc2d375d89 0a289f9faa 8b84a62463 81981116c7 8c8c8e379b 440c299fa1 fdb274359c
+  240: 86ca7a1089 573a572fa9 7e94b81004 7aba3d49a2 a2b26034b0 6d58950102 bbbaa4e8d7 1e3c51e1f0
+  480: 0e12fce5a6 8cf6723bae a2e22b8376 c7d3ba308f 2d60f1f3ef 3fd3cba28f 081127e169 c20c80b0fd
+  720: 64eaf542f3 d0fe9d8e97 78f5f3934f
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: freeze, easy 1`] = `
+"
+    0: c1b333c4f5 3a5639c58b 6888714a0d 1faaa93aae 19c94ab38a 9d17cd9cf7 e357867c69 134b8e3bc7
+  240: fa04d4cdd2 722825f27f 12bb113873 36fdb50280 456e2669bb 2641a0a4cc 9e906b4657 70cce03ac0
+  480: 3b8fe0ad00 0a248ba1e4 5f47fa547f 819de2f600 729ba42eea 71ce82cab2 e0be0d1e78 7cd2adb366
+  720: 5ae2956f42 40bdc4d6bb c5c05c2850
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: melted, easy 1`] = `
+"
+    0: 2efb5b1630 41541af97b 7d59032a52 bb831d5f8f 7bf93dea42 95d96c51c3 55f63744eb 9d782c64aa
+  240: 9d2de57103 38a5b1efd5 2de27a3eff 2562c68472 0e77af49c1 37f70e3a10 11014b3a94 9a97c18918
+  480: 4d2675a354 21e22a14dc f8d93aae7a 35609cd656 6744d04614 78e1e5fdd1 c7e176aafb 740027a4cf
+  720: b0324590c2 d0fe9d8e97 78f5f3934f
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: yum, cheerful 1`] = `
+"
+    0: 06914744c0 ac80839458 f543cd559b 9e97f109c1 9d36239fda e4e541336d 39ad594bec 9b34422c6d
+  240: a3d193af50 d1265b0129 e7bdfde2e5 d514432321 e651cd8f27 fd0e8ef945 ce28902ccd b61c165ee5
+  480: cf9d45920b 5001fd78fe eeb2666880 e2d8d2bb5d 9b711d5d5b ffe3ce0109 2b768bf859 dbfaabad15
+  720: 20a95eff42
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: yum, dreamy 1`] = `
+"
+    0: 17b57db336 8645a3c8c1 f786794193 ab1b32f816 f0adce7411 56b79b5c80 d434214447 659e2a463d
+  240: e7a02c2a40 0faebb7e6f 2bf0e1cdbc 9393135934 4d754405d7 e2d7e0e456 6a4e6240ba 2eec01cc7d
+  480: 00d267c2b7 cbfe049e0a 85aac80179 81265490a4 71671d8f1b 73ea80e9cc f06c18c78f 361ef28981
+  720: ad3039fd4c 4707176efa e2957c989d 32e1ff514a 0bc45a5bf3
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: yum, easy 1`] = `
+"
+    0: 5b54c071c7 fcc3a1ece9 bb74e15244 a805ca3801 803f600d4d f6bb506c0d 7ea2fc4091 e34c74e21a
+  240: 39483c0858 3629ca21b7 41bea319f4 debb91e835 8068930ebd 89b4c22f44 f4563630db c41f540ab4
+  480: 730fa3ea99 86e1706232 84d415a744 bf448878d6 0255665be5 87807ea378 401b35cc1c f4b10527d7
+  720: 8d14299633 a2b3558604 3f773c5056
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: yum, grumpy 1`] = `
+"
+    0: 3d6c60da95 b0144128c0 7fb9d223e3 42e1e8991e ba077e5e3a e44c557410 5c11caedc0 12befa537a
+  240: da09a9158b 2ce0055251 c7737a8228 2ec9b33a76 9fb7f5bebc b5d3421ae8 b6dcef89a1 770ad9da7b
+  480: 6a826f3506 4ae35583c3 e897d7639f ab3a82d931 237fbcefcb f9a53a6bf0 1766d40a77 0514c4826b
+  720: 9525aa5899 ae6dbee3b4 e548459823 95bfcf3ece
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: yum, hyper 1`] = `
+"
+    0: 8d85453621 23b7319804 2392281f6d d3e6ad60c1 4e5d26366a 28b7ceb202 606e8ebdf0 e239b895c2
+  240: 47a3dfe212 6bbec0ef1d 453a4dfbc6 ed299a2198 eae9b61055 39490d290e c2c267b612 d966c8b17d
+  480: 6791eb3fe1 326af4ae32 6a3ac4ec31 4694b3ac1a b8ca1e136b defa0ed519
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > icecream: yum, sleepy 1`] = `
+"
+    0: 1ad9892cef 7240dd129c f99fbbdeab 2e421f9e69 eebaec8eec 7c7f087c87 4c0980b76c 49cee2545c
+  240: bd9ae4df9c 33d86a9975 25055f27b0 1b85336cd0 91e6e6dc86 feb1d50594 e5dcd67d89 cb066f6f66
+  480: 2dbbcd46fe a208964621 aeda116e48 a06b95dc76 2ecc40cf60 10a1d23c59 0e25b62454 d245c4b23f
+  720: 17f7401137 07e14acb59 ba49d27b76 bd08028c29 f9a0e4c129 5ef8b09272 e9338fde4e bb16c2899a
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: bonk, easy 1`] = `
+"
+    0: 158835216f d9696122fb cacf2c28f4 c5e1c1f8e0 181185d825 f89fae968c 83f29d8ceb 7db113789e
+  240: 14dec7f7af 480288771a 8f4a93a6f5 6e72820779 52c9a57b7f cdb6c2966d 60c5bc6278 72eb9079bb
+  480: de6e044481 57766024e6 adcf21a05f e467b59a70 e52897afc0 d95b4cb85c 985da5875d 57e77bf515
+  720: 77bfd2d610 6cac5ca4c2
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: caught, cheerful 1`] = `
+"
+    0: cf81db972a 237e250e93 d4936221bf 4f7e8462cf c9822ee55b fcef67c814 54a07e2ac5 83b910320c
+  240: a5d34118fa db1c1282b6 7a583d06aa f8fa12a678 8e4cabc326 5d9db29c51 006269490d 1e4fa266b6
+  480: 0c4516f0bb 0c04766b6a f328f7cbaf be47c32c81 23a0a037c5 cf7f14002d 5001de4736 903f6a9769
+  720: 66062314c1
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: caught, dreamy 1`] = `
+"
+    0: e075c5309f 890556ef20 6d50989362 e91f6e6ac6 77472ca6e2 cca496ff16 7b8736afa4 42cb20a736
+  240: 219f49a502 7d118cabea a9e3d4a6be 0e0afe53ab d1024c373a 72a1beb535 2f69efe547 2a11e87757
+  480: 63c3440169 47d0392a18 e8093be50e 8d31c05795 efdd3ffe19 00b01defdf 5c95601694 543d2c0f61
+  720: 888faac085 a20b408d2b bf1f0bbe7b 7289d32cfa
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: caught, easy 1`] = `
+"
+    0: 43f71ce6bc b86fedcc71 b0af8f3490 f23aff858e 07b25d89bb a3ec4d860d ea9cd64ce5 1149b371f7
+  240: ed56530130 b1d0bf341d 70ccba6a6b f01867c724 5b79c82ecf b468de3e99 6f4026a45b 8b9bc0bd25
+  480: 82733b90f9 554a08e24f 217e76d61c 8a3eb57eca 93ac07ef75 15fcacb5a5 01b76c4830 51c0aaab20
+  720: 40521d68e0 5e20c1fc0f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: caught, grumpy 1`] = `
+"
+    0: d56ff913f2 405be71f56 70a4416159 e406205e8b 4eeaed301d 876d1427ce ae3bf9900e 5b36d181a9
+  240: 2c40a3c3bf b2f28d6451 077c795a58 586fcb8aaa 0db732d723 9fa735e760 4ed71e634f 15ffb6c095
+  480: 0eaa3c22e7 9dfc50f194 ae0f854132 860e80062e 4b0c58ae2a 46d76a2e24 9be2ade160 00dd9aad39
+  720: 7d79cb70c0 ee47c46786 9d9cca5c11
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: caught, hyper 1`] = `
+"
+    0: d255130ef4 854ac2f5bf 273f73d624 e6399c968b fc82752c70 303832d3c5 523965b293 f26e9ef675
+  240: fc541f384a ce9b95a3bc e5972228ae 1107c72ff9 c1d5e7dded 87a5fd0d0f aa4d1cf9ad 462b143cf6
+  480: 0aa33f2695 99ae917244 63bc65070d 45d059de17 c4e2def711 61f6ffe21d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: caught, sleepy 1`] = `
+"
+    0: 37337b62d6 3551b7598a 856f5ad504 e6ca004448 a4e783a68c 2ade49e887 b11e363331 cf24784f4c
+  240: 804b4baf90 5ff8c4f8eb 3c453c458d a0e39c98a9 4ce313c93d ac6a989fcb 81fbedebc3 044f168d0c
+  480: dc6bb8dab7 c45cd67957 cb02e3743d a59afae141 fa322f1ee2 3e7be86ba6 f7c41dd4b2 146f906c02
+  720: d18b7d3f6c 987889ef88 4bae839b9b 3c0863c9c6 d0e68f7946 36bb99f23c ba0a8f7898
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > juggle: dropped, easy 1`] = `
+"
+    0: 64458d8566 ade8f8b3d2 db9f7963ae 303027e536 0a3574004d 8120933535 9b2f93fd17 4810a1a233
+  240: 2e33ec1520 de1cb359ad 17acbf7df7 8629b2536c e5a2409a5d ad8867f7d5 2c01be5f7c 8ab946050d
+  480: 5a70d27771 44f819075b 7370664f99 51a0652450 3a6dc0d3b2 5705a85645 2ee0cba53d a77f1fb40c
+  720: 77bfd2d610 6cac5ca4c2
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: ballad, easy 1`] = `
+"
+    0: a7144da85e b6c76edac1 44c635817c 87ea4e287a 945ce2a6e1 4ab18f1dab d57df1c23f 58e9ae87b1
+  240: a5c207028d bfbf2c4639 94c8265a21 26244673cd d7c2471926 5983af6b42 f4d9fb296b 4044539aba
+  480: 85214a52ae d15074dcb6 abd2709ddb 386b922bfe f5c7029216 fd075be1d6 ccdd6b8171 31e280696c
+  720: 1a6dbdb9f0 441f7b0c62 1d4104dee8 a8b275efaa
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: blank, easy 1`] = `
+"
+    0: 41ad23fa77 6372ab0937 e2c682ddbf 3f5a402b2d 24e8702a89 15859bf90e eb58bbb76f 221f8aedc9
+  240: 149c21e743 9fc14e6043 bbd3458e95 8b6ad69a64 d037d82f6f 85749d9fd5 f785ac76ef 8fd0f1664d
+  480: 381af02ae1 a5f3bee94e a4eec6d794 a430b9b53f a53cdb49bd 540d3fc37f 71f8318f22 57350771f8
+  720: 6b9cff94c4 6aa14ad021 fece153df0 8341856213
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: crack, easy 1`] = `
+"
+    0: 3a610df961 c6d4a96af5 c1a02c94b1 62df99ffc4 cee89bdedc 11ca7c7fb7 193e0b366c f55f8b11b3
+  240: fd2625ef2d 2a51f67cb9 4d8ca79d2c 0491399b86 a559405a94 abdb719f87 8eb8af28e7 2b69e7304c
+  480: c45b249af7 a7b4899991 db517f4c66 0ce96b745f 1c7d1a4201 268ae33599 f0a72b9d22 f9c12f4369
+  720: ba08232bac 52dbfb9851 ee023085c8 9e4abb1d25
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: highnote, cheerful 1`] = `
+"
+    0: b22c49082c 4571fd89d8 756207a988 196a6362f3 32292c2829 e2209fa392 bba079898d f858798d8b
+  240: af30d364ee 37cbfb4e37 7fe9eb731a b1339d34b3 99d9f672c2 f77208da1f d0bcce1c47 9ed8c190bb
+  480: 0d0b4eae8a 099c05340c 9a711fb632 daced6b233 d643bf3cef 919d143dc7 3a68287aac 88d7804e40
+  720: 831d0264f5 685dcc784f 51b98ff71c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: highnote, dreamy 1`] = `
+"
+    0: 8d954b92db 50f9ec2058 b2360cce69 cdb6e95886 a3fe391549 4ec40d0664 8788e8a96e 7f7bf8fdfb
+  240: 9bb32a8e40 a324810a88 f3e37c3314 b5c2a4d09b f5908ce5cc a846ab3d08 9eaf86d92e da8803bf1b
+  480: b501fd1864 0259f78a83 3e4d31f979 033e695e6e 95a863079b e5b8dba774 77747483c9 1bffe710bd
+  720: b2aacf3feb 708230a67c 90f0db7eae af662c712d 3bb4dfaeb1 3302dfba70 c4055c6502
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: highnote, easy 1`] = `
+"
+    0: 9eb27e7fb7 823436a32b 5e487e75f5 68ee9ba24e a606f6d8fa 553d9f4a78 a2718da2ab 400778dd1d
+  240: cb8024b5d7 37ae58f4ff 7ac33d3f22 59fd5c9305 b73f6c6f4c 4c969f33ca 8439d0455d 6b72d78091
+  480: 02a1e18d3f d01c2afe30 49be9d752f db64779656 c1bb50bb87 c37f819ec9 f0c272c375 437b1e933b
+  720: 75ffbeac61 b495185ba1 892d97277a a4accdbafa
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: highnote, grumpy 1`] = `
+"
+    0: 923c60b69e a88d6dea78 8b15ab6e35 6a9cb5a29d 6881b47c1f d1d3827839 8f111cc65f 435685efff
+  240: a52f8d6de9 307df78640 e2edc89998 6d14fa3644 313908f12c a65bece755 418c842473 ba8f20c2b5
+  480: 5e14c6cabe fe6506870b c40a32ff56 a575f7af69 60871b10d1 9e87c8b44a 7509e83b06 9efb55c8ea
+  720: cae0c68f01 6bfcf4f71d 78cd397ccf b082bacb15 a40c59fe6c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: highnote, hyper 1`] = `
+"
+    0: 44d9c8f6a8 7a45710066 b72e72a2e3 5604879348 80f26a5806 ed38833173 f954b7d24a d849a70aa0
+  240: 5d6c96b72c bf655ea0a7 91e065658c 25efc7fdc0 a762f2b1a0 52686d80ef 8d5fade70e 71f5a885fa
+  480: c74e3e880d 3d61a9f3d3 af52742f90 d59044fa9e 5084f7b571 b18adc7bbe 0ed0722253
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: highnote, sleepy 1`] = `
+"
+    0: a0c99cef49 e443551910 5c45c6951a 151510e3d6 54a016d1cd f9f83cbef7 90cc11a653 40ac6b4b8b
+  240: 532b3bb740 1bbb7135c3 60dd99cf9a 61b4302ef9 7b3986c33d c4d2d4bf10 157d1b8fcd e530d0c59c
+  480: 3f75c895ff c187240d01 3c8e149721 c1a719b2a1 05eb88628a af4ed07c83 4b9f396b7b d21448678c
+  720: 2c3c0bca9c dbbdf52ae5 fcaac94a4a 2088d99f30 4810275404 3bc3996aac 1979b74f1a 40f2e3c0af
+  960: 92ac467d64
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > karaoke: squeal, easy 1`] = `
+"
+    0: 14c7384e84 adc0590dc4 d76a6dddec 9ed0f5ae34 a45203bd56 a187abd8bf df05668d34 cb0129b312
+  240: 2885f586a7 8be14f0fb9 edee29237a 5d073eb176 65258ae46c 94af3a33b7 6e28728bea bc94ce54b9
+  480: 169f71b230 7a679a2294 d244ade8d8 c6ca933f60 b861ee9a43 5d32054139 01f31f057c 57dc052690
+  720: 75b6778ef0 c4a0d01f36 c555598ad3 4c34e06001
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: away, easy 1`] = `
+"
+    0: 0311900b8d 658196ef64 0e2e6a931f c401172b19 03be9d889b 0401a933a2 ee8436e971 cd80b424fd
+  240: b4e9cd7fce 1a166026f3 17d40b3ba4 01324814ff 8f65babe72 c319c7a6d9 00ca320114 e17d87def5
+  480: b939b98f21 fe87c56b07 91f7353eb6 500a6b0a93 fbd55be1df 881e904fc7 8850ad9ce4 04709caf3c
+  720: f16319b9f8 019550630c 35a09f0fb6 15d28b3c81 9170e7026b a8fe628de0
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: noWind, easy 1`] = `
+"
+    0: a16bf02af0 81b9617c46 e3a420ede3 e3f23f0541 6630ccd2e4 e6d025584e ea100d5360 8385230b61
+  240: ba1eee1833 dfdf11d865 61be13df07 16663288c8 b799bc284b c5961d7ee2 727b45e88f d3d04a7b63
+  480: 6be5a293e0 8179606737 ce168dac51 5f10c30f48 fe72530270 053bf87638 3098e38885 bedc27544b
+  720: 6aed9af005 5c8bd6f844 0712ed732d b888a3e9ac de7841180b ef1b1cf43e
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: soar, cheerful 1`] = `
+"
+    0: 0c6214a04d 229841924d 750e71605d 0a0501784e 08a39d42ec 912479d782 9ade77bba0 1bb26611d4
+  240: 8b5ea9dbec d5d45966f0 d00c923f53 a77656e453 7d9dd38ffd 9c9d7fc193 0434c0f02a 90bf8eec2a
+  480: c21c16b6ec ddff92d745 8d9b26dafa fa9020b15a cd8c49bb39 15768c3f88 4f387d55bc 2e0827fe72
+  720: 7451505b72 990dc24f4a adc09dd7f1 75f6bacffb
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: soar, dreamy 1`] = `
+"
+    0: 04b261f3b5 4640427b0e 70e74aa5b2 3018018f59 dae587f3cc dad17345d9 4b9e1f9764 73264a822b
+  240: 8ea58c9e02 e1ee64317c 42c6a35503 4c5bc21357 0ddbad97f5 4476330e45 344826d629 1098ec5bf6
+  480: c511779fa0 2715b5c9b2 8558f48be1 76d2b3f305 b496370268 e821d7f39c 051ea071b3 5dfcf480b1
+  720: d206e0c89b 08561d524b 34858d1ca2 9bc0f44251 d7ef7053e5 a0b77ab81d 0c3a468f58 389102cb5d
+  960: cdcb20849d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: soar, easy 1`] = `
+"
+    0: 01bc9590a0 5d78eaba53 a36d1d46ff 17f0c7da91 0aa5f9014b f02202db75 a33ca6c3ae a8a51bb675
+  240: 33a13f5d1d 5907598439 1a399954ea 46b750bb57 c0d78f0c97 ab4c6c031b 5bccf3a703 07dc1d1959
+  480: 77167ae1d6 88c1fa4a7d 69f49f9ca4 d10aee70b4 77360b4666 def2deaab3 efd8b9f7cb 27ad660c01
+  720: 0fe0a0c56d 4e462b0433 ecdf2cbd03 7fdf0b561b 9bedd55dcb ba68bdd416
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: soar, grumpy 1`] = `
+"
+    0: f685565d9d 43afbfb904 e5713f716b f0a32952e7 9b8f440c17 1d76fcaacf 3f38f2c148 5789ded403
+  240: 9ecc136f6f 330602d6f0 4ab4df7624 b196ae9af9 0c9fa2e176 49e49e0cf1 5bb8439396 3098fb6010
+  480: 7867e997da 672d35d5aa c114cbd5a8 5055e512dc 0350552c7d b0b6908207 c79d86f430 32464ba223
+  720: 9f35d1e974 70a1b06104 5e86fe67cd dd28f123a2 675a4ea359 2c88db23ff 7a5a367e45
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: soar, hyper 1`] = `
+"
+    0: 515cf4a770 4e4c053c41 f77a521a32 c9fbf83540 e2dfe96096 0cd100703b b73a201e5c 73cad18315
+  240: 29af0efa33 c1b584472c 67cb880b69 3c681e8fcf ca703a3e19 6e26e0555e 7a527ed838 2e8c68df8a
+  480: 8bfd23ff21 9885a5a001 24cc6fa11a cb0ca5ae6a 56f96999d0 89e0918bc5 07697d4890 0dc30d0735
+  720: b33a9283d2
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: soar, sleepy 1`] = `
+"
+    0: 61f0573d30 e4df9e1a7b 8a7c057a5c d696128301 d1b46bbfcb 7672a78d52 ea5e975fd3 2cc5e4c6d3
+  240: ccc1893d36 678fd6b731 d96142abf5 93babffef6 9a203169f8 49842aecef 39565aa822 f59527391b
+  480: 8c913068e4 6b6649bf2d f05a4d1d56 ab56aad621 adae69e699 ae2319e14a d7e0a23799 bf62ab9cd6
+  720: 0a8a369352 d3b40f5c11 8907957ca8 1817c23874 b6d33aa992 dde72388a4 da444c3910 87469881ec
+  960: ba2949fef4 d3bfec72c7 9de1899261
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > kite: tangled, easy 1`] = `
+"
+    0: 59260ffc33 12578cec9c 3ac6236dbb aac6e6bc3f e74e44ddad 1a2d5ccc65 d3302ee4ce da983c177a
+  240: fe267f74ce b8ad1e383e d1c50e6fba 2951253b62 ef14b6fd4d d49b28ea65 72164c2ff5 3163f3c3d8
+  480: c53b37d369 383d35d090 5ce2fa9541 950d19befc 626517ddd7 c3518a6420 55f3a48d0b b3aec15395
+  720: 58cd3236ac 36fc7ecd7f 463c7c8da3 fdcd395ef7 1fcacdb134 11cacac3d2
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: bunnies, easy 1`] = `
+"
+    0: 613d9e47d0 3065653c23 ebf91e2239 ccca337373 cb3baad9de 93cffebadb a0627853cc fc8e23df56
+  240: 907ccfe07e aa03d01dff 1ff4f3bfbf b883671538 576a6b4535 46a3414430 75f18e4ac8 44bf91e19a
+  480: 1d833b81d3 9111017c14 ae65cb7a4d 4575fc84c9 e76d8304d0 c28610274d 02f5dc158d aa7edc5171
+  720: c86d90f4b9 7b83b95282 f6314e4667 2bb7dd4dd1 f149815dd0
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: droop, easy 1`] = `
+"
+    0: 6600297225 1697c47e9c 1a401e1e9a 3440f26be4 3e6325d004 12380803af e395679588 ef2a9dcae7
+  240: 2c1af72727 a425856de1 aea24610cc d466e9c136 471370cf3e 17c4ad790d 523b0619df f39cb45e51
+  480: 6436c01c4b fda4f93ba3 90909bb02f 8c087bbec2 f0b4e8e251 570c94760c 314aae00b5 23751ca75a
+  720: cb13735c2b 9eac699c04 5dca5a63d0 df8a8b1e38 c760f267d5
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: nothing, easy 1`] = `
+"
+    0: 39028e7348 82b51ac57c c7746b4921 2d2fc7363d 3a0b500c92 afe63833cb 89b2215590 160a287cc7
+  240: 566039413a 58328003e1 36050d5a3b 1e0b1bd222 ab2ca51f54 c150847e82 863e4a8def 0839d53d3f
+  480: 820871ae09 cbd20cf3dd 18992ea27d 994d9b09da d71a011c32 197d9e25d5 cbd4af82cf fcb0ca7d59
+  720: 4cfd8713a8 56b2efb6f8 65504395fe 731fff1034 61aae42d87
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: rabbit, cheerful 1`] = `
+"
+    0: dbf06c8965 152eac45c3 932fd6aed8 28c1e641dc 6e03aa5aa9 0a51364183 91fffe6b04 21067615d4
+  240: d80f53b0da abf704c578 b3daae98c4 cf1a64d753 188fa22be7 87acf67847 30d94cea78 3a72136126
+  480: c744dfd0bf 6c2a55a6fa 3fa943cc34 07350f798c c104e5a7f5 60c7ca84b3 64344127f1 083f7e5e31
+  720: 0bc96769f8 e6b853b6b6 d846f10532 15825e89ba
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: rabbit, dreamy 1`] = `
+"
+    0: f87eb6e82c 54b6ca0349 6973366dba 1c23dd5cdf 1d7abd0ed7 2bbdc5d0ed e131a211dd c78073ef9c
+  240: c9fcda0896 866c8bdf60 593d05e2b7 ccfc24c91d 91fafa89aa 375a9e8172 45df2d84e5 bbde9525a4
+  480: 9574b82bda fba725a75d 236dcf8127 5a94b162e5 d84afb2e69 85a120e277 88f0ba235f ded78442d2
+  720: 7e1b087260 32ac78dd87 8f08a8f6e6 af328aadcc 0e909cfe25 3f847ebf6e 0a011a3813 a52367fae2
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: rabbit, easy 1`] = `
+"
+    0: a5ae18f532 875e7edd95 2bedb60bdc 7ce8162974 b6482cb715 f212a4bbd9 22f9b6c6b8 0ad4845e32
+  240: 13818f6f2e bb21148322 2bea86bc80 88f8860dfb e695bd3982 d8da5192c7 7b2a945b5f a724e9aed1
+  480: 2ef6fb697f caa0ff0700 09d4ea2df0 8079ab02c1 eeaecd9dd5 f3afbf6491 3372243bac e0f6e9f3b0
+  720: a8c37a60e3 274ec7c363 e72329e0fa bbf4151bac 80065736aa
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: rabbit, grumpy 1`] = `
+"
+    0: cccf4c4a9c ffaf49121a 39c56615c5 9272330c7b 4ea9d020ec f90c22f164 58d868b332 b7de5735e3
+  240: 9cd3108af5 85d1067634 4b3be7b627 fa54e328b5 e85ac036b0 e6b507f92c 1f6fce8528 7e0ed652c1
+  480: e1841bb3df ade2552865 3cced0d550 58e06f2ba2 546ae4c820 6e4ce77384 3293a75f24 5ff2e11b74
+  720: 7e415df5d9 9a13b91f29 7c9ecc278c e482a07a39 6cab7e25a0 e890600bdb
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: rabbit, hyper 1`] = `
+"
+    0: e030bfc10d 327588dd21 92410e9fd3 5282c1aadc fa39a21a1a 6ce9f1556e 1076c904df 370cc93ff4
+  240: 2aa52327d7 c5b693dcab a9e0364886 4e006505db ad9d7ae58f 20718f96b9 9f227a63c2 b3f36dafd9
+  480: 24b0c9ebbd 50f6b37f22 f2e8e743ff a9adbf4c28 3b3e8e93c1 aff54b84e1 2d176e1df9 9075cdaac9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: rabbit, sleepy 1`] = `
+"
+    0: b0e00c1301 ab1f5bfe6c 935d0deeab 5ded13400c aa7e54acbe 2d3ce26b74 fff65a846d 7f66a43506
+  240: 9cdca4d4e1 df744b69f3 a5ff20318b b197280c99 73864f7b25 ecb1b38aa4 f6bc7a8356 de7dee09e3
+  480: 61bc5d1e16 52c26cec52 7eae059541 01d7d42593 132ab09d72 f3d5b0e6b6 2562307a39 f44be8129e
+  720: 9e280b2a0f 32730c981e 72764acc64 5f444fb3d1 067955ed31 e41ce5ec1a c5c8570c89 5c23edb228
+  960: d0e1729b15 2c1bcf84f7 783a9fee0e
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > magic: wrong, easy 1`] = `
+"
+    0: 42435d7f30 d25642f9ea fe096c2008 af3a1e7c80 948601236b db0366125f 1434960f13 5cc89870bf
+  240: 2900f2f14f 39d210ca5e 1ee67f5d02 00ac6bc359 c3fa63349d d68ba460c2 10acb2de39 0cf3280fd6
+  480: 0cc58549a1 4328149f83 eaaaf9b91c 72d6e1e103 416f45fd05 f6b4d23103 e0bd9f6ee8 a7018b04df
+  720: 2e394df772 630e33083f 68d13600e2 23849b27c0 278ba15933
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: asleep, easy 1`] = `
+"
+    0: dbb2f75606 6a67d36e2b 761cb1d816 71444fbf02 80b143fedd 4e5306dce9 d4236db84d 8cb99c9e10
+  240: 30df50bd8d 88e85e282e 2ec57e9be9 640bea2bc7 699b98dbcf 5c4002315b 932b8a1b05 7082f93b4b
+  480: 1e07307ee8 f14a287223 06aa30228a b91fa9452c 37fde29021 8d862ad14a dfe210434b c839c88ddb
+  720: cdc32b1ae0 7013910a56 407f013c7f
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: fly, easy 1`] = `
+"
+    0: cec997a3af de4c14743c d872c759d9 35309092ad bb3f19236f 44f1289693 57b3ab6dc9 b65a566b54
+  240: c1f88df301 3c23dce840 06ca32d9df d72529cca4 e07dac684b 00396bc379 837a16d26f 628e84d154
+  480: cdb7f787b1 3718523d82 60bd70292b 1ec85fa346 aaa9188e1c d335beaa41 c82e19a2fb 3b42679b10
+  720: cdc32b1ae0 7013910a56 407f013c7f
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: levitate, easy 1`] = `
+"
+    0: 69a3531f3e 2b13bd41fd b611489544 6c889127be 1df4bdb672 8e04a6c898 5cf60e59f8 1e6c28cee7
+  240: 4f13894064 67db98c48f 7d0dccfaf4 f4aba04987 7c6f99801c ddfef022ea c2ee9bb3d2 07fe1f6047
+  480: 128b0be101 f89c89509a 715a871ec6 a164b76ebe be91446af6 63b6c92ba0 b810173346 669526e7d2
+  720: 33756eabd5 f5a72ef08d 7c18fa1d4b
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: serene, cheerful 1`] = `
+"
+    0: 4ed3e9fbbc d64fc87cc0 1170a60603 c69c0d7fd3 946aa88172 a05c047d54 8ea93e914e 0c51443b5d
+  240: 0488fac0dc dd471a9faa 3e0fd34568 96715959f5 6464ccb4f5 76ef00ebae 7089e09ad5 8dff98fd72
+  480: 4c7e639ebf 19e4ffa7e8 c292bd7952 ed4590a489 97a7275e6e 6d7b74bf80 d4288257a1 f6f657eace
+  720: 59bed06aac
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: serene, dreamy 1`] = `
+"
+    0: 4d0246ca4f cb2c4062b3 311ac818bd bebd825c7e 34c24dde0e d9a24fbbc0 00569ab6aa e51f474628
+  240: 5ec247e246 3bfc9369c2 cbe9a5c687 b95e554237 e609d5f090 17d610f1c0 13b1dd0f86 a9afaeaece
+  480: bcbcd70f37 461b40619a e96cc8a328 4a45600ecf 133b1586d7 aec6908f2d b04f21fb38 2a3ce6c6d7
+  720: c10bdd7786 4e9745f61d 0ce257982d 3c5be35bdc 60a1c3d98f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: serene, easy 1`] = `
+"
+    0: 37223bd450 30f2fb1cd7 4b25b63a78 5a2e78122a b93f43aa72 9fefc65572 03a8e57926 1193dcc3fe
+  240: eaff2a7d82 51c038c1e0 b438cef503 5467546a60 78efb86ffd be7617d01d f42f055971 129c4e9ca1
+  480: f2d0f7d2b1 c8e4379209 f93ae683af df30df5c69 d43a7079e3 0eda3c934b 9be2ade160 00dd9aad39
+  720: 7d79cb70c0 ee47c46786 9d9cca5c11
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: serene, grumpy 1`] = `
+"
+    0: ac2d610a7d 59e6edf675 8614e7a1b2 53e5e0c8a9 e5597e92dc ff63001668 62f4e74b5d f93f61bb47
+  240: 1bb8a9aeec 49cf9bc521 3cf77c6686 b54cb3b3f4 f6ca7b465c 20bbe478c3 5f6314d8f1 64475d8dce
+  480: d2e39ca1db 7a5e1b9589 6e4b98ddf0 c7eb3e55af 70afb25160 804d254d2e 9ffa6d067c f4d64d075f
+  720: e7001379b9 4da8368bf1 ec6ed755e8 c3e78a92c3
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: serene, hyper 1`] = `
+"
+    0: 0d1095d8a0 012af91fb5 47f6079034 97f77e4241 b0e3a75a2a 99e508eb00 cd6d8fc3c1 b148c20ba9
+  240: 2b2f5dbcd2 5ef201e928 0a3644730e 8699036f30 6a829a5bb5 9d5e6a686a e13c5fb892 9ade7d21d8
+  480: f0f5dc991c 7f8d2af804 73c4e57f9d 6bc85c7c8b 4ef75bd177 f7092aa7b4
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > meditate: serene, sleepy 1`] = `
+"
+    0: 8404bff536 2db5a5179a 3f03ed1d1f cea5f5cd6b 04ee9ff897 8fa333d1bc 254ee9f67d 58aedcf512
+  240: 75afbc5146 ca6bef767a 359dc6b4e2 68a0c4be01 65a126623c 0140e6ead1 428fd08fee af11166d05
+  480: c0d288d417 f7edb115bd d6349cc047 2b9a5450ec 3a3a759b83 f70f4dda52 8e40db44ac c433dc6ff2
+  720: b53752b43f fcdd23e432 3b07518d15 7d485ce3ab 56b291e4e7 9887bc41de 84b73144f0 7195641d7d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: comedy, cheerful 1`] = `
+"
+    0: fcf4a9901e 913e0b4e58 cbfede43d9 d29116d254 3d009429be e44a39ed29 76e2d40873 e21f786874
+  240: 4a061aa821 afbc1fcc36 070d0ccaab 37237ebcca f2a9f4870e 1f3d84c6c1 17cf8f3c83 9aa92d047c
+  480: 49aa997505 115b0d5c0e 8dcd169faa a16935de06 d93d312c75 d125f7ff91 2f78205f46 34e6e44060
+  720: 611400f3c1 3f76fd5000 c471791ba8 e1a0210263
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: comedy, dreamy 1`] = `
+"
+    0: c2e126fca7 19f127126e d66d9f291d 335b2ee753 d074be321d a3e7ff2f7c cdb6192cf9 ff39404c5e
+  240: b36906c0b6 5601774ea6 de6b7593e9 14f7344219 33c986ddac 81528b5aa6 57df37b061 abb51708ef
+  480: 4aa95da89d bd156e25a7 de5dca3659 af4a182dc3 5007817104 3a406a5207 def8db3f52 6e3a5f84bc
+  720: f180211966 7546f3cf9a bcf2120e49 38a714490c f9920add7b f4fa9e8dff afd2030598 71528be015
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: comedy, easy 1`] = `
+"
+    0: 5740c3775e 8018049d15 3328bf327c bcb1bcceff 486c9e698f f4dd578075 027977d029 410aeb2eed
+  240: 587e9dfd4c d882c12482 294de4acde f19a350c15 6fa657236e 70c11c0e08 69a467dadc 110a43c9cf
+  480: 4f994429da 00ae9b432a a42ffc7c5e 91d73d374a ff4f384320 8387b9a129 0e6e92e992 006ba494d0
+  720: 95f4bb2ca2 00fab82d7b d7580fb6f6 1345e54ec4 346b2b57c9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: comedy, grumpy 1`] = `
+"
+    0: 8cd6646f5c 6ffa466962 f4e28e258c a3c0c39085 441afaeb73 40520508ed 8dad1ff16e fa8dd18bad
+  240: c35c971907 792fa224df 0dde3a3c5f 4fead94404 7f89bb74f7 314db24347 895be76623 52a61ca633
+  480: 5bdefa06ff fc4cc7d236 6b6dafcdda 7a85343c63 c8eea8366e 720483c7f2 6e3b02141f 9d9b5981c2
+  720: 835e5752f0 ad4e9876b8 6396db54f1 504d109b6e bd7cf14297 1211beb576
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: comedy, hyper 1`] = `
+"
+    0: a528a22145 3da9a95b41 3690ac82fe 89cba7e6a9 0d2f579ce0 4785d7cc38 72318c61ba 7d5ea3dc0b
+  240: 3ec491d47d ee66ff163e eb856688ac 00eb000a63 95c1b6d752 d180535c0c 6c65bb55f6 6c0156453f
+  480: 3eccd63e25 7e2e7fd788 bbdc2ee94a 033508babd 6b2a58b8a0 d7acc3fa2f 08c0b7c08d 3772a4f567
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: comedy, sleepy 1`] = `
+"
+    0: a6c69d1b44 0216e254cd 0c3e369f1f 4fd15a4b62 d81e2c21db fa83f57c21 d38037f22b 3eb2595db5
+  240: b2c26d7c9c 4bf254c79d 2b2624b452 6bad7a38a0 0783369561 0dd0ab1a06 01c2c5cbe4 cbe98dd56b
+  480: ebb927bce8 4d42187603 b432cbd9e6 9fd4a208e6 b9e278f497 2588ffbfd8 df2a0bf405 8a00b3309d
+  720: 2ea7603b5b c1d9e37356 1d6e04c2c5 9bfdc81baf e3b98ec551 2335b712c1 f3e51464e6 0831cf5b5c
+  960: bd36b91a7e 31151129d7 758e07121c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: dull, easy 1`] = `
+"
+    0: d70caedee0 fda1836154 cf15ce203d d6b26f52cf 9e65169fe4 55f080df4c 572c3599bf 2cef0d1451
+  240: 4e08b2531c 87ecf7b319 31f291b606 f2289216a1 15f788534f b5df2bd950 389699708f 45eb824ea2
+  480: 239645268a 50e949d3f0 34cfd8fdad 0ec1cc4b80 8d7ea07439 eb8afbcd19 6dd8e3be27 df0023ead5
+  720: eaa92cb9c7 941c8a9da5 9fdf7835d5 df8a8b1e38 c760f267d5
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: horror, easy 1`] = `
+"
+    0: d83bba0525 c4d6437953 08393fa4d6 7c82138812 5caa8358ce 323bb7551d 1db8cefa89 187ddd6b6e
+  240: df6b77e619 b9f98e7512 e6780759f5 2265c73baa ec874d6cb3 a1433db14a 415838e1a3 8e19d1ae41
+  480: 042d67ee7b 1b963b0423 dafdb5232f d0a29e203f 6a283b2077 51d0320a1d cadb8713bf 90e16310cd
+  720: cdee060fa2 46f3064c72 aab2a37276 6f91563fcf b44341acfa
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: spilled, easy 1`] = `
+"
+    0: 1141ab26b2 5fdae5d99a ed75feb0c6 de28a2fd61 2da1588b86 d84c3e95eb 5166fcb375 4b1e9cceaa
+  240: ba3c5698a6 87cf7d39a9 42b9be3c19 3e0118ed82 10df96d154 91f760285c ee0830321c 6d055b058e
+  480: e6fd05d35e bb10ae76f3 9ca7f30f28 9a056f9a5c 7f647bcf53 6d7a8e9630 7a49786c57 e2061fb547
+  720: 0649df7741 d9b844b72e 8ce154ec62 ae92c0d094 0d1d67f16a
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > movie: weepy, easy 1`] = `
+"
+    0: b07539e7db c565ff71f5 3909f7ab57 9599ec93ff c9cd3c2087 8630a42d9f 75d9efb64b 4c94702472
+  240: e29f3161ba 245abfd671 2d0e9638a6 5380c5b3b9 319ffefd85 4ff800c8fa e145dc620d d524624c17
+  480: 78e88546f9 f1194c5a79 d84ee30bca e3d8227c0d 6a2a125783 7e5fd9cdf6 6e927dbe9f 5898e56b66
+  720: 6339e421ad c95d311bc6 def942f450 df8a8b1e38 c760f267d5
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > music: ballad, easy 1`] = `
+"
+    0: 845f9d0deb 635f778428 ad8f7c5174 b9430190f2 2323e99eb3 5b19f394e6 b32d1082a0 7c601bb1ce
+  240: 9e70910c81 ecf4d3df01 fd689f1029 c53a3e6022 212ee55522 58c7b87b6a ec92cb9a11 f888bb9e2c
+  480: 58659b2177 7b11233a4c 9e51f5b8aa b0b6e95ba9 561b490f28 bde62c77aa 3924d4e762 6513500738
+  720: cf73b16f27 ebd6fa750e
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > music: earworm, easy 1`] = `
+"
+    0: 535407de8c b5acff6cbd 26cad1a590 d09778e36e 32a67d7df1 49372de9cf a66310c678 3af32c93bb
+  240: 192af90fea 9b075e6d60 aa10893cdc 7bbfe970ef f6c26ba2ce 6fba777011 260593ede6 408861f14b
+  480: 7025d73929 2c0738d413 d1ff3a628c 153cf30c1a 4e7234d3f0 976cd0b5be f3d104dc32 625031ddbf
+  720: cf73b16f27 ebd6fa750e
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > music: jam, cheerful 1`] = `
+"
+    0: 8d13d07972 2fdb101f3b 7be628e38d 4506b8fb2b 69b6189bf8 c7125b297d 7009087fd5 0d98c58f36
+  240: d44dacb86d 88cb0cf8ad dee070d691 ac8694384b ed1e73e5ae b2be4328d3 3bb76c38da ebdeda991b
+  480: 3b4b12f021 d7be8611e1 058137ae1b 2d033a824c a5bb6275cb 8e2df333d0 0892b531a6 02acdcdc4d
+  720: e77a4f7df4
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > music: jam, dreamy 1`] = `
+"
+    0: d86cd6a2cd 20b1e02c2e 711bbd9b71 82e8f2fca6 0c776fd42a 32f7f99230 c1fb5ab2cb 0c43749dde
+  240: 6c08789ce4 c8a861368c cbad073aaf 4e1e93ed2e 378090378b 5774678fb3 52d76ee029 ce531444b9
+  480: 23a95822f7 489c94b76d d9b7641413 cb43ba6abb 5fc6cffebc e9d551f00e acab91e03d 6a1af415a2
+  720: 899714a42b f33e48f061 bc9d82827c 8b505ed211
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > music: jam, easy 1`] = `
+"
+    0: 46f9ded7ce 91b234b729 6b0cb4526f 88f91645d6 81344ea9e0 81350e6e8c 4922403b8e e655cc97f2
+  240: 52b96391a1 5dae2a0acd a312fb3ac1 7fa51d51e0 3e35885b83 46c065575a 9eaf1bcf5b 44ac29dd91
+  480: 7a80976253 59663e4f79 240df8cbfd 6c407281f4 77c581b63a 5316121527 5d8efbf486 03437dfa23
+  720: b00960c85c 46be599830
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > music: jam, grumpy 1`] = `
+"
+    0: f0082db37a 5a721816fc ab878519d2 2112aacc8d b5461ed10d 30f4ddbacb 6c6cce4c72 2d6326e431
+  240: 91b67d1a68 eacf5f5368 cf231b8574 5694d70f5c 4f72a07c8f 984bc88035 0caec087a3 f43e1e0066
+  480: ffecb0cb09 fad3b26ba4 8858381e4b 6411cbea5a e01c8cb710 fbadc6cc86 3eb3cbdb76 4b6b9786a3
+  720: fc14f5195d 1c2202bfae 53cba17004
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > music: jam, hyper 1`] = `
+"
+    0: 566ad92591 f65549e206 6c8e400b61 c377a4be2a 4411682861 a0603940b0 1246371058 f248761331
+  240: 4339a39607 4745da24b5 fc498fb646 ea68e8a072 c443e937c4 36cab40e9d d38f16e947 f632ab19c6
+  480: ed0dabf15c 3e29ccf72b 3cc54e4bd1 f668b807e1 477197515f 7ec65bf728
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > music: jam, sleepy 1`] = `
+"
+    0: 05125f57aa 7eea90dcc6 6bc18ce09b e53d955ba0 ec89a5ad92 72156bf446 1956c12da5 d0def1f3e8
+  240: 4d64a2d1d2 8bd39b1b44 5717f6ebc6 79eb4591b8 de39af5fde c1f7dcd31e 52d7c4c6e5 1a97bd224a
+  480: ed9ef8ff62 a562bce522 24a7000aa7 c6f808d5f2 4141083d51 2ca7113f33 f0a04b0325 515758aff3
+  720: e364a1ff1b 5a13bb8b4d 6619e6cd42 4963570881 88fb689612 cbed1dc5d7 625f9889d9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > music: wrong, easy 1`] = `
+"
+    0: 351bc3f193 2e5450ffa5 8393fa5389 c366149d1f e70cdcd1df e4c7d20e05 511c65f047 dc0720ba64
+  240: 43fd83ff4e dcd33833c6 ff5e3bba1a 329b3ab2bd 6c6a234d9c f09285f759 e81fd5c9eb b9c1db1ade
+  480: 51039f67ef ad5334ad30 d37f364cac ea8b321641 b0f3810710 bcc886970d 3b9319688e 351c887c16
+  720: ea55675d51 c91e259a4a
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: endless, easy 1`] = `
+"
+    0: 0211a58cc0 b526ce2488 de10dcdd19 cb25137f65 e5d0bb18ab 16487d2fbe ee3bdcc7fa e1a71e7c02
+  240: 77f839de27 39d5eaca76 56f5609f40 3a9ff32da3 2c5d0d3620 76e6963049 a2c8b69341 ce125df421
+  480: cfe7db49ad 2ff50dcbc2 adf5b281de 4739b447a0 b186f3c001 4ef7f17376 41ba1064a7 80e10c5067
+  720: f96541d4e4 dc217d3ba9 6224113e3c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: slurp, cheerful 1`] = `
+"
+    0: 63ab3bf411 ddc19ba298 6ff8cb8187 ba2bcc29ba ddf85b09e7 1c6f29b944 f79a3e8967 1e61ad873f
+  240: d5c6e3b891 bd8b2311f2 427f4945e7 f85abcd59b 6bf08da6e4 de4a718ee1 dc14f38ed5 1a95c9bf44
+  480: 30a29e6f10 e20afcf04a 7662f03c43 eb4cd813ed 1ed49007a5 e94bc03228 07b44f7a36 6da10b1788
+  720: 5562f9d06a cce03e1ec8
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: slurp, dreamy 1`] = `
+"
+    0: 00c165baae ee7029687b 7f8e83c279 05c4d213b2 067baf2f36 2a2ff6fa50 9eac604dba ca561f1461
+  240: 81189d8e77 4c38f2f5d1 09dfdad2a8 eaaa5d08e6 42fbe42237 234e79b865 4fdf163f21 72342852ea
+  480: 512cb9231c c89d9b91df cf3f45864d 64e504d37b 40501f9d45 dcf74a7f7f 40bef6a9b6 f574b85a2c
+  720: 72faf70bea 6df53e1683 265c24510a 0c8fcfaa27 92ced36ef3 808a09f9d0
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: slurp, easy 1`] = `
+"
+    0: 1c6f70ed72 afdbcc5364 e530761022 150643a407 36f771c664 d964a3ab7b 32a9f5c786 0654d38476
+  240: 9bdab18508 ba1f9cf2d3 0bc2e0492e 5b149532e5 7d619a24f0 4db01d0514 e8956d93df e9d9cb71d1
+  480: 31b6ebab1f 55de4127cd 0e421d4322 9bf6d7e3d0 4f6423653c accce1ea23 82c613d0a8 6884f24ea8
+  720: 1ae3d97ca7 a8cc8d0f93 68c8c21686
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: slurp, grumpy 1`] = `
+"
+    0: d85a620e46 41683638b5 d48f201ea7 d7596ff0cd fa8b582f4a ec142be166 261148df68 8cea74f72b
+  240: c4a8c3d4cd 18dd6c9c22 672e16a94f f9e1e5ba32 f0f37b8a34 b152ebbc9c e966d8bd0a 8ad18d9a38
+  480: 1f5db7a191 e27bf7e762 e0bbe456bd 6e84f3da46 3ba10e5c64 b778db3bd8 5f06e4e567 2d454f7490
+  720: ade8c87d96 2d48d790ae 236eae81ed 217190f552
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: slurp, hyper 1`] = `
+"
+    0: 298a848f57 74c306ffc4 c319247b43 338d9e070f b0a6a55a0a 4a71c37b3c bc2e5a2151 1cf8c98727
+  240: 9546664de5 f4d2a2f3be bca5faeb1a c06c41d0b2 522e92b86e 5be96776d5 3382316105 964aafe8a3
+  480: 169b356ce7 f8b816b581 e0680fe473 058cd974e2 3c4f1c8fc4 ad01782237 01359b4633
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: slurp, sleepy 1`] = `
+"
+    0: 140f505fa8 fe5d73c31d 36712b77b8 1dbf1e0b34 6541f9d723 ab53a6eedb 7009750444 373fb26c30
+  240: fb16afad36 ae1f8d915a edc4f688ea 79f01e809a 6bea1cbe6d 2758003b7e d5ad0c35cc 8ea8ff0ace
+  480: ac85935f45 fc11fe093b 35af7a63dc 051730843a d7218a081f c8b7ee4e3e f53b6fdfe2 30f342b6d3
+  720: 435af4a03b 847bdd8e05 5f9cf9b821 a34b249944 f593c12360 d5253f948c 6711d8dfd3 b5f4f1abfb
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: spicy, easy 1`] = `
+"
+    0: f02ff3c7e1 e6dfe0aa45 820b845d89 d30c07ba0e d56b7c2a3b 80edc157d8 f2c659aa6c 25eec17b96
+  240: 4903a91658 5fdc61ff7b f6c532dbda 64bd25ea33 05e39a63e0 dcc17255ce 780326e334 ac121416cf
+  480: 3c065e7364 51da5d0255 3d4ede26cc ada6806405 d91f4ec2fe e6220615d7 57dd0c9ac4 6d65131e51
+  720: 6f54b97f0b 75b409eac1 30607278b6
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > noodles: splash, easy 1`] = `
+"
+    0: ebc7a1a02b df87828e63 276fdbfb38 ce246f337b 0adb25d17f 8a0262476c 15cd83696f 5d596723b3
+  240: 7b83589c7f 25f10fea5f 027a2bca0a 343aaf1e90 d0b696e2bd 4c04ee37fc 03adb39228 23c4e798ea
+  480: 1b7d681dc7 d027f1af71 aa57adc427 2738e5b989 685a4df01a 61220e162a 13b23627b8 a3bc31185d
+  720: 5ce1c3b1ce e3d5915f86 97b4e5ce69
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: crane, cheerful 1`] = `
+"
+    0: 91a0a769c6 a8e496ac9f 747e1757dd d5ebfdf71b 4044c7c959 e41f5eddfe de816eaa78 223f624859
+  240: b473c0666a d851889ef1 4c64c4effd debc7875d7 a56399bd46 8347241319 a932498f2b 7caeb27e98
+  480: 6545daa0ac 759f1baa16 9a9d910e26 49098b4fc9 1fdccb110c 9604ae14e8 8f0b527882 4769699ec1
+  720: 0672cf73e3 495e525428 e362e47304
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: crane, dreamy 1`] = `
+"
+    0: c3b5565bcc a1773fecd1 08e9681163 1995b60010 f5ab71a024 9008d9b315 acdf8f478d bbce2d8af5
+  240: 77281fe597 0af2f71fd9 0bebba0b0c d6d2790e35 6cb298b1d9 bc5683303a b725f8511f 5f9634febe
+  480: d0c9629c8f a37510507c 383d4701f5 4978ad437d d0f88687e6 ebced8c5c4 bf53167fe9 fac7a315d8
+  720: 9676f16024 b25ad49d4c 42f8f8a291 e0539f6856 51cd61c9fe 21b22efe6a 757204a545
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: crane, easy 1`] = `
+"
+    0: 11f8d5ecf7 222b4d3f0f e1321e007a 4c6bca9641 0367a56116 e7afab21b9 9e9047c3d1 48f5084c43
+  240: c57084739e 9b3fc0919e 75c2192901 565c9246b2 545fe69d0f bb0fb899f2 4103f1311c a73ad0d190
+  480: 7dc42f157e 6341472df9 d5899d6c3a 559bf55e99 cf5327e73e bbf777ec43 eb33e7d930 b99b352278
+  720: c085579387 5151252697 ec6ed755e8 5406bb9613
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: crane, grumpy 1`] = `
+"
+    0: 905246e105 45ec3bdf55 210c3a3aa0 06e219a43d 126281dd25 ed40f2654e fed0dd537a 39bf0ae3af
+  240: 1ad67f238c 1711e411f6 3d810b9534 53614972c9 8e06a54d4a 15038b385e 9ae505089d 5580b5ed1c
+  480: 1fbf8d6e6d 963bb43559 26356a49ad 2be358117f ba32f3c677 f94890926b de911eb80e 721c25ad4e
+  720: 4adec86ae4 8b6a0818e9 29a0a2066a 8a07292948 8d255336e5
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: crane, hyper 1`] = `
+"
+    0: b0f1ccf052 ee4650b371 676c3c7702 a1b6471262 53f0491e45 526caa0cd6 2237546b36 12b6dc78f8
+  240: 3f47bafda8 f3b2e535ab ee2b9c1791 ebe16ff596 c170ca4ddd 90d49bcffa eca791239f 13ce8573fc
+  480: 6502359f42 a109e57289 b776b0cc05 6b5bb4fa3a 4c94b7c71b 4fc27d4687 286f718af8
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: crane, sleepy 1`] = `
+"
+    0: ac8b34f216 5283ca894f 400af677ba 14290ced57 f6708abcdc 28733304d3 bb56aa258f 9fefdbb5fc
+  240: 591600d767 b611681d2c 21b58b53b6 0a2e46ec86 c92cd592db 7fa9e2726d 324c1e45c0 a70423e73e
+  480: d8c5145c7d 2066c13d6b fd59a3f9be f41613f581 50cb3d1174 4661a9a1e4 ba05490672 c2492d5663
+  720: aedce11d90 6a34a94dde 33f09bfb0a e7c177d1e6 8aaaadcc7e 017a06de37 e1366011e1 275981c561
+  960: 2b5cb9691b
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: crumple, easy 1`] = `
+"
+    0: 910bedb59e 729e395e0a ae804aafbe af419946bb 149ed43bda a0187f38c9 45c26f56ce 82802397ca
+  240: b7a3828390 c3d9547213 77ee89a821 851906fd22 39d1f0920c 2756058a6c ed21033c15 7c2f0de01f
+  480: 859bd94e7b 3be7caf4bb 4644e61392 f6294b4678 93a5aaf9c8 3a1f460a8c 6a980be207 24f1186cf5
+  720: 6d61543880 8a6c7f57a9 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: frog, easy 1`] = `
+"
+    0: 20994e29fe 17d8e1fa15 3af1f7b48a 6b05378d71 045161bbf8 0fc28a42c1 9773cc5173 ff2fa1b0ca
+  240: 0ad9d9b56f 32581ed665 04ee064a5b d88acf18ff 41bebd585e 08979c163c 62cf37d42a 3f9b58eae0
+  480: e423b5b53a b43d48fa5b 8a00105e0a 6661137eb5 208e562a83 85cc07bb38 61a5d67044 85e1e1271e
+  720: d2366fe1d0 1b2947606c cc7ffe421c 770aaa4516
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > origami: papercut, easy 1`] = `
+"
+    0: 26659d2a5f 98bf33972e 1b242e24df 3caa4b1292 f7cc278585 34ce670253 e601b0a133 f0c4930ea4
+  240: 659c5e7cdc ade11d9226 e080e3e656 a449d8facc 6ebd3f5f89 84d3482d8d a812dfb059 3f2fce4a09
+  480: 7cd9444188 688bbc4672 e02144bbdb 90fa4a703f 7d3a73d344 2d7b15b502 65ac633321 903515745c
+  720: d7dfd0fd06 8a6c7f57a9 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: accident, easy 1`] = `
+"
+    0: 73efd3836c f9ab91d937 6118c4fd88 18c5d57b90 e549fa5630 283e277598 3437807067 c00efcf817
+  240: fb8a82bca0 745b56266a f779974858 bbdef7c2c2 87ec08c8ec b5f441d002 beaee36f7c 3c9a3b8cc4
+  480: 84731ba068 bb73e5830a 2161e89c23 1139d9707c c18e45fc1f c9a9a98aae df2aff71e7 e9c2f5f525
+  720: 3138ec4c70 bf74f36eca 7af80f993a e45b31b082 7d0726bb6b e5dfb1f3c2
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: facePaint, easy 1`] = `
+"
+    0: ebaa41a23d d85d71c74e 562d891740 81f783e605 a37c707b97 b6f7c81920 5135997a58 3356a104e3
+  240: 6262429b07 4e994dc2a1 77b809eb50 f739234d85 a19a3ae480 695bca1f49 30d38a01c3 185f4f34cd
+  480: 7da92dc929 5a7dea302d 2089d30b3c dee1072eb9 9be36c9316 dd14285740 7dcba6968a 4f16073aea
+  720: 74c29688a5 4bdcb99076 1ee09c9f28 39eedaa10a aef4d5a18b 9697d5f108
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: masterpiece, cheerful 1`] = `
+"
+    0: 7f5285f827 27b5ed4614 7891d69f4d 21b16b118e f70605d1ce 355dc2e6ec 08a8f014db 56e76a909f
+  240: 6607b90773 d30b82b4f8 045103a779 67b3633073 e0470a313c ec9bc6b913 7cb75d09a1 9098fca3bc
+  480: 81d4126960 acc0494347 7c079a382e 3563757d86 20b21eb182 626e46c1a3 249c3d3e69 d3a6268e7f
+  720: 1fccec28a2 b224a55c50 994eec098a 1771dbd584
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: masterpiece, dreamy 1`] = `
+"
+    0: f68dd785d0 59c74b1c24 4f341acf4c 17cef945f5 4cfa1c9476 6c3c8e2ee0 2c0a6cee9c b476d86658
+  240: 2f8a472a03 61d215f730 fb01d89141 e4780dc8fe c1381ea636 f821aa1f67 0c457685b6 52a57be500
+  480: d165dbdd47 36916de3ae 2af222cfb8 4f9ce752fa 8aa6cc9b9c 5a7f7a7114 cbcd4f54bc d105f4755c
+  720: 107fe99356 a5c6e0d898 a2adf50a16 8df2e9d39e 4422c29ada 3b308b0c2a 6f3a5a452d 5fe3e92c93
+  960: 6bd9e75c14
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: masterpiece, easy 1`] = `
+"
+    0: 5fbae61e71 1ba1be465c 16ebc280ce 2a582fc70c a98caedbac f9d0f794f2 f2198c834a db7f0dc964
+  240: 564f01fbfb 720398f403 6a2a185fcd e394fef8ad f9e964a87c b6f0ef2802 d63e69e100 5c8217d76c
+  480: 47457034a9 1bc7301fe3 cedd9816e4 4732a2164a cb56233a3e 9f8c75d82b 46c17f00f3 a75f9d35a2
+  720: a85a17b53b 4c80daee58 2ca881a804 68e14a5e37 8e5d4c863d a4527d668c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: masterpiece, grumpy 1`] = `
+"
+    0: 9781e4bf93 2f68449f7d ac8e1b4e45 961aa9a911 ea351426b7 d3ee70453d e2b391463b a9765b4534
+  240: ff92c63931 80da8fc14f 8f6c37cb45 ed7406913f 7307538a7c 39a047590d dc65770ddc 551ce3840b
+  480: 1108eb38eb f1eadf28f3 1ec7ff8c9a 364f20e615 4ddb2258ef fef66e44f5 8c10f9715c 9f1097098c
+  720: 1a353ce843 dbf8f2094e cbafcfdd8e 6de6dd254f 0bcc8d3573 4f3027d2a2 245165f694
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: masterpiece, hyper 1`] = `
+"
+    0: a07d63ad94 5811302364 312f6f1d01 adbf5341a4 3f1ef82e65 395d56d4ad 581976a0ad 67d1aeb487
+  240: 566286efc3 65a3c245c2 6e6e36fd62 d9f824cc42 aedf3e6d82 0be5fe9024 60f259935f 7aef36179d
+  480: ce8732d6dd 6ebec8dc7f fb052ad698 af1ea8f375 e0ab1a6388 bbd5d1071f 8fbbf75ae9 d2aa30d471
+  720: 4594477bb6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: masterpiece, sleepy 1`] = `
+"
+    0: f7fc60f3f3 0c66ceb7ae d6141636e0 73844c7e29 577f50bf3d c3b0484e39 2be4bdce08 aba6b2a0a9
+  240: ca5b46d36b 11a9af5fe7 a55e61e8fb 3060c2546e ebd84783fa 280f106687 772602cc88 1286aa851e
+  480: 29bdfa7402 62c9f51825 70a973cf54 7da03d7d1d 0b330128ce 4e66548694 a1e81a42e5 eb32579cde
+  720: fec66392dc 2b66f86372 f5304abff6 9d944c8ca3 a1be071685 410b8e3a91 2d4e2ace14 92157d4a6e
+  960: fb5c305605 150ebf88b6 05eb6be816 dcb20819ac
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > painting: smudge, easy 1`] = `
+"
+    0: ca050580a6 50c374a86e 14cd2dfaf6 5da075e3c6 543c7e10cc 4c257118b0 1d0492fddf 99b3877302
+  240: 256286c6c0 a95b589b7d 0d177d03f7 0afbcc6be2 92d66333fb af0f5d1459 f8be28d928 66d60e367b
+  480: 9ae0162a80 45e6949dd5 412b5d4ea2 e060b7598e 92ba63b6fd 82866fadb6 786866636e 8c4a04d080
+  720: b3f90b662d 83324da234 9034755c2d bddf2d7852 f5ffd1ca61 5d37515651
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: bonk, easy 1`] = `
+"
+    0: 67292be69f 1b8699cb86 0973258640 d7110eb0c2 7d1e680aeb d037b6102b 6e0e1ffb7f 25bfef8897
+  240: de6c1e7b99 ee3e40fe51 f38d2c7174 3c06937fda 39d5d3ffe2 c22099cd67 aa9918a9b2 a2d4edef5d
+  480: 05dbbc4683 f868e79165 e881798a4d 8e682e254b a2cb328fb7 5e9a96d245 75c4baf8b0
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: caught, cheerful 1`] = `
+"
+    0: 45548e939c 7d538f7cd8 6034e8c8fe 9cd58e59fd c2ed8385de 4ea0330e24 cd60e409e0 b2701394f4
+  240: 58f8522585 51cd7e5073 fbe553683c 14cef8e952 22a7047925 e7c0413b1a fa58641b91 d9e3b52517
+  480: 13e59ce496 cb7bb924a6 62920e69a0 12c586017f 4456954ad1 0b5e7d4836
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: caught, dreamy 1`] = `
+"
+    0: c74176c08c 11af899a5d b36153d274 bd99a3ed6a 7620ce16e8 54acfe0ddd 69d3af0ed8 0fbf8a6bc9
+  240: 220602afc3 1d724c8ca4 2ba0c3c06c ff7004f5f3 3e88a696ad 2a457329e8 5d2117c5ad e1b3f733cd
+  480: 7c987e9002 8c2d48d301 f973e57488 01d202ca69 1bec277263 7706c21e12 a892dbca98 14ec7813ce
+  720: f4dd95bef6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: caught, easy 1`] = `
+"
+    0: 0a1b7778e6 68640b3127 8bdb28264a 8e0ec3786f cfa5cc942b 8e36098284 2f9612d187 d2a5fa4d96
+  240: 6f232f44b5 775d5a0192 97b589a1b1 0e563c68f4 de3634d369 8a7fafa760 3d4eaeb3c4 7593e04067
+  480: 96c883eca5 8098fcc832 9fc679691c f23f347d55 6215441022 172949335f ea58d9f859
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: caught, grumpy 1`] = `
+"
+    0: caecf606f2 98980bdbe2 1a39613f64 61b45e9f4c 413839aefb 7f01728d09 5ac4e14d4e 537db6d8ba
+  240: e64b833e46 3e28c8e3db bba49d0101 4bb9ec0a0b 33faa2c8b7 c43c63df4a 4bbf9fa733 bce84fa9d6
+  480: 59ade69c4b 0d400c4679 aee1d84068 8bf168b0ab ce20ada135 ec617bc0e8 ec44802fd6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: caught, hyper 1`] = `
+"
+    0: d412e35517 2d8c6dde60 b43b31ef78 10ed4809ee 168e686702 98d348f305 2a06d90239 03e3e5c30b
+  240: 2eda464906 b2a35bd33d dc3e6a0136 2af94a8a02 39c54bc1b0 39d28e319f eac7cf5054 ea1e549d63
+  480: b6b0ff1cad 7d0043c648 d099cb7f4d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: caught, sleepy 1`] = `
+"
+    0: da6a8c9e66 8289f2bcf2 e38ba05788 65281ccc30 085c3bf522 00008f102a fc521ad7e0 2d6fb8ed2b
+  240: f9ffd0ee81 c4a7c6e5f3 b9b387c9e6 7d02ff3899 c41b5e3f0c 02bac0eb87 fe27f19a6b 5328094081
+  480: 5460aeebd6 7c04f9c5d8 a7a2845edb fa50add079 1168ee0f96 ce9400e38c 59fdf1c83f 7d8d8904bd
+  720: 127fcf749d ee47c46786 4f77210848
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: loop, easy 1`] = `
+"
+    0: f8bf9c4a7d e3423ac2cf f23907a203 9000a347df a5a17e85ca 6c9bb068f4 ce36f24c95 627db0c393
+  240: 8e29be6f95 3c0b6dc52c 6e2e206277 262fde276e f63052daa9 a08cd42ca4 89d21b5c1a 91b75464d7
+  480: 211398187f e0675ada63 900163f9c6 f921bab3b3 4ad7145dcb 5e9a96d245 75c4baf8b0
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > plane: lost, easy 1`] = `
+"
+    0: b8ef0c253f 8664dd47e0 bcd9571774 2ce47a9df4 7c891d281e 342629d316 8434620001 9337bc9158
+  240: 7dc354ec09 3eaa6afe6b 6151eff473 2423aa88ff c44505bc6f 1d5834ce02 ff2341e550 4913839ffb
+  480: d26bae4782 b313b6061a 1de2f010bb c1f6e49bfb 34dbaa20a1 02e56222bd 75eb773575
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: blooms, cheerful 1`] = `
+"
+    0: 552bdda758 1524d1c1ba 39145e5310 951b65a0d9 34cf3ea261 c560c6c7ed fae162b438 bf11d67373
+  240: 961943582f f1141d6249 b3785ee532 8d0387c965 cb01679e18 da40abe303 2dce395f23 5f6e868007
+  480: 51962ce438 4a76172f4a fa084d9e63 9d232db75c 721465f4dc 3e1813dbdd 6a50500d7c ca74b837a9
+  720: 8f5bb0e7f2 f9015ef799 22e06f8487
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: blooms, dreamy 1`] = `
+"
+    0: a0acc72e8f b49eb75309 ac658b64fa 8477a9e6fd b46c245b60 3c458aaf55 92db084819 29941251d1
+  240: 0d064d3897 0ded7c3b9a 77bb562951 4484404539 989c3f008e ddb6fecf14 9c8af1607e 6666731f11
+  480: faf3776649 b87b6bdad1 f1b46d567f 260c2ca469 0c41c2629c cb3adcb7b5 d0f7e70daf 6ba89b0b41
+  720: bd48b35801 3bc281647a 3e4fffafa6 7f5711360c 577c6a4793 b127f4810c 6f9f5b5322
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: blooms, easy 1`] = `
+"
+    0: 1df78fa111 e7795d85b7 0aa1f640ed 21bafae3bc e82a825b67 b6df9a00f7 aa9917a7f5 703e97b382
+  240: 86873f0416 ddc74593a9 18d419e18f f4d4356934 cf9443a047 e9bd17fd75 384fb938f2 eb81a5d8ad
+  480: 36e8747762 02cb5f587e 9c6513b3d5 54a9e24054 04933cc622 c663119b44 23aa1b8f99 7e1a804f41
+  720: 388aedc27e 3ff54f09ff d59d9f66a5 5b5f6130b7
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: blooms, grumpy 1`] = `
+"
+    0: ad0e283b3a bbfd821c99 54ba2a29eb ad3a323aef edf36bb1e6 5602da0a74 21bed5845e e18d0c4522
+  240: 0b19f41265 cfc4008282 54bb7bed17 dfd2c5e3e3 bc907aeb58 6293cb3834 968746c103 06ef2014ea
+  480: f1262d9f1b bcca5f0bd3 3c40eed28b e2bc412d68 e70b1726f4 44555fa267 9819a8348d dc515d4c93
+  720: 8d70a3d383 aa8f86415b 9c959dc011 a9de2898c9 54eca5673f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: blooms, hyper 1`] = `
+"
+    0: fd55d6b028 bc681aca83 570df623bf 1d1edcd5bd c91586b519 70f9cc3966 b0b98dc0a9 82abe55350
+  240: ba87969c0c edccdce291 cacedbaacc 634eac8268 a1cfc49091 7148ec7c94 79e0e81a2b e32b34497b
+  480: b93324170a 1b503cea04 ce96a205c3 785d3e67df 242c6ccf63 ef5c9c0e9f d009e18015
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: blooms, sleepy 1`] = `
+"
+    0: 398fd3e7f6 0ac599d8fb b1503ed7c1 ff1dab32d8 5276e73ead 864bd87647 a6dbca1226 03bcf510a8
+  240: c4865ded4f a315a68142 60dd1d3260 c1f2cbb421 bce65110b7 fc1bfc8176 71579776cc 05f6d7d595
+  480: 3f817ce227 8669747e29 b9fdcb3383 e53f88c9e7 f62727d7b4 3b5dafe0a2 210757de8e fcc8e68463
+  720: 80e38851d3 5de6930472 4df142d6bf 36cc00139e 4ce7a38501 3e80bf2a75 47e4be02c7 98bc959d47
+  960: fcb36b9dbe
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: giant, easy 1`] = `
+"
+    0: d5dd5971e0 9df6ed5309 8da8a63b15 860b34e4ca 7f8e3bfd2f 361b8c578e 8b60594f10 c3f4eb295c
+  240: 244b9994d8 8b643ceb12 3ef3c027b9 11c872a2e6 40665bbb5d 1219dd0223 d23d8d0a47 b40c6dc345
+  480: 67ea486934 06a5ee9638 8df3a37b17 f4b650e3a1 776692f02d 4ddb94b038 876d0d9220 9004af97c8
+  720: 2b548cdad5 25cf73ad5c 5cacbdab5c 3e9692efdb
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > plant: wilts, easy 1`] = `
+"
+    0: 880955eb8b 6dd50e3808 be26254469 cc3a901a28 7ddec84936 8304ddbf7c 6afc5968a7 4fe427c1b0
+  240: ddf4bf146b a9bdb19d35 4c67d5acf6 1dc2d445a0 c549494ded c76d00a93a e82e637c12 5d792b29d9
+  480: 828d17b8cd 441e7a0df8 da042fba47 48b239fa4d aff4bb7f45 9ed6abe17f b98fe2f918 d3bd0cfa11
+  720: 38884c07bc fadabf8cd5 b0da35cc4a a4fcf2954f
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: blinked, easy 1`] = `
+"
+    0: dea3bec823 14bb1ae886 8ca7a4cfdd 9dee2b1c24 0f2952aa0c dec6f42474 d73dfed545 c876a57904
+  240: b886c51991 7cc0ecd5fd cade8f53d8 666a3bf2eb f624284b1e 8af9a8e6d0 6125ee6d9b a66afa351f
+  480: 76f57eeda8 4feee85187 57ebb8c3fd 0ff920f178 38f1e40c4d 02e56222bd 75eb773575
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: flash, easy 1`] = `
+"
+    0: 10e4098ae5 3f3c6afa6f 7301875352 7d5bbe8010 16cadc24bc fe473be200 306805e051 c4896e790c
+  240: df9c3e5eb2 47aa9566d7 8d9db24ed5 cab3689bc1 45442edf61 a333e9b5a8 00f0f6947c 104d0f1ca8
+  480: 22a3e60035 d4172e491d c201235e19 0447567b5a f4541d43cb 5e9a96d245 75c4baf8b0
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: great, cheerful 1`] = `
+"
+    0: 9b919abc56 7dc3ec7441 da0c37c2b9 21713f56e1 af60c7dd7f a0a3606ed4 4f3fdfd5c2 083db41b23
+  240: a7946af65b 1b91e8ac29 24c4050c4b 1b56dc63dd 33d99ade50 c28abcc257 4fa258442e facc804c52
+  480: 097d7721d1 cb7bb924a6 62920e69a0 12c586017f 4456954ad1 0b5e7d4836
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: great, dreamy 1`] = `
+"
+    0: dcd8ab3b18 939e472de6 458576ac6f a6e581c293 135725ae05 158da73871 1ec2aaf69a 8bfbcc567d
+  240: 2b7473ad5a 8e08352efd e73916cbfa 5634f7a3d1 7b2f5f8bde 1d23a8040b ec32172290 8abf9241b5
+  480: 2bab008e01 87f5b8c599 37501a85b3 1a0f8b2368 1bec277263 7706c21e12 a892dbca98 14ec7813ce
+  720: f4dd95bef6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: great, easy 1`] = `
+"
+    0: 05f4d47d65 73f71fb222 e5a652d0b3 0fcecdc1a5 c85fa07a0d 5f4d8ba925 df8a9b8c94 3b67875c58
+  240: 8cbca9a345 03d4f4d205 2289946857 0587157735 0dc38a5eb2 3527f0aaa4 33368d8566 8042b4bdd8
+  480: 676f1d007f 4eae349326 9fc679691c f23f347d55 6215441022 172949335f ea58d9f859
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: great, grumpy 1`] = `
+"
+    0: f6224d2039 e6da039842 b92be5cf65 be8f9f0de6 0758c52f76 c788c1eb5e 0125c95cd5 95e3a06d1e
+  240: 4146edaf33 27e49ea74d 10f2d08737 cd75c047db 70d13b8b91 18ee7cc956 b7f9b83f27 6fd0e68d27
+  480: e6e587578c e47afda0c7 aee1d84068 8bf168b0ab ce20ada135 ec617bc0e8 ec44802fd6
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: great, hyper 1`] = `
+"
+    0: 75612ea4e0 366e21d37a 9498fcbe96 f9de693223 ef9b7e4e68 332922e463 dc326c3d59 606bea7865
+  240: 5dee8e0ae2 24758ae506 7c7c8d5590 f813bb1387 08e37856a9 e02b67da11 eac7cf5054 ea1e549d63
+  480: b6b0ff1cad 7d0043c648 d099cb7f4d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: great, sleepy 1`] = `
+"
+    0: d064be923c 13d5354ffc 42427e1812 e57900b777 e70451ecd5 bda94a6f08 3983616b2a be0f889e82
+  240: 888d6e6458 d94a605e6c d4cd16abc7 ea46fec85b 9a0b3a6bac 91d2ce4b78 e32723e6c3 8a8edb7170
+  480: 8895d11566 0c1cc9eea6 83f3622e80 563f71c5a6 8dad66dafa 05a97daee2 59fdf1c83f 7d8d8904bd
+  720: 127fcf749d ee47c46786 4f77210848
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > selfie: photobomb, easy 1`] = `
+"
+    0: 03c36fa1b7 cce296a885 64a6fe749d e8091978a5 9d891fad1c 507bfea392 93c7d08e1f 25a2e6232d
+  240: 61ca433804 95345bc869 ae7b64698a 32e7d32ae9 b453bb7703 c4c04b324e 9d4f3ecc21 f38f35d79b
+  480: 2d61ef5429 f62ff37a22 900163f9c6 f921bab3b3 4ad7145dcb 5e9a96d245 75c4baf8b0
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: big, cheerful 1`] = `
+"
+    0: 90a704d703 a68feb8705 889d643fb9 27878e810d ef02db9e5b 7f9d1c7130 e947d3d2ca 7a4981b9ce
+  240: 8f6d061bf1 8bfeb7727b dcff5c8af1 bc1cbdfd79 2e15b2a4c1 2611883aba 0811c660e9 405a256ea0
+  480: 114416e79e 3febb4e39d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: big, dreamy 1`] = `
+"
+    0: c9c95144b3 be83445cd4 b7494d66b2 93a6856643 119c19497d 404d15e628 c03b9356eb 02cac6e292
+  240: 4a5267d051 b356a17557 521f8b4d9a 39e32f4429 6cb5e321b8 84ebf5c861 d84e6f3fbb f14a77e2ed
+  480: 1a98b566cf 46ea639f13 e49d96b654 ab3ffe7cba
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: big, easy 1`] = `
+"
+    0: db568a5b70 75fc898bc0 01c0dd516f 8713a9f42d 677e7bec82 e16666c8fe 47c12cb7b6 452bfd39f8
+  240: fb1ec3aabb 6487ab239d f164af08ff c906a5ab84 897882fc69 c48574822a 7b5cff07d4 1507b90169
+  480: 8a177406f8 06f4e272e6 7a649d8283
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: big, grumpy 1`] = `
+"
+    0: 939b28cf2c c9f3de51c0 76c3a3468e ad760fc0a0 0610e4b7ed d53c8036d3 125e616171 13cad58145
+  240: 6e07ae44b3 8510780bb1 e0c16ba8de 462cfae7e1 7b5946c172 67c7a761d6 5281c73615 760b9367a7
+  480: ea6a486d40 06f4e272e6 84c8c8a58f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: big, hyper 1`] = `
+"
+    0: dda4f2722c f38f9b7e5b 79638e4a8f fc691fd83e b1936009c1 48e417f446 9580a2286d 275cc80260
+  240: c68a12c89c 07b0817841 8a2e2443d7 009b607e86 dde343f453 855e7e788f 9e40591c05 89a1be7870
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: big, sleepy 1`] = `
+"
+    0: 6488167ea5 3e46dcdf86 45345b2ef4 4cf25fb272 54fa7a9a48 0e89c51c87 89cba374e5 e6e36f3b55
+  240: 2258c5a6aa 9bf965b8a9 0bff1be7ac 0bb55568e0 a80b56af27 52fbc273e8 94f7a8282c 17d9f539bb
+  480: 9b9ad6e8d4 2b83a00dc6 a5207beb35 0f837039b4 00c0c88576
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: chain, easy 1`] = `
+"
+    0: d86ca1f9b7 3d7a467811 1913b914ec 8adb674d6b 355ab0c1b5 bf5b64340d f743c0b21a 9a83729127
+  240: 56f922aa97 e1a988760a cb264e3416 1003feb22c a21eb87b8d 129cb40018 df32201431 ed3cc13901
+  480: aebe66342d ce27482480 cb42ff8536
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: false, easy 1`] = `
+"
+    0: d252b19d31 975d62e902 988852ea64 9504f0f143 e946be0c16 63f0c3cb22 dae54bc010 86602ace80
+  240: 712e235b37 a81673c389 d5b3ec13d2 ce7b9f9fd8 e6c23950a1 6833fb8617 694b14d073 4211ee3950
+  480: e0a00d6f6e 7a83a376e8 401b0b9859
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > sneeze: stifled, easy 1`] = `
+"
+    0: be85d55977 adf83cefc4 ff76df9820 fc01ec431e c4c27e1ac2 df34774a6c 99cb37b380 72d72f43b2
+  240: ecf5d5df07 5958c60de0 6031fd025d 3ba008ab83 fec84a6260 056b6352d6 bf8dda7920 459a1a8ee8
+  480: aebe66342d ce27482480 cb42ff8536
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: away, easy 1`] = `
+"
+    0: d32b1d8d98 377cf9834c d2b3e477a9 f672757c9a b2fe8efb9f aa86742679 54c1c1726f f7f3794226
+  240: 5c4ab0e6f5 07438ab4f0 ddd86555a7 048d6c74bc 68f653c14a 9a58c4c391 6c02583ea7 1ae5de924e
+  480: 3cbe0b956b 6910dd9705 cfd932cd09 521aa0f7ad 82092dfd22 decefd8139 fd1352673c 467c3450a9
+  720: 2b548cdad5 25cf73ad5c 5cacbdab5c 3e9692efdb
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: face, easy 1`] = `
+"
+    0: 7334a39632 68c8f132b4 4d43d3fb81 6d3bd62976 00d9432dbf a1654cc03a dada94858b 961da419fb
+  240: 3511555064 c704a2db4b cf0a7abc62 b6f77bfbcc 066297f602 676033e68d 75f448f7e4 3d931306ba
+  480: 3fde4bd133 ef637b73bf 0ab4e0c739 7409a128f5 2ffb2b8f8e c36bcdff16 e6a61a11eb 903515745c
+  720: d7dfd0fd06 8a6c7f57a9 26c28451fd ad267a518c
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: record, cheerful 1`] = `
+"
+    0: df0e6206e6 29b49bd158 13795b8b8b 84112f3dff 02255218c4 94f6760ed9 a8d1d41c17 0b38775313
+  240: ba7ddf2580 9aae52aa86 44512d44f0 7f0fb0fa74 f6d5f68d32 0a78126ee9 770bf9cae0 962f9c0e5d
+  480: 4bac1dab8f 8804b342c3 e15e02437d da4499e977 c3d228ed5b 48d3c120d6 2b4ddf737f 57bd83ea6a
+  720: a48b7d36f7 4ac5aee329 c75cc8dd60
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: record, dreamy 1`] = `
+"
+    0: 687f6e1f64 5fce7e3abc 2cf2ec03ae a8505f38b5 7d05326276 504edf2d60 2082af3905 c67ea37628
+  240: 098f6fe2e5 ef593582dc a7cc681aaa aa1d0078dc cc5d580fbe 923155e938 246065530c 013553d5aa
+  480: 2724ade317 b27f5a961d fffca31b8c 503f54bc24 861ab9e0eb 3dfc018e7e 37078e32ae 1a24477961
+  720: 02a03b1cc6 21e27bf0db cdfa075b3e c2e843f2b0 c5be0c77fb 6b29dfd271 bd496c5b5b
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: record, easy 1`] = `
+"
+    0: 586f0de08e 50491422dc 431de40e8c d7fd293f52 198e8ff174 aa9eef20c5 7f6743c8fd 230476bf66
+  240: 4b2df9ffbf 4998d934e2 395b18d403 0614259e90 173fc75f4a 8af7860e83 14c6d7ad6e aec7d2482d
+  480: 7c78b8ebe0 8f5bd4ac2c 3793b771aa 83991571de b793ae6602 81874e735f 24793b69cc d618c6e938
+  720: 7a8ca186ee eabf2b351e 9a73b35618 4b86647ea9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: record, grumpy 1`] = `
+"
+    0: 2ead4c3ee6 2767648659 e4eb33f067 af6ae4d3d4 c588e3240b ceabddf170 d07d700bfc 2f1295e953
+  240: cb9d9c0587 9a5fdae599 320edcdd7e 20464f1808 e1d07f319d 3bb959da29 71c000c38c 2668dfe547
+  480: b5c29bd5d0 033c52c58a f475d5b34a 4e69cdad5e f6eb2945a7 e5063c6035 6252f9c426 72227ec1fc
+  720: 8f1e090e0a b7a63f271c ee7384620f c0150442a3 6e87f65478
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: record, hyper 1`] = `
+"
+    0: 6ad026d0a2 eeaff1f1dd 1c4cfd1562 a3fb2cf532 cf544f0bcd 09f057b27c d7c76e9d10 512403e413
+  240: d238a3b9dd dc2d5e029e d1ea74d532 9aa8a167c7 a16dc77b1c 5334343c0f 70505c77ad 407b095a80
+  480: d6c8f27707 f47a0a0846 dfb2fdbf1e bf7c2654ca 6ce2d938fc e7c56da06d fffaaf4bb5
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: record, sleepy 1`] = `
+"
+    0: e39e6f41e0 dc7617d2f0 f79c442fc3 ef93391835 386b3ff792 8b79127c9d 375debd844 4d95f636b5
+  240: f127ca9aea ac1e30fb57 a351290fd0 0efba78a68 db2a8bb4f1 7b910ea6ce ccc7a3671d 30ac8690c3
+  480: 7481619c48 5b2d538ea9 24636833c5 0ce0fa09bb 1185854d61 97efccdc96 51e438f2f9 dac076354e
+  720: 93c9e71131 51c482ddda 94a566e4b6 149c847b75 6bee575849 3f7f6d16ea 3a5fb07d54 09d4fd3386
+  960: cfa704b62e
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > soccer: trick, easy 1`] = `
+"
+    0: 64451c05f7 11192e5f6e 8efa294da1 1ac509b519 1c662a5b9a 632b0aceef 0a25ab5297 be1e39c73c
+  240: f67fc58f4a 7046d49bb9 a3882cbf20 f151690604 71fdee32bd 5e12e823c5 cba1e4a00e f28518eaed
+  480: aeffd84b18 eab4c7a128 9c8032b4fc 5830d670ec 94cdde1134 b8521cce24 780845fe1b 9398e32a22
+  720: 7d4121c1b5 59b9882ac0 f8f82c93f3 845f1cfcae
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: burst, easy 1`] = `
+"
+    0: b9bb549a4b 08c698330e 0b63b27b6e 7a22c7eb4e 5a472bf6b9 98400e11a7 035b69f1eb e371daaae4
+  240: 364eca3334 0a71d58fc4 c22b3836d6 0cdfcd9c70 c55b14c71c d1b983ddfa eae444e14b d7bfd2c559
+  480: e53d15cf92 4422b25c9c 3482d111b2 186122a0ff fdfbed5ff6 e2867cc28b f187d7d631
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: calm, cheerful 1`] = `
+"
+    0: aa28f882f6 beba8b99f3 76e7430a4e fe2ba39b93 33d07a3094 0bbbf63eb0 c54efb8bba afb2f24975
+  240: d5c6bb7a0f 1a9e856144 e74e1133fe 6e9d845499 7e9e408a86 1ac18f0de2 76c2c7f933 fc2574cc24
+  480: af0d4f39e4 988ae15ea4 f7c0a0fd13 ecef86cf1f 47d33df9f5 51563eb6c9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: calm, dreamy 1`] = `
+"
+    0: 00c0ecf940 0a92f25f04 406c708a2a 58884b3f31 7b3bb834cb 4ac5c803fc ae083b56e4 99b22ca278
+  240: d311765cef 513a59422e fa6bff5c38 d45dfa2700 db8ab1898b 51c3690dde c5dbcde820 9c40c1e803
+  480: 17eaa3b7f1 b9bdf238a9 00195232a9 17f6d98a44 aa77a62850 9f3e951149 159f763514 cc115c3e61
+  720: 8a0c6c7993
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: calm, easy 1`] = `
+"
+    0: 9a5b948e40 b23292e62c 5d8c34e450 52b8b7ea16 51a0c4d2f5 9fac4ecb72 ef111988f1 cc74903f35
+  240: ca397b4a4a 3bcc3c5059 a6ecac0bba e10aa5a96d dbdf3e9ff4 55b41b3750 5f14f7f325 a594f36ed7
+  480: 70bb987b47 35b05d9f61 378a9d7bd9 ef77c664af 44e071c505 b2ff639667 0f8afffa92
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: calm, grumpy 1`] = `
+"
+    0: 75e89ba3df e52a4ed8b1 5f00737918 07cd1b8af3 9f520ae695 163275119b e2c34a6521 a1c664f67d
+  240: fc48a074fe 31ba863248 b3400ddd6f b42c8e9a39 07ce2e5e3e 74cfcffbd8 67ed065a03 a971b108ed
+  480: cbb3c2c880 b225a25c29 f83202b48a 8f810aa100 fa04c5bd0b b2efd90671 558dc5820c
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: calm, hyper 1`] = `
+"
+    0: 7ef6a91a41 7f68c6ee29 796b5f4f3c 125dfdabc8 356b9d9f82 c322f34923 0f69ff0eab c228148fae
+  240: dbcd3b984d 35726ebcb6 d020156b90 92ee236916 02bd40b846 e5a685b55c 0355b8496d 6b627debdc
+  480: 45e1a10382 ecbfc4b3af 81cd82a255
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: calm, sleepy 1`] = `
+"
+    0: 4a7df59195 d94c79f77a 2916605e84 74fba99571 98cb88a450 b3a860d73d fdca6a124d b0ad066c3f
+  240: e8d05a55f6 b98200a2a8 520e321974 4b3f57add9 a25a51ff11 d5f046945b 74caf5d030 c9e1c71438
+  480: d87f8848de aa4c326f13 d972b7c83d 76b42c485a c068265142 5b1a8cdec2 eeed233603 18336c5b31
+  720: c1afd3990b a133b88433 9bbed89cf9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > squeeze: slime, easy 1`] = `
+"
+    0: 1bd6f74ebb d5fd1a7cf1 b81cd4e8c8 71c38e0502 38d3d31531 fad935486c 7c936aea19 55fc36d3f5
+  240: 129f3c7130 82e59febca 570a4e29c1 1789ab5f40 6f34590347 7ae7650ca5 41edbcc89d 97ffd0a81d
+  480: a91f694956 cd136b9d79 cbbb04581f aef8af24d9 e0a53b8540 81faa67830 dbaadaf349
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: missed, easy 1`] = `
+"
+    0: 08e775f036 319317ecc1 c43ebc2e57 19d73582f2 373bd91823 0e848cc51f ba772aab64 b1b8e7e188
+  240: 40b33e523c 8c7394d027 8336627888 6e1102ffc0 0d3942c671 cb8b356b27 4ff48607bb 1bffc61d90
+  480: 0fead28483 b556268007 ce19a370c0 f409544e2b 2809e70ff1 f12500afca 92c3087d25 2a313e6ec8
+  720: 36844ef0c5 6fed52dea7 b12858eb6a
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: shower, easy 1`] = `
+"
+    0: 97ba71323f 287796f3b1 af3da5895c 14e3052129 3655a0067a e0e6ad5fa0 3d5fb6a17d 10c7b1c367
+  240: 9475f5ea67 818cef6298 b7044dfb53 89eee0dadd 225917675c a580341a4d ef3d88ee38 e28d426081
+  480: df7f8fd6e5 7603d2f6dd 535b0088a7 fe7b598e44 d1ed9ac817 0228f402ec a0466429bb 463ef621b9
+  720: e6dcd0cfb1 f01381e01e b15f12efbf
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: ufo, easy 1`] = `
+"
+    0: b36aa95124 ca33545625 a7ba510a97 229038404f 1d9d30c1dd 9568c8c818 c3e2de7cbc 27f39ddcef
+  240: ae87aba564 5f51bf6785 28ce875bc0 73df1069bb 9fe51e718d dc703ac6e4 f034038c46 d836c7c5be
+  480: 835901bf5d f1f987efe0 2940364e9f 6f8790f29b b0668c27a9 0bb7a892cf fca5345851 0312384e87
+  720: d8b802aaff 590854f1ab 6d672fe331
+ life: 8b21dd94a1
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: wish, cheerful 1`] = `
+"
+    0: cbff9c4d4b 975bd1d443 90404e4989 780b15eb33 ddee8befc7 ecbb5b8acd 63b2c86869 51811ecf7c
+  240: 2a7fbf4d70 a708c2157b 098f81cb60 d781d48b77 44ce7986f4 f0e14d59dc 676cc62055 2aeab101f5
+  480: 026aa933fa f3ba8edd9e 0d7791db95 f80da49683 e1b2a0a495 8c4954d685 d1636cb360 49fc226d72
+  720: 5af0796bb9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: wish, dreamy 1`] = `
+"
+    0: c4fa74583d a399aa8b68 0ce6ea3394 a9f6f07941 ccddd1966b 592dd6a104 e18173e308 4a3ce5ff63
+  240: 18afa9c3ae f0a60b4ead 59ecba6230 93c8c913ec 4a0bb6196c 4312b5e692 33db373fdc da5928ee1f
+  480: 97a37d13e6 5de91a3112 4b47123d56 c8a7e462de 588fad309f 594e7ef84a 139352a43b bedf301196
+  720: b0de552c41 7137962b86 4ac7614585 5705d0da50 e647eac2d5
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: wish, easy 1`] = `
+"
+    0: adc312fc15 1dfb799ff7 b08739b361 657870cded 53a657a07c f178cc6880 2e16897443 d4d6077aa9
+  240: 6d92f91f33 7d71ad16b7 cdc9fd63dd 432d10e48b ef5a5392ea da28ea231c 23a1b0fa8f f0c88df299
+  480: b11ad27fbe 0db17bb13e e40c623fc4 04d1a8a52c 3c007954c4 a3ab9959cd 1c26824aae 2ea4828493
+  720: 4e96f32bb8 8ad34bffca 532c224c29
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: wish, grumpy 1`] = `
+"
+    0: 5336a786eb 434874f7a4 6bf3ab46f2 1d811f9735 c8447fecba 286fdd70c1 26de41f158 7a5c432781
+  240: a1d99dc508 b2ec366cc5 5f69ea773b 7e23734a95 648f506ac3 0f49c69f90 be2a6dc495 1e8d50f332
+  480: 5b7b6b0696 cb08b1c1e5 0c33b4db3f 7081f02bf1 827286351d 45374c9b80 913d5a4f32 4741badde1
+  720: 4318ac2119 f04d03c00b c13c2e2d0f 5b639358ad
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: wish, hyper 1`] = `
+"
+    0: 1714c72476 7620878981 e70386cc07 9f30a8bc5c 7ab1f28f3e 19f657437f a8c91c395a adecad9df2
+  240: bd8dc9d8c4 35c89f345e bb207f1782 e8655dec7a 4ac755cb37 5bed4ec947 630938c0b4 9422242c02
+  480: 068528589f f0c2d41da9 c83a19aab9 457e2d1de0 1060eeeff4 43a8bafc48
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stargaze: wish, sleepy 1`] = `
+"
+    0: fb10c9d4c0 ed44327dc6 d9f334f9a1 10bd5d3674 38317becf0 9e443886c6 1f0e4325ce 0738d60bc0
+  240: b0101645c1 b2836d1d2e d832085954 71bab45982 23c4b03c26 90b8b157d9 7cfd29b635 b39e31389c
+  480: 30ba550b02 047b198180 4a17c27e5e 487e18bd68 2381b7ce93 a8c5087637 e7e25a0931 7dce54c6df
+  720: ac3396e17d a586faf405 852e671279 172d3426ab 95af098963 c30fa29991 80f2fc3ad2 9a6e3b70d4
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: crack, easy 1`] = `
+"
+    0: 5605cc2687 a57d7ea3ea 70cf35cded 66af995ee5 38d7cf92a9 ae7a6e0db6 a7e741976a bc6a1237b8
+  240: 986e55bd1d e6df92c0d1 6591b08418 cb8f503087 8f356c777f cd0be69de3 36ab3a867b d99a142eff
+  480: eaafa5f67a b9ad9cb03b db19f6f455 cd8ca8a2c7
+ life: 30711c89f5
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: cramp, easy 1`] = `
+"
+    0: 23005422a0 59e1e17444 4d01b35373 f55eb083a3 63edc1c36c 1103538177 6f3292a2e1 075c00e67d
+  240: 0d58c30f2a 132057d65c 4825fa1706 6b233b0e97 5cd072bfe0 d5b17d0e48 a794ec69c3 c67f8bd60e
+  480: c34f70e2e3 c90dfe30e0 58c95d5b2b 9a47671fca
+ life: 30711c89f5
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: good, cheerful 1`] = `
+"
+    0: 2d56d4e002 769fd5eb17 5ace742d9d 9742d6efec c6578679d8 bdb531c28f 0a785b3a6e 9e3aaca1af
+  240: 1f30b87418 aa7892476d e341e1909a 58e526bb2c 862630cb24 461a8624e4 bc228c6df0 b75a24237b
+  480: f55c35d208 4055ad6f5d 6b12367973 4116a9b82e
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: good, dreamy 1`] = `
+"
+    0: b6b21df76d 3895552bb3 af12d4887e 635d7424d7 c3cfb95f1b ee5993d10f 23369f6f9e 6dc8c48cd4
+  240: 649c515493 1cf925e370 8a012563de 46a5a11f40 4792e46d59 37db97d9c0 da20c39a3b 920423ba8c
+  480: e1f432071c c3d9b4a9ea 96c7a1c825 72a2e23506 c3fc8273e1 c6643f5c65
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: good, easy 1`] = `
+"
+    0: cd1afb7f77 12af4e2dec dce847555d a499d5be9d fb8260c743 9b14fd464f 0d9f3a001a baebdee699
+  240: b76bbdb4cc 3aadb986d2 fb5ae63890 497373eecd ba9f85c897 0cc5b58489 2c0be36e8b 9351c52559
+  480: 5601e4b882 fecb7e6019 dc09bee0c0 7756d4a89e
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: good, grumpy 1`] = `
+"
+    0: b489011faf 3e46dbd685 3b60370bb9 4e2a67fd38 199008cbf8 3dc875435e 8642d43960 699922e25e
+  240: baa99bfb32 80006a55df ab66ab088d 70e0887045 9d132cbc27 ce72038d93 da8f0bd368 dfd8f578a2
+  480: e595634a0a 9069331907 c2aed323b1 2fae43915c cd11ebb8bf
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: good, hyper 1`] = `
+"
+    0: 0c62e417da 8df1e13c4f 63df0d8954 1e8e37bdf3 bc9e521e6a 0bb2db211b c9404a9231 e2020c726c
+  240: 9642565631 a7ae904709 be12f4d9e4 3b20422cbc a1d0b0ae92 1c1e332f1c 5facb82f09 6824a7fb05
+  480: 6f270fbf8f cc638f065f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: good, sleepy 1`] = `
+"
+    0: ad0adc5021 a9b8a10998 93882129a9 0c9a8941b0 928be9a894 a2085a1af6 cc559362d1 2d5779760c
+  240: ba3a74565c 80a09ff736 5100896c30 bcb9471712 9ac3450184 29b2ce8eb4 f35de34441 a7037ee195
+  480: 26ffad84d1 4a67b3b462 ae3ee89cfb 8e03d21781 0286029283 b0b0ab7dae e2c9a41b42 12656a6c33
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > stretch: topple, easy 1`] = `
+"
+    0: c5fcb7f9a6 83164017dc 0e7e3b9b11 788bb5ffca d0379baef6 61d42a50bc ef8f6c1f3c ffa406ecc5
+  240: 3208e8bb03 4cfdebe4da f5f13f543d 6947e7a83c 19d724f363 b6f27e9699 2cb41ad05e ee43412a12
+  480: 913f9a34bc a1ff9f1415 e0e11501be 9a47671fca
+ life: 30711c89f5
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: hot, easy 1`] = `
+"
+    0: d14706a359 47de58c0a0 d8ea1f45fe f161f72613 1fae1a6ae8 f033c714f7 7198e3274e b0208b5e39
+  240: 2f2acdc579 43ef90aa49 6f86855748 4034edd715 830dce7d6a 7b11f613dc 5f1e85e0f5 c9cd228847
+  480: 2f77178442 557f2402b2 3f77fe205d 05c52d1bb9 9975c951e6 ba8a1e8311 a77ea6948e bd2d9fe3da
+  720: aa64681eb2 a748b72c42 27739aea1e 6c6eb95a4a 521d87010d
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: lucky, easy 1`] = `
+"
+    0: a5239a4cc2 4f79949ed1 1e0aa4c0c8 bd604fc0c4 26c9de821b 56855871ed fd8fcb6fd3 00a9d7649b
+  240: a18cee7946 7907df5012 e7f5418f73 77fc4373cd f1079f4d6b b537857dac 9231e017b6 74a1fcbe40
+  480: c5303d599d 024ee8873a 871978621d 12d70bf19f 6caaafa6fc 3351866f43 123a9da288 68b8a91831
+  720: 8ef0929765 af6fd6eb0e a692227633 d50095317a 8a0390b551
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: perfect, cheerful 1`] = `
+"
+    0: 111e74243a 010928a94d 75ea102346 91e11fbb6d 2cf5c1e202 17aefc7c32 240c48b319 a209ba2db4
+  240: dbad8fa89f 0967daae1a 58928a0ebb 13145c3f0f fd5b73eba0 5ef092194a 4563b22abe a54a39c66f
+  480: 23eace1798 ea89ce8fdf 1e8e1698c6 845e1a39d7 ed1af97f54 60507b6aba 03e749cf89 e41e39fd15
+  720: 9db3b00931 f22e57198d a702931315
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: perfect, dreamy 1`] = `
+"
+    0: 4d590f79e8 604603c814 ce7f302157 cbfece279f 26514f1216 0f7fb77149 8797a0f2ec 4c91652984
+  240: d8b81d61f6 e53d3fa9ae 77a7050946 bd71b00a91 75dbab7a24 679410847e 8effa7996b 7a1d03caf6
+  480: a8b68ae5d4 0194d5f834 31df0d595a 61ba6afb77 9d39cb431b 2c2f3e679d cdc8798f7b f17780047e
+  720: fc2db7e25a 495d4542b0 6a83e029b5 18ad5e2d8c 0e9ff07a8b 91d8c6d27c 1994a0b13f 03b75b6a9b
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: perfect, easy 1`] = `
+"
+    0: fa213b0b48 fcd4a2b3c5 f4f4abc46c 7a6937e0ec 626164bdc7 7d0aa22cdb 10759260b1 1aff154ace
+  240: 649638ecf4 022cad98be 88bd49f432 f1212cda37 a2f93d43bb 5708c4d20a 2af6f13db9 01fe245ef8
+  480: 074e26a87d dbc611ffaa 7f7108b861 f01b5ce7fc 069d239ea9 d785ef6048 0436de0908 90cf93635c
+  720: f5c3a028a8 d49dfed758 1b0463ad8f f9a6d29bc8 1229f47bb7
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: perfect, grumpy 1`] = `
+"
+    0: 18f15b424f 4466f2a522 9376e1c633 27f2b160b0 951c0ae6ee d716e4caf1 664b4a30ab fd4bc3f7d3
+  240: 803412f85b c6e6a85a6d 4818bb9b78 73b7e7d9a3 21dd08ed10 d27c899d38 c258a57835 9fea8ce6a5
+  480: 9391d2cc7d 022a86ca39 bb5fa3f12a a79b63d372 dcc0592135 d8d9ee1069 6b6155e079 7340c171f2
+  720: c503b75e5a a0dd8da214 25e37f9dc3 e6b51b55b6 313ea1f0ee 40e3f441b4
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: perfect, hyper 1`] = `
+"
+    0: 318ead79fc 839d5a8bfa ddc49b9525 071e6bcb4d cab707e440 0c05064d7e e801535973 654c4d49bd
+  240: 0b29e56077 26ac9803a3 56e09fd30a 3db3193de5 bcb00c8bdc d91f455d87 6b960f5114 f5d7b39a7d
+  480: 16010062e5 6be30f0471 3868e9a808 8f4f8295aa 4e9abb171e 9e077be4ca c7b1379796 480d372af9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: perfect, sleepy 1`] = `
+"
+    0: e67e99a43b c1ed0e4570 207179644f 8b8ef81073 06aeab808c a887168a2b e5fee69bb3 37868051fd
+  240: 29dd174ea1 fc57f748dd 7ebfae9d45 e31d4bb480 955e327e41 373e613e08 fca0cdafe0 60cf881e30
+  480: faca5a460a 04fcdb7ab2 d0bff019b1 7638cca7c3 ff59b63049 a4a6d1fb0d 02f4b3bfda 410f8a20f0
+  720: c5da4011fd 86019c8d00 1162e40da8 5853e07992 097ccf0510 3fc591e230 68c94f214c 65fb71499f
+  960: 2e36becf58 be7bd50c29
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > tea: spilled, easy 1`] = `
+"
+    0: d271179e5b 1e1b8516df 9b1819d838 273e827300 f52fa52534 e61073dfb3 3ed8274171 c4b71bc9b6
+  240: f5c254e1a5 5ebe11f327 cfbe709e87 bce7eb9383 5c22e3c8ab 7901af258f 8e429ad298 ce3b161888
+  480: 4c117c4c76 62989c1ecc fa550117fa 0024193b00 92b17e2f66 79ea770970 f40dd72be1 aed6285a33
+  720: 36730cbb2e 239694c908 cbf9c8bdb6 a69c2808c1 ff2fb877dc
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: foam, easy 1`] = `
+"
+    0: ba9a7b712d 593d324806 204c82af2a ca6b837be4 27c0bd23fa a0f190a4a2 2ecee21e90 613f611e2b
+  240: 07b456da1d b2614e63ff d6fb05ea9d b0d51cebea 8c0acc3375 ff31ef1213 06e2dbafdc 96a3ce896f
+  480: d838f7490a 8f4b79874b 43f6f5dca1 3de0426959 6550e0adee bc4607cc53 ece9cc2d23 13df814192
+ life: 30711c89f5
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: fresh, cheerful 1`] = `
+"
+    0: eb71f4b310 d673d1daa0 bd0a4d8051 b94ce67d7c 9f8f814154 b6a3dffdc0 47a3d04e41 daf32faae0
+  240: c52e8499c7 d0f842c836 807e41f113 5364a6ddb3 c362f166e5 5acb189f6e 2cfcdce0e2 de48768422
+  480: df82f85a30 d505ac56d1 72a9fe3dce 106c28cc2a cb8d4997f4 b0b0ab7dae 7983b2a9d2
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: fresh, dreamy 1`] = `
+"
+    0: 444802aee8 2130f1a563 dc110db2fa 038f095f1e 440f12abf3 9b3e6a8b89 9700521848 a7afc44e63
+  240: 76a1f5c038 d0a83625ba 76796e5abb 5ade8babb7 1e153f9298 89499fdd1c 6cad2d04cf 580b910c45
+  480: 082e3044d5 a9664c7a65 cf44acb313 93ef73f401 dd213dc705 fff9d765db 8f697f25b7 751055a44c
+  720: 127fcf749d 7169041cbc
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: fresh, easy 1`] = `
+"
+    0: 607c784704 15c1af524b 4310dcfb84 2a8e16cadb cc6ac8c07c 116cfc4a0a aff4645009 44d98752ad
+  240: f3366f453b 4356313088 f8c2d91464 c0980cdb4f 7abd1bcb01 9dfa2fba84 89c29be630 60371b313e
+  480: c3ef52e4f8 6e035e7616 8b975cf720 1f57169e86 61f66537a6 1eeb731bff b77aba82fa e720404961
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: fresh, grumpy 1`] = `
+"
+    0: 19204bfa1e b5087cc086 775ad5a497 b3cec9b032 82c3ee06da 2d982cbffa 8178dd6eb8 2a58db45ac
+  240: 891046b89a d5972271f0 5ac30c2f85 a708e5a9e0 ce3dd23314 12208041d5 18a5b2db6d 2348f3ed91
+  480: 83fead64a9 16c5d06214 db999ce71b 9414dcbccb 65e00eb45c e4cf271645 dbf202db0b 67088ceacf
+  720: f286c20fbc
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: fresh, hyper 1`] = `
+"
+    0: 6606d69882 9a6b5415af 63819246ba 6801a93b86 9a45fa8100 4154342d61 251ccf8040 ff38a2bdad
+  240: 52dda0021f 3881490b06 4a644c3f2f 0cdf431e71 19022e5ad6 8252b4897b ab660282c8 f1af8e9ed5
+  480: 94c8e900d6 8ead5435a0 46b5aa6f35 aec6a72654
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: fresh, sleepy 1`] = `
+"
+    0: 9569b1cdad 1727b2d31d e4e1f431f6 2eeea665a3 9bc8e2a1c1 b8f11e2e8f 94f5f16430 1331b009ed
+  240: c19a53e0b5 b099c06ba6 efc60fc28b 14b7d8a63e 03def028c4 a06df0ba49 156435ffc9 6cfcdb1906
+  480: f60675d3d8 b6d7afad9d f1fdafdd61 5b4103f695 eabfebc8ca 3e67826677 8a7e05421a ef5ddc59d8
+  720: f63514d42c 148d5edb7f d117296d1b 99d3ab9de9
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > teeth: mint, easy 1`] = `
+"
+    0: bacb01bdd6 3ad954f52b c08c65d698 26ccf9fa4f 864e080c3e 29ad34194f d348651617 7871810ccb
+  240: cd66cd93ae df8d0fc0de 54fac962df 17198de849 3754651715 eccec3d0a5 60e36731f7 c658e1b1ce
+  480: e030154c8c 94e4bf4177 9f5d46e7bc e68a18959e f93416c19e 995a0702b1 e88065492d c4f6bee82d
+ life: 30711c89f5
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: dry, cheerful 1`] = `
+"
+    0: 10e05be4c7 55f31a861e 03a8ddab45 a194fff03d 40e65a1364 11bf6e0edc bed4e9a805 d610619e25
+  240: dbc740b9b4 528f886b35 dff78a48e5 63461e299c 85324c21de 1b69941d11 0610ff2fc2 84a1d019d2
+  480: 3483a8ad41 dd1ae0cdec b70bf475a9 943bd227f4 46fde2bf98 cef80a45fa 02110dd7fc f6aef9e8b5
+  720: 34a73d4510
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: dry, dreamy 1`] = `
+"
+    0: fa4e8766a6 d3d7d85a8f dacd07e239 98424ded68 d49a4feba8 0ac38f6f44 79a24375fb 046579d677
+  240: abf94944ca 7d534dcea9 d35351d181 1dc58ead5d c26722e675 cddbaf4137 9851b241d3 110749d7dc
+  480: 19e44bb417 5b91468532 48ca4bdb78 b18994de62 b08a25b2d1 e488ccf949 ea57a308c1 09655f19ab
+  720: 078d85cb01 63e5d04317 f61c23b247 ea0e338af1 3f2f213de8
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: dry, easy 1`] = `
+"
+    0: 9dc44fe414 4eca408fd7 eb3ea33dc7 b0a371eae4 913282baad ba93be6fa5 e9f4f0761a c62f823832
+  240: afd7f2d023 867f83acc4 7723353917 fe5b36be44 e930719c7c d8c9ea9d87 a78d962a13 c8dde9c1b1
+  480: bfc6b6533f c2ed5563dd 05d77db10d ce5cf854c5 6898643e9f 3cdf6b6768 a8adccb928 967cd0aac3
+  720: c537ba5fe5 07116affc4
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: dry, grumpy 1`] = `
+"
+    0: a640dffdda 1c510ff8eb 70344fe642 0f181670e1 b627e07d13 2e91aab0c0 1b4e45d557 c6982cb92a
+  240: 6bd75e44fa 49f7958c15 6c3e379c0f de22d1f6b0 5beeda3406 1b27c21da1 cef4fe86c9 7502d75396
+  480: 4d57d7d42d 0fda9b1512 f61688810f 9200d4ea53 b832dd2da0 b96336ec59 5b57f0d2d6 fb0f94d465
+  720: 3ca7bda2cf 6f990b600a 9b111e6a8a
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: dry, hyper 1`] = `
+"
+    0: 399dedeb36 bb08b23ec0 ff05dbf1a9 dfdab0fe54 a83f3625f1 4c3cd74e58 29edadd5c2 32ab5f03e6
+  240: ce158204d2 2e68a14246 a82745fb12 281a7422dc 3027113871 0b64e7ff0a 5b784f19bd 18598093db
+  480: 107a5f04cf cda2dd9fbb bd10cfc1a8 92f440c5e1 1dd869b3a5 71f87165dc
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: dry, sleepy 1`] = `
+"
+    0: 9774043040 f11d4895c5 2de7e161c7 149fba85dd 5c06977fe8 00ac86ccfc 56dfb439fd 636a679704
+  240: 6ca960c582 4cebb0e1e6 7b48a389fc d88a3cceed c4bba20d6f c5badf0732 2ae67fdf50 3306939bf4
+  480: c492bea2f4 95a9cd1381 71a0c8457f 8853bcbfe8 2a703d7655 d529299fc4 9f06560e1c d584b77e3d
+  720: 66fa0890f1 348c0029b6 29aaa35641 98f7e1e09b f62e3cd80b d1157b5b9c 9c1f3d4576
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: inside, easy 1`] = `
+"
+    0: 7f747d39d4 b3f122ebcc 391e49160b 018ad51332 01637ed4ff adc354a73c 5c83e7f8f1 d940675ad9
+  240: f5e7f08e2a d30dd68c91 9571d78b95 76dc2b5070 9cf5640a67 ed75513940 13dbe26437 8fc2ca70a0
+  480: d462324da7 ae9a87e973 e42a101fd3 a11ee8d62f c6819cc75c c7a155b48b 879e239833 a94022f2b1
+  720: 026c2a1b4e 2bbdad0038
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: rainbow, easy 1`] = `
+"
+    0: 6bd913eabe 86c36681ca 3811d895e5 6c399c7413 c5e65e73e8 d9a9b9adc0 9728764aa4 aaf49a7c68
+  240: 96f1af29c2 4d7fb40881 2aca9e6364 76dc4ec4e8 9f1dc7e2f8 e9dcf5eb0a 12c7b99e97 4fbd4aa84f
+  480: 7d3cfc998b ded7037e54 44354e1ce4 5ba75738e3 c2a085a5b7 1209556a78 99dfde0c66 db8198bd01
+  720: 81010c5f2e 17958eebe7
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > umbrella: soaked, easy 1`] = `
+"
+    0: 9679b31cad 9b91814c39 4c8bc6d61e 40a4ae1e94 0bd33cb9c6 f1047e984b d25e705518 82dc0d529d
+  240: fc2e039fa4 d8ac63ecc0 75444e53da 3a8efc3c04 4eeec7294f 5c9b26c30a 5c91fc7a73 2b3888846c
+  480: 0697e13abc c63c7beb1a 3c4665fdfe 00fab1c293 8be1a55c65 ad1b03e16b f8d0e7245c 17eb0eb50f
+  720: 2897ad7413 db3151da9a
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: heavy, easy 1`] = `
+"
+    0: a7cb7051b5 785f3e8357 f86b068a3d cb6b1a1067 114b1bc463 bdf60d03ab 921e8c624e 4246f7e981
+  240: c667b5d268 cc1763c8b7 8c4ebb2f1d 12b0e5a16f 3221b2a0e0 0abca2b937 d52183106e 77a467361c
+  480: ad72d6b8c7 928053f9a6 52d03fd4c9 f613f6c25c 3a70ea0e96 c0f6e16c2c 62cdcd45b8 f141bf3116
+ life: 1e144d7a29
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: strong, cheerful 1`] = `
+"
+    0: 2e767c1fe7 b200d1cb64 7d77437314 40cad0a280 e8571e04b4 a393720883 89c404b639 a044f49fd4
+  240: dcfd352a71 8283de07a6 058c44ca7b cfd018c83a 56fb7fdd79 664e021599 12ac2ba1ac be84daa97b
+  480: 9f8326a0e3 2aef57d3af ad8f512682 7580724b8b 2062d118d6 49b1dcf7cd 82c04bc02c
+ life: 15f67500c4
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: strong, dreamy 1`] = `
+"
+    0: 72216d773e 7b081a80cc c5910db6d4 85179a4c87 70d63a2388 70451125c7 7aadb6dc83 8fd3925875
+  240: 99b2ea75a9 133e7e2220 19bec2a1ad d3dfe866aa 94e98f5e9f 7b58f4328e 69b60bea88 92b126bdca
+  480: 12b38d207f e96ad1adc9 3fb9f52c51 ae755b64c9 49c995a49c 4db9183e93 7a47b678db 6fb5d4d8d8
+  720: 4586c99ba2 8a47a661b6 3566d9c91a
+ life: 15f67500c4
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: strong, easy 1`] = `
+"
+    0: 32383dc18e 0196d62b73 48189ef389 9762ece66f 58cc497e99 96ab878e5c 2ab3c40048 f25bd139d9
+  240: 50f08b61ac eb2bf8292e 50a2b122e2 7d6983fdd1 18792dd0fe 1afa8891b5 76cdc397e1 a7c9125201
+  480: a30bbdfbc2 7e290ae280 bb2ca089fb 69baaf1df7 4dcc62a833 69b36b7413 89635e07bb a9094a6ad6
+ life: 15f67500c4
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: strong, grumpy 1`] = `
+"
+    0: 650a0ba4a5 bd70617788 1c26899cad aa1dc3b7f9 373448c123 28f42c39fa 21a5a4e5ae 4f1cc64851
+  240: 46aa7c0564 27cc7b90a3 1da7208d26 aa522e8612 22f6aaea08 6da493195b 56dcd5776c 1abed6f312
+  480: e031007975 fe024c68ef 9a0ca9208e ce4a38caff d63c1426e3 6d3317f5e3 fdb0e8208f 7fdf00a14a
+  720: 5907ce3c20
+ life: 15f67500c4
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: strong, hyper 1`] = `
+"
+    0: ebafeced80 6dba9f73d4 5665ea6b73 c487d51493 43dcefcb3d c5b9ab0c1a e0fc7a7b9b 7c688194ea
+  240: b1085358af fd420a90d0 7d1ebbf5ca e00ce31146 d5ca4dc2fa 6c375195bb b58d0a25ce 8a3f606163
+  480: 3748d133c1 94a270d291 50d2be1705 5782232be8 17a53a0a78
+ life: 15f67500c4
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: strong, sleepy 1`] = `
+"
+    0: 37061ca57e 101c527750 cd3b7e375a 658db86767 68ee3bac6a 2466a63f87 04df15ef28 64265c974a
+  240: 07322255c3 435e83445f 6b50be1f4b 9a88a6f162 987bcc9cdf 2c96b2e68a 44d11bfa67 4f7ed45ea0
+  480: 47e203b397 b9d159cf02 6d2359c7da 06f66e4ba5 209a663310 8d46beb8bc cce64a3a30 609bb279ee
+  720: 2119e6ebe0 2d4397a3a5 c61939891a 8e69612ce5 1dfdd2f9f9
+ life: 15f67500c4
+"
+`;
+
+exports[`pastimes draw exactly as before > workout: wiped, easy 1`] = `
+"
+    0: f99f94d46d 759a3ba8d4 f5757aeb4d 28bc411b21 0821f316df 11a307e07b 5aae7f7399 b07d426fb8
+  240: 3efdd013c8 4801033878 456d8c42f0 89e56d1992 dab110a2eb 7bc79cd965 890d4f5824 f66224f29f
+  480: 704bb38b7a 2fa3664886 2fd97183f6 0d31272658 33dbc22646 bbd9794c90 c4f68d75df 0f9caa276d
+ life: 1e144d7a29
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: bonk, easy 1`] = `
+"
+    0: 49055af2bb 8c2288a803 0c34acbae3 62f87d0591 93ffa8b2c3 8f5a092564 50e8ee421a f8ba096d5d
+  240: 216791d74b cf0ee247a9 9f4ae4d723 77c83ae4f4 544cce41a2 2abd73f8a8 2b9500dcaf 9e462ac979
+  480: b561fdeeb7 b933a651d2 c1a054a3aa c7c8f17195 41f3d7c506 6c2e4521dc cf69a3fa11 175856881d
+  720: 675bf71e86 559207cc29
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: sleeper, easy 1`] = `
+"
+    0: 606affc220 e589282c82 d000af2cc1 2ff153e39f 2e4b0c1092 512f0d5181 64460a96ea ecbf86b2ee
+  240: 51d34a6983 199aa22e01 bab9d1bbc7 70ca606103 707fd1877e 18d0a9fd57 a2dfd52ff1 a12c8e59c8
+  480: 725d239883 3481ac44b1 ecc686764a 335103cd8e 992b7099a7 42fb01a20d 0492d0040a b72b189b89
+  720: 675bf71e86 559207cc29
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: snap, easy 1`] = `
+"
+    0: 4ad705fed5 46d42983c4 b5c8a2cbed 5dd454755a 39538a5c61 7c2c8929ee 040253658b bf1ed75d86
+  240: 587df3359d 4e0a284a20 4c4632c18a 29c6313abb 4a47be9ec4 f011e93735 b67c8deaac 0c62434166
+  480: 3f7c4eac8b ecd19fc1f3 2176a75a55 c20e9285ab 1a1d1b703c d43d763507 3aa6200f3c 09d35ae027
+  720: 675bf71e86 559207cc29
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: tangle, easy 1`] = `
+"
+    0: 731dcd53e7 a3ff86c0a1 a57a8d24ff a1771b9540 c2ae76f18a ed3c4fac1e 54b23b6e73 d25bc87651
+  240: f417372f79 3b1dca50ec 9edfb05c51 363c180d84 8d3ef56d5f e6aa67bd59 38aed2c700 91dea1c2b9
+  480: 9f0a096727 9c96bdfbec a0d75ee027 9712496048 43e1498741 5705a85645 2ee0cba53d a77f1fb40c
+  720: 77bfd2d610 6cac5ca4c2
+ life: 93611adb2e
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: trick, cheerful 1`] = `
+"
+    0: 2d1ceac49b 875b56656a d22d8c1993 6148b5745e 083685bd77 1ea3eed4df e876d896d8 17af9258a8
+  240: 26f58e5c60 33540168b8 1b37613248 bdc077a9ff 81fac773d1 59995878c2 0b94fe90ff f5333bb8a1
+  480: d4ac98c54e 3f511128f1 83a670d46e 68a3b397b9 23a0a037c5 cf7f14002d 5001de4736 903f6a9769
+  720: 66062314c1
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: trick, dreamy 1`] = `
+"
+    0: ba5c0cf242 48f48f04b0 4ecdf4aa86 6e2e9a82f5 6300c46c25 10a89f41d1 38eaf38d38 906c82987a
+  240: c63d11cd97 498cbe83e0 ad69d2e2fb 7288affe11 9d065e0d5e 3674239218 a1556024ce 04cf39d13a
+  480: 661f9176f8 bd75abad64 40341b263f a125055c27 c9dae8546a 7bdc995e5b 1ca211ddfb d86ccc9a62
+  720: 888faac085 a20b408d2b bf1f0bbe7b 7289d32cfa
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: trick, easy 1`] = `
+"
+    0: 6ba1bb6d63 77596dae08 13f45d47c1 6f246de606 29c7618e42 934cf15708 7c736fa96c 72905c1381
+  240: cb6a4a145b 3dd7ecea5e fef20f02ab f7e9d3ba87 40d9cb9f5c 54d1b54664 9bf41dca90 b43243bfe6
+  480: 5035dede02 10ebef6e51 ef133b8c78 b5573cbf54 6736738312 15fcacb5a5 01b76c4830 51c0aaab20
+  720: 40521d68e0 5e20c1fc0f
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: trick, grumpy 1`] = `
+"
+    0: 215c6c5950 a14c13ff40 35cdf94b6c 6a57730f39 7a3c5d467f 7a3e75fe84 e224ab30bc cbb344c646
+  240: 03da98cbca 4a23fb18c3 0a71ff15d8 6e2a807376 2e1cb61f1d 934b3b81f8 8d584f1a2f c5f11a3320
+  480: 0df6920a68 be5ea0ceae e6ab490469 c1b435d78b 35eea6d804 5efa954e8e 9be2ade160 00dd9aad39
+  720: 7d79cb70c0 ee47c46786 9d9cca5c11
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: trick, hyper 1`] = `
+"
+    0: c3acbd2681 0d72b18499 84f0497ce3 6a512b553d 25dddc3e8b 8e0c9068b9 8dc002565f 64ae48629c
+  240: 38c9496433 15005d7b54 ba2e241b97 f14672c5c3 6fa33100e2 a7fd57c3a6 a170d6d098 33f064afde
+  480: 62c7802a8c 99ae917244 63bc65070d 45d059de17 c4e2def711 61f6ffe21d
+ life: 09ea200f4b
+"
+`;
+
+exports[`pastimes draw exactly as before > yoyo: trick, sleepy 1`] = `
+"
+    0: 060c1ad25e a02f391689 81613651c6 d4c86fc336 2bf3b5eb84 c80aa45f52 956a63a636 58e1a63e4d
+  240: 08afb12a2f 50ccfa8daa ed44c935b0 b238721f07 321a1d0e1a 2bc8e40b94 454c83c0a1 36b1783fd4
+  480: 3cdd6cb6b0 e813dd2110 6481f87e7e 0850c97b93 e751349e8a 01e28bcd35 6cc507680d baf6804a81
+  720: 3093ef995f d605f0feba 4bae839b9b 3c0863c9c6 d0e68f7946 36bb99f23c ba0a8f7898
+ life: 09ea200f4b
+"
+`;

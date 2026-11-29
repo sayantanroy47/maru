@@ -1,4 +1,5 @@
 import {
+  EMOTION_LIFTS,
   EMOTION_MS,
   MAX_ANSWER_CHARS,
   MAX_SPEECH_CHARS,
@@ -1222,10 +1223,10 @@ export class AvatarEngine {
   private show(emotion: EmotionId, at: number, ms: number = addedFeelingMs(emotion) ?? EMOTION_MS[emotion as Emotion]): void {
     if (!this.react('express', at, ms)) return;
     this.emotion = emotion;
-    // A feeling a pack added says for itself whether it cheers or saddens.
-    const lift = addedFeelingLift(emotion);
-    if (CHEERING.has(emotion) || lift === 'cheer') feel(this.life, 'cheered');
-    else if (SADDENING.has(emotion) || lift === 'sadden') feel(this.life, 'saddened');
+    // A built-in feeling's lift is in EMOTION_LIFTS; a pack's says for itself.
+    const lift = Object.hasOwn(EMOTION_LIFTS, emotion) ? EMOTION_LIFTS[emotion as Emotion] : addedFeelingLift(emotion);
+    if (lift === 'cheer') feel(this.life, 'cheered');
+    else if (lift === 'sadden') feel(this.life, 'saddened');
   }
 
   /**
@@ -1693,9 +1694,6 @@ export function describeSnapshot(snapshot: AvatarSnapshot): string {
       return 'offline';
   }
 }
-
-const CHEERING: ReadonlySet<EmotionId> = new Set<Emotion>(['joy', 'laugh', 'love', 'proud', 'yes']);
-const SADDENING: ReadonlySet<EmotionId> = new Set<Emotion>(['sad', 'cry', 'angry', 'no']);
 
 /** Why an event cannot be used, or null if it can. */
 function problemWith(event: unknown): string | null {

@@ -62,6 +62,17 @@ describe('registering packs', () => {
     expect(String(warn.mock.calls[0]?.[0])).toMatch(/registerWearables.*acme\.big.*acme\.empty.*acme\.where.*acme\.nan/);
   });
 
+  it('takes a drawing with as many shapes as MAX_SPRITE_SHAPES allows, well past the 16 it once was', async () => {
+    const { packs, shapes } = await fresh();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(shapes.MAX_SPRITE_SHAPES).toBe(64);
+    const most = Array.from({ length: shapes.MAX_SPRITE_SHAPES }, () => DOT[0]);
+    packs.registerPack({ name: 'acme', sprites: { 'acme.mosaic': most as never }, wearables: { 'acme.cloak': { sprite: most as never, place: 'back' } } });
+    expect(warn).not.toHaveBeenCalled();
+    expect((shapes.SPRITES as Record<string, unknown>)['acme.mosaic']).toHaveLength(64);
+    expect(shapes.isWearableName('acme.cloak')).toBe(true);
+  });
+
   it('turns away a pastime that ends on a feeling nobody registered, but takes one registered before it', async () => {
     const { packs, registry } = await fresh();
     vi.spyOn(console, 'warn').mockImplementation(() => {});

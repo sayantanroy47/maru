@@ -152,6 +152,12 @@ export interface PackPastimeDef extends Omit<PastimeDef, 'versions' | 'stage'> {
    * workout tires it.
    */
   rests?: { fatigue?: number; stress?: number };
+  /**
+   * What it does for its inner life when it does not go well, in the same
+   * terms as `rests`: a meditation that keeps being interrupted still calms
+   * it a little; a workout tires it either way. Left out, nothing.
+   */
+  restsBadly?: { fatigue?: number; stress?: number };
   /** What a settings panel calls it. Left out, a name is made from the id. */
   title?: string;
 }

@@ -14,6 +14,7 @@ import type { Targets } from './expressions';
 import type { ParticleSpec } from './flair';
 import type { PackPastimeDef } from './pastime-kit';
 import type { Shape } from './shapes';
+import type { Settle } from './sleepwear';
 
 // ── the naming rule ─────────────────────────────────────────────────────────
 
@@ -61,8 +62,33 @@ export interface WearableDef {
    * own (`look.wear`); those two share the `head` slot.
    */
   place?: WearablePlace;
+  /**
+   * How it settles when its wearer falls asleep (with `behavior.sleepStyle`
+   * `settled` or `signature`), as the built-in pieces do: a hat slides low, a
+   * pair of glasses slips, a staff is laid down. Left out, it stays as it is
+   * worn.
+   */
+  settle?: Settle;
   /** What a settings panel calls it. Left out, a name is made from the id. */
   title?: string;
+}
+
+/**
+ * The marks a feeling brings with it for as long as it plays, the way the
+ * built-in ones do: drawn by the avatar itself, so a feeling only names them.
+ * Each shows only where the matching emote is switched on.
+ */
+export interface FeelingTraits {
+  /**
+   * Gloom over its head, as when a turn fails: `cloud`, a dark cloud (as
+   * `sad` has); `tears`, the cloud with tears pouring from both eyes (as `cry`
+   * has). Needs `emotes.manga`.
+   */
+  gloom?: 'cloud' | 'tears';
+  /** Focus lines jolting out as it begins, for a feeling that hits hard (as `shock`, `determined` and `angry` have). */
+  impact?: boolean;
+  /** Hearts for eyes while it plays (as `love` has). Needs `emotes.manga`. */
+  heartEyes?: boolean;
 }
 
 /** Where a feeling is in its act, for its `pose`, `mouth` and `hands`. */
@@ -106,6 +132,8 @@ export interface FeelingDef {
   begin?(kit: FeelingKit): void;
   /** What it does to its inner life, as joy (`cheer`) or sadness (`sadden`) does. Left out, nothing. */
   lifts?: 'cheer' | 'sadden';
+  /** Marks it brings with it while it plays: gloom, an impact, heart eyes. Left out, none. */
+  traits?: FeelingTraits;
   /** What a menu calls it. Left out, a name is made from the id. */
   title?: string;
 }

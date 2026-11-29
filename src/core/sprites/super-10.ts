@@ -10,7 +10,7 @@
  *
  * A sprite is a short list of shapes around its own origin, painted back to
  * front, in body units (the body is a circle of radius 26). At most
- * MAX_SPRITE_SHAPES (16) shapes each. Light is drawn with the `glow…`,
+ * MAX_SPRITE_SHAPES shapes each. Light is drawn with the `glow…`,
  * `soft…` and `beam…` paints, layered haze, body, white core.
  */
 import type { Shape } from '../shapes';

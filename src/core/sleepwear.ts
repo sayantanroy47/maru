@@ -6,6 +6,7 @@
  *
  * This is the table only. `Flair` reads it and does the moving.
  */
+import { addedWearable } from './registry';
 import type { OutfitName, WearName } from './wardrobe';
 
 /**
@@ -110,9 +111,11 @@ export const SETTLES: Partial<Record<WearName, Settle>> = {
 
 const NO_SETTLE: Settle = {};
 
-/** How a built-in piece settles for the night. A pack's wearable, or an unknown name, stays as it is worn. */
+/** How a piece settles for the night: a built-in one, or a pack's that says how. Anything else stays as it is worn. */
 export function settleOf(name: unknown): Settle {
-  return (typeof name === 'string' && Object.hasOwn(SETTLES, name) ? SETTLES[name as WearName] : undefined) ?? NO_SETTLE;
+  if (typeof name !== 'string') return NO_SETTLE;
+  if (Object.hasOwn(SETTLES, name)) return SETTLES[name as WearName] ?? NO_SETTLE;
+  return addedWearable(name)?.settle ?? NO_SETTLE;
 }
 
 /**

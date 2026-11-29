@@ -81,7 +81,7 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [Entry points](#entry-points): `maru-kit`, `maru-kit/core`, `maru-kit/dom` (`mount`, `MountOptions`, `MountProps`, `MaruHandle`), `maru-kit/superpowers`
 - [React components and hooks](#react-components-and-hooks): `Maru`, `MaruProps`, `MaruSprite`, `MaruSpriteProps`, `MaruSettings`, `MaruSettingsProps`, `useAvatarEngine`, `AVATAR_SIZES`, `AvatarSize`, `AvatarPerch`, `ElementLike`, `MaruAction`
 - [The engine](#the-engine): `AvatarEngine`, `createAvatarEngine`, `EngineOptions`, `EngineDiagnosis`, `describeSnapshot`, `guessToolKind`
-- [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EmotionId`, `EMOTIONS`, `EMOTION_MS`, `MAX_SPEECH_CHARS`, `MAX_ANSWER_CHARS`, `TalkPhase`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeId`, `PastimeMood`
+- [Events and state](#events-and-state): `AvatarEvent`, `AvatarSnapshot`, `AvatarView`, `BaseState`, `ReactionType`, `Tracked`, `ToolKind`, `NeedsReason`, `Emotion`, `EmotionId`, `EMOTIONS`, `EMOTION_MS`, `EMOTION_LIFTS`, `MAX_SPEECH_CHARS`, `MAX_ANSWER_CHARS`, `TalkPhase`, `PASTIMES`, `PASTIME_MOODS`, `PastimeName`, `PastimeId`, `PastimeMood`
 - [Talking with it](#talking-with-it): `createConversation`, `Conversation`, `ConversationOptions`, `ConversationPhase`, `ListenIO`, `AnswerIO`, `AnswerResult`, `TalkTurn`
 - [Configuration](#configuration): `AvatarConfig`, `AvatarLook`, `AvatarBehavior`, `AvatarEmotes`, `AvatarColors`, `COLOR_VARIABLES`, `PALETTES`, `PaletteName`, `PERSONALITIES`, `PersonalityName`, `TRAILING`, `TrailingName`, `SUPERPOWER_WEAR`, `SuperpowerWear`, `DEFAULT_CONFIG`, `resolveConfig`, `DeepPartial`, `ConfigOverrides`, `LookOverrides`
 - [Settings](#settings): `AvatarSettings`, `AvatarFineTuning`, `FineLook`, `FineBehavior`, `FineEmotes`, `DEFAULT_SETTINGS`, `SETTINGS_VERSION`, `FineSectionName`, `FINE_SECTIONS`, `FineGroup`, `FineControl`, `FINE_CONTROLS`, `sanitizeSettings`, `SettingsProps`, `settingsToProps`, `settingsToEngineOptions`, `effectiveConfig`, `isFineSet`, `fineValue`, `setFine`, `fineChanges`, `resetFine`, `withPersonality`, `withPalette`
@@ -89,7 +89,7 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `pastimeFeelings`
 - [Superpowers](#superpowers): `SuperpowerDef`, `Costume`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
 - [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
-- [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
+- [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `FeelingDef`, `FeelingTraits`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
 - [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`, `ageStoredLife`
 - [World and ledges](#world-and-ledges): `World`, `Ledge`, `WorldMode`, `WorldOptions`, `WorldFrame`
@@ -656,6 +656,14 @@ const EMOTION_MS: Record<Emotion, number>;
 ```
 
 How long each feeling takes to act out, in milliseconds, unless the `express` event gives its own `ms`. The values are: joy 1700, laugh 2000, love 2300, proud 2000, determined 1800, greet 1700, yes 1000, no 1100, shock 1400, confused 2200, nervous 2200, embarrassed 2200, sad 2400, cry 2600, angry 2200, sleepy 2500, relieved 2400, smug 2200, curious 2400, bored 2800, awe 2600, disgust 2000, mischief 2400, grateful 2400, excited 2000, scared 2000, sulk 2600, shy 2400, exhausted 2800, panic 2000.
+
+### `EMOTION_LIFTS`
+
+```ts
+const EMOTION_LIFTS: Readonly<Partial<Record<Emotion, 'cheer' | 'sadden'>>>;
+```
+
+What acting each built-in feeling does to its inner life. `'cheer'` lifts its spirits: joy, laugh, love, proud and yes. `'sadden'` lowers them: sad, cry, angry and no. Every other feeling leaves them as they are. A pack's feeling says for itself, with `FeelingDef.lifts`.
 
 ### `MAX_SPEECH_CHARS`
 
@@ -2763,6 +2771,7 @@ Every feeling there is: `EMOTIONS` in their order, then those packs added, in th
 interface WearableDef {
   sprite: readonly Shape[];
   place?: WearablePlace;
+  settle?: Settle;
   title?: string;
 }
 ```
@@ -2773,6 +2782,7 @@ A wearable a pack adds.
 |---|---|
 | `sprite` | The drawing, in body units (the body is a circle of radius 26 around the origin), painted back to front. At most `MAX_SPRITE_SHAPES` shapes. The origin depends on the place: the point between the eyes for `face`, and the body's centre for the others. |
 | `place` | Where it sits. `top`: on top of the head, turning with it, making way for a party hat or nightcap. `face`: on the eyes, following them, fitted to their size and spacing (drawn for eyes 8.8 apart). `head` (the default): elsewhere on the head, turning with it, always worn. `body`: clothing over the lower body, clipped to its outline. Nothing above y 8 may sit between x -17 and 17, so the face stays clear; at the sides cloth may rise to y 0, or to y -6 for a hood or cowl that frames the face. Worn at 28 to 44 pixels, it is built round one bold shape and two or three blocks of colour. `back`: behind the body, so only what reaches past it shows. `top` and `head` both use the `head` slot; each other place is a slot of its own in `look.wear`. |
+| `settle` | How it settles when its wearer falls asleep, as a [`Settle`](#settle), the way the built-in pieces do: a hat slides low, glasses slip, a staff is laid down. Used with `behavior.sleepStyle` `settled` or `signature`. Left out, it stays as it is worn. |
 | `title` | What a settings panel calls it. Left out, a name is made from the id. |
 
 ### `WearablePlace`
@@ -2793,6 +2803,7 @@ interface FeelingDef {
   hands?(at: FeelingMoment): readonly { x: number; y: number; wx?: number; wy?: number }[] | null;
   begin?(kit: FeelingKit): void;
   lifts?: 'cheer' | 'sadden';
+  traits?: FeelingTraits;
   title?: string;
 }
 ```
@@ -2807,7 +2818,26 @@ A feeling a pack adds.
 | `hands(at)` | Where its hands go, in body units around the body's centre. Empty or `null` for none. |
 | `begin(kit)` | Marks and particles, fired once as it begins. See [`FeelingKit`](#feelingkit). |
 | `lifts` | What it does to its inner life, as joy (`'cheer'`) or sadness (`'sadden'`) does. Left out, nothing. |
+| `traits` | Marks it brings with it while it plays, drawn by the avatar itself: see [`FeelingTraits`](#feelingtraits). Left out, none. |
 | `title` | What a menu calls it. Left out, a name is made from the id. |
+
+### `FeelingTraits`
+
+```ts
+interface FeelingTraits {
+  gloom?: 'cloud' | 'tears';
+  impact?: boolean;
+  heartEyes?: boolean;
+}
+```
+
+The marks a feeling brings with it for as long as it plays, the way the built-in feelings have them. Each shows only where its emote is switched on.
+
+| Field | Description |
+|---|---|
+| `gloom` | Gloom over its head, as when a turn fails. `'cloud'`: a dark cloud, as `sad` has. `'tears'`: the cloud, with tears pouring from both eyes, as `cry` has. Needs `emotes.manga`. |
+| `impact` | Focus lines jolting out as it begins, for a feeling that hits hard, as `shock`, `determined` and `angry` have. Not drawn with motion reduced. |
+| `heartEyes` | Hearts for eyes while it plays, as `love` has. Needs `emotes.manga`. |
 
 ### `FeelingMoment`
 
@@ -2860,6 +2890,7 @@ interface PackPastimeDef extends Omit<PastimeDef, 'versions' | 'stage'> {
   versions: readonly PackPastimeVersion[];
   stage(kit: PackStageKit): PastimeStage | null;
   rests?: { fatigue?: number; stress?: number };
+  restsBadly?: { fatigue?: number; stress?: number };
   title?: string;
 }
 ```
@@ -2874,6 +2905,7 @@ A pastime a pack adds. It takes the members of [`PastimeDef`](#pastimedef) (`ms`
 | `pose` | As in `PastimeDef`: shapes the face and body for the moment, every frame. |
 | `leans`, `greets` | As in `PastimeDef`: what it suits, and the times of day when it may be how it says hello. |
 | `rests` | What finishing it well does for its inner life: how far it eases fatigue and stress toward nothing, 0 to 1 each. A negative amount pushes that one up instead, as a workout tires it. |
+| `restsBadly` | What it does for its inner life when it does not go well (any version but the first), in the same terms as `rests`: a meditation that keeps being interrupted still calms it a little, and a workout tires it either way. Left out, nothing. |
 | `title` | What a settings panel calls it. Left out, a name is made from the id. |
 
 ### `PackPastimeVersion`
@@ -3719,10 +3751,10 @@ The most ripples alive at once. The React component pre-renders this many ring n
 ### `MAX_SPRITE_SHAPES`
 
 ```ts
-const MAX_SPRITE_SHAPES = 16;
+const MAX_SPRITE_SHAPES = 64;
 ```
 
-The most shapes any one built-in sprite may have.
+The most shapes one drawing may have: a built-in sprite, or one a pack registers. A pack's drawing with more is skipped, with a warning. A drawing's paths are built once, when it first shows, and only moved after that, so a detailed drawing adds elements to the page rather than work to each frame.
 
 ### `SPRITES`
 

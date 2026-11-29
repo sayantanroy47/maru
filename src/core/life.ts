@@ -216,8 +216,9 @@ export function afterPastime(life: AvatarLife, name: PastimeId, good: boolean): 
       life.stress = toward(life.stress, 0, 0.1);
       break;
     default: {
-      // A pastime a pack added says for itself what it does, and only when it went well.
-      const rests = good ? addedPastime(name)?.rests : undefined;
+      // A pastime a pack added says for itself what it does, when it went well and when it did not.
+      const def = addedPastime(name);
+      const rests = good ? def?.rests : def?.restsBadly;
       if (rests) {
         life.fatigue = restOne(life.fatigue, rests.fatigue);
         life.stress = restOne(life.stress, rests.stress);

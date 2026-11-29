@@ -8,7 +8,7 @@
  * Every name here starts with `p19`, so no two packs can pick the same name.
  * A sprite is a short list of shapes around its own origin, painted back to
  * front, in body units (the body is a circle of radius 26). At most
- * MAX_SPRITE_SHAPES (16) shapes each; put several sub-paths in one `d` when a
+ * MAX_SPRITE_SHAPES shapes each; put several sub-paths in one `d` when a
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';

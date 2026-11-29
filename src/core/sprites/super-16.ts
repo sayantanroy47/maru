@@ -5,7 +5,7 @@
  *
  * A sprite is a short list of shapes around its own origin, painted back to
  * front, in body units (the body is a circle of radius 26). At most
- * MAX_SPRITE_SHAPES (16) shapes each. Blades are drawn lying down, the hand on
+ * MAX_SPRITE_SHAPES shapes each. Blades are drawn lying down, the hand on
  * the origin and the point to the right; turn them with `rot`. Light is drawn
  * with the `soft…`, `glow…` and `beam…` paints, bars of light lying flat.
  */

@@ -805,7 +805,7 @@ That is 208. `SUPERPOWER_NAMES` lists them once they are loaded. Each is a `Supe
 | `kit.every(ms, id?)` | Smoke, sparks, rain: true at most once every `ms`, each call on a timer of its own. Name the timer when the interval changes over time or the call is made only on some frames (`kit.every(lerp(150, 45, k), 'volley')`); a test fails on any call that needs a name and has none |
 | `tossAt`, `springAt`, `arcAt`, `jitter` | Exact physics as plain functions of time ([src/core/physics.ts](src/core/physics.ts)), for a boulder knocked flying, a recoil that settles, a thrown arc |
 
-A drawing may have up to 16 shapes, and a frame up to 12 drawings behind the body.
+A drawing may have up to 64 shapes (`MAX_SPRITE_SHAPES`), and a frame up to 12 drawings behind the body.
 
 **Small avatars.** The moves are framed for an avatar 110 px across. On a smaller one (the presets are 32, 44 and 60 px) a wide shot does not shrink the avatar below its own size: it pulls back only as far as keeps the picture the size it was framed at, so the avatar and the lettering stay readable and the scene takes the room it was designed to take. `behavior.superpowerStage` sets that size: lower keeps a small avatar's moves more compact, 0 plays every shot exactly as written. A renderer of your own can do the same with `stageZoom(frame.camera.zoom, sizeInPixels, stage)`.
 

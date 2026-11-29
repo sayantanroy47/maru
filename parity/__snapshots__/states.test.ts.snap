@@ -1,0 +1,197 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`agent states draw exactly as before > a turn that fails 1`] = `
+"
+    0: c20a568098 1987e5a17b 0fa7cd094b ca2617bd55 4731b183a7 e4dba09e5c f6b9d0739b b24fe2d5ba
+  240: 1f2759d50e
+ life: 338e236f49
+"
+`;
+
+exports[`agent states draw exactly as before > a turn that is stopped 1`] = `
+"
+    0: 57347804a7 e618100ad8 3acd90cae4 53304c52d6 5a1f013326 b1378a4c0c c6283993b9
+ life: 08961507c8
+"
+`;
+
+exports[`agent states draw exactly as before > a voice exchange 1`] = `
+"
+    0: cf07c16d67 cfc6165b8b ff4e09cf93 8edf892b48 799280bd59 13793e90b9 c0fe471034 95b9bd4a19
+  240: 9e25a514c4 ef9f35cfad 615c4bdb9d 5ca047a46b 97f5a8f41b
+ life: d21ce3d334
+"
+`;
+
+exports[`agent states draw exactly as before > a whole turn that goes well 1`] = `
+"
+    0: 070ed90d45 90f955221e 4146f0bc1f 57da2017f6 4a8944b19d 01ce4fdb1d 57d2cf2779 5178e09f2a
+  240: a8bd1635cd 96605388e9 85d4ee5e43 8e79658ad4 113991ea1d 80acc8b058 0ee4f95661 8a624a0a57
+  480: 6fd56d02a4 f91151488c 9f55c594ef
+ life: 5357f20604
+"
+`;
+
+exports[`agent states draw exactly as before > asleep, then woken 1`] = `
+"
+    0: 5ae28ba2bd 4d0a50f2ef 6df897044f 880065578c a89d732da5 685631c4b7 7eb1c605d6 d484ec1aca
+  240: f1e083628b e536cbee1f 5fcd203bbd 897906e243 42fa0b96ec 24f3044256 d9fbdc9f53 e210f20b13
+ life: d21ce3d334
+"
+`;
+
+exports[`agent states draw exactly as before > blocked on a question, then answered 1`] = `
+"
+    0: ea50c7166e 93b86a7d0f 5709cf1d8c b68a0710b1 9b69aba0ea dc5aff9572 e71b261ec0 f8c408e433
+  240: 61380612bf 85df36b4e2
+ life: 42ffa26efb
+"
+`;
+
+exports[`agent states draw exactly as before > measured: asleep 1`] = `
+"
+    0: d40737ca9f d6b0dc81b4 a495f4913c cdadbb12f9 dbab7087a6 cc4309ce9c d058c3877b ad90f11917
+  240: f43145c5d1 050357a3c2 ba87de66ee 1bf95c0085 cffa527d18 072ed1804f 07e9aa682b 6720e3f3f6
+  480: 127b1a6d7a be1fb53c0b ea3665d6af 3a8d6045bf
+ life: d21ce3d334
+"
+`;
+
+exports[`agent states draw exactly as before > measured: celebrate 1`] = `
+"
+    0: 4c4e13d0b4 0952a4922f 0649f6dd8c c0983f50fa 226cb62670 d66a805683 0627e68f5b 4b028d1554
+  240: ff4a93c259 471b21da71 d04c888381 f345bd74e6 1b879c2911 41db0ff208 2211b73b10 92533ee830
+  480: 42281933a0 9c45849095 d154fdd627 170bb66cea
+ life: 08d734d067
+"
+`;
+
+exports[`agent states draw exactly as before > measured: idle 1`] = `
+"
+    0: b98ad2f3b7 99fd228242 62c302fc66 809883c74c 9df52986e5 4d6046d972 ec6a9b1311 7874363417
+  240: 122ca4d99d db38684483 b17080b1eb fe31d801e9 7fcffc59d5 a1fdb65ec4 21add59896 a6fd1a6ef8
+  480: 645f7ed8e7 0d1d36f049 a9c660b8cc c45af064d0
+ life: d21ce3d334
+"
+`;
+
+exports[`agent states draw exactly as before > measured: needs input, waving 1`] = `
+"
+    0: eff864d155 beea801734 e3ce4e8f19 81522e8103 c9e771b685 f6ab037db6 cbacc681c5 a4a4851ff2
+  240: 44bc713a7c e2a7010686 48496c7704 f4e6517010 27be5a40fa bf34d4f966 ac2d3a7081 8acd50e560
+  480: f1e1859e02 680cb60f91 6368c2f271 f39c27ec42
+ life: 1be648fd28
+"
+`;
+
+exports[`agent states draw exactly as before > measured: powered up, working 1`] = `
+"
+    0: 55648166f6 f4e528e689 9a2ceed675 7ea13c6b41 03fa259b66 db60458dcf 3549b25a32 22ca1e4c2b
+  240: 34dbf0262b ac0a1f90c4 1997d92048 aa132f8de9 5d2e067844 4a78c3f32d 3b78c697d8 361339c439
+  480: cf8cbd47dd a8f26b39a4 11c35e0194 a18ed86c89
+ life: 0cdd0a189a
+"
+`;
+
+exports[`agent states draw exactly as before > measured: reduced motion: idle 1`] = `
+"
+    0: e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9
+  240: e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9
+  480: e4646cadc9 e4646cadc9 e4646cadc9 e4646cadc9
+ life: d21ce3d334
+"
+`;
+
+exports[`agent states draw exactly as before > measured: reduced motion: working 8 1`] = `
+"
+    0: 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae
+  240: 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae 59068be8ae
+  480: 59068be8ae 59068be8ae 59068be8ae 59068be8ae
+ life: 9d6553da7b
+"
+`;
+
+exports[`agent states draw exactly as before > measured: thinking 1`] = `
+"
+    0: 3a7e2458f2 12bd0516c8 9f35ee751f c73c6a5b99 34bfa3f218 9dcc0de675 2d27bddb28 0b6a291ac4
+  240: 2b1cad666d ac205003cc baf0e5e8b4 36f1bb866f e34a3a8581 1e964468d8 5714fa41dd bc2ef09d26
+  480: f127b2b9e4 aa8e6f641e 2d7636b700 ad917177e0
+ life: 9d6553da7b
+"
+`;
+
+exports[`agent states draw exactly as before > measured: working: 1 tool 1`] = `
+"
+    0: 75489c5163 0fba97fb92 263cb0fda6 82bd4cb5f2 e06cf1dc0a fca1458186 1b03cbe0fb caf967c500
+  240: 1aacddfb01 22fe4217a9 09a9feb085 45315f9118 2c2f500860 0e23e39158 76ea45e982 eec317abd3
+  480: e45137319c 0268b7ece2 a3e1771290 7ab3eec93e
+ life: 9d6553da7b
+"
+`;
+
+exports[`agent states draw exactly as before > measured: working: 8 tools + 2 subagents 1`] = `
+"
+    0: 4f1160bdeb 59b256b59d 5f4b84cad5 15b1c546d2 7d7ca8e4cd 1ace7d083f 7f61104083 e97d324276
+  240: 6281b51bd0 e3ee21b0fa 620ba8df0f 5717d9390f 2eb5b02a9d e9b20489be 3788be9097 303ef15982
+  480: 271bccccd4 1a729dab43 859ba03ccb 7148b5c670
+ life: 9d6553da7b
+"
+`;
+
+exports[`agent states draw exactly as before > measured: working: 30 tools + 8 subagents 1`] = `
+"
+    0: cfb074cfe4 79ab080442 7fd961f5e3 f180675f30 c0e29a6684 3657eada17 77ebf524cc 6037596955
+  240: 0a87b5ce0d fa100ecd89 0fe4345691 d927b2963c 899b427a85 04b0cf3f65 84bb554984 ebb6b64a45
+  480: 9ea8d4d19f 9696fcac9d f70437f3d5 18aaa41ec6
+ life: 9d6553da7b
+"
+`;
+
+exports[`agent states draw exactly as before > offline, compacting, celebrating 1`] = `
+"
+    0: 90061750a9 93645a569f f43255140f 72601bf756 49310b9e3a 487778fe18 597e584c36 3b6589e3f9
+  240: b6ce45e740 b0163e069d d8de52ac99 cd1eaa985e 2c272deff6 0ce09d7aa2 2ba7c68416 fa878f4346
+  480: 8867307bb0 31de259547
+ life: 8799a4a494
+"
+`;
+
+exports[`agent states draw exactly as before > poked, petted, flicked, dizzy 1`] = `
+"
+    0: adf7cfa790 c98a56c48f d65abdd5bc cb60f510a1 95173a1ccf 6676e1ceaa 77a66d72b7 48ee633558
+  240: 0cb89ba8ed f762d71489 3f2a305ed7 ec54a57525 29b70d712b 8ef9e2b220 f37422ba98
+ life: 9a1d6b630a
+"
+`;
+
+exports[`agent states draw exactly as before > powered up and down 1`] = `
+"
+    0: 1236b83ebc 15e00acdb2 3fa764c391 bed6370de6 824ac4adc3 5321cd80f8 dee6301647 7be95a6b63
+  240: 24f20dd2a9 2869d25261 98d470b76f
+ life: d21ce3d334
+"
+`;
+
+exports[`agent states draw exactly as before > reduced motion: a whole turn 1`] = `
+"
+    0: ce25e6659b eaa73a5e97 d87c16b411 3831fa40f2 44dfbaf0b5 9f053845be 59cc02b11c 8254ca2443
+  240: c7347a8922 3b1f86f300
+ life: 353fd50723
+"
+`;
+
+exports[`agent states draw exactly as before > saying things 1`] = `
+"
+    0: d7a00546cd b673aebf77 32e89ca9dd 9116c52714 04ae0bb075 a5b5ddb970 045a7d69d3 c7187cf35a
+  240: 0542863a3e
+ life: d21ce3d334
+"
+`;
+
+exports[`agent states draw exactly as before > subagents 1`] = `
+"
+    0: 767ca9a1f1 dd5776ff17 a3ec7f6580 ba4edc7114 f38ad87237 a7a36a6741 32ca3041f0 5aac2917c4
+  240: a186893117 6c32698f42
+ life: 5e9afb4c29
+"
+`;

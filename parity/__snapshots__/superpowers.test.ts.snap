@@ -1,0 +1,2034 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`superpowers draw exactly as before > adaptingWheelTurn 1`] = `
+"
+    0: b7e105f436 d136e78bb9 bef1689c74 6a75b2df56 4d2bc31910 2bf7304457 94980a8366 374835d3e2
+  240: 85949053b5 c0a67c52cd 23cc494206 1edf4ca732 5040d072bf a97b892b8f 4a1227bb52 7d92b239a1
+  480: 6c1fbef78b 56512a6c48 7001fb9db7 043e54a88f
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > ankleWeightsDrop 1`] = `
+"
+    0: 3cfb1e29f3 dff871907f e1308ee1a6 25ba30bc1c 9205655baa 0e57ab8847 83b68d393a 1d6cf7a146
+  240: da7511acde 4545efce3e 2621e973ef 71d4142e8f 275e7e33f3 62c895f44c 0056bab79f 0843d11374
+  480: 42dd19874c 1c2247691a 453ad25053 4e8f2e723c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > applauseRingEnding 1`] = `
+"
+    0: 9d68456e18 42047d5842 d603870f02 b10b56bba7 905fa609ca 20cd6aea65 d622c14515 e7af67eb3c
+  240: 4a2460f101 ab5eca607f 30cb0e5dff e68d821f45 0be62048f2 2433fe0f86 b3b564b54d f2f6818722
+  480: d2dfb84e24 43e008f716 41822656fe 1702c05d04
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > armBladeTransmute 1`] = `
+"
+    0: 9456ea2cde 0fb49cbc7c ba4bc55a44 3ee248b742 e246ab9664 a25019cb75 0f2ee72acd 068987e22c
+  240: 2f4029cff1 9d344d72e9 ca2b70dd4b b0e07fc66b efdba14ee1 1f63bba3c0 dc0b54c30d 0a8cf38ad9
+  480: beb399be5c 2862db7f3c dfb670692d c2b9629f01
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > armsBackSprint 1`] = `
+"
+    0: a65e3ba97a a95bb924de 80f6ddf531 18bf80ab83 1451b2f0e7 4f5af04110 e3d4ff5432 877c69035e
+  240: 738375c2e3 9a04915c2a 19d8db3b23 05f1705dc7 a40c315976 5f7f3bba97 a0ece2efd1 0abee549c2
+  480: 5d4c7ab092
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > armsFoldedRisingPose 1`] = `
+"
+    0: 384ed4bd37 4a1eb3fc2b 58264b4189 f690fac50d 47816b292b 0b3f5d7f34 ab3e443826 9dd70bcca7
+  240: f548af7b02 19207a8070 8c1f71222d 1aa2fa90cb 83a53e9eff 670346b2fc 70accec42c 192be2a788
+  480: 1746f5a77e 4c70c781e1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > awakenedFangBlade 1`] = `
+"
+    0: 1c4bd6bbe2 e2102e1fa7 d2b902d98f 54e905ca21 110af974fb 8eeb785406 c8e4c0e65c f3148d836a
+  240: 13716575a0 cdb9bc6b58 e8809a8766 b095c52b81 167985cc03 862135c101 b5ceb236be c573b12410
+  480: bc3038034c 1eddb08654 43bb28cc7a 106fd40586
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > bambooMouthedKick 1`] = `
+"
+    0: d76686276e a0291e78a1 76ed41c68a 8a84331ac0 f89fef7416 6be776af80 57a6f5af51 d9115698eb
+  240: 2b7a34f8ee ec360e6c47 d90f05468f 127aeff3ab f94a1a32e2 793f3c8a91 8d740a0d3c b4e49fc05d
+  480: d3edc70344 797cb1bc74 4e306c82c8 63b62933ab 3cd2080909
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > bankedRifleShot 1`] = `
+"
+    0: 8837ce05b6 9e96dff866 d8c2c82471 a0f74a2abe a608cb38c9 aaeb53430d f206d9f61b 7557545225
+  240: 85369249c7 8b94a70a1b a24a4a41f7 cf595c6d01 83cf61c621 04e282ece0 b1d5f04a3e 6a728beec3
+  480: 79995f9484 7cda1d3a70 6d5adda088 d0793a8b2c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > blackCrossFarewell 1`] = `
+"
+    0: 749306100a 05bdf340ed 9ec98be5f4 3a2b079ba8 754806afb9 66c394f4a5 0715d1a094 4c98db1cf3
+  240: 373e72f3fc 3cf944d860 ff8a6eb85e 5c488b610e 137528424a 697e636b5d f0767c4f9f 0f60b145f9
+  480: ca31e17b73 b9a66c7161 68682c9e40 0ef6953f54
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > blackPowerCrescentSlash 1`] = `
+"
+    0: 9f7b7afde7 ef591bc27d 803392b27f 92d859d705 268f54c9ae 2927ea6b6a 41e0e486ed c72286aa1e
+  240: c02025a744 6d0df638d4 a0ca3f7994 386ba3c6a7 9a300bd24f d236d5602f 135089c3dc 7fa8dd8012
+  480: 1a78ade87b ee2f46df02 1a9375aaa0
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > blackPowerCrescentSlash, bare 1`] = `
+"
+    0: 47a3df2e93 08c0cfc7c1 9cdba3bfdf a8a8e24c4b ab6d1fac5e 73b9656e73 e48e2cf427 cd286bcddd
+  240: 25ced79e09 ab82554d92 61f16852b6 4732fe1a77 394d25d822 3d772ddad0 3a041809e9 00eb19ab79
+  480: 37980e66eb ee2f46df02 1a9375aaa0
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > blackPowerCrescentSlash, own 1`] = `
+"
+    0: 886af40156 e903072a74 9e96d1392c 0c3346616a 4220ad9161 ac4d6df6e0 758a0a4d66 048953da47
+  240: 563708a191 15621d039d bb2cc4cfe9 1c5f4d0ebf ec3ee89d63 0cc823d0b9 57d63eae83 2513276635
+  480: e0f5d47b40 bfe62d1873 1a9375aaa0
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > bladeUnleashingTransformation 1`] = `
+"
+    0: 1627fe4948 2b035b09d8 83adf69e8a 18ea8c72e6 a21ccb2d07 13cea1b496 9d7dfcb440 c5b0e9e2dd
+  240: aea0f865ae cdef6e36cf 661ca61c95 4ebe0e6910 0305c9c7df b693ea02f1 b973926430 d5613837a9
+  480: a31fa644cd 158d1d46e8 b32ff835e3 1054f65ba6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > blindfoldLiftReveal 1`] = `
+"
+    0: 00bda610f0 91ddea1390 df07395c06 5cfb84da16 8918d54811 37ff268cd7 e27e3f0f47 2911432040
+  240: 30087f1645 de28af8983 cbdfce35e1 3556e7ab82 713dbb76a2 a541169043 6de96542ca b56b34db65
+  480: a52bd20e5e 7c4b880e21 6fae5d58d9 930080f4bc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > blindingLightFlash 1`] = `
+"
+    0: 7432f11ce6 2ddafc8c43 ae679792be 570c224d7d dac490716c 8e0bb00108 0769af329d 730e393111
+  240: a56f0a6af6 9ecca77987 2d9a92d4e4 2d8cf25a74 e0ac5c3f39 4fa0e54fd1 9d259dfd24 c199a7b27b
+  480: a7d57d1593 b8a8ebbacc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > bloomingMeadowStaff 1`] = `
+"
+    0: 909fea444f 5563950f8e bd79693338 99b6c05196 3ffe3f022e 2c6ddb4095 3968973420 0dbe4bb091
+  240: cb5ffad515 34a4cc061a 27ffa4ae8b d89a55c3ed 4016865fb0 df12da2d97 6445e92fe8 559f5801eb
+  480: 94fa57e0c2 e400bdef71 b9c9e3971c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > boredTelekineticFloat 1`] = `
+"
+    0: 79a88f570f 1d17e46ff7 c146ce2531 b97977d568 00aa0e2f8d 4f032113ea 35ff9fb286 f5ec4932b4
+  240: 931e144363 fa02261c46 8590d36906 aa7f0a5829 2c25168433 c91fd47001 4aea07df22 35e0649863
+  480: 3b9f61a268 edb8fa6784 06169eba64
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > broomFlightRide 1`] = `
+"
+    0: 6f5758470e b40c62cd1c 48db98e2bc 62aadb0016 c5ee4a2c79 eda730b6a5 8de38c8a54 67004d8855
+  240: 0ea4d7cca8 bb546cee8e 291d599968 50160271ca d1e4a0081a 8e468e8560 a0573de2fc 25215a2c12
+  480: 0a2856b538 31fa6bf2fe 16a5da9e5f 0f56020624
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > burningVolleyShot 1`] = `
+"
+    0: 2d2800edb8 a9f2777e18 c77437c891 e6a528d8bc d6cef37b9f b349078590 b1c8b4472c 5d83f9325b
+  240: 3c9405a231 43d0405e7b 20965cf077 feb028d682 5b0c817962 9d9839e4cf e8d7b8475e 7a1835ff23
+  480: e5641b62ef 9760d44b2b a80e1e851c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > candyRayTreat 1`] = `
+"
+    0: b9f16daa27 d18871b95e 35e7bb2de5 c688cbb3e7 1a36053342 207bff5383 fd2718143c 33a11cdd14
+  240: 3cebc8863e d29203a572 3455d313b2 979e62b2d4 10fe922cf7 b2764cf3be 343e2b095e 3a5021cda5
+  480: 108e8c3bf7 4f2d321443 de839a8c7d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > cartoonTransformation 1`] = `
+"
+    0: 3a1b919a3d fdfd457364 744beba71f c913137ae9 2c49091e6b 2f530e1ead 606afc129e 69066c453d
+  240: fa0416f4b8 159fee26da c1f6e8d183 6bc9958734 8b11c7de59 771ca99db3 2712efe5d4 352fee27ea
+  480: 8b9de9605f 2f6afc36bf 247b14a31e 0b1c0c6885
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > chainedCleaverWheel 1`] = `
+"
+    0: 68b24623b6 709df2a86f 400b8854a5 044feb6df1 97c2d98ec9 427a98d6d4 572a4a2a72 f3ba2e9618
+  240: e261d9a996 99cb5d70e2 585736e483 aaffba07a5 48db16b69a 8d01dc33c9 a762efb2e6 d7e384c319
+  480: 48433d8f66 4ce0d3631c 48a5284dc9 a3c5f689e1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > chargedPalmBeam 1`] = `
+"
+    0: e528c5b0f6 13e1ee7b50 d33e723d4f 221ce4cc01 e6990a4ec2 1f95ac87e4 834e59ccc0 89c4329522
+  240: e974a50c60 2eaf19a907 da09b0983e 7b9fc59abe 3d0f10b6fc 211f3a0950 916c4cb764 23fb17f182
+  480: d721ccfba3 cd7cde8d60 39f79f700a 15a4b4b563 a41ceeab72
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > chopstickBulletCatch 1`] = `
+"
+    0: 636ff0aa0b 5ed2068e53 6c7f51e4d9 d9d46567d6 e96c3296ff 7b55b8c846 ab6c15e4a5 c7511cd6e5
+  240: 98c8b72d6b 35e77b49e1 eb742919cf 17f4082875 374245c76f 9d62518945 831963a677 f9e7911d97
+  480: 3335b305f6 ecd0bb9b5e 1986b10f95 ea6414dade
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > clapGroundSpikes 1`] = `
+"
+    0: 9f5fb5525f 20e4c223e4 e42de3f4ab c6865cce66 0462e1476d c97d738a94 a7659006c1 1f8b3ae333
+  240: 9fbdaad6da f06e99e0c6 0337b9a266 0cf1f73188 0edce12716 ec464386bc e3652da5a8 afe2a2750a
+  480: 0a9dbd5d80 752ad84a7b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > clapPositionSwap 1`] = `
+"
+    0: ccae0130f6 71bfb61497 b82a8f435b 52e72674bf 21cb8e08db d5e560c158 60762df56f bc2762b2b9
+  240: 2c2da5b77d e1ed4e1097 3f829a5720 3fd86a5ef2 f6b4c16922 2407e9a992 7e8d071f73 b0d9482709
+  480: 5a96dfa186 bcf01ffcff f482c374bc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > clawedCrescentLeap 1`] = `
+"
+    0: 0912a83d4e ec87f23c20 4205961b19 ab7eef1647 c434b7d05a 7e6ed1aca5 3bd628ee54 2b0eff04c4
+  240: ce0df39a12 aa288a75dc 940f82b378 addcd1044e 87cb768cc5 92693a910a 7c3bffd35a bbf15edbd5
+  480: 90d74e7d42 d1a6af0211 bb2e396bac 5001f19cb7
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > cloneBuiltWindSphere 1`] = `
+"
+    0: c6afed0cda 860b25e223 c57ef1a76e 3c2041cc7d 3bf262b0a6 fb1b48cbc6 af63cbfebe 6bcd70ae60
+  240: 18e23d0e0e 9a97735f80 933e828975 d714d7abe3 d665ef03ac 2dc942fec1 9aa2d85b8c 8069171269
+  480: 04470ccf5a f9373dc371 fbb026f4a5 0a274776d0
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > cloudSealingWhirlwind 1`] = `
+"
+    0: 20cbe0eb6a ca9a17f3f1 b414bc675c ee464b0eb4 10623b1c49 90123431b4 f1678c142a 7931aeecc7
+  240: 7c7ee52ecd cf1ff4d6c1 60dbef2dac d3d9788cb2 850f40fbd9 68b28850a6 b8c6fd5ad0 3b45cf80b3
+  480: e586724c5b 83cffa7d4a a27fd56da1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > coinFlipDecision 1`] = `
+"
+    0: f7dacdfaea d9b881c081 1b682b3537 0bca0cd264 0da2988684 1b47b18cad 3b2fb08135 cc0caafd40
+  240: 7779352820 e6ed8d8a5c e86bbaf651 e7e10f86d1 7fd576d900 6bd0e2d214 2e7b8d4f5c 36d8d5ac9c
+  480: 1c2e0b9687 ba6749ad28 68ec0a8f13 0b7b05b504
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > coldSplashSwap 1`] = `
+"
+    0: 4112850739 13fc725005 ba2ad72dc3 6e0170df08 1f3248cc8f caac66bd9c 4c2fa04d18 64298e4503
+  240: 083eb03097 d11455cdca 37d0fa3871 a7e187d1ed 973075e2a0 d4fa5f7042 bfb08078b3 405541efc3
+  480: 233336bffc 7ddc558807
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > commandWordSlam 1`] = `
+"
+    0: 4a77000a4a c60940ee57 9041e5d18d a0eb83b758 32ddaaec8e 15b3489a7c ba89e03e99 65aadcbfe4
+  240: 0b5eb8911d e652316744 8f9ec8ecad ddb4278f4a fad690c8ac a711cdc4a6 7731e99913 1d2685e7d6
+  480: 421496cd66 3c96f50dc6 ecf5d37926 1702c05d04
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > commanderChargeAdvance 1`] = `
+"
+    0: 76f812f2e1 19f68a8179 8199580274 c44d74933b 10ec852d18 33deeedbbc 2d0698099a 52857e1136
+  240: e4db9c10dd 3d7fa771ec bd1a4aed33 f0ed4c6f8d 539d22f9b7 6073776287 7c626bb325 c5c844776a
+  480: 63d4c13ce6 35d3e9f7bf ddc21cec70 9d8e64621a
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > constellationPunchFlurry 1`] = `
+"
+    0: e8a0c1bd7d 977f75d838 00b4a2bb7b b04eb9ad2b eeac58b016 0dd1273e55 2a7e8f36d0 8f3d96e0e3
+  240: 2f22b7c437 395b0f7ae6 bd52c0a77c 949e80e5c9 a77f23b66f b49d363ac5 56983b0b78 713dbf02a6
+  480: 0b3c9b3b58 10dbb354b0 f152f4f01f 71870d88f6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > contortedFashionPose 1`] = `
+"
+    0: 4fa87d8d48 5e7a99cae2 ce56809217 a3590f6258 67c0035241 79b06ace38 627e01e265 22afac6ef8
+  240: d2671876c0 74f8c41e76 bd210a9a14 478a903a48 c5962b84d5 6335a0711b 4d2264addb 781252dc74
+  480: e1bdda3889 37d54d6011
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crackleAscension 1`] = `
+"
+    0: f31d6e6758 0279792af6 51b366f04b c40a950cab ab0a180b43 45b70a0dbe f0e7633f11 b3f6edd309
+  240: ce2c8dddad 1543006537 36514247a8 0091e84916 2a0691da25 4774af1663 a8e181f473 7a749de02f
+  480: 43296fc0e9 91e1fcc77c 1b5194cb69 c988b12c0d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crimsonBloodBlaze 1`] = `
+"
+    0: f42db46204 0fcce6d5de 2974fae331 bb61370101 2c738e1eae 490ad1e202 0eda8e6ebb 8f9d8e915a
+  240: c4d6e9558b 17c4a13f66 21ba6b678b c6dbe965fe 49abb4f0db 3b063fd2f8 cb7e8404a0 ec3ff0beae
+  480: 9d9e02d944 6d5db0c392 c425faaad7 8bd1a3adc6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crimsonBloodBlaze, bare 1`] = `
+"
+    0: 37c151868b df7573c25d 44842a4fde 281deb41b6 f7cca6e378 e022cd72af ad2d7985ac ad59c9c7f2
+  240: 9eae3d3105 452e554a5f 1803679dce 491372ab13 d333af450f 3121d00d0f f93e0afbde 6c404f06fe
+  480: c0cccdf428 2ecb938c39 d079cbe359 8bd1a3adc6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crimsonBloodBlaze, own 1`] = `
+"
+    0: dc7bcd937d 87ce8714e3 4176f0b0c9 555049dc7c c6f4a6b5e1 8fee244aae abe2b1747f f640dd8c2c
+  240: 3f4ecbdf05 5ee78f07fa 4b27125357 4787737101 a9a83fe07e f97dacd577 b5eda7e439 a1e4952c59
+  480: b9365aa6b2 b7cebde62c 318f17e050 fd26f151d0
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crimsonNeedleBeam 1`] = `
+"
+    0: 0583e5df0c 461cd0bc32 7ec56c195a d2916560e6 d8a9f31660 2138e13826 c4c9ed7626 9aa9d2cf8f
+  240: 5f9dfc2df8 8f0d71d342 cad2f79975 88d12cc4c7 262285a47b 7dd360df04 086c491ecc 51da4c8ad1
+  480: 2ee20a19fa f39ce0de45 cf8f517a8d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crimsonPowerUpRush 1`] = `
+"
+    0: 076b7cda2b 34795aa8bf 4d70f45e69 b271101577 c1952de9d3 bea01a1e62 643003bcda d4935839a2
+  240: 5e5fa96094 0b041bab15 371e30a3a2 06e1d28e1e 16d969c936 56d8a2b7e6 f872c14815 7468d1c2df
+  480: ac02621824 e352122cef 2272b6f99d 9df184755c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crowdOfCopies 1`] = `
+"
+    0: 147163ae39 18d87727a4 0561deeb91 60e3ca8b43 d7956f6d52 8ecf3b6619 946c28408a 2acc76ee09
+  240: ffdcdf1dea b33992d7f8 4198e05102 fa20c8f659 9a96dcd56b 9273b4be2b 71bd99cc4b c043438aa1
+  480: 5d22018235 10ce646866 d7d1b43e61
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > crystalCocoon 1`] = `
+"
+    0: 5f3ed0569a c6e548e04b 017100ad7f 4200b68672 adb5a13a6d 30a35dc5f1 977f597f00 fd13b65772
+  240: a3159f73c0 4d344bbb5e 3a3eeeef54 c4a6bdfff3 42e4484014 0295dcb450 eb948452f5 891079e1a0
+  480: d5b83939c6 27b13b467d 2719023d80
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > cyberReflexDash 1`] = `
+"
+    0: d66a388f24 8d932b3cb3 774add3fff 246fd72b8c 5a70923593 15502e0f97 7b1e40df85 4297b08980
+  240: 36141c5e99 1f4c42412f 4942e956a0 bd1defff54 a88d557245 f590ef0980 dc3b18dac0 30393c6235
+  480: 8f22a26387 a5b94cb8e4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > darkLightningPunches 1`] = `
+"
+    0: 6de342a961 33ae5a89a6 58562b1f86 fdfb78f6b1 e6d28040ed de01d03264 a94966b6d9 92bdcfbd6f
+  240: 1788916398 5484097635 079baa8011 570b51bddb f112130282 6a2b25af52 df2a5ad7ca bf01e4c016
+  480: 19e9d864fe 86519c5d76 526d8d05b0
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > deflatingBlankFace 1`] = `
+"
+    0: 2010468754 a611158c61 10fb7a39bd 7fa9189193 a607f05758 abdb5271dc ebf53942cc 30527015c4
+  240: 367c7c329c fabbea3ef0 60812cc22a 8bc2b232a3 3c82a146c6 48241e53d2 ac4a6c67fe 97ca73eaf9
+  480: 3d123b4c2f
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > deliciousOmeletteBurst 1`] = `
+"
+    0: 2613a916b7 a34656c990 fc9d32efa6 67a5f4ba9e a7650a5bbf 0466a7aaeb 7dff8a4311 6a6997b98b
+  240: 8ea3e9e7e2 55d16ba03e 5132277092 fb5173562c e2bcf1eff4 abe512c39b ea88df1218 2757204cbb
+  480: bd741917d9 dc5815efb0 b94706a122
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > destroyerPrideForm 1`] = `
+"
+    0: b12ce8f418 66515af8f5 a525a092f2 efd52b78e6 c8706098ac 3d6447c93f d6fdec195c d914221549
+  240: 165f41fc01 f4751c1874 8ebed54d9d d13585cde5 c69821d889 c4d2555ab4 8ca5ce670d f8fe436609
+  480: c29a42df17 ecbeb15544 2a12f7e86a d956e136ef
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > destructionArmMark 1`] = `
+"
+    0: 26d02ada95 a8fc84e881 d9532c8dd2 2612a12ae0 831b891136 138b2105d6 819ae6373d 15a2f865e0
+  240: a9df2bab1b 147bcf2979 2aae4e47aa 3ecf197d17 346156461e 066ed35bfd b8ef154612 7ad5e10379
+  480: a1086d18e3 df0b89eb76 cdbf70af80 208ceb4801
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > destructionPalm 1`] = `
+"
+    0: 3432758474 e5f26da470 d068f2a60e f5284499ab 087ddf16e3 3dd243e817 fcb416585c 6812ce1d29
+  240: e488084908 5781f35db9 3267ba3030 f5dac288ae cf05ecc2a2 681c948f91 0ab3bf1450 70a09681a4
+  480: eb0b895c1d 2dd983007d e98866cc29
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > diamondSpearBarrage 1`] = `
+"
+    0: 30def6ec06 e52f119ee4 eae0c84dea 32528c134e 7a7e014268 abbae1103b ff76500cef 65ba721421
+  240: 4e067c9067 4c7ef1adfd 40c187c2f5 d78c309a76 c8afa1f23e cfd7dbce3e 5080cf766e 738661cf8f
+  480: fe90d6e345 ffff546a42 26a883923d 035d8f49ce
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > digitalPixelGiant 1`] = `
+"
+    0: e0b3a94617 5f1de7984a 9b13211a35 2d7d78231c d9d0690b0b 584daa56e3 05c0b7df70 fcdb3342eb
+  240: e9b0cf3f3c 3b5e057afb dbd8a6db23 f5d05ed7c3 ec372ea15e 596d41828e 7ff1d82ee7 027f17920b
+  480: 25b702b590 3b1b2bb966 00dece322d 1441b99fe3
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > dramaticCrispBite 1`] = `
+"
+    0: afb082f882 5512cca4fa c992ca6e54 dfddb26ed9 c640842aaa 23fb2f8b5e e1895aa1ea 1f38488261
+  240: b0b609c80d b55daff9ee 38be068371 c115685944 14daa43c35 4d915392ce 92eeec44c9 19289672c7
+  480: ca74c14af1 26a0d06c18
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > dramaticDeductionPoint 1`] = `
+"
+    0: f32ed945db 04db817e45 cfa50e0d6f 8fade450a6 03d39192a7 f22acae35d 144bdb496b 8bb81bf1ac
+  240: 04cac65276 0421b3c0c6 8ef92a27ec 0944df2ead f1eedc9ba9 3dacbc0813 190dee02e5 4d346a4dc1
+  480: fc26d940db e39321097f
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > dreadPressureWave 1`] = `
+"
+    0: f25abcd07f 14f5298485 c44fd5f844 d60ae51fba 26469bab58 002be37657 a7272c42ea c63bcc43e3
+  240: b2c89bde4f 3821c5f109 646c50f253 f029ce0953 016ee562ff 4f3638732c 733b392e57 c628479098
+  480: 8340a8f546 558fe2f19b f6faf98b77
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > driftingMistBlade 1`] = `
+"
+    0: 85e3bc7901 7bf1527abd fcc9e75a94 5b196819d7 6b3fabdf4e d74dda8b69 4057150543 6876c63346
+  240: cbe543cb78 e710d0389a 3d8897a689 991a71e7c9 6d0c116f51 54c02360d5 6a910966ee 8c55335d31
+  480: d75e6022cd f93f61b021 173c18010d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > emptyArmourKitten 1`] = `
+"
+    0: 62402dd32b 125c1eb346 7185d4f7e9 b49182ab58 b467717691 062db13e49 aab469c7b1 86cfdc5f00
+  240: 6acb3e363b 4c21ab7d2b 3a02acce8e a57d471144 5ac9d95556 c23e95dabd 92c77c4e6c 5642313951
+  480: da3778d0d7 75f5d034a0 ca01271b16
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > endlessGiantsMarch 1`] = `
+"
+    0: 6542c501e7 993b3f3a9a 5c0cf62d0d 955dcda618 9e2612fd7b 6b4a923350 cb1c95d6e7 f9185a7568
+  240: 1f1efb65d8 b080041dbe 5c46256f51 7051abb4b8 dc19affc70 14ef5deb6a 9522918bc2 c3a4f059e7
+  480: acd4916ec8 ad0df8edde 5e4b30f254 bc21ffd768 6a2d0e6285
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > endlessSwordField 1`] = `
+"
+    0: 63d1904a4b aeca98c52f 5f59d3960f 2dc877f657 b58f5df643 b42c971eae 4f55cf8961 b7bc98c721
+  240: bf8c220841 52b2f6085c 770565f22b 2bb4eddde2 e7875c93bb c4866fefef c3a5596354 6b2ed2c7d9
+  480: 6495f33bde 083f7e2013 80391e9c57 9b047d91ab
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > explodingHarpoonVolley 1`] = `
+"
+    0: e7faa43272 b75533545a d6f43dff1b 952da24c26 f8ff8ddf70 c3c0653f41 fb9754fcff 4c2c5879aa
+  240: 046e08244b 561bf59a19 fa3ef05d7b 9b9ce97768 7123cb59f3 f8e63122ff 3736d29bcf 2d824df12c
+  480: f359c1aff8 15a16af3e7 32de3adfba 6c73380718 1507d1e99d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > ferrisWheelCrash 1`] = `
+"
+    0: d51c564cd4 0adb09d851 04d5f6a9db 6130116236 2a7c3da919 92657ddfc8 bb3f5d6a49 3458c46f22
+  240: bcafae7bfa cff4f8fc97 3e84dbc393 68a7ef2fc2 93f4518904 d1de5c4784 1d921c0d6c f3d504516f
+  480: fe941d27e2 a35f73459d aa1f69150c a04c228526 7592438de2
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fiercePenWriting 1`] = `
+"
+    0: d88f7c8897 36ab191464 cb03f5995b 2b27a53e32 8d5642ccdb c2ff8b3c67 6105d4d39e 1f33157f4a
+  240: 3f568975a8 9382dc6e0d a29f7e9116 f61335237a 390d7ff4cd cd584d84d4 926ab0f6ae 8d8c0437c5
+  480: 0e48bf045f 4d7b66163d b49f15b9e6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > figureEightHookCombo 1`] = `
+"
+    0: a31a2928a5 fc331a94a0 d76a2c8f34 18c25901eb d9315e0855 84408fcb52 57e25c5681 9cdecbb7e1
+  240: 45148172df f3cecafb18 af9cdd17f0 abd91a0575 d7f7d97c4f fa0673e836 163fcc3912 8ff3abc774
+  480: 0f76b5d761 fd6c06f5f5 b31c9c0d01
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > figureEightHookCombo, bare 1`] = `
+"
+    0: 9dfe67f6b6 06ba2c9a28 31aa14b9f6 b107a3e2d9 2772e081f9 3f418ba02e 718e6c5141 cbfc7268ff
+  240: 2832663114 22c0c44226 7e32dd9e99 274d28ed4d d2f0b8df61 cb2b98c28a c80fc464aa 9f906f84f5
+  480: c301db3a33 fd6c06f5f5 b31c9c0d01
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > figureEightHookCombo, own 1`] = `
+"
+    0: 6af5417f85 379f0b0ab6 1adcc9f4a8 74f267235e 85b5082357 6b82814ff6 4a0348c3ad 67a8a2afa6
+  240: 54e82a270a b079ac1f17 c7eb78d28f 5cf2b45352 461c61033c 558861683e 2caec73fee b05e3cdb69
+  480: faa37509d8 2493d7964f 825d05ad54
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fingerGunBlast 1`] = `
+"
+    0: 2de18599a4 60edf3ead1 fc788ab864 7cf64952b2 83e8a7c2cc 1cbdc4c11c 140cb11be7 ed7f9eccba
+  240: cc06ccda26 2cbeffb04f dea2629a77 d9cb00ba80 134ae9f2fa 6330ad21fd f58cacf9c1 841fe8a139
+  480: 868c8aa9a0 510bee31a7
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fingerGunFarewell 1`] = `
+"
+    0: 611436f91c 62b0b568a7 78c0fdc1f5 6fdf1739bc 8077b9a00f a2eccf87c3 ca490361a8 302abac79a
+  240: a10f57e709 cc592cd03f a21e614918 fe22bcb3a6 032167dfeb 8824a3ebf7 a8d8522059 739b9148f3
+  480: 4d18d58ca7 f67ab4a8af 17abbe3220 e1c55b217a 5183748616
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fingerSnapFireBlast 1`] = `
+"
+    0: ad6acd88b6 307f730ac8 0057f3e013 b0f106a650 5746cda2d8 91d6e46544 9145b5edaf 0641d011c2
+  240: fdfabc17dd 5da2b11219 7225879abd fba1df6ad5 f33a938eaa f750e95a4f e804b300bf 2a1b8f8c3f
+  480: 12952534f8 47ab295b6f 0c60b633b3 b60df158dc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fingertipSunSphere 1`] = `
+"
+    0: 52ce6d65e4 f25b768b94 7327fe573e f2036be329 7d847cd23c 01d4ec831b 7118f6c0d3 743a17b216
+  240: 15c3a85cf5 52256aa384 98d510853f 10705125cd fc5c71b755 777745a46f dcca917734 2b92886f0c
+  480: 5a00cb493d 7c1136a686 8fcb3c4a48 b8b6c2e7a7 c1d82d7715
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fireJetKick 1`] = `
+"
+    0: 731d8513a8 8a98552465 fa3f8d1478 660a314da0 4693fc7957 81818e70c0 81e1748f2d 5ab220be43
+  240: 856f304c39 40833e11af 750f9e2c56 9710e502d0 c239d89726 d80a58476a 48af261443 20b66464e4
+  480: 57e4f4d2aa 626025540a a7d67abc06
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fistToHeartSalute 1`] = `
+"
+    0: 53a130ca7b 0ff3e06e08 184d8244ac 33bba9b179 08d3e80c6c 63fd49ba01 71d70517e7 0bbddbcd7f
+  240: e0bea59795 a3db8fd1cd 06271b155b bb1022dd79 456fe53a08 9080520986 da134f124c 1d7a10caa3
+  480: 8545023a08 fd58b4b945 7b1a2d7af9
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fiveCopyFinaleDance 1`] = `
+"
+    0: 26704bcfe1 c0addbc22a a06ba374c0 ca0ab90d4a 797736dcce c2ea0401a2 45ebb05969 bcffb2499a
+  240: c8b4c3bc6a eeb6da6ca6 dfb823810a d5caa6bbb3 2768f5af67 fad554155d f46ba96a4e 4d6e74634e
+  480: f86ef1f319 8c974a1e09 9812f996e2
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > flamingCircleSweep 1`] = `
+"
+    0: fb57ec215f 534283dc5d 48f944d165 bc5f656230 25ab486528 69f22d0161 da9f00834f 71ca7bb391
+  240: 0cb9fe05eb 779921219d 4aaaf717da 2b65e5362b f7670c5b31 b4b6011d8b 6dae2cfa3c 453dd0b721
+  480: 1cf7eabe46 577da010fc a154e63f68 0c7b6ff673
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > flamingManeCharge 1`] = `
+"
+    0: c33d34094c b8f9bcf0af 96bf772856 c8a579128d df16ba1e34 910ab8d0dc 88c725e085 361c115147
+  240: 1ed06ee0a4 76a8b3e1f7 5851372c64 fa0e9a069c 9611b63765 af8c776ded 61690980e9 46f88e1587
+  480: 4cad102d5b 02dd71cb28 7ca5a6c355 14a21fa3fe 2304aa01f4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > flamingThunderDragon 1`] = `
+"
+    0: f368a95046 1629fbb8f1 5f4537d451 fb0d4748ac 15fd62733e 88cf72a101 b09b1b6b43 5a064386dd
+  240: ba902be021 3e9a3eb4f4 11f594099f 53ec9cd655 e39d442d4c d5d31828ae 7fa7add012 9c6b9a19c8
+  480: d94314aa9e d7274981ba 429ba2a41e 7eeb07ad61
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fleaSquashFlutter 1`] = `
+"
+    0: 65b7b44f4a 4b5f5a857d cbcbfc2a29 f928b52cc7 bd8ceca075 9582ed7384 8c3a894391 62f8215ca1
+  240: 1adfcdfd00 5133177ed3 0c8be1c205 6920f6bdaf 0bf2ef8cfc 28323cb553 69b7c73875 36f6ab70fe
+  480: f587723a62 3a80d5f7a9 91e355e76d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > forestSpiritHeadRattle 1`] = `
+"
+    0: e1c9be0d8d de48a29799 81991de286 5788a19962 c39d9708f4 3106b0f0d2 50d26e02e3 710cda3ddc
+  240: 4dd52350e6 f3f4aa4a33 dcffa35b93 7f44fc1f2c f7c4a55cfe b7f5454d2a 872c582301 76f22ca4ff
+  480: 6e44cf53e7
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fourCloneSquadPose 1`] = `
+"
+    0: d4561a13db 84d8c9a56c 5e1fb254ee 5ddf830aec 88b5adb975 b0d0f1f4c2 699e707ff7 05f565d192
+  240: 0f09bb89d4 fa5a2076e1 b1faee56ba 94811f355c 0556492dd2 8d08faea8c 3e2486afd7 9975e012a5
+  480: e7ef033b12 1912401b65 baaab6d29b 95a4aa4ff8
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > franticCleaningSweep 1`] = `
+"
+    0: 965cfb44b6 cd9ca83c05 242ee573f1 6df3933785 13282b3eda e657719cdb 4aa11cb52f 3f6eac9d12
+  240: febaea53c5 f49639e000 5ec0c80b05 ad88d8e59c 8eb75db660 4dec2033c5 9bbc18d624 933d5b8658
+  480: 8e058a0cef 85dcb32abf 178afefb91 f761eaa10e 9525e10873
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > freezeFrameCliffhanger 1`] = `
+"
+    0: 29dca0d445 09bb9608c1 770949d1b7 0b2114a7dd 7b32663d5d d4b0681e58 7f95921ceb 445065b081
+  240: 83f8340fef 7a6e068190 225d5743b5 a9370e6fb8 2fc3a06533 5559894c6d fda10d405e 943f46120e
+  480: 286fad439a d9b277022c 072c575c12
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > freezeFrameCliffhanger, bare 1`] = `
+"
+    0: afc5a22f5a cb7ed167c0 ed7e8c96fe 75e3764887 df6f855d03 9835d90b3c a6c8cb2928 409e372cc7
+  240: b596485317 f84c33faeb f7a17bd90c 1bb3654cf6 4db8720947 016f1d36b8 f97548365a c7ee7b7eee
+  480: b8c25bc743 d9b277022c 072c575c12
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > freezeFrameCliffhanger, own 1`] = `
+"
+    0: 7f46ccc399 0685301f39 68570a3323 92c2b55e41 a6e758bc61 861d65ce82 8b179fbd3c 850f2d228b
+  240: 937e9ec205 40bbd60589 7c511def7d 3e7e9702d0 3835ddf730 656f45acd3 8d43320be2 55c6e1eef8
+  480: 6f75a3f8f2 0c06c3ea9b 072c575c12
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > frostAndFlameHalves 1`] = `
+"
+    0: 3ce9efb735 50f4f309cd d495968f41 e2b8da590b a16410be01 da64f5690c 44a31ea675 fb0002463a
+  240: f04f450e41 f9fcbd48b0 1b55e6daa9 fb54a4978a 4c6c3386a7 1c1b4cf7fa b281734604 922a91ab70
+  480: e50cd3b11a ea57d8bf5b 71ed55968c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > frozenTimeBladeVolley 1`] = `
+"
+    0: d6f1f69eeb 71de2e90d2 cc472ebe02 ea2f313a51 36c1c9ca13 5906b7eae4 6d5464266c b91d1d3578
+  240: ffd63bf7c1 d29e0800ec 797070e74f b25c96ae02 8bfc91697d 9086038926 42d7e35123 e8452f8cf8
+  480: 9821d9f1d1 5f304bbde8 9a8509d13e 3d88f637d2
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > fullCupMountainDrift 1`] = `
+"
+    0: 79ae85d9b2 dcbdd788d9 2e6f65dab6 bcee3a0b26 d2c6671de9 96ce887ade 9ad27f109d 4665625f39
+  240: b792edc8ac 652be3ff40 2993f5ab16 1650da41bd 76bccbae29 de99fc67ea ab28e52b7e de2d57a8a6
+  480: 15ef397fdb 0d405441d1 04c9c3eea8 93b32beabb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > galeSlashWhirl 1`] = `
+"
+    0: 40fc655cfe 76f5fa10d8 df6702c517 4333023842 aedd73889b 1f5e89f34e 8360dd6df9 8dfd890f68
+  240: c715c6ddf0 10989f690c 22f0245ff1 8e20310d7b be3e433c4f 4df0e5639a 6bb7325d12 d77fb96b83
+  480: 6c3b589a52 505d6e261f 9b68c51241 b04ff38f25
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > gatheredEnergySphere 1`] = `
+"
+    0: af7539a677 205b148350 360885862b a4cd2cc918 1f4b03d385 8510de5061 29f3d020d5 f7093d7d03
+  240: 423ce80e86 1ea3c96172 eedb37f908 9cd8bf5c82 f7696915ae ba79a74ce6 05ead0dae7 4a0d56ece8
+  480: dbe2f05c17 2236ce224e e4e94c3c25 84a8056cf7 a577681e8f 96ab224d27
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > giantBoneBoomerang 1`] = `
+"
+    0: cbbc9d8669 5cf9f637ed 60a8588831 1676920f49 010580765a 6cd10463d4 1fce46ffbb 5d2aa15a9c
+  240: dbd1609d83 ba6bce1cef b4e0e18f4b dab20e9565 9175e7c874 bed68bf06a 870c2e18b0 e634737207
+  480: c6a0da42cf ce24c36137 f57f5b4306 2672956707
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > giantOverTheWall 1`] = `
+"
+    0: 382097240a 31156d4e1e cb0bf29dcd db7cd347b4 e8952465ef 35fffa1c10 c1f75eb174 39c47b1d09
+  240: 1a3386bcb3 3a13788c9f 5f27950a1f ac6e002ebd 74fb5ca0b5 11b2ffd050 05b7799270 ee608475ac
+  480: e3143bf611 9b2935ec01 80191a5dd2 2b667ebc79 9cc123a094
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > giantRedSphereBlast 1`] = `
+"
+    0: 47b1cd464f 074a928feb 367cff7a2a 74f0aa9972 9faf4b3e84 7c85cd4d25 faff3313ca 047a591a40
+  240: e5c0661006 448350725a da3dcccacb ba1c82ca23 ba11f482c9 d3104faf84 583d00b516 6720142e37
+  480: dbab7ff343 5115f57574 83a59e84bf 1608325d32 b4dbc371f4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > giantSpiritPalm 1`] = `
+"
+    0: 690c8e809d 8f2ac1a574 a2f9b13f88 d979796fcc 75aebc9e95 e883a4ff9b 9411c52b76 f947b82ff0
+  240: 300f000c1c e8b5d3071f a696518538 9f04399b70 9653ddb4c4 731132115b 420e03aa37 146a41f63a
+  480: a9b9846ec4 7a71e677bc 471b72df7d 998f6dbb8b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > giantToadSummon 1`] = `
+"
+    0: 542a250713 d5eb85e967 fe26a8929f 54b434e8c5 c1fff414a4 50cf2f46f5 5acba2922f 8feb93bb00
+  240: 1a3c8e6680 7dd5b2b506 f7b302ceb5 40bb42f758 64041f27a6 f9b7644cb4 85d3dc865e eae0e00fa3
+  480: 77b3fffa35 448041a53d 09e20e282e eb210e9d28
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > giantWhiteHoundForm 1`] = `
+"
+    0: 57220e7597 458a4e5aad 7551b209df 848be732e8 b874298187 6af455f70e b8d8928029 ac452c57f5
+  240: db887224bd 7e2714b4a9 a3de405c71 8b201c3bbb 8876450d92 170ad67b32 3dd7a42664 d1a64a9175
+  480: 0bea4062ed 3d4622c132 2388c9fcb6 9a5c594b35 3acce3ad51
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > glassCloakFade 1`] = `
+"
+    0: 7de9dd5a99 37130cc596 2303034561 9000d5cc5a bb296d23cb 288b5e58ae 95de8ca7d2 3595663f9d
+  240: ee2eb9147a 9b3d1c23c3 5603847b54 d2e6edee04 f1a5d20b78 4fbf2e5fc3 c6f97af810 105d0c3cb4
+  480: 04d0e1547d 13cfd3be84 c8e2e2bd00
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > glitterIceSpin 1`] = `
+"
+    0: ee4bcc94a9 17b8343863 ca504c207c 507f1a8d99 73e117f505 a74945824a 82aae1b6a8 d67511af37
+  240: 3fc5aaf512 d681d06149 afe727fafb 3fd0998b74 f65e1f989c 48b0b5072c a9e6ab6541 d21b4e46af
+  480: 36b955346c 2378f87371 639a527215
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > glowingEyeDribble 1`] = `
+"
+    0: 5ff8d8a30a 9f2d4cd60c df5029c630 ad441c7165 5bdec650b7 31c159b7d2 a5a2e00ec0 aaed3b39b4
+  240: b95be92667 c15f4bda1d 792d8303c7 a85ec5f5a8 fc6d96d476 3c28890ff6 254f7360ff 9cb4f9f276
+  480: 761410eceb 9aeed306f3 0b47e486b0 a77e9403fe
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > goldOfferingRefusal 1`] = `
+"
+    0: 575197db4f 77bf35e064 4565911bdf 1d146f492d adefdd5846 aaa1bb3029 76dc38e665 ff0064f908
+  240: a868249a9e f02d023145 7b0252a804 dc2bbbebe5 8c6f27b9ed e7ae9bede3 80766b343c bf3a380b26
+  480: 8f19eb6a74 58324a2cc2
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > goldenBlastVolley 1`] = `
+"
+    0: b6f9c8d726 7e4a0fd2f3 05b3e24e46 768bd44029 da3699c159 bfcd0979c9 0dd005b14c 382763ff31
+  240: b7ebaeed8b 354dcf0526 c5772c2b49 3ea8fd737f a128ad9093 93bd0dc584 8303e03d34 ce98fefa18
+  480: 1f686b6e3a 42dd5e4569 4d91ac86b3
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > goldenCloudRide 1`] = `
+"
+    0: b31e783843 a7af71820e 7ccd6af347 1af269f325 0f84decf93 5cb9e5c83c caa78a988c 48e8dd1156
+  240: 831772b03c 0f72647abe 2c701539e6 0b06c99db5 3b9dc3a2b6 624067687a a1283a264a 416ec5662d
+  480: be86a4fdb1 c756c48117 8c42c5358d 6047271a16
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > goldenLightSwordSlam 1`] = `
+"
+    0: 63f66b13cb a5934dc51d 2101f5853a eec2e32410 fb5e30c4da ab012981e0 bf8f2c989b a609876eb1
+  240: b4697e9a84 c26f927072 74cf717eb6 7a9bef3c99 478963a917 c2f4b0e22c c866272959 58edc1feba
+  480: da5a2d13e7 9dadf0f4e8 8e10cfe75d 6e5b9353fa db6874e17e
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > goldenTransformation 1`] = `
+"
+    0: c879f4ce93 f02ff2dc75 1cae303a96 90911d678d 21dfbb0e2c 5d842c086d 2abb2e051f 1a29dd0ded
+  240: bf152cd2ee 02de99e84d 1756e9c6c6 cff65ab290 f2c5ca1942 0f8e18350a 851b4da90b 8c56262a22
+  480: 20b9472c41 d6d6239718
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > goldenTransformation, bare 1`] = `
+"
+    0: 259d3fa458 f67ecbcb5c 034f579c05 3753aa148d aed06fe145 0e2e322ca0 04e2e20f60 74b234af36
+  240: 6af47af409 c22912bd21 c2a85a0d80 acf63b04b3 aaeef5b08e 6baa9b5093 d4b3403810 055d978b57
+  480: 20b9472c41 d6d6239718
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > goldenTransformation, own 1`] = `
+"
+    0: 8205c75ab4 32ce1208c4 36f0374e33 5f32ab97a2 198254e31d 19323182e0 afe34e8fc7 3ef1e9ac2a
+  240: d159949bbc 67b7b38e2e 970176fc74 28a7fa9c86 802ae2a49c 5103a1e1dc f09591b655 70f940467b
+  480: c80ecf8e13 d6d6239718
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > gourdBlowBurst 1`] = `
+"
+    0: 9076329dbb 8d4184da8d fd951672cb b05eca5614 b3e83fb132 facb1ae15e 12b02de94b a358799c69
+  240: 6617f4ea43 7e0acb717f 6e9fe6bde9 b0bf7623b3 46934e8a02 77e6b975ae 192837ea71 b0d1b01b4b
+  480: 8eedda97ea 3e9702196e b00ebd6ed1 e94f5ea85c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > grapplingGearSwing 1`] = `
+"
+    0: 295049faa5 06ea13f3f6 0af9ec3def cdeec164ad 596e1de0aa 78a48e722b f3b17751ed a6302f62f8
+  240: 5e21b6fa10 252c3f03e9 e0035f0a3c 6919e361c1 8651c035d7 114bd6c3d1 225a399167 ee6e557345
+  480: e37f5ebc84 7e1dd04b95 7e2654c4dd 0bb71b4de4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > greenStormPunch 1`] = `
+"
+    0: c5747d497e 3020a081b7 91a7950956 3d74f5f6a2 666f0815b5 58b799ac45 d3eacec9d2 cead6e63cd
+  240: 7bcb1fe84e ae6f9f9606 9dc0826851 2b410958f0 d8166cba3b 0ad83941c9 8597343a9b a6fa23587e
+  480: 015f9486af a3ce3710f9 f5caa472e4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > growingSproutDance 1`] = `
+"
+    0: bcad2cc4ec 0c09f670c7 f770392bf8 7583a69d8f 9d693c7483 fe9767e91d 0687cb8675 56ea2b4bd9
+  240: ccb262ef8e 4f31ffbf41 7679e53853 cb1967529b efaecc923e 316442abc4 144826bb80 83a471929d
+  480: 4e64d7b7b1 1f9d9299f2 65b06d3eba e04010d3f4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > guidingSpiritWave 1`] = `
+"
+    0: 548725a143 6b06b26898 ea852990e2 0979e558e0 37328dcfb7 aab85d1bba bd4e48b68d b35c15e900
+  240: 2d1e27be2c 8263e1b8e2 d855c4ad08 a6929bf266 f474af34bf 2acccac832 7a70f3df25 eb33336a13
+  480: 2692f6ad11 50240626cc 8173de81d7 8703f8152e 1748dbfc64
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > hammerAndNailBarrage 1`] = `
+"
+    0: 15da16d930 3b23d4d2d0 52e56089b9 9d81c07db3 131f244bd1 4b3ab714f3 5899a09871 897491b442
+  240: 2e6a53aa4a a728afdb38 d273bbe3f1 369350d397 89ea54cd9c 6387c8fb28 11efcf93f7 4cfb38c414
+  480: cafb3e6573 0872617dcd bb20708e5b 0a7a4e4b0d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > handHeldLightningRush 1`] = `
+"
+    0: 1b003a6c27 1ca7786298 42a8b524f5 e5eb21e2a8 d17eeb451b 231b8cfa2a 72d20e3802 94b45c7cb7
+  240: 7751337c4c 3badba1167 b7a846d6fe 36f374d5e3 9c3959678d 878bd58a2a 490125567b 22ccc63613
+  480: 88afba1ccf 2cf0296cd1 4ec081e492 eb16184421
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > healingBeanRevival 1`] = `
+"
+    0: 03c3523b28 66e4c0cb9f 021dd4d8ea 9d25095b87 08218bdddb 4acfba6765 206e387270 85937d4677
+  240: 92073d2132 6f11a0785e 316dbb52d7 cf15482cb9 e9eade7eca b1f0aad2c7 ffd75889f8 5c90f66244
+  480: 418768a61d a4cdff26c2 4a401ae8fc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > hexagonShieldWall 1`] = `
+"
+    0: bdff26adbf 3de4b1fbb8 935a7660fa f272f39992 db55f08ac4 f707f6857c 98e703638b 4822848df1
+  240: 9f8d6c3c7c ca0dadd79f 767d8ed6ab 426cc33a35 a8df822551 1b134a3933 4459613cd0 12c7c5570d
+  480: c64532573e d18052f133 3269747566 4042f19f72
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > householdRuleGlare 1`] = `
+"
+    0: 94d2138ae3 fe80ccef84 999a76ca2f 2b9ef6f864 1772e6f4b2 ca00af33ce e88066be1f 95fcc65c7e
+  240: 7f891c18ac 515986e80a 9298f9e718 f34a8bba3c 00b5ffe355 6382f2584c 1cb6a95d6a 20a6c93906
+  480: 0073262843 be9c26be34 0a4c640f5f dc0e243b70
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > hundredJabFlurry 1`] = `
+"
+    0: 892894000a 45789640b7 1056bf036c 5fabd4b356 639662f817 5a4ec25515 b67af03850 82aa4cf6c1
+  240: c11f158497 4447723c08 d9eebc2222 0af4b54d40 cca4b32fe4 a4e5421571 caac222917 b2793ef3ae
+  480: 062eb8ea53 3a2a9ff7ee 66a73aee53 ef32fd5d03
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > hundredPercentBurst 1`] = `
+"
+    0: 786118107e c22c0af7d7 a431614f8a 4840f74635 bd4fa33c2b be22abd4b7 71401a2215 3160d004b5
+  240: 910e870e5e ab0b2e46de 6c69bc5d18 d2755a5f23 cf74ea94d1 fb1fff2f95 7d901b0698 c899a4d293
+  480: 5b3bd66bb5 07b968884e ff66fbea65
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > idolRibbonDance 1`] = `
+"
+    0: a698cef50e 597a4e7265 c5912302e5 db5410b718 a2c7efeda0 18113409cd 32a915d59c 765ca33775
+  240: f3846fe95f 36d452b0cd 2d1afefacf cb9d0465e9 7db02fe9bd 6160fb6af2 f1f5a4e14f e2ea0882ef
+  480: 54dce5186d 3faaa69615 06f56c2802
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > inflatedGiantFist 1`] = `
+"
+    0: d816929af5 162acd93e8 afbda502dd 7ac7ba2143 b456cf38a6 d89d07a5a9 5ba56a82eb 6bfa7b215f
+  240: 45eddb9e5e 6cfc587882 d8f50bd03a 9513d44c51 2cb18ef019 a0d63a552f 994cc98df6 16ce0bc3e6
+  480: c0127a47de 093f3a2f10 2d661f6392 68622e4ff5
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > inkMarkedTransformation 1`] = `
+"
+    0: 8f2e23a25e cf2ac3a60f 6a39752608 973285a7ad bd6eba5ea3 b9732e5cf5 6c4fa7cb37 5c9225acc3
+  240: 45c6f403a0 ba0e72a386 3e562ad18e d9b5c5b0fe 6a3924cf84 3b6b6051ab a31757a7c4 52ec4dc29f
+  480: 45c2a16ae1 cec08cf4f4 b449362e06 38818c62c4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > ironHeadbutt 1`] = `
+"
+    0: 31a35bc31f fae84ce40d 20eed91519 b1aec632a9 081ba2e630 504b0c920f 867fb5e084 387e69390a
+  240: 039525fc92 6f579feba5 2dd9340cea 05afdfbe27 b0f449083e 79198559eb 83f54eb569 0c5fece0c8
+  480: 7b445f2f8d 6fcd9f0240
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > jackpotReelFever 1`] = `
+"
+    0: 72f52ae62e a706f865b2 e3fea81dfc 1f62efda65 eb39dbb425 493f7c9034 c202eed5fa 09458df21a
+  240: 146ea61181 ce373e7b0b b1a1fdf9bb fee2039941 633f2dfdf8 bd1beda291 b7b56d1b0e 2206a29b4f
+  480: d8f5f01d78 ad9f81a80f 63d197d50f c5067e2acb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > jetFoldTransformation 1`] = `
+"
+    0: aa452f82ab c38b25a005 7607ac0c9c 925ce6152b b82fc9ef34 f586b5a9f0 6392cbf83b 2c547b3737
+  240: 357e12e792 f2a0e30854 65f6625570 9971cd6d64 ba4411ef07 760bf0efdb b4e04b1489 2ea1e961f4
+  480: 570a8f7fa9 1c07ba14fe 28a9d0fc0f 060c48ea38
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > kickingTennisServe 1`] = `
+"
+    0: 727f5aefa3 d653a7cda7 725d30f1c6 eb70685a8d 81879b9e09 30b8c282d9 7bd237972d ec43ea6f7f
+  240: c86813ad48 5a0cb08365 32b1eb40b4 c0c2fd27b8 d422ba3cde a41853694a 291912efe3 5281b078ad
+  480: edf48ddb0a 3d17339397 c275b9417c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > knowledgeGateOpening 1`] = `
+"
+    0: ba4b57e01b b84ec51710 64d7cac704 0e4807d583 0e998c7049 5b679796e0 682adcaa26 6626eb5403
+  240: 818a528411 733b4dd84d e2dc1807c7 535b767d6d 02f972a135 5d91da7a05 456da9751a 74d99cfd1e
+  480: 6e1865242c 5381b2cc91 fc53b80b89 9bb60aa6d9
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > lastBackpackLeap 1`] = `
+"
+    0: 17cd732ad3 4172d29d08 1da1e3fb98 ea202bb23b d60d62d2b7 d3d1ccf2a3 44d841a78d 8a59745114
+  240: 76e8ffc995 9cf49bea98 27f81cd5fe 4fa47230a7 18fb81d58d ea51c0f029 9bdf5b91cb 08958c80d2
+  480: 651ad9a6d6 b38741e330 7b0c665955 c8baf6289a
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > lastBlastStand 1`] = `
+"
+    0: fbe421beb3 1a0b709f25 270997779b 45807223e6 501c541c8e 132ee41df6 ce4d6746f1 2ed887a6cf
+  240: 97c45bf839 09fbe40000 87a5be2cac 186b8e104f 94162a7932 2373d14bf7 7496cd830b c4e2c37160
+  480: acbdaddf2e 97e905e0ed 5e22ad1d17 6deb4fa203 d55177d89d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > leafTransformationTrick 1`] = `
+"
+    0: 17ae5281b6 fd693dc5e2 a505cca435 3f4b5c875c 26d52e28f3 fd530b5d3a 41efe34402 ef745d6c25
+  240: c2121d7215 36bd0ecffa 1be921fb15 9fb14e053d 1436b08ab5 1a2fb4af0b 8e2a17f29d 8912505686
+  480: 4e38038cb2 da84ce32e7 7f0a1332df
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > leanFormDash 1`] = `
+"
+    0: 72c4c34b29 c190888e28 d32d6cdf56 49809def5b 9770e295ae 76ac9872ee 671b3647e5 c6f1249598
+  240: 202f1635ec f8c386dd15 fcedc4780b b627aaa8b0 8cabb8dd12 0291a6af73 077901b4d1 fbad2a3765
+  480: 8404447964 7edf647c5b 8e5d2a6b6b 8b987d6c5c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > levelUpChoicePanel 1`] = `
+"
+    0: bcf6213b33 4228c58308 91f7b0e6d9 416b03435f beb9a2f1a6 466913b175 f41f839b10 2cb40c923c
+  240: 9dd5e14651 5235ed341c fc66899da7 ee8b072a45 0a881b6e9b 0bc1fa99a8 ec1ba95cae a6476fb22e
+  480: 0ddf891d97
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > lightWhipLash 1`] = `
+"
+    0: 9ff69c6134 30e4448ee0 755696be56 78a4496dec 21ea8fac52 ebf6204671 94f77fb5c6 19dcf93cd4
+  240: aa78460bd7 57329c5ee8 00ecc757ca 9c0fb07b52 198f54b593 d0a303fee6 25060624b6 2152cec2ea
+  480: c5865e1041 ce146b39ae 27a36fe45a
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > lightningBoltShift 1`] = `
+"
+    0: 7c32eb6e8e 59d78803d7 3617cd58bf df7d85962e 7bd1c4e256 2518cbb043 edfc66d1df b6a923a8b4
+  240: 9d7aa3b527 b2ce69edc3 6b2d96592e 0e223ac901 d31a273608 2ae75d6ed3 e8b17625c1 9098540950
+  480: c42a1d1730 20df9a949c 7e8d05a321 19a073ca35 2154abd8e1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > lightningSpeedBlink 1`] = `
+"
+    0: 2da0303977 45099641c7 bf39a288ce e51cf7d08e e1666da435 7783e6c723 2cb0e81495 b620a3b7be
+  240: 21cb314243 ebbbf38d8a 28788b325b 86286fab9d fc5ccea27c 512a936661 e1ca69e1ea ebc82e4456
+  480: 05d7a88cae 8e65a7e430
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > logStandInSwap 1`] = `
+"
+    0: 94728653a6 baa125e0a7 744d5f9b30 c4a5340a94 968937acb7 9cfda4e13b eb78bea6ae a77fdc7845
+  240: eea48fa46d 7c6db12298 857a4a0879 5384718b94 317abc717b e81505d725 52a4ec68e2 3c064b3330
+  480: 189e37cb5a d61bf5a828
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > longHairAscension 1`] = `
+"
+    0: c085324350 045d1e5f7f 516d4d186b 66dd6caf62 f717f9fc5c a0adcb92ac ed10e49aee 1fc249c441
+  240: 82ce3a1b37 1c4c60ef0d 2dea707d61 fbbce8f377 cb1c3036ce 50151f5873 d782dd0920 5cc2322dc4
+  480: 619771ae67 34b732232c b61ce8cf86 d6e48abcf1 7dcc50b3e1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > mechAwakeningLightBlade 1`] = `
+"
+    0: bba876a69b fc86ec4b6f 88b3da6aca d185a4337c 481ea8b372 aac275e5f6 f5d44670db 2ede934571
+  240: 19055c82af 5cdec401c1 f99e8b4af5 10c2398159 314a0e02ee 7acacf57f7 f9b8bab636 e9bd82c3fb
+  480: 502306ec57 590687ff6d 32d5fbf1e6 7d44a6ff7d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > mindReadDodge 1`] = `
+"
+    0: 4282093348 8a67d5cdc8 151f1a8696 16a0a6d9ac d49f2a91ea f6176ef30b 011c5f0c5c 3e1c12c287
+  240: 0009afcc9d 6bf2817776 c8942699a9 45f59f4e2c c190ef2841 100fd86d1a 02116fbec6 e42eeb4770
+  480: 6fd34c52c6 7ec895d964 ac0ba698e2 59ba68af24
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > mirrorSightEyes 1`] = `
+"
+    0: 8f63759b16 7880c2f86f ac622d6900 7a1e7d3898 f8e71ce44e 87450aa2e0 129b8508d6 ac760abdfa
+  240: b858021fed d3b1615f4e 4ae4e1d404 866b158b1b a13b3ca81d d9d5687f9e 79f2f5fc91 6da00dcab9
+  480: c06270e938 587b14e282 2dc2e1e7ba c32278af17
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > mirrorStepMerge 1`] = `
+"
+    0: 65aba37a1a 6b3cd8a5c6 0c373233e6 69ef93ae6c 4a77cf2d8b 8621aa7501 5ce58054d0 f063496393
+  240: 8a7b096ff5 35e4d8c399 8052f2b23f 6d96d46d98 fe45446e7c 248ab44521 800c1493a4 6008db6b03
+  480: 46280b0d27 0331d59ac6 54ab89401d 058ceb2907
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > newMoonNight 1`] = `
+"
+    0: 9693f03c7f 0d65b98fc7 3eddba95aa 5f26502afe 85a2a24d71 3b9284db86 96d8b0de69 64bd726c5f
+  240: 7d039c22c5 538b3a4572 c271671d09 dfa8375928 89f87bc789 d0fcbf1c02 606180dc28 31e40fce29
+  480: 42c48eeabd c1ab47afbc 8ca4f1ccb8 094aef6299
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > nightMotorbikeSlide 1`] = `
+"
+    0: cd192d98d8 f95dba8631 94a48ba7e2 389f1e184e e7cc296f5c d6b55965da 64904b7c43 5940a36096
+  240: 71566f450a 64a386e8cc ece1b499d4 97f5abeb1f 961bc027ab 84d815af4b 42e19417a0 5a92b85124
+  480: 0d58e5a5a6 9be4a67d3e 2cc80f5d93
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > nineStrikeBladeDash 1`] = `
+"
+    0: 0d9c1ae877 f5cc80f388 8e7c4a66e8 a7d77ce2be 84784f8e9b 0ae875a28c cc0803f645 6c3df51714
+  240: 7e839111b2 6d4d37a44b b9744af5c6 1a00a99a9d 4da9eab2bf cba6fb548a 9f33afc3b3 e0f1a36625
+  480: 296a192fbe 6ca5b4a108 e2e6c27fbb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > octagonBarrierBlock 1`] = `
+"
+    0: 4ca2fd5cec 879511d1b5 339787bb39 0a79e1cad6 042eccbb3e 915c51e591 fce62ce0c0 17e7b69a97
+  240: 05dec32e54 7deafd64ac 1db6b533ac afa1f3db06 6567350155 e607cf78f9 c9d9934fd5 386816b8fd
+  480: b1f7c925eb 5966981205 e66ae23079
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > onceADayFireBlast 1`] = `
+"
+    0: b34c1d5af3 57ce533f03 d314f2766d 11f360d791 3942097e19 75bf1138f3 9633204c4c bdb5dad079
+  240: 2aba8d58e2 b114f37932 8758eb8d9c 7f032d6822 06e75458d7 e1f7f5fbc4 00cefcd102 a7e164059d
+  480: 3761eb14fd 0ce62f3e50 e86cd0264a 8bee929968 52d0de5fa1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > openPalmStarBlast 1`] = `
+"
+    0: 2dfb2e2f15 89dcfa82e7 f2ea3e7c63 afba1ecd11 a72082e613 60a826a3e4 2a6ad3c6ab 7b3456e08e
+  240: 6ef36e360c 5e3f72b197 ac00fa42d5 8427abb95e e9bf451bf3 538d845962 a290856b0a eb1dc0d0ed
+  480: 5b10dfce31 932bde5415 e55ba0f33c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > palmPrintSlap 1`] = `
+"
+    0: d5790b1b96 7126e83d27 07090fbbaa bbd57863ec 2835ce5b55 0ec477c302 9e0da47cf1 7aa9ea1443
+  240: ebceff3a9a f318e0da44 ad46dc41f3 fd8359cf82 56661fffdd a735f9f5da 1012cb77ea 8ae9aee8b9
+  480: c4e77f78a5 ab94b40e8c 9e2873c248
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > palmWindVortex 1`] = `
+"
+    0: 29880dc861 4b49899228 04d0bb47b1 02d0826546 7e9b8e04c3 9cfd17f28d 3c3af1607f a9214b7520
+  240: 1526a5fddf e19c64c2d6 7da6f6e506 18a5b70f14 0acedc3974 07ba35e5d5 65911f7b58 11fd7118d0
+  480: 78fa0b1501 fd59c13fb3 98f811dff0 742b92b443
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > panicMeltdown 1`] = `
+"
+    0: f2f419e792 62b7f5a3b4 c760483238 e142e61d72 b30d6bd262 a845a4afb9 d3f42c0eec 0df7a1d65a
+  240: 0ea0a367d6 4713b35ee2 1b6009ef97 da3ca164fd 4f13680539 a94d1343cf 7b87b0217f 82aee1fc3f
+  480: be7a9d5a4e fec3e6260f d8995226cc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > petrifiedThenFreed 1`] = `
+"
+    0: 1262e55b4d 6beea92384 884c4d9b80 816744364b 308072df5d be08a9aaf4 53d74a3858 b6424d723f
+  240: a4720d4fc0 a6c27b23d1 a39a97751c ed088d87a3 66f0c23b9e 0d27fef910 bf76d1a3db 61b13fabda
+  480: 38ceb0909b dfb92d0bcc fd077d0ec7 79f4563d43
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > pomPomCheerRoutine 1`] = `
+"
+    0: 23250940ba d6f2d38445 c096054c66 056fa608f4 89c0afe242 5a1d48a036 4a7d016c30 21920e237d
+  240: d2d81df78d 76955729fd 43e5046725 4bca046394 7099ffdebb 76af97f7e5 6c8c15d1a4 edcd48da3c
+  480: 87f08909cb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > powerLevelReadout 1`] = `
+"
+    0: 758b83f814 23ba42b011 75d3948b01 2a6a6b0127 12f2ec3bf9 075a4afafe c3a9080d94 add7700db4
+  240: a670ed8bfc 664160ed42 f7931f17f3 fb1a9da9db f5c32a818a 2006619f08 0726ae7831 a97ada8cf5
+  480: 67f217edd4 f863a66e3c 866bd360c6 6ac1292a18
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > preciseStoneCut 1`] = `
+"
+    0: f755c27f1c 35de308cdd 61b3e38896 624fdb965d dd6fd7b108 ac2e4d1333 f6a50d04c9 03c8b363a7
+  240: 95ab5cdb55 b7b8e118b3 a286e4c1dc 3c8439fd7b afda9b01e4 6296021cb9 6af6de7fc4 e86d93b10b
+  480: 805c1111c3 82cab2aac5 41827beb55 b827b4c16b 29f6f5d34b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > proudParentPhotos 1`] = `
+"
+    0: 1482c19723 a8937d111a a502559454 27502067f8 a78f137b17 089f77bca5 1e569ef5ab d171c9d87b
+  240: c5cadd1af9 802293fd32 068e6b4c26 49bd62c676 d2670288a0 d1771efe3f ce271d3aee b5ad2ab63f
+  480: 8149f62265 22e7f04977 17ced7029f 47441d281f
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > pullCordSawCharge 1`] = `
+"
+    0: 10ef5dd955 5e24779b52 11cf3a0b28 c0d5d966cb fa4e397ff2 ed442278e0 280f0b1d63 ea549b5210
+  240: 345714224e 56f4bf921f 36d8be6e35 8cf2e5352d 0a1a1e66a3 90f3b4a2c4 d3c4d784f9 78458932b1
+  480: bb25776d11 515241ce47 81dbf6a8a7
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > purifyingLightArrow 1`] = `
+"
+    0: f131217a9a 156839c82d ca92df018e 211b8c0b4f aca2ed84d1 b21b31e534 052ec0e5bb 6b5fffa191
+  240: 10ecb05132 20cdec4148 808caa5ad3 cc0e251218 bbceb283ec 7a894c3b0b debfe86058 938e734fd5
+  480: efc3306f0f e3fc5e8809 c245ab1d7d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > purpleWaveCannon 1`] = `
+"
+    0: 6b84bc2385 97ecd8a3e2 4aec3d0e30 43ababca2f d8a41f38ef a0d0247828 5983c4e006 2b2da52037
+  240: bd6dbe5392 3e023ae110 98d851ddf8 7418a889cc ed6c58772f 8803bcfd59 3ca1da6012 6afafb9068
+  480: e6aec3368e aed7231b76 570ae6565d 4e3d95b197 d247730c70
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rainyBusStopUmbrella 1`] = `
+"
+    0: 652f47f396 0483c1c5ae d595d2936a 02d83240a8 883fbf1b6b caa0d18431 104344ebb6 78139076aa
+  240: e92073f429 7a667dbbef 8a3eede1d4 75fabc3e09 901151dbae 11ef890f0c 7aed5eb682 de833b7e83
+  480: bdcf3b4047 1a74101386 d3ffe8ddf8 04a680fe8b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rapidFaceSwap 1`] = `
+"
+    0: 6ab6d84753 51e11e772e 3c473b6c05 3be1acace2 7d7c73aa16 ac14f5effc e35f172204 e99cf8407b
+  240: b13ad37fa9 35c1a6e6c6 47f00fdcc5 677736f958 21d87fcc77 3acfe239fb 5c0ed381d7 3cfe0a3b33
+  480: d109d196cd 8501076b3b 15b3d29dc6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > reboundTwisterSpiral 1`] = `
+"
+    0: 7017305b0f 739b49deb6 e345c2197a b2b67c165f 7fa81b1716 cbd1fff732 c07bba3970 be51abf7bf
+  240: 61e70e92ec 4d38d2fd2e e9e1566f22 a6676a79dd c8f78c764b 73206c26d8 28b0eae067 3e522e1b4b
+  480: a861fdd760 11bdb4488e 984696e5f3 db672dab2e
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > redEyeMindCommand 1`] = `
+"
+    0: 50fd363f6f df31c7482a e0d1e0f337 a167bb7d21 6553be5c0c f0cf315a14 6055a635d5 635ce6d7a4
+  240: 2b8fe75e0f a82b2939bc 49269dd563 36b83882ae 2090bcb5d5 7ecdccd497 612861460f 6eb7618c6b
+  480: 7da05e3dde 060b7c32f4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > redScarfWrap 1`] = `
+"
+    0: 7cdd9a8cc6 15b9edfaad 9b1a0d4828 ea6d245858 acfd7a1072 e3a8d09311 35e3b0aad7 4ffd2b1a52
+  240: 00b60c1f2b f9f7b45ce7 5fbf1309f0 3940fdea5b a17d14d61f eacba49fd5 4d489980cb d26ba54846
+  480: 66ce597a50 870a270e6a 77e6a1e258 3a648e4b83 4d7523dafb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > redScarfWrap, bare 1`] = `
+"
+    0: bffa1b5982 be9a6fe4cd 324355cb64 f7fdc32fa5 e37227eddd 6c92a7134e 69397ccc90 4a602263d5
+  240: 676c5aa19a 1750402a31 cd0fd1b2db 7631741bc6 079848c744 cfd9fb371e 031c3e3f45 6091d330a5
+  480: 968b4f9285 fc8e6a9622 fc9c2f0ac9 3a648e4b83 4d7523dafb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > redScarfWrap, own 1`] = `
+"
+    0: a05d758097 229f2ba78e 0200bd6496 4c1e683dfd 49ab6ecf16 20af7cc39f e0240f8a93 90fe71e1b5
+  240: b46cd3718b 6e07eaba68 8698d8076e 82cc5d9c00 634c1d67be 20c1add087 3516466c1a 9b7b96fa7e
+  480: f2df4eaedf 2982c372e5 3784d9ad0d 3fd5d1891d 4d7523dafb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > redThreadTransformation 1`] = `
+"
+    0: 617632745b 8cacab7edf 88efe13a7b 1e89c6f874 b2dd2b6db4 14ba854c56 efe6afed2f 31f45ed177
+  240: 5a921b5b5b c07b7a5677 301ef65180 69b33ee992 4c020751be e7abdd252f 9d7f668ccd cd31cf028c
+  480: 0d8514b1f8 434ee57820 9bae17e93e
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > restrainedBeastPounce 1`] = `
+"
+    0: 59f28abd34 48d1b3b437 112135c220 f62e798e9a 8a486613f7 2a5bf16374 be06602ebb 0ac95e3611
+  240: bcf7989839 108dbbf4d9 c17c239503 e074465dbc de9d8de805 4fb4e00d62 b137f6d527 2ab6db1fb8
+  480: 373bb0b61c ff1ccab43b a74d046bc1 5527ff72cf
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rewindReset 1`] = `
+"
+    0: 2243a1f0f8 8b0d7d7d36 d4137d427b c1088ed677 16ce070e3d 1becf07b09 43ecd9ae00 25a50ac7d2
+  240: 9f3af41de4 1125c4ee61 4d1e3b929c 4876cec10d cbb2f20f3a 2163278782 dcf58f3539 93afebf2de
+  480: eaa86a455d 9b92c6c716 fa9edb7df2
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > ribbonBladeDash 1`] = `
+"
+    0: 3637cadc6b bd509748ac ca3416839e 5d90cbc0a0 d6111797d0 0c42cd70f6 bc3cb90573 c2d91ac86e
+  240: 2b2627f055 9821774006 eb02b0070c 1e61703fe5 f147ea2b66 69198bb0a7 fc0a7d5774 d5207ca4ab
+  480: bd35586ad5 a5426f9e09 4b9f631967
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rimRattlingDunk 1`] = `
+"
+    0: 3fbf61dbea 3c7f97c974 3edd71f8a2 9ead298011 22fc6afcc6 6b46996307 97b880d072 da4a963703
+  240: 163cda42d1 fd11cf0ecb 32fefe608c 9d7428c70f 1952af1952 4a8cec5257 91a1e332a5 052a957e45
+  480: 5bb97750c4 ad76dbca6a e4a6c7d9cb 5cbfb02494
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > ringBoundGiantSpirit 1`] = `
+"
+    0: a1a7d6e2da f7b40223f9 99701c19d0 9becac09ce ba0fd4c81f 45a7daf824 3419569eb5 c2e0fac4ed
+  240: ebd7ebf865 498f00f2ab 8440992cf1 981f66ec87 5ffddc3240 c3cb3cfb8e dff8c96a06 23b4b7b921
+  480: 36dcf83607 09f0bcaa37 bd4b2d8ef5 bf876bda43
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rockPaperScissorsPunch 1`] = `
+"
+    0: 54138683b4 558346459b b9496dfb2f 5db68c8cea c6c9880106 3d2be72b3e 9482c2d3eb c34477a933
+  240: 1625efbd7e 66987a8ab7 bb60424732 6eada2b8d0 5fb2f5307d 438916d92b 3782123232 55364e9395
+  480: e475c7e8cd faf2bf5cb6 bce73398c4 bdcbef44b4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rocketBootHover 1`] = `
+"
+    0: 12c07a71b5 497dbde447 934f3a5016 be69fb0009 751d770ebc 8c5dddeabe bdc408696a 99ce70b816
+  240: 081172864d 5e1864f504 5495f8347d 8c2b08a313 fb93984eca 16bd554d86 89013d2b94 19c7f4c114
+  480: 9eaac04ccc 43549b25ea cf20d60eb0
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rocketFistPunch 1`] = `
+"
+    0: a8011918d6 317b687a34 2f9d5c48ed 8e425d9352 35bb2bfdea d6efc4b0c3 c10cda8334 41a1f3dbc8
+  240: d7ca9e852c 97692c322f b76aae7eaa 8833de21db 5dbc130d18 58c58da22a 85a0d120f7 aa3c27ff42
+  480: 57f886ad02 dbd69281b3
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rooftopMarksmanship 1`] = `
+"
+    0: 9b1c99da87 cb40d48160 f4754971c6 40a509fe1a e3785298b0 8b26a8e5c5 e481d2ddaa 941917f59b
+  240: 11284cbbf5 c357a80782 6de6f74328 f237400ec6 21f68ac72a e5cd678737 68ca8834be 92dae0ddce
+  480: d2110ae250 ff2731ac20 54b931143a b0fb88b031
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > rosePetalWelcomeBow 1`] = `
+"
+    0: 025aafd0e1 0e2c7360e2 15a36f9d9d 67ef1778b3 5594badc1e c6db56f388 8fb09d6d00 26a75b1493
+  240: 455c7e4344 7453ec1ec6 41f9283eef 8916a52998 cdc105c27c 3db75173ee 5042d22edc fbbc4b9924
+  480: a327e2adcc 3f20a9fb60 75b0e1791f
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > shadowKnightArmy 1`] = `
+"
+    0: 7ab3e34140 d081edce65 548afed35a 717f158221 05d9aa092e d2f23a6732 5f7a68ae7a 655799a0e7
+  240: f15d58705f f7da6a3e56 f0e7a387b1 f2f64b44ef e8bd22e35a a7b1807261 204e3b6719 9541b13efd
+  480: bd81c10aa5 e8d45233b2 c7893961bc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > shadowRabbitFlood 1`] = `
+"
+    0: e2a84308d3 4df5e72839 45d2ae36f5 542b60fda3 e45891d8f7 a738440222 46521385e6 5c38ec0233
+  240: 1380d9a29a a46b159abb 0f0ce4ded2 660381de4a b34b419cf8 824dbf4390 bee592297e 2e78222405
+  480: 25a81a313a 8cef76d3ff 00878f9ec4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > shadowWolfPair 1`] = `
+"
+    0: 32fe37a627 a888b55a30 7ccb3958ac af131f1fdb 564f3b6c9e 58553662f5 8554c6999f 84ab127465
+  240: 2c1a60a186 164e494337 8087007533 63959cdc5c 4b6dda353b c94178d44d 97d25e2e55 b26f691843
+  480: 4d41b31636 895710a9c5 d6bed7e0d9 7eed33c4cc
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > sharedPotatoPunishment 1`] = `
+"
+    0: 1f1102bdeb 6a8f4ab7fb 8f04ced4b7 1d06dbc1a9 4e8c377628 b43dbc22e8 2a587aef9f 4e959798ee
+  240: 73d1148af4 d5098994a0 99ea6a71f0 237cb6dc9d 6b271da2ca 883d481f33 d7efa139b2 50445c54be
+  480: ce311e3241 12f89c4ec5 10d700c13b 23f1f47dcb
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > shopCounterShowdown 1`] = `
+"
+    0: 1c0ee4ebbe 1f21aa7f89 f565a638a7 6694b3a628 04f93426b2 112f95a51c 5beaef2149 af5709f892
+  240: 3b47c4981e f03bb81b5e 6da32f6f33 4feb27dc35 72fce5efbe 98ca749812 a4eaa0813d 6c4d44294d
+  480: d8742c5e8b 0940fcb0b6 45430cd688
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > shortFuseEruption 1`] = `
+"
+    0: c1db783626 16194cbe0c 830655825e f0352dbf42 92c69a3298 5628024779 a94d61496e b3419a4d29
+  240: 7c51c36efb f38b43c940 dc859be398 fa9930e2b9 9b1b65d2db 8ae4a0e99c ad6d16b164 0c1c18d2f8
+  480: 1206625c75 03e9913ee5 be3de45448 b35e9f4779
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > shoulderChargeBreach 1`] = `
+"
+    0: 03c78e3734 292f908ee6 c070db340d 68fabe039e b6df827312 609098f611 70c2a69051 9836f5d6e1
+  240: 696d14970f 7535fad1b2 9f51e8721a c8d6d6e3bf 01fba57de0 447890ab03 b98df0bea9 42eff6fa8c
+  480: a60125fcca d45bf72c56 addb2c4641 96d2bf5012
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > silverEyedDodge 1`] = `
+"
+    0: b17c4ccc75 39e63d7ab6 b10cd1a75d f89ca50b9e e95e01bb38 90410d859a b9c04d14d1 9b8935239f
+  240: 294dc952cd 27adbf8cfd 7f9593ba81 1e306b8c69 a5677ca51b f339234f1b abb624dcb3 04ca88cdd2
+  480: 855a2eab23 ea38186b09 367899fcae 30e6ae0206 90b2777411
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > singlePlainPunch 1`] = `
+"
+    0: a462f13152 3778c68d8c e5a853f252 91dead9f42 844ba2d291 f42917ab97 375d8856d6 01dfe7f86b
+  240: 64da0bad31 f0eb72e466 269cb44a1c d9c6223bfe 2b23f3f585 66220e986c 11cd97477a 965a27801a
+  480: de435e9439 f99e416575 9cabed874c
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > skyPiercingDrill 1`] = `
+"
+    0: a4e1f2ad42 aebadd1637 7cf55f6db4 3e5ba88ac0 396b62eedf 2f65bb6304 5b9cf50346 b8344702b4
+  240: 21837e01ee 27507a0ee5 7aafbb1fd2 54f29fe0e8 7bf6a65a39 d67024d8f2 b7b5078e5b 9c35026cf8
+  480: 1bab22c2b3 bf441a3011 3136761313 0ff4b710b6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > sleepwalkLightningDash 1`] = `
+"
+    0: 6c6ca662be d02d800e9e 800d9fc27f c3297381be 980b9e45d2 01baeb223b 92bdad0120 f6563c68e6
+  240: 692faf23bc 3b6bf25cb7 fec8685c59 cdbce7d3b0 72ce78c45b 59eb75421f c6047f396f b8d9573a45
+  480: 79c64ef6f3 eec9c1f96f c547f9a17c 92c3f9a00e
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > slicingShrineDomain 1`] = `
+"
+    0: aa122fb37b 799f961c5f 9b99930803 f4ddad0f08 413db33737 ca7e01d3ff eb34da533c b7e0b02383
+  240: 3bf292cc0f f95e1573f8 419b33fe7f 056c8b6f7b f90de60376 b53d17d923 83c57257af dfddc6faf4
+  480: f255e278e3 2300ea088a 9eeea6ea70 2ebaa02358
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > smugGrinToShock 1`] = `
+"
+    0: eb7e6b805b fd1bbb40ec a83adaedaf a0dfd991aa 14e88f5f59 ce263f3e03 06e23a05bd 943efb7d4f
+  240: 62fa67f711 7ad3a1079b d59ad8f72e 443240415b 7f73fcb680 810446f761 6cc99ce4ee c65b5c354b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > snowflakeCompassStrike 1`] = `
+"
+    0: 6a9b04c7ec d1597590ca 314133e81f d435bd1704 7fc6ab721c 24567a3304 032c6ea33b 86a60fb08d
+  240: c12cd23f03 7022d14880 196d36ba90 bf8d4bfc23 c7a4b1de5d e7d611d0c8 9d790418d9 c4a8f46cd3
+  480: 6d52544e1c 23b5a34102 8fb33cec64 b1c318e677
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > sparklingMusclePose 1`] = `
+"
+    0: d5fc13765e 5c5894187c fbb3fd5c2d b0b634dc88 d4a261bcda b7cc7d305c e2ac8fde1c 5e93b12597
+  240: f9e8e54156 f8d724baeb ea38e259b1 c5129c1478 2a5e551e17 e6e22cba98 9a4fcad9e6 50e9e0c31c
+  480: e8e7d70daa bb87c59bb3 21f983e322 26b9edfe4e
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > spinningBladeVortex 1`] = `
+"
+    0: a420827d26 10cc478be7 e501c00bf6 fe575f9382 b45c9cd4e6 11d50f219d 36071b6613 5206c9047a
+  240: 2d6333b1e4 5a69932aae 49dfd042f2 d662ff5714 1ed5b88e9a 548e466c89 db65af9c79 5f43464ad4
+  480: b5a830e4be 1518a9ad22 958637b228 a3febdba53
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > spinningDiscThrow 1`] = `
+"
+    0: a512bedaaf cfe0707658 b38b51d2cb d26901f5ec 4943f759b4 b47014f073 59502c3e6b df934c1d3d
+  240: 3d82976478 3991191271 e10340e408 25e58bb294 3c9aa71167 b45703dad8 1a3c89a7a8 7a90c0c953
+  480: 2dfbef73d3 0bfb1cd757 086ce9e5f5
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > spiralDrillBeam 1`] = `
+"
+    0: f5bf5349e3 887b9d8cbe 405174fbbc ef62de7a98 87e0edc0f5 7a778f7c01 562b9ed762 e970fbc3fc
+  240: a9cd360fd8 6b7877abd1 3e30c969af 9467f88052 94442158a2 f42dfa61cb 64a257f4bd d6192a2d71
+  480: 6decd4ff53 587e913428 a40e4758c6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > spiritFistFlurry 1`] = `
+"
+    0: f03246f87f 31792ff041 77d4f7df52 c4e1f8f8ff 68fa215db0 28e8e0d8e3 1d8d60e481 b4dff99aaa
+  240: 5ac9c6f7e0 b74479544e d23675e85a 10d24e7b87 076882814f 69295c447d ece4e81dd5 30a523757b
+  480: 43703305cc 3e651ad277 4550b99f03 af771c875a
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > spokenStopCommand 1`] = `
+"
+    0: a9b883adf9 2335281352 8cb201dc1e 0422bae9cf 8c40f7a84c fbd0f8dec1 dbfb91d133 3115d67fb1
+  240: 8f735dd73b c0f03e214f cfb4075e3c 5a30d15450 a1783607a3 d1ee8a2407 8cde2dc2ec 67f56ec4dc
+  480: 2fe1d59ef3 bf7cf92bfd e1c4135680
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > spreadArmsFlash 1`] = `
+"
+    0: daba161174 4a5ca03037 8a36524c57 ad50f9df87 330ad7769c 6f5767d947 5d03b10739 a185f7cc6b
+  240: 7fd74652fe 2c19fd2a29 305f2f309e 43d641d4cb 96c9cbdd45 b1f0581f24 192dda3286 0664a3a543
+  480: 481b131a52 864c27495d 6228c0f6ff 47913b05a2
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > sproutBurstCrater 1`] = `
+"
+    0: e281cd58a9 22d4e3f22b 84f17b266e 1cef592dc4 41fac7b1ec a1c9081ee7 7eab90f53f 1faf4a225d
+  240: c93e53112d 4b33143ca7 98e6087f60 1822635a09 3671a09bf7 c49c2aef2c 5badc0f9e9 95bdefb9cc
+  480: 9a0a14634a 48a1fe4085 d0b42fa8ca
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > starShapedBladeFlurry 1`] = `
+"
+    0: 2982491568 4023a19613 6c09c33951 d27eeb4af1 cff33f53f0 cb5200b6ca 64fa243959 a349f67b4d
+  240: 7b87e6ec0e f35fa4e38b 63472a2925 1df1c3c427 d36af16aba d35828d095 2577f93c73 ad3c6ee939
+  480: 5e71b14e09 87c9ec5b79 bd08b5a5aa b93605c54f
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > steamPumpedDash 1`] = `
+"
+    0: 430a004e83 f02bef4712 2f5488b77e 8f3e47fab3 57ffd9196d 2293404387 d9ee6b246f 785379d72b
+  240: 655d6a8b4e 572fdb48d9 cda63aa9a3 665723efc7 4f730ba185 1f83a4ab0e 545d9fb593 5ce1c22193
+  480: 338fccf275 aae8964f49 eeacbe521e
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > steepledHandsAtDesk 1`] = `
+"
+    0: 638763cb09 eefbec58a6 c3587202fc 27da550e4e 64561d8d80 f3417ccc30 b0fd4bda67 c98d50567a
+  240: 11ffb94dca 754f2bd31b 0e693bc3e4 42655c93a9 57bfc78025 ab5f3f3250 e21eec1b7b 2152e3f7ea
+  480: c0cd0cc496 500d975b30
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > stillWaterCalm 1`] = `
+"
+    0: 2f2283a6d5 a1e57ec25e 8305b20cc1 9dc8781710 d26eececa5 31956cfe58 1e6f20f138 d8c37c63a5
+  240: 22bb5995d0 70947884c5 da34636812 c8790a30dd 5a589b3451 b9e89b2437 0a4adbedff 04bd5cc7e1
+  480: 581ab6fa12 b118fce8fd cee66ac546
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > stoneScatterKick 1`] = `
+"
+    0: c2fa2719ab f9b7144559 5e1451d80d c5da543eb2 7b4d5aff12 36165ac033 12734e6542 dc638bab62
+  240: ff21d7c2b3 58b3dcb3e1 3d079d0731 ce9e249008 8b2a32f820 dbf28e6d42 d9343c4673 45e6d872d2
+  480: 85f9f7b70a b9b52ea5fb ffcf27f116 f6a7ecb777 120241ec1b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > stretchingArmPunch 1`] = `
+"
+    0: f8cf2a57f1 c312d4c28e 99f77d3a80 585e7f0ac9 badae9457d 1faf3a79f6 24902aa093 c018cc0b64
+  240: 7647cf0f87 7b7b2e6474 cdf9e870cb 25dc99b36a e7a2a3be44 f9cb7c2d87 5f6cee72cf 25fbe0c258
+  480: 9f6d76f436 60ee4d3ea1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > stretchingSpearFingers 1`] = `
+"
+    0: e831ecaedc 7d0c63673e 09cc7dfbed 9f097423d0 69ad163e6d 32f2843380 9f54ae1cc7 368993c294
+  240: ca4e1cc74f f51be572aa 08c8d9e76e 351598b664 444ea6008c 5a04976044 66d7fb68ed d064a86bfb
+  480: 6599ef8e0c 6b71ccdcf0 c9278ca806 16b41699e4
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > sugarCubeTowerThinking 1`] = `
+"
+    0: 7941019305 e0e1a7ac78 dabac169f5 d271422f34 ec960d0a18 d55811dd47 2f93df7850 28263eb421
+  240: 3821b22dca f6dd29ceb8 6ed3e4990e 7cff0d0dbb 92527695be eccd62011b 69c0bb5fec 2a58973f87
+  480: 6b34243c4e b6945d05fa ac96286df6
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > teacherHipThrow 1`] = `
+"
+    0: 5d8da929c6 7835801040 464d8d7b36 fb38f3008e f93e68dc8e 6dc0e95144 db139b5c97 39b99ecf74
+  240: f5b4dbbc9a 7a7a170b4d 2c2da080ee 55f8f28bc0 b189280568 de017db66d 36e3f53603 f5ec35bf6e
+  480: 260936da2c da6f8db790 0ddc84fb7c 606710a9b1
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > threeBladeSlash 1`] = `
+"
+    0: a44ccd8e83 452fde5ce0 6c3462abbe 7d2a46afff 665b4e7805 7ef6a0f8bb 064a4c35f3 7c08b0d52c
+  240: af38042814 910fa5314c 8b961d63c6 86799e8926 659a1ff144 14d3eca2ee cc8f639c7c 3c3e82d2fd
+  480: 0bfff229ea 31fe5b049e ebd5c77ba1 2dcf9fce10
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > threeMachineCombine 1`] = `
+"
+    0: 6a603c4cda d2b88ece1c f19b9216b6 064e95ce96 246c04772a 6af9c80c76 d5cc209da5 ce254a4521
+  240: 0b3bb9275f bc19b3416c 989c0d20d2 8cd949bec0 b04b5d3684 d0165d8c77 4d896c415a bf1f767266
+  480: 01496c335f b81e998887 1ef9e40433 1702c05d04
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > tipsySwayingFist 1`] = `
+"
+    0: d123347300 86cab43f2c d581eb08b7 baad00e179 2bab539c33 aca6b0c151 d78181a6ac ea87aa82b6
+  240: 1a68bab233 c2e0b6f968 90e59985dc 27023af26c df5c8f85bc f6bd42a6c7 c03b643ec5 145c55aaed
+  480: 947f5f6337 5b0ffc7576 26bec7114b 5b0e73d5ef
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > tripleSpeedDash 1`] = `
+"
+    0: 3cc776709e 7c3b02e797 59e8d20ab0 31a4c9ee37 403d8c6ea8 e8c8069e24 e1a8c093fd ed0664f6a7
+  240: dec98da286 930b054b17 495d277a29 dbfcac635c a50927be4a 515684fcac 3d23e60f97 5fdaaafc8a
+  480: 7f0ec9ad2b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > tripleSpeedDash, bare 1`] = `
+"
+    0: 09d0aa87c3 2521edab25 a02618ca3e 4236ea5608 d352b54386 5383b9bb7d 39d0627721 ea3aa826f5
+  240: 1cbaa3ebd4 8fb6dd40a0 12daf80a83 2a5c3050fd 7ca535c30f 25a451b5d9 a1e4c22f1f 5fdaaafc8a
+  480: 7f0ec9ad2b
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > tripleSpeedDash, own 1`] = `
+"
+    0: a0b94ebee9 39135080ad 3f10dd40f2 a5f9ea5400 ea38974738 e27e31a161 5eaea97da9 9fc0c9ee2c
+  240: 845a2d3b4f 52da8b0e60 6f87a14366 c09b0f9676 ccdb5f9e55 c1eb1406ea 8ef463820f dac5ca5b84
+  480: 5f7dca5eb5
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > twinBladeTuskCharge 1`] = `
+"
+    0: 4209d0eec7 a2b8bec328 31169bbfac 1abe0d6af1 cd5afd37dd 89f158c57b 4d18a599f4 8115ca6bb6
+  240: a171aa5230 f6e5df6b1d dd756a1fd0 6a3321d205 4da088aedd 4282bbed55 89fcef2154 9e38ac2ed3
+  480: a4f6a6f9e4 c455dc375c 116d14161d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > twinOrbMerge 1`] = `
+"
+    0: 167903b137 8b52dbd38e a0d705fca3 53480b278e b382d0b8a7 63f9f7e754 fbf5705780 35294dfebd
+  240: 41df471f95 4a89bd53ec acbe998a5a 30370f8a55 259e1f038a f35652cbeb 989cbe9dbd d999459451
+  480: 26e8026edc a2b890b2b1 d53de87acf f5274b2b1e
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > twoFingerTeleport 1`] = `
+"
+    0: 44446fc90e 763f075988 e7752ffc58 7778d268b3 bae06fd17b 1c366d06dd 52c0e9855b 20167164d2
+  240: 67c9ea9b82 1a61a66499 8bf5a0ce77 3fa3388967 c002a7893b d53f68baa9 59fca127fc 67edb8168d
+  480: 6f82260371 cae92d82d5
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > voidRealmShatter 1`] = `
+"
+    0: 4a83f2b10f 49949dc7d8 c874f9651c 8a295ff58a 851e0d87b0 b2c9be31bc 869a2160de 9afd32bc80
+  240: 1bc6acc439 4d3c3c3aa9 6959693898 afa7a81217 41eea1968b cd5d6a8fa9 ac6c5070e4 367825d42d
+  480: 60d820481b f6f25139a3 6f9958d9bd 21349db95d
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > walkingIronFortress 1`] = `
+"
+    0: cf77d74c99 2bfcc579b5 f9c95aaaf8 443ef422c1 be9e247a82 64595d69ce 69bf222b70 81ef8d0ba8
+  240: 4e5441b83d 0612751175 1bd3e7ab22 501a455008 53b7da5110 c1db7b278a d9ad34f56b 3e40e3b24b
+  480: 39e1f446d1 daea249e66 899ba82b25 30e6055968
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > waveCrestBladeSlash 1`] = `
+"
+    0: 6a1aee9a5c 2226220a50 1f4cbee5ee caeddb45ad e8a835e37c 23ec4d3ca2 39bec19f1d 0df1f1841d
+  240: 6ca49d7ebc 8f4b59efdc ccd6c29602 fa355f1c13 48f4d7a2f2 aa5db5322b ffcce61ff7 a6ba646a41
+  480: 4442295193 ab3c3f1c4b 110fc61ab5 939b6b8331 8d56164919
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > waveRidingRun 1`] = `
+"
+    0: b44a16b9f8 8df4dae5bf 8da9797243 cb688203fb 6ba17ce7d8 b91415f9f9 ec2762eb26 e1842bf0a9
+  240: 6cf5a275ab 828d7e4d8e 00d89a654f f19e355d6d 94a98d7eca 99b2996362 8052141ef6 58024e4bf0
+  480: a6881b086c 54d9ffadcc 35df84cd91 08c1dcbb7a
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wingedNeedleDash 1`] = `
+"
+    0: e4a72149c5 965e051a72 d068cf7e71 2cd1dd105b 21c1f3127e c8d7fe76a3 5668889c95 50a8ab2ffa
+  240: fba49cb65c 83696b606d a95dc12eed 5067b8bdf8 326729856d dc3324ebf9 4da686131e 4fdd947646
+  480: 0690a3b061 e04e3c3bc7 9f3770e3ea
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wingedQuickSpike 1`] = `
+"
+    0: eadaf03283 2d7fe7e7e6 751703de44 d45bf363ad 904ebd6f72 71d002c866 783a7aa1df 2d3155a235
+  240: 3f0ded6849 1f191a716a 968f323084 3bb60ad6b7 bedab7298b 90cc271a25 a2be7240d6 7cd02fc011
+  480: 936f06368e de9343aa24 41d900d047
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wireframeScan 1`] = `
+"
+    0: 414dcf93b0 213a6a24e8 7064234549 477b4e656d 875dadae0d 59fa7a59ce 3f14782f17 886d5283e6
+  240: 1ac7529fb1 daf852249b 98cdd93480 3f8809a28f 5692638fe5 2109d8d81b f2322df1ed c018f4570b
+  480: f35ac83844 216390ee11
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wishGrantingDragon 1`] = `
+"
+    0: bff63f8b43 a308dd7f18 8c8f892d54 362909780f 0a7002c9fc a0eeebde46 d5c79e29ef 9e783bfe8c
+  240: fc96e2bfa2 b4298b4540 8eab092120 9a0fe3490e c578ae484b 3048759ec6 ef96fe1f68 cdaf27ce62
+  480: b14aa662d1 d65ee02e87 501954f693 48982726ce 76a311c2d8 ab6f41c9be
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wishGrantingDragon, bare 1`] = `
+"
+    0: cfa253d900 4bf5da76c0 ffd69000cc 71c4fa296c 1e28865069 ff4748c396 debbf3c8a2 71c7e70438
+  240: 7398986366 057145c2d7 c877e89213 2d17f3aefc 001a865bed 8b32e69c18 e12dc3a7e9 83688560fa
+  480: 8b9bd1fbaa 1e76c1295e 379d9008f7 b7465c3dc6 76a311c2d8 ab6f41c9be
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wishGrantingDragon, own 1`] = `
+"
+    0: 69a94053f4 0c564c99e7 5666735e3a 13d9e26084 7d97c72b1f 19da939450 2998909009 1d939661d8
+  240: 27dce71f0a c1e6fa28b4 2f18d6b3c0 1ca2c3aa68 6eecbe23e1 162688844f 4beb54a136 ef05d20401
+  480: 871d6e6cb2 75c6cff672 63d225c1a8 8b1e0f4ae0 5df3537c58 ab6f41c9be
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wrenchBonkScolding 1`] = `
+"
+    0: fcfc5d648c affb808249 4c5ebd3fa9 45649d0646 414fc2d0e9 771cde619c 9214faebce b821ab0c22
+  240: a83595ede6 f592c20bef 225f9d8e91 250c2ad71a 3b1464e49f 59a1053d5c 84cef0e597 be7b9ac063
+  480: 4a5fd55834 984ceb9cd7 4d90a67378 4c9b6b81db
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wrenchBonkScolding, bare 1`] = `
+"
+    0: fe0f178556 7bb446c0ac 297b0097ed e308cf2f92 4f9e831093 f280110653 2e452e6f05 909474bf45
+  240: 33055c52be 749694734e 8c227c9346 17b095a805 4e7b02926c 3e4ff4f04f d038fd3a8e b0b2b65770
+  480: 5036158759 039bb93f4e 4d90a67378 4c9b6b81db
+ life: d21ce3d334
+"
+`;
+
+exports[`superpowers draw exactly as before > wrenchBonkScolding, own 1`] = `
+"
+    0: 2a69f985ac 659d5a7e0f d86a3a0d14 d3008e5c84 10cc2dc012 3de2f9c651 e56317eab4 2ca0cd78ea
+  240: 3836281105 3df0fdafe5 f3385cb3aa d22ca9d968 22157a8014 a1915363fb 2c84c79360 6b5f851e41
+  480: c3e8ad8cb1 85da28a331 40e8b97617 4c9b6b81db
+ life: d21ce3d334
+"
+`;

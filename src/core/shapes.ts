@@ -227,8 +227,13 @@ type CoreSpriteKind =
   // wearables
   | Exclude<WearableName, 'none'>;
 
-/** No sprite has more shapes than this. */
-export const MAX_SPRITE_SHAPES = 16;
+/**
+ * The most shapes one drawing may have: a built-in sprite, or one a pack
+ * registers (a pack's drawing with more is skipped, with a warning). The
+ * painter builds a drawing's paths once, when it first shows, and every frame
+ * after only moves it, so a detailed drawing costs nodes, not time per frame.
+ */
+export const MAX_SPRITE_SHAPES = 64;
 
 const HEART =
   'M0 4.4C-6.2 0.2 -4.8 -4.6 -2.3 -4.6C-0.9 -4.6 0 -3.6 0 -2.6C0 -3.6 0.9 -4.6 2.3 -4.6C4.8 -4.6 6.2 0.2 0 4.4Z';

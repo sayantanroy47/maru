@@ -8,7 +8,7 @@
  *
  * A sprite is a short list of shapes around its own origin, painted back to
  * front, in body units (the body is a circle of radius 26). At most
- * MAX_SPRITE_SHAPES (8) shapes each; several sub-paths share one `d` where a
+ * MAX_SPRITE_SHAPES shapes each; several sub-paths share one `d` where a
  * drawing needs more detail.
  */
 import type { Shape } from '../shapes';

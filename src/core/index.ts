@@ -1,5 +1,5 @@
 export { AvatarEngine, createAvatarEngine, describeSnapshot, guessToolKind } from './engine';
-export { EMOTIONS, EMOTION_MS, MAX_ANSWER_CHARS, MAX_SPEECH_CHARS, PASTIMES, PASTIME_MOODS } from './events';
+export { EMOTIONS, EMOTION_LIFTS, EMOTION_MS, MAX_ANSWER_CHARS, MAX_SPEECH_CHARS, PASTIMES, PASTIME_MOODS } from './events';
 export type { EngineDiagnosis, EngineOptions } from './engine';
 export { createConversation } from './talk';
 export type { AnswerIO, AnswerResult, Conversation, ConversationOptions, ConversationPhase, ListenIO, TalkTurn } from './talk';
@@ -36,7 +36,7 @@ export { registerFeelings, registerPack, registerPastimes, registerWearables, re
 export type { MaruPack } from './packs';
 export { MAX_PACK_NAME, PACK_NAME_PATTERN, feelingNames, isPackName, pastimeNames } from './registry';
 export { WEARABLE_PLACES } from './registry';
-export type { FeelingDef, FeelingKit, FeelingMoment, WearableDef, WearablePlace } from './registry';
+export type { FeelingDef, FeelingKit, FeelingMoment, FeelingTraits, WearableDef, WearablePlace } from './registry';
 export { NOTHING_WORN, OUTFITS, OUTFIT_NAMES, WARDROBE, WEAR_SLOTS, outfitNamed, outfitOf, slotOf, wearChoices, wearInfo, wearing, wornIn } from './wardrobe';
 export {
   SETTLES,

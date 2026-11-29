@@ -1,14 +1,12 @@
 import { TRAILING, type AvatarConfig, type TrailingName } from './config';
 import type { Costume } from './superpower-kit';
-import type { AvatarView, BaseState, EmotionId, PastimeId, TalkPhase } from './events';
+import type { AvatarView, BaseState, Emotion, EmotionId, PastimeId, TalkPhase } from './events';
 import {
   blend,
   fierce,
   gazeToward,
-  halfLid,
   happy,
   round,
-  sad,
   squeeze,
   wide,
   type Targets,
@@ -18,7 +16,9 @@ import { Pastimes } from './pastimes';
 import { Superpowers } from './superpowers';
 import { emitKind, fitProp, isBuiltInProp, type PropDef, type PropHold, type PropPoint, type PropShape } from './props';
 import { FACE_WEARABLES, TOOL_PROPS, TOP_WEARABLES, type Paint, type SpriteKind, type WearableName } from './shapes';
-import { addedFeeling, addedWearable, addedWearableNames, type FeelingKit, type FeelingMoment } from './registry';
+import { addedFeeling, addedWearable, addedWearableNames, type FeelingKit, type FeelingMoment, type FeelingTraits } from './registry';
+import { FREE, SIDES, STILL_AT_MS, feelingEnvelope, type BuiltInFeeling, type EffectsKit, type FeelingAt, type MarksAt } from './feelings/act';
+import { BUILT_IN_FEELINGS } from './feelings/index';
 import { NOTHING_WORN, outfitOf, wearInfo, wearing, type WearInfo, type Wearing } from './wardrobe';
 import { settleFor, signatureSleep, type Settle, type SignatureSleep } from './sleepwear';
 import { Spring, clamp, easeOutBack, hash, lerp, osc, smoothstep } from './spring';
@@ -1071,11 +1071,6 @@ export class Flair {
     if (!act) return;
     const e = now - act.since;
     const q = still ? 0.5 : clamp(e / Math.max(1, act.until - act.since), 0, 1);
-    // Ease into the feeling, hold it, ease back out.
-    const hold = still ? 1 : smoothstep(0, 0.14, q) * (1 - smoothstep(0.8, 1, q));
-    const wobble = (period: number, amount: number): number =>
-      still ? 0 : amount * Math.sin((e / period) * Math.PI * 2);
-    const hop = still ? 0 : Math.sin(Math.PI * Math.min(1, q * 3.2));
 
     // A feeling a pack added acts itself out, timed as the later built-in ones are.
     const added = addedFeeling(act.emotion);
@@ -1083,148 +1078,8 @@ export class Flair {
       added.pose(p, feelingMoment(e, q, still, now));
       return;
     }
-
-    switch (act.emotion) {
-      case 'joy':
-        blend(p, happy, hold);
-        p.blush = Math.max(p.blush, 0.7 * hold);
-        p.y -= still ? 0 : 7 * Math.abs(Math.sin(q * Math.PI * 3)) * hold;
-        p.rot += wobble(520, 6) * hold;
-        break;
-      case 'laugh':
-        blend(p, squeeze, hold);
-        p.blush = Math.max(p.blush, 0.5 * hold);
-        p.y -= still ? 0 : 3.6 * Math.abs(Math.sin(e / 88)) * hold;
-        p.stretch += wobble(176, 0.03) * hold;
-        p.rot -= 6 * hold;
-        break;
-      case 'love':
-        blend(p, happy, hold);
-        p.blush = Math.max(p.blush, hold);
-        p.rot += wobble(900, 7) * hold;
-        p.stretch += 0.03 * hold;
-        p.pear += 0.2 * hold;
-        break;
-      case 'proud':
-        blend(p, halfLid, hold);
-        p.gazeX = lerp(p.gazeX, 0.3, hold);
-        p.gazeY = lerp(p.gazeY, -0.35, hold);
-        p.rot -= 7 * hold;
-        p.pear -= 0.35 * hold;
-        p.stretch += 0.05 * hold;
-        break;
-      case 'determined':
-        blend(p, fierce, hold);
-        p.gazeX *= 1 - hold;
-        p.gazeY = lerp(p.gazeY, 0, hold);
-        p.pear -= 0.25 * hold;
-        p.stretch += 0.04 * hold;
-        p.x += wobble(60, 0.6) * hold;
-        break;
-      case 'greet':
-        blend(p, happy, hold * 0.9);
-        p.rot += 8 * hold;
-        p.y -= 4 * hop;
-        break;
-      case 'yes': {
-        // Two nods.
-        const nod = still ? 0 : Math.max(0, Math.sin(q * Math.PI * 4));
-        blend(p, happy, hold * 0.7);
-        p.stretch -= 0.1 * nod * hold;
-        p.gazeY = lerp(p.gazeY, 0.55, nod * hold);
-        break;
-      }
-      case 'no':
-        // Eyes shut, head shaking.
-        p.open = lerp(p.open, 0, hold);
-        p.dash = lerp(p.dash, 1, hold);
-        p.w = lerp(p.w, 0.44, hold);
-        p.lean = lerp(p.lean, 0, hold);
-        p.x += wobble(250, 3.4) * hold;
-        p.rot += wobble(250, -8) * hold;
-        break;
-      case 'shock':
-        blend(p, round, hold);
-        p.y -= 8 * hop;
-        p.stretch += 0.12 * hop;
-        p.pear -= 0.3 * hold;
-        break;
-      case 'confused':
-        p.asym = lerp(p.asym, 0.75, hold);
-        p.lid = lerp(p.lid, 0, hold);
-        p.rot += 12 * hold;
-        p.gazeX = lerp(p.gazeX, still ? 0.3 : 0.55 * Math.sin((e / 900) * Math.PI * 2), hold);
-        p.gazeY = lerp(p.gazeY, -0.3, hold);
-        break;
-      case 'nervous':
-        p.slant = lerp(p.slant, 12, hold);
-        p.open = lerp(p.open, 0.8, hold);
-        p.gazeX = lerp(p.gazeX, still ? 0.6 : 0.7 * Math.sign(Math.sin(e / 260)), hold);
-        p.x += wobble(70, 0.9) * hold;
-        p.pear += 0.2 * hold;
-        break;
-      case 'embarrassed':
-        p.blush = Math.max(p.blush, hold);
-        p.gazeX = lerp(p.gazeX, -0.7, hold);
-        p.gazeY = lerp(p.gazeY, 0.45, hold);
-        p.slant = lerp(p.slant, 10, hold);
-        p.open = lerp(p.open, 0.8, hold);
-        p.rot += 7 * hold;
-        p.stretch -= 0.04 * hold;
-        break;
-      case 'sad':
-        blend(p, sad, hold);
-        p.gazeY = lerp(p.gazeY, 0.6, hold);
-        p.stretch -= 0.07 * hold;
-        p.pear += 0.4 * hold;
-        p.rot -= 4 * hold;
-        p.shadeX *= 1 - hold;
-        p.shadeY = lerp(p.shadeY, 5, hold);
-        break;
-      case 'cry':
-        blend(p, sad, hold);
-        p.gazeY = lerp(p.gazeY, 0.3, hold);
-        p.stretch -= 0.06 * hold;
-        p.pear += 0.35 * hold;
-        p.x += wobble(110, 0.8) * hold;
-        break;
-      case 'angry':
-        blend(p, fierce, hold);
-        p.square = Math.max(p.square, 0.4 * hold);
-        p.pear += 0.2 * hold;
-        p.stretch -= 0.05 * hold;
-        p.x += wobble(55, 1.2) * hold;
-        break;
-      case 'sleepy': {
-        // Heavy lids, then a big yawn that scrunches the eyes shut, then they
-        // sink closed and the head starts to nod.
-        const yawn = still ? 0 : bump(e, 850, 450);
-        const nod = still ? 1 : smoothstep(1_250, 1_650, e);
-        p.open = lerp(p.open, 0.7, hold);
-        p.dash = lerp(p.dash, 0, hold);
-        p.lid = lerp(p.lid, 0.58, hold);
-        p.slant = lerp(p.slant, 6, hold);
-        blend(p, squeeze, yawn * hold);
-        // Shut, lids curving down, as when asleep.
-        const shut = 0.9 * nod * hold;
-        p.open = lerp(p.open, 0, shut);
-        p.dash = lerp(p.dash, 1.05, shut);
-        p.w = lerp(p.w, 0.44, shut);
-        p.arc = lerp(p.arc, 0.5, shut);
-        p.pinch = lerp(p.pinch, 0, shut);
-        p.lid = lerp(p.lid, 0, shut);
-        p.stretch += (0.13 * yawn - 0.05 * nod) * hold;
-        p.gazeY = lerp(p.gazeY, 0.5, nod * hold);
-        p.rot -= (6 * yawn + (still ? 3 : 3 + 4 * Math.sin(e / 420)) * nod) * hold;
-        p.y += 1.5 * nod * hold;
-        break;
-      }
-      default:
-        // The later feelings keep their beats in milliseconds, so they play the
-        // same however long the act is; only the fade out follows its length.
-        actOut(p, act.emotion, still ? STILL_AT_MS : e, still ? 1 : feelingEnvelope(e, q), still);
-        break;
-    }
+    // A built-in one, from its own file under feelings/.
+    builtInFeeling(act.emotion)?.pose(p, feelingAt(e, q, still, now, ctx.t));
   }
 
   /** The victory: a deep crouch, a leap with a spin, a hard landing, then bouncing with joy. */
@@ -1377,12 +1232,13 @@ export class Flair {
     // Timing for the feeling, wherever it came from.
     const actElapsed = coda ? now - coda.since : elapsed;
     const actQ = coda ? clamp((now - coda.since) / Math.max(1, coda.until - coda.since), 0, 1) : reactionQ;
-    const despair = view.reaction === 'failed' || feeling === 'cry' || feeling === 'sad';
+    const traits = feeling === null ? NO_TRAITS : traitsOf(feeling);
+    const despair = view.reaction === 'failed' || traits.gloom !== undefined;
     if (manga && despair) {
       const fade = smoothstep(0, 0.12, actQ) * (1 - smoothstep(0.8, 1, actQ));
       emotes.push({ kind: 'gloom', x: body.x, y: body.y - 24 + 4 * actQ, scale: 1.3, rot: 0, opacity: fade });
       // Tears pouring from both eyes, redrawn every few frames like a loop.
-      for (const eye of feeling === 'sad' ? [] : body.eyes) {
+      for (const eye of traits.gloom === 'cloud' ? [] : body.eyes) {
         emotes.push({
           kind: 'tears',
           x: body.x + eye.x,
@@ -1398,7 +1254,7 @@ export class Flair {
       }
     }
     // A jolt of focus lines for the feelings that hit hard.
-    if (!still && (feeling === 'shock' || feeling === 'determined' || feeling === 'angry') && actElapsed < 520) {
+    if (!still && traits.impact === true && actElapsed < 520) {
       backdrop.push({ kind: focusKind, x: body.x, y: body.y, scale: 1.05, rot: 0, opacity: 0.8 * (1 - actElapsed / 520) });
     }
     // The marks that stay with the later feelings for as long as they play.
@@ -1520,17 +1376,16 @@ export class Flair {
       wantGlyph = 'eyeStar';
       glyphScale = still ? 1.1 : 1.1 + 0.16 * osc(t, 0.4);
       glyphRot = still ? 0 : 14 * osc(t, 0.8);
-    } else if (manga && ((view.reaction === 'pet' && this.petTimes.length >= 3) || feeling === 'love')) {
+    } else if (manga && ((view.reaction === 'pet' && this.petTimes.length >= 3) || (feeling !== null && traitsOf(feeling).heartEyes === true))) {
       wantGlyph = 'eyeHeart';
       glyphScale = still ? 1.5 : 1.5 + 0.2 * osc(t, 0.45);
-    } else if (manga && feeling === 'awe' && (still || (actElapsed > 120 && actQ < 0.86))) {
-      // Eyes wet with light, swelling a little with each breath.
-      wantGlyph = 'eyeShimmer';
-      glyphScale = still ? 1.1 : 1.1 + 0.05 * Math.sin(actElapsed / 420);
-    } else if (manga && feeling === 'exhausted' && (still || (actElapsed > 520 && actQ < 0.88))) {
-      // Nobody home.
-      wantGlyph = 'eyeHollow';
-      glyphScale = 1;
+    } else if (manga && feeling !== null) {
+      // A feeling that has eyes of its own for a while: awe's shimmer, exhaustion's hollow stare.
+      const glyph = builtInFeeling(feeling)?.glyph?.(feelingAt(actElapsed, actQ, still, now, t));
+      if (glyph) {
+        wantGlyph = glyph.kind;
+        glyphScale = glyph.scale;
+      }
     }
     if (wantGlyph) this.glyphKind = wantGlyph;
     this.glyph.target = wantGlyph ? 1 : 0;
@@ -1726,22 +1581,16 @@ export class Flair {
       } else if (view.reaction === 'celebrate' && elapsed >= CELEBRATE.crouch + CELEBRATE.leap) {
         const sway = 4 * Math.sin(t * 13);
         reach.push({ x: -30, y: -12, wy: sway }, { x: 30, y: -12, wy: -sway });
-      } else if (feeling === 'greet' || (view.state === 'needs_input' && this.waving(ctx))) {
+      } else if (feeling !== null && builtInFeeling(feeling)?.handsFirst === true && feelingReach(feeling, actElapsed, still, reach, actQ, now, t)) {
+        // A greeting's wave wins over waving for an answer and over the powered form's fists.
+      } else if (view.state === 'needs_input' && this.waving(ctx)) {
         const swing = still ? 0 : Math.sin(t * 13);
         reach.push({ x: 29, y: -17, wx: 6 * swing, wy: -2 * Math.abs(swing) });
-      } else if (feeling === 'determined' || feeling === 'angry' || (this.power.value > 0.6 && view.powered)) {
+      } else if (this.power.value > 0.6 && view.powered) {
         // Fists clenched at its sides.
         reach.push({ x: -30, y: 6 }, { x: 30, y: 6 });
-      } else if (feeling === 'proud') {
-        // Hands on hips.
-        reach.push({ x: -27, y: 10 }, { x: 27, y: 10 });
-      } else if (feeling === 'shock') {
-        reach.push({ x: -28, y: -10 }, { x: 28, y: -10 });
-      } else if (feeling === 'embarrassed') {
-        // Scratching the back of its head.
-        reach.push({ x: 24, y: -18, wx: still ? 0 : 1.3 * Math.sin(t * 9) });
-      } else if (feeling !== null && feelingReach(feeling, actElapsed, still, reach, actQ, now)) {
-        // The later feelings place their own hands.
+      } else if (feeling !== null && feelingReach(feeling, actElapsed, still, reach, actQ, now, t)) {
+        // The feeling places its own hands.
       } else if (pastimeHands.length > 0) {
         for (const hand of pastimeHands) reach.push(hand);
       } else if (propHands.length > 0) {
@@ -1801,7 +1650,7 @@ export class Flair {
         open = 1;
         grin = 0.6;
       } else if (feeling !== null) {
-        [open, grin, tilt = 0] = feelingMouth(feeling, now, actElapsed, actQ);
+        [open, grin, tilt = 0] = feelingMouth(feeling, now, actElapsed, actQ, t);
       } else if (view.reaction === 'celebrate' && elapsed > CELEBRATE.crouch) {
         open = 0.85;
         grin = 1;
@@ -2916,277 +2765,50 @@ export class Flair {
       added.begin?.(this.feelingKit(now, config));
       return;
     }
-    const { manga, sfx, love, sweat } = config.behavior.emotes;
-    const say = (text: string, x: number, y: number, tone: Paint, rot: number, scale = 1.05, delay = 60) => {
-      if (sfx) this.letter(text, now + delay, x, y, 1_300, scale, tone, rot);
-    };
-    const twinkle = (count: number) => {
-      for (let i = 0; i < count; i++) {
-        const angle = this.host.random() * Math.PI * 2;
-        const reach = 32 + this.host.random() * 18;
-        this.host.spawn({
-          ...FREE,
-          kind: i % 2 === 0 ? 'glint' : 'spark',
-          born: now + i * 130,
-          life: 520,
-          x: Math.cos(angle) * reach,
-          y: Math.sin(angle) * reach - 8,
-          scale0: 0.6,
-          scale1: 1.6,
-          spin: 160,
-        });
-      }
-    };
-    const drops = (count: number) => {
-      if (!sweat) return;
-      for (let i = 0; i < count; i++) {
-        const side = i % 2 === 0 ? 1 : -1;
-        this.host.spawn({ ...FREE, kind: 'drop', born: now + i * 260, life: 900, x: side * 21, y: -14, vx: side * 3, vy: 6, gravity: 26, scale0: 1.1, scale1: 1.3, rot0: side * 14 });
-      }
-    };
+    const def = builtInFeeling(emotion);
+    if (def?.begin) def.begin(this.effectsKit(now, config));
+  }
 
-    switch (emotion) {
-      case 'joy':
-        twinkle(6);
-        say('わーい', -30, -42, 'spark', -10);
-        break;
-      case 'laugh':
-        say('あはは', 30, -40, 'spark', 10);
-        break;
-      case 'love':
-        if (love) {
-          for (let i = 0; i < 6; i++) {
-            this.host.spawn({
-              ...FREE,
-              kind: 'heart',
-              born: now + i * 240,
-              life: 1_400,
-              x: (this.host.random() * 2 - 1) * 26,
-              y: -22,
-              vx: (this.host.random() * 2 - 1) * 5,
-              vy: -17,
-              wobble: 3,
-              wobbleRate: 5,
-              scale0: 0.9,
-              scale1: 1.6,
-              rot0: (this.host.random() * 2 - 1) * 14,
-            });
-          }
+  /** What a built-in feeling may do as it begins: a pack's kit, and the effects only the built-in ones use so far. */
+  private effectsKit(now: number, config: AvatarConfig): EffectsKit {
+    const emotes = config.behavior.emotes;
+    const { sfx, sweat } = emotes;
+    return {
+      ...this.feelingKit(now, config),
+      emit: (particle) => this.host.spawn(particle),
+      pop: (kind, at, x, y, life, scale0, scale1, vx, vy) => this.pop(kind, at, x, y, life, scale0, scale1, vx, vy),
+      say: (text, x, y, tone, rot, scale = 1.05, delay = 60) => {
+        if (sfx) this.letter(text, now + delay, x, y, 1_300, scale, tone, rot);
+      },
+      twinkle: (count) => {
+        for (let i = 0; i < count; i++) {
+          const angle = this.host.random() * Math.PI * 2;
+          const reach = 32 + this.host.random() * 18;
+          this.host.spawn({
+            ...FREE,
+            kind: i % 2 === 0 ? 'glint' : 'spark',
+            born: now + i * 130,
+            life: 520,
+            x: Math.cos(angle) * reach,
+            y: Math.sin(angle) * reach - 8,
+            scale0: 0.6,
+            scale1: 1.6,
+            spin: 160,
+          });
         }
-        say('ドキドキ', -32, -38, 'love', -10);
-        break;
-      case 'proud':
-        this.host.spawn({ ...FREE, kind: 'glint', born: now + 200, life: 700, x: 24, y: -24, scale0: 1.4, scale1: 3, spin: 120 });
-        say('フフン', -30, -40, 'paper', -10);
-        break;
-      case 'determined':
+      },
+      drops: (count) => {
+        if (!sweat) return;
+        for (let i = 0; i < count; i++) {
+          const side = i % 2 === 0 ? 1 : -1;
+          this.host.spawn({ ...FREE, kind: 'drop', born: now + i * 260, life: 900, x: side * 21, y: -14, vx: side * 3, vy: 6, gravity: 26, scale0: 1.1, scale1: 1.3, rot0: side * 14 });
+        }
+      },
+      flash: (strength) => {
         this.flashAt = now;
-        this.flashStrength = 0.45;
-        say('よし', 30, -42, 'attention', 10, 1.3);
-        break;
-      case 'greet':
-        say('やあ', -30, -42, 'paper', -10, 1.2);
-        break;
-      case 'yes':
-        say('うん', 30, -40, 'paper', 8);
-        break;
-      case 'no':
-        say('ブンブン', 30, -40, 'paper', 8, 0.9);
-        break;
-      case 'shock':
-        if (manga) this.pop('shock', now, 0, -38, 520, 1.4, 2.2);
-        say('えっ', 30, -44, 'paper', 10, 1.4);
-        break;
-      case 'confused':
-        if (manga) {
-          this.pop('question', now, -24, -36, 1_700, 0.5, 0.62, -2, -4);
-          this.pop('question', now + 320, 26, -42, 1_500, 0.4, 0.5, 2, -4);
-        }
-        break;
-      case 'nervous':
-        drops(4);
-        say('あせあせ', -32, -40, 'drop', -10, 0.9);
-        break;
-      case 'embarrassed':
-        drops(1);
-        say('てへ', -30, -40, 'love', -10);
-        break;
-      case 'sad':
-        say('しゅん', 30, -38, 'drop', 10);
-        break;
-      case 'cry':
-        say('うわーん', 30, -42, 'drop', 10, 1.2);
-        break;
-      case 'angry':
-        if (manga) {
-          this.pop('anger', now, -20, -24, 1_800, 1.4, 2);
-          this.pop('puff', now + 100, 24, -26, 1_200, 1, 2, 5, -12);
-          this.pop('puff', now + 380, -26, -22, 1_200, 0.9, 1.8, -5, -12);
-        }
-        say('ムカッ', 30, -44, 'error', 10, 1.25);
-        break;
-      case 'sleepy':
-        say('ふわぁ', 30, -40, 'paper', 8, 1.05, 500);
-        if (manga) {
-          // A tear squeezed out by the yawn, then the first z's drifting up.
-          this.pop('drop', now + 900, 17, -4, 800, 0.7, 0.85, 2, 6);
-          for (let i = 0; i < 2; i++) {
-            this.host.spawn({ ...FREE, kind: 'z', born: now + 1_250 + i * 380, life: 1_100, x: 18 + i * 5, y: -24 - i * 4, vx: 7, vy: -12, wobble: 2, wobbleRate: 4, scale0: 0.6 + i * 0.2, scale1: 1.1 + i * 0.3, rot0: -10 });
-          }
-        }
-        break;
-      case 'relieved':
-        if (manga) {
-          // The breath it was holding, let out and drifting off.
-          this.host.spawn({ ...FREE, kind: 'reliefSigh', born: now + 380, life: 1_400, x: 12, y: 12, vx: 20, vy: -7, wobble: 2, wobbleRate: 4, scale0: 0.9, scale1: 1.9 });
-        }
-        if (sweat) {
-          // Flicked off the brow by the wiping hand.
-          this.host.spawn({ ...FREE, kind: 'drop', born: now + 760, life: 700, x: -20, y: -18, vx: -34, vy: -26, gravity: 140, scale0: 1, scale1: 0.9, rot0: -30, spin: -120 });
-        }
-        say('ほっ', 30, -40, 'paper', 8, 1.25, 380);
-        break;
-      case 'smug':
-        // A sly glint off the eye as it slides round at you.
-        if (manga) this.host.spawn({ ...FREE, kind: 'glint', born: now + 380, life: 520, x: 15, y: -8, scale0: 0.7, scale1: 1.9, spin: 220 });
-        say('ドヤッ', -32, -40, 'spark', -10, 1.15, 300);
-        break;
-      case 'curious':
-        say('ジーッ', -34, -36, 'paper', -8, 1, 420);
-        break;
-      case 'bored':
-        // A long sigh.
-        if (manga) this.host.spawn({ ...FREE, kind: 'puff', born: now + 260, life: 1_000, x: 9, y: 12, vx: 12, vy: 2, scale0: 0.5, scale1: 1.3 });
-        say('ひまー', -32, -40, 'paper', -6, 0.95, 500);
-        break;
-      case 'awe':
-        if (manga) {
-          // Motes of light drifting up all round it.
-          for (let i = 0; i < 7; i++) {
-            this.host.spawn({
-              ...FREE,
-              kind: i % 3 === 0 ? 'spark' : 'glint',
-              born: now + 150 + i * 190,
-              life: 1_300,
-              x: (i % 2 === 0 ? -1 : 1) * (22 + this.host.random() * 20),
-              y: 8 - this.host.random() * 26,
-              vy: -14,
-              wobble: 2.5,
-              wobbleRate: 3,
-              scale0: 0.5,
-              scale1: 1.1,
-              spin: 60,
-            });
-          }
-        }
-        say('わぁ', 32, -44, 'spark', 10, 1.2, 300);
-        break;
-      case 'disgust':
-        if (manga) {
-          for (let i = 0; i < 2; i++) {
-            this.host.spawn({ ...FREE, kind: 'stinkWisp', born: now + i * 380, life: 1_300, x: 40 + i * 6, y: 14, vy: -12, wobble: 2, wobbleRate: 5, scale0: 0.9, scale1: 1.3 });
-          }
-        }
-        say('うえっ', -34, -40, 'leaf', -10, 1.2, 200);
-        break;
-      case 'mischief':
-        // The horns catch the light as the grin spreads.
-        if (manga) this.host.spawn({ ...FREE, kind: 'glint', born: now + 780, life: 480, x: 20, y: -32, scale0: 0.6, scale1: 1.6, spin: 200 });
-        say('ニシシ', 32, -42, 'error', 8, 1.05, 640);
-        break;
-      case 'grateful':
-        if (manga) {
-          // Little flowers popping open around the bow.
-          for (let i = 0; i < 6; i++) {
-            const angle = ((-160 + i * 28 + (this.host.random() * 2 - 1) * 8) * Math.PI) / 180;
-            const reach = 34 + this.host.random() * 10;
-            this.host.spawn({
-              ...FREE,
-              kind: 'thanksFlower',
-              born: now + 420 + i * 110,
-              life: 1_300,
-              x: Math.cos(angle) * reach,
-              y: Math.sin(angle) * reach - 4,
-              vy: -5,
-              wobble: 1.5,
-              wobbleRate: 4,
-              scale0: 0.9,
-              scale1: 1.5,
-              rot0: this.host.random() * 70,
-              spin: 40,
-            });
-          }
-        }
-        say('ペコリ', 34, -40, 'love', 8, 1.05, 480);
-        break;
-      case 'excited':
-        if (manga) {
-          // Sparks bouncing up off the ledge around its feet.
-          for (let i = 0; i < 8; i++) {
-            const side = i % 2 === 0 ? -1 : 1;
-            this.host.spawn({
-              ...FREE,
-              kind: 'spark',
-              born: now + 200 + i * 150,
-              life: 820,
-              x: side * (14 + this.host.random() * 16),
-              y: 20,
-              vx: side * (10 + this.host.random() * 14),
-              vy: -78 - this.host.random() * 20,
-              gravity: 190,
-              scale0: 0.8,
-              scale1: 0.5,
-              spin: side * 300,
-            });
-          }
-        }
-        say('ワクワク', -34, -42, 'spark', -10, 1.05, 200);
-        break;
-      case 'scared':
-        drops(2);
-        say('ガクガク', 32, -40, 'drop', 8, 1, 160);
-        break;
-      case 'sulk':
-        // The huff, blown out of the side of its mouth as it turns away.
-        if (manga) this.pop('puff', now + 380, -20, 9, 800, 0.8, 1.5, -18, -2);
-        say('ぷいっ', -34, -40, 'paper', -10, 1.15, 330);
-        break;
-      case 'shy':
-        if (love) this.host.spawn({ ...FREE, kind: 'heart', born: now + 1_000, life: 1_000, x: 20, y: -26, vy: -10, wobble: 2, wobbleRate: 5, scale0: 0.6, scale1: 1 });
-        say('もじもじ', 32, -40, 'love', 8, 0.95, 200);
-        break;
-      case 'exhausted':
-        if (manga) {
-          // Its soul slips out of the top of its head and wanders off.
-          this.host.spawn({ ...FREE, kind: 'soul', born: now + 620, life: 2_000, x: 3, y: -22, vx: 4, vy: -11, wobble: 4, wobbleRate: 3, scale0: 1, scale1: 1.8 });
-        }
-        say('ぐったり', 32, -36, 'paper', 8, 1, 450);
-        break;
-      case 'panic':
-        if (sweat) {
-          // A storm of sweat flying off in every direction.
-          for (let i = 0; i < 12; i++) {
-            const angle = ((-170 + ((i * 7) % 12) * 15 + this.host.random() * 10) * Math.PI) / 180;
-            const speed = 46 + this.host.random() * 26;
-            this.host.spawn({
-              ...FREE,
-              kind: 'drop',
-              born: now + 120 + i * 110,
-              life: 700,
-              x: Math.cos(angle) * 22,
-              y: Math.sin(angle) * 20 - 6,
-              vx: Math.cos(angle) * speed,
-              vy: Math.sin(angle) * speed,
-              gravity: 110,
-              scale0: 1,
-              scale1: 0.9,
-              rot0: (angle * 180) / Math.PI + 90,
-            });
-          }
-        }
-        say('あわわ', -34, -42, 'drop', -10, 1.15, 140);
-        break;
-    }
+        this.flashStrength = strength;
+      },
+    };
   }
 
   /** What a feeling a pack added may do as it begins: let particles go and letter a sound. */
@@ -3219,90 +2841,19 @@ export class Flair {
     // Hand-inked loops flick between two drawings.
     const flick = still ? false : Math.floor(at / 90) % 2 === 0;
     const rad = (body.rot * Math.PI) / 180;
-    switch (feeling) {
-      case 'smug': {
-        const on = (still ? 1 : smoothstep(300, 440, at)) * fade;
-        emotes.push({ kind: 'smugLines', x: body.x - 31, y: body.y - 8, scale: 1.1, sx: -1, rot: body.rot - 6, opacity: on });
-        break;
-      }
-      case 'curious': {
-        // A sprout that grows out of the top of its head and curls into a question.
-        const grow = still ? 1 : easeOutBack(clamp((at - 280) / 380, 0, 1));
-        if (grow <= 0.01) break;
-        const sway = still ? 0 : 9 * Math.sin(at / 260);
-        worn.push({
-          kind: 'curiousSprout',
-          x: Math.sin(rad) * 24.6,
-          y: -Math.cos(rad) * 24.6,
-          scale: 1.25 * grow,
-          rot: body.rot + sway,
-          opacity: fade,
-        });
-        break;
-      }
-      case 'bored': {
-        const roll = still ? 0.62 : tumbleAt(at);
-        if (roll < 0) break;
-        const hop = Math.abs(Math.sin(roll * Math.PI * 3.2));
-        const ends = smoothstep(0, 0.08, roll) * (1 - smoothstep(0.92, 1, roll));
-        emotes.push({ kind: 'tumbleweed', x: 62 - 124 * roll, y: 20 - 6 * hop, scale: 1.25, rot: -roll * 760, opacity: ends * fade });
-        break;
-      }
-      case 'awe': {
-        const shine = still ? 1 : 0.85 + 0.15 * Math.sin(at / 300);
-        backdrop.push({ kind: 'aweBeams', x: body.x * 0.4, y: 0, scale: 1, rot: 0, opacity: smoothstep(0, 600, still ? 600 : at) * shine * fade });
-        break;
-      }
-      case 'disgust': {
-        const drain = still ? 1 : smoothstep(200, 450, at);
-        worn.push({ kind: 'queasyLines', x: 0, y: 0, scale: 1, rot: body.rot, opacity: drain * fade });
-        break;
-      }
-      case 'mischief': {
-        // Imp's horns pop up out of its head with the grin.
-        const grow = still ? 1 : easeOutBack(clamp((at - 640) / 300, 0, 1));
-        if (grow <= 0.01) break;
-        worn.push({ kind: 'impHorns', x: 0, y: -8 * (1 - grow), scale: 1, rot: body.rot, opacity: clamp(grow * 2, 0, 1) * fade });
-        break;
-      }
-      case 'excited': {
-        const on = (still ? 1 : smoothstep(200, 320, at)) * fade;
-        for (const side of SIDES) {
-          emotes.push({ kind: 'fizzZig', x: body.x + side * (flick ? 35 : 33), y: body.y - 14, scale: 1.1, sx: flick ? 1 : -1, rot: side * 18, opacity: on });
-          emotes.push({ kind: 'fizzZig', x: body.x + side * (flick ? 31 : 34), y: body.y + 6, scale: 0.85, sx: flick ? -1 : 1, rot: side * 30, opacity: on });
-        }
-        break;
-      }
-      case 'scared': {
-        const cower = (still ? 1 : smoothstep(140, 360, at)) * fade;
-        worn.push({ kind: 'chillLines', x: 0, y: 0, scale: 1, rot: body.rot, opacity: cower });
-        for (const side of SIDES) {
-          emotes.push({ kind: 'shiverLines', x: body.x + side * (flick ? 34 : 33), y: body.y + 2, scale: 1, sx: side, rot: 0, opacity: cower });
-        }
-        break;
-      }
-      case 'sulk': {
-        // Its own small rain cloud, drizzling on it.
-        const grow = still ? 1 : easeOutBack(clamp((at - 380) / 360, 0, 1));
-        if (grow <= 0.01) break;
-        const kind = still || Math.floor(at / 160) % 2 === 0 ? 'sulkCloudA' : 'sulkCloudB';
-        const bob = still ? 0 : 1.2 * Math.sin(at / 400);
-        emotes.push({ kind, x: body.x - 3, y: body.y - 44 + bob, scale: 1.35 * grow, rot: 0, opacity: clamp(grow * 2, 0, 1) * fade });
-        break;
-      }
-      case 'shy':
-        worn.push({ kind: 'shyLines', x: body.eyeShiftX * 0.7, y: body.eyeShiftY * 0.5, scale: 1, rot: body.rot, opacity: fade });
-        break;
-      case 'panic': {
-        // Speed lines trailing whichever way it is flapping.
-        if (still) break;
-        const side = Math.sin(at / 85) >= 0 ? 1 : -1;
-        emotes.push({ kind: 'panicLines', x: body.x - side * (flick ? 30 : 32), y: body.y - 2, scale: 1.1, sx: -side, rot: 0, opacity: smoothstep(120, 220, at) * fade });
-        break;
-      }
-      default:
-        break;
-    }
+    const marks = builtInFeeling(feeling)?.marks;
+    if (!marks) return;
+    MARKS.at = at;
+    MARKS.q = q;
+    MARKS.still = still;
+    MARKS.body = body;
+    MARKS.emotes = emotes;
+    MARKS.backdrop = backdrop;
+    MARKS.worn = worn;
+    MARKS.fade = fade;
+    MARKS.flick = flick;
+    MARKS.rad = rad;
+    marks(MARKS);
   }
 
   /** Cross-fade a slot from one sprite to another: shrink out, swap, grow in. */
@@ -3442,21 +2993,40 @@ function customProp(config: AvatarConfig, name: string): PropDef | undefined {
   return Object.hasOwn(config.customProps, name) ? config.customProps[name] : undefined;
 }
 
-const FREE = {
-  x: 0,
-  y: 0,
-  vx: 0,
-  vy: 0,
-  gravity: 0,
-  wobble: 0,
-  wobbleRate: 0,
-  scale0: 1,
-  scale1: 1,
-  rot0: 0,
-  spin: 0,
-};
 
 const n2 = (value: number): string => (Math.round(value * 100) / 100).toString();
+
+const NO_TRAITS: FeelingTraits = {};
+
+/** A built-in feeling's definition (`feelings/`), or undefined for any other name. */
+function builtInFeeling(emotion: EmotionId): BuiltInFeeling | undefined {
+  return Object.hasOwn(BUILT_IN_FEELINGS, emotion) ? BUILT_IN_FEELINGS[emotion as Emotion] : undefined;
+}
+
+/** What marks a feeling brings: a built-in one's, or what a pack's says. */
+function traitsOf(emotion: EmotionId): FeelingTraits {
+  return (builtInFeeling(emotion) ?? addedFeeling(emotion))?.traits ?? NO_TRAITS;
+}
+
+/**
+ * One moment of a built-in feeling, for its pose, mouth, hands and eyes: as a
+ * pack's sees it, with the raw time and the clock as well. One object, filled
+ * in again each call, since these run every frame.
+ */
+const AT: FeelingAt = { e: 0, q: 0, k: 0, still: false, now: 0, raw: 0, t: 0 };
+function feelingAt(e: number, q: number, still: boolean, now: number, t: number): FeelingAt {
+  AT.e = still ? STILL_AT_MS : e;
+  AT.q = still ? 0.5 : q;
+  AT.k = still ? 1 : feelingEnvelope(e, q);
+  AT.still = still;
+  AT.now = now;
+  AT.raw = e;
+  AT.t = t;
+  return AT;
+}
+
+/** Where a built-in feeling's lasting marks go, filled in again each frame. */
+const MARKS: MarksAt = { at: 0, q: 0, still: false, body: null as unknown as BodyState, emotes: [], backdrop: [], worn: [], fade: 0, flick: false, rad: 0 };
 
 /**
  * One moment of a feeling a pack added, for its `pose`, `mouth` and `hands`.
@@ -3480,6 +3050,7 @@ function feelingMouth(
   now: number,
   e: number,
   q: number,
+  t: number,
 ): readonly [number, number] | readonly [number, number, number] {
   const added = addedFeeling(emotion);
   if (added) {
@@ -3487,354 +3058,16 @@ function feelingMouth(
     const mouth = added.mouth?.(feelingMoment(e, q, false, now));
     return mouth && mouth.length >= 2 && mouth.every(Number.isFinite) ? mouth : SHUT;
   }
-  switch (emotion) {
-    case 'relieved':
-      // Blowing the breath out, then a small easy smile.
-      return e < 1_050 ? [0.15 + 0.4 * smoothstep(300, 450, e), 0] : [0.22, 0.9];
-    case 'smug':
-      // A one-sided smirk.
-      return [0.34, 0.8, 1];
-    case 'curious':
-      return [0.2, 0];
-    case 'bored':
-      return [0.1, 0.25];
-    case 'awe':
-      return [0.55 + 0.05 * Math.sin(now / 300), 0];
-    case 'disgust':
-      // Curled down on one side.
-      return [0.3, 0.55, -0.7];
-    case 'mischief':
-      // A sly half-smile, then the snicker breaks out of one side of it.
-      return e < 620 ? [0.12, 0.7, 1] : [0.55 + 0.1 * Math.sin(now / 75), 1, 0.55];
-    case 'grateful':
-      return [0.28, 1];
-    case 'excited':
-      return [0.75 + 0.15 * Math.sin(now / 50), 0.9];
-    case 'scared':
-      return [0.32 + 0.08 * Math.sin(now / 28), 0];
-    case 'sulk':
-      return [0.16, 0];
-    case 'shy':
-      return [0.12, 0.6];
-    case 'exhausted':
-      return [0.2 + 0.25 * smoothstep(300, 900, e), 0];
-    case 'panic':
-      return [0.85 + 0.15 * Math.sin(now / 40), 0.15];
-    case 'joy':
-    case 'greet':
-      return [0.7, 1];
-    case 'laugh':
-      return [0.75 + 0.2 * Math.sin(now / 55), 1];
-    case 'love':
-      return [0.35, 0.9];
-    case 'proud':
-      return [0.3, 1];
-    case 'shock':
-      return [0.9, 0];
-    case 'cry':
-      return [0.55 + 0.15 * Math.sin(now / 60), 0.2];
-    case 'nervous':
-      return [0.22 + 0.1 * Math.sin(now / 45), 0.5];
-    case 'sleepy':
-      return [bump(e, 850, 480), 0];
-    case 'angry':
-      return [0.3, 0.7];
-    default:
-      return [0, 0];
-  }
-}
-
-/** With motion reduced, the later feelings are held at this moment of their act. */
-const STILL_AT_MS = 900;
-const SIDES = [-1, 1] as const;
-/** Bored: when the tumbleweed sets off across the ledge, and how long it takes. */
-const TUMBLE_FROM_MS = 380;
-const TUMBLE_MS = 1_250;
-
-/** In quickly, held, and out over the last part of the act. */
-function feelingEnvelope(e: number, q: number): number {
-  return smoothstep(0, 200, e) * (1 - smoothstep(0.82, 1, q));
-}
-
-/** A smooth rise and fall, 0 to 1 to 0, peaking at `at` and `half` ms wide on each side. */
-function bump(e: number, at: number, half: number): number {
-  const x = (e - at) / half;
-  return x <= -1 || x >= 1 ? 0 : 0.5 + 0.5 * Math.cos(Math.PI * x);
-}
-
-/** How far across the tumbleweed has rolled, 0..1, or -1 when it is not out. */
-function tumbleAt(e: number): number {
-  const k = (e - TUMBLE_FROM_MS) / TUMBLE_MS;
-  return k < 0 || k > 1 ? -1 : k;
+  // A built-in one; one that says nothing of its mouth keeps it shut.
+  const mouth = builtInFeeling(emotion)?.mouth;
+  return mouth ? mouth(feelingAt(e, q, false, now, t)) : SHUT;
 }
 
 /**
- * The face and body of the later feelings. `at` is milliseconds into the act
- * and `k` how fully it is being played. Each has an anticipation, a beat and a
- * settle; the switch is ordered as `EMOTIONS` is.
- */
-function actOut(p: Targets, emotion: EmotionId, at: number, k: number, still: boolean): void {
-  if (k <= 0) return;
-  switch (emotion) {
-    case 'relieved': {
-      // A breath in, then all of it out: the body sags and the eyes fall shut,
-      // brows still worried, because that was close.
-      const inhale = bump(at, 200, 220);
-      const out = smoothstep(320, 760, at);
-      p.stretch += (0.08 * inhale - 0.12 * out) * k;
-      p.pear += 0.34 * out * k;
-      p.y += (-2.6 * inhale + 2.4 * out) * k;
-      blend(p, wide, inhale * k);
-      blend(p, happy, out * k);
-      p.slant = lerp(p.slant, 16, k);
-      p.gazeY = lerp(p.gazeY, -0.3 * inhale, k);
-      p.rot += (still ? 2 : 3 * Math.sin(at / 520)) * out * k;
-      p.blush = Math.max(p.blush, 0.3 * out * k);
-      break;
-    }
-    case 'smug': {
-      // A dip to savour it, then the look: chin up, lids low, eyes slid round
-      // at you from the corner, and two little "heh" shrugs.
-      const look = smoothstep(160, 400, at);
-      const heh = bump(at, 640, 110) + bump(at, 900, 110);
-      p.stretch += (-0.06 * bump(at, 110, 120) + 0.03 * look + 0.05 * heh) * k;
-      p.y -= 2.2 * heh * k;
-      p.rot -= 10 * look * k;
-      p.pear -= 0.2 * look * k;
-      p.open = lerp(p.open, 0.95, look * k);
-      p.dash = lerp(p.dash, 0, k);
-      p.lid = lerp(p.lid, 0.52, look * k);
-      p.asym = lerp(p.asym, -0.4, look * k);
-      p.slant = lerp(p.slant, -8, look * k);
-      p.lean = lerp(p.lean, -7, look * k);
-      p.gazeX = lerp(p.gazeX, 0.7, look * k);
-      p.gazeY = lerp(p.gazeY, 0.1, look * k);
-      break;
-    }
-    case 'curious': {
-      // Perks up, then leans right in with its head on one side and one eye
-      // gone big; a moment later the head tips the other way. Hm? Hm?
-      const perk = bump(at, 140, 160);
-      const lean = smoothstep(240, 520, at);
-      const other = smoothstep(1_050, 1_250, at);
-      p.stretch += (0.08 * perk + 0.05 * lean) * k;
-      p.y -= (2.4 * perk + (still ? 0 : 0.8 * Math.abs(Math.sin(at / 95))) * lean) * k;
-      p.x += 3.6 * lean * k;
-      p.rot += lerp(15, -11, other) * lean * k;
-      blend(p, wide, 0.7 * k);
-      p.asym = lerp(p.asym, -0.45, lean * k);
-      p.magnify = Math.max(p.magnify, 0.4 * lean * k);
-      p.gazeX = lerp(p.gazeX, 0.7, lean * k);
-      p.gazeY = lerp(p.gazeY, 0.35, lean * k);
-      break;
-    }
-    case 'bored': {
-      // A long sigh, then a slump; the eyes follow a tumbleweed across without
-      // the head bothering to turn, then drift back to nothing.
-      const sigh = bump(at, 220, 240);
-      const slump = smoothstep(300, 750, at);
-      const roll = tumbleAt(at);
-      const watch = roll < 0 ? 0 : bump(roll, 0.5, 0.55);
-      p.stretch += (0.06 * sigh - 0.09 * slump) * k;
-      p.pear += 0.36 * slump * k;
-      p.y += 1.6 * slump * k;
-      p.rot += (still ? 4 : 5 * Math.sin(at / 700)) * slump * k;
-      p.open = lerp(p.open, 0.8, k);
-      p.dash = lerp(p.dash, 0, k);
-      p.lid = lerp(p.lid, 0.56, k);
-      p.slant = lerp(p.slant, 3, k);
-      p.asym = lerp(p.asym, 0, k);
-      p.gazeX = lerp(p.gazeX, lerp(-0.55, roll < 0 ? 0 : 1 - 2 * roll, watch), k);
-      p.gazeY = lerp(p.gazeY, lerp(-0.3, 0.55, watch), k);
-      break;
-    }
-    case 'awe': {
-      // A slow breath in, rising onto its toes, face up into the light.
-      const rise = smoothstep(0, 700, at);
-      p.stretch += 0.09 * rise * k;
-      p.pear -= 0.3 * rise * k;
-      p.y -= (3.6 * rise + (still ? 0 : 0.8 * Math.sin(at / 420))) * k;
-      blend(p, wide, k);
-      p.gazeX = lerp(p.gazeX, 0, k);
-      p.gazeY = lerp(p.gazeY, -0.5, rise * k);
-      p.blush = Math.max(p.blush, 0.5 * rise * k);
-      p.shadeX *= 1 - k;
-      p.shadeY = lerp(p.shadeY, -3, k);
-      break;
-    }
-    case 'disgust': {
-      // Leans in to see what it is, then recoils hard and shudders.
-      const peer = bump(at, 110, 150);
-      const recoil = smoothstep(170, 320, at);
-      const shudder = still ? 0 : bump(at, 540, 240) * Math.sin(at / 20);
-      p.x += (1.6 * peer - 5.4 * recoil + 1.3 * shudder) * k;
-      p.rot += (5 * peer - 14 * recoil) * k;
-      p.stretch += (0.03 * peer - 0.1 * recoil + 0.03 * shudder) * k;
-      p.pear += 0.16 * recoil * k;
-      p.open = lerp(p.open, 0.75, recoil * k);
-      p.dash = lerp(p.dash, 0, k);
-      p.lid = lerp(p.lid, 0.4, recoil * k);
-      p.asym = lerp(p.asym, 0.55, recoil * k);
-      p.slant = lerp(p.slant, -10, recoil * k);
-      p.gazeX = lerp(p.gazeX, 0.8, k);
-      p.gazeY = lerp(p.gazeY, 0.45, k);
-      p.lit = lerp(p.lit, 0.7, recoil * k);
-      break;
-    }
-    case 'mischief': {
-      // Hunches down and checks nobody is looking, left, right, then the grin,
-      // snickering into its hands.
-      const hunch = smoothstep(0, 240, at);
-      const grin = smoothstep(620, 760, at);
-      const shifty = still ? 0.25 : at < 380 ? -0.85 : at < 640 ? 0.85 : 0.25;
-      p.stretch -= 0.08 * hunch * k;
-      p.pear += 0.26 * hunch * k;
-      p.y += (1.2 * hunch - (still ? 0 : 1.3 * Math.abs(Math.sin(at / 75))) * grin) * k;
-      p.rot += (still ? 0 : 3 * Math.sin(at / 350)) * grin * k;
-      p.open = lerp(p.open, 0.85, k);
-      p.dash = lerp(p.dash, 0, k);
-      p.lid = lerp(p.lid, 0.3 + 0.22 * grin, k);
-      p.slant = lerp(p.slant, -16 * grin, k);
-      p.asym = lerp(p.asym, 0, k);
-      p.gazeX = lerp(p.gazeX, shifty, k);
-      p.gazeY = lerp(p.gazeY, 0.1, k);
-      break;
-    }
-    case 'grateful': {
-      // Straightens up, then a deep bow and a little one after it, eyes
-      // closed in a smile.
-      const up = bump(at, 130, 150);
-      const bow = bump(at, 640, 360) + 0.45 * bump(at, 1_320, 220);
-      p.stretch += (0.06 * up - 0.16 * bow) * k;
-      p.pear += 0.3 * bow * k;
-      p.y += (-2 * up + 3.6 * bow) * k;
-      blend(p, happy, k);
-      p.gazeX = lerp(p.gazeX, 0, k);
-      p.gazeY = lerp(p.gazeY, 0.95, bow * k);
-      p.blush = Math.max(p.blush, 0.7 * k);
-      break;
-    }
-    case 'excited': {
-      // A crouch, then it cannot keep still: quick little hops, buzzing all
-      // over, eyes wide open.
-      const crouch = bump(at, 100, 130);
-      const go = smoothstep(170, 250, at);
-      const bounce = still ? 0.5 : Math.abs(Math.sin(at / 105));
-      p.stretch += (-0.12 * crouch + (0.09 * bounce - 0.03) * go) * k;
-      p.pear += (0.3 * crouch - 0.15 * go) * k;
-      p.y -= 6 * bounce * go * k;
-      p.x += (still ? 0 : 0.7 * Math.sin(at / 28)) * go * k;
-      blend(p, wide, k);
-      p.open = lerp(p.open, 1.3, k);
-      p.gazeX = lerp(p.gazeX, 0, k);
-      p.gazeY = lerp(p.gazeY, -0.25, k);
-      p.blush = Math.max(p.blush, 0.6 * go * k);
-      break;
-    }
-    case 'scared': {
-      // A jolt, then it cowers small, pale and shivering, eyes darting about.
-      const jolt = bump(at, 80, 100);
-      const cower = smoothstep(140, 360, at);
-      p.y += (-3 * jolt + 2.6 * cower) * k;
-      p.stretch += (0.08 * jolt - 0.14 * cower) * k;
-      p.pear += 0.3 * cower * k;
-      p.x += (still ? 0 : 1.1 * Math.sin(at / 15)) * cower * k;
-      p.rot -= 5 * cower * k;
-      p.open = lerp(p.open, 0.62, k);
-      p.w = lerp(p.w, 0.85, k);
-      p.dash = lerp(p.dash, 0, k);
-      p.arc = lerp(p.arc, 0, k);
-      p.pinch = lerp(p.pinch, 0, k);
-      p.lid = lerp(p.lid, 0, k);
-      p.slant = lerp(p.slant, 22, k);
-      p.gazeX = lerp(p.gazeX, still ? 0.4 : 0.55 * Math.sign(Math.sin(at / 230)), cower * k);
-      p.gazeY = lerp(p.gazeY, 0.1, k);
-      p.lit = lerp(p.lit, 0.6, cower * k);
-      break;
-    }
-    case 'sulk': {
-      // Puffs its cheeks out, then turns its face away in a huff. It peeks
-      // back once to see if you noticed, and huffs away again.
-      const puff = smoothstep(0, 280, at);
-      const turn = smoothstep(300, 400, at);
-      const peek = bump(at, 1_350, 200);
-      const away = turn * (1 - 0.85 * peek);
-      p.stretch -= 0.07 * puff * k;
-      p.pear -= 0.15 * puff * k;
-      p.blush = Math.max(p.blush, 0.55 * puff * k);
-      p.rot -= 12 * away * k;
-      p.x -= 3 * away * k;
-      p.y -= 2 * bump(at, 360, 80) * k;
-      p.open = lerp(p.open, 0.85, k);
-      p.dash = lerp(p.dash, 0, k);
-      p.lid = lerp(p.lid, 0.42, k);
-      p.slant = lerp(p.slant, -9, k);
-      p.asym = lerp(p.asym, 0, k);
-      p.gazeX = lerp(p.gazeX, -0.9 * away + 0.45 * peek, k);
-      p.gazeY = lerp(p.gazeY, 0.15, k);
-      break;
-    }
-    case 'shy': {
-      // Shrinks a little, eyes lowered, swaying; sneaks one peek up at you,
-      // then looks away again.
-      const shrink = smoothstep(0, 360, at);
-      const peek = bump(at, 1_000, 190);
-      p.stretch -= 0.05 * shrink * k;
-      p.y += 1.2 * shrink * k;
-      p.pear += 0.12 * shrink * k;
-      p.rot += (still ? 3 : 4 * Math.sin(at / 480)) * shrink * k;
-      p.blush = Math.max(p.blush, k);
-      p.open = lerp(p.open, 0.8, k);
-      p.dash = lerp(p.dash, 0, k);
-      p.slant = lerp(p.slant, 12, k);
-      p.lid = lerp(p.lid, 0.34 - 0.26 * peek, k);
-      p.asym = lerp(p.asym, 0, k);
-      p.gazeX = lerp(p.gazeX, -0.25 + 0.3 * peek, k);
-      p.gazeY = lerp(p.gazeY, 0.75 - 0.9 * peek, k);
-      break;
-    }
-    case 'exhausted': {
-      // One last wobble, then it melts into a puddle.
-      const sway = bump(at, 150, 190);
-      const melt = smoothstep(240, 900, at);
-      p.rot += (5 * sway - 5 * melt) * k;
-      p.stretch += (0.03 * sway - 0.26 * melt) * k;
-      p.pear += 0.6 * melt * k;
-      p.y += 4 * melt * k;
-      p.open = lerp(p.open, 0.55, k);
-      p.dash = lerp(p.dash, 0, k);
-      p.lid = lerp(p.lid, 0.55, k);
-      p.slant = lerp(p.slant, 6, k);
-      p.gazeY = lerp(p.gazeY, 0.5, k);
-      p.hi = lerp(p.hi, 0.2, melt * k);
-      p.lit = lerp(p.lit, 0.7, melt * k);
-      break;
-    }
-    case 'panic': {
-      // A jolt, then it flaps from side to side, looking every way at once.
-      const jolt = bump(at, 70, 90);
-      const flap = smoothstep(120, 200, at);
-      const side = still ? 1 : clamp(Math.sin(at / 85) * 3, -1, 1);
-      p.x += 5.5 * side * flap * k;
-      p.rot += 11 * side * flap * k;
-      p.y -= (6 * jolt + (still ? 0 : 2.2 * Math.abs(Math.sin(at / 45))) * flap) * k;
-      p.stretch += (0.12 * jolt + (still ? 0 : 0.04 * Math.sin(at / 45)) * flap) * k;
-      blend(p, round, k);
-      p.slant = lerp(p.slant, 18, k);
-      p.gazeX = lerp(p.gazeX, -0.8 * side, flap * k);
-      p.gazeY = lerp(p.gazeY, -0.1, k);
-      break;
-    }
-    default:
-      break;
-  }
-}
-
-/**
- * Where the hands go for the later feelings. Adds to `reach` and says whether
+ * Where the hands go for a feeling. Adds to `reach` and says whether
  * it did, so the caller can fall through to the usual jobs when it did not.
  */
-function feelingReach(emotion: EmotionId, at: number, still: boolean, reach: Reach[], q: number, now: number): boolean {
+function feelingReach(emotion: EmotionId, at: number, still: boolean, reach: Reach[], q: number, now: number, t: number): boolean {
   const added = addedFeeling(emotion);
   if (added) {
     const hands = added.hands?.(feelingMoment(at, q, still, now));
@@ -3842,63 +3075,9 @@ function feelingReach(emotion: EmotionId, at: number, still: boolean, reach: Rea
     for (const hand of hands) if (Number.isFinite(hand.x) && Number.isFinite(hand.y)) reach.push(hand);
     return true;
   }
-  const s = (period: number): number => (still ? 0 : Math.sin(at / period));
-  switch (emotion) {
-    case 'relieved': {
-      // Wiping its brow, across and away.
-      if (!still && (at < 220 || at > 1_000)) return false;
-      const wipe = still ? 1 : smoothstep(350, 820, at);
-      reach.push({ x: lerp(22, -12, wipe), y: -18 - 3 * Math.sin(Math.PI * wipe) });
-      return true;
-    }
-    case 'smug':
-      // Thumb and finger on its chin.
-      reach.push({ x: 13, y: 17 });
-      return true;
-    case 'bored':
-      // Propping up its cheek.
-      reach.push({ x: -19, y: 13 });
-      return true;
-    case 'disgust':
-      // Pushing it away.
-      if (!still && at < 170) return false;
-      reach.push({ x: 31, y: 0, wx: 1.2 * s(20) });
-      return true;
-    case 'mischief':
-      // Rubbing its hands together off to one side: under the chin, two round
-      // hands read as a snout.
-      reach.push({ x: 19, y: 17, wx: 1.8 * s(45) }, { x: 25, y: 13, wx: -1.8 * s(45), wy: 1.2 * s(45) });
-      return true;
-    case 'grateful': {
-      // Hands straight down at its sides for a proper bow, dipping with it.
-      const bow = still ? 0 : bump(at, 640, 360);
-      reach.push({ x: -26, y: 13 + 4 * bow }, { x: 26, y: 13 + 4 * bow });
-      return true;
-    }
-    case 'excited': {
-      // Both fists pumping.
-      const pump = still ? 0.5 : Math.abs(Math.sin(at / 105));
-      reach.push({ x: -25, y: -4, wy: -5 * pump }, { x: 25, y: -4, wy: -5 * pump });
-      return true;
-    }
-    case 'scared':
-      // Thrown up beside its face, trembling.
-      reach.push({ x: -26, y: -6, wx: 0.8 * s(15) }, { x: 26, y: -6, wx: 0.8 * s(15) });
-      return true;
-    case 'shy':
-      // Hands to its hot cheeks, rocking a little.
-      reach.push({ x: -24, y: 9, wy: 1.2 * s(240) }, { x: 24, y: 9, wy: -1.2 * s(240) });
-      return true;
-    case 'panic':
-      // Flailing.
-      reach.push(
-        { x: -28, y: -14, wx: 3 * s(40), wy: 6 * s(55) },
-        { x: 28, y: -14, wx: -3 * s(40), wy: -6 * s(55) },
-      );
-      return true;
-    default:
-      return false;
-  }
+  // A built-in one, from its own file under feelings/.
+  const place = builtInFeeling(emotion)?.reach;
+  return place ? place(feelingAt(at, q, still, now, t), reach) : false;
 }
 
 /**
