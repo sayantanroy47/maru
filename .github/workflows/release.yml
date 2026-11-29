@@ -101,10 +101,10 @@ jobs:
       NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -224,13 +224,15 @@ jobs:
           npm pack --dry-run --ignore-scripts --json 2>/dev/null | node -e '
             let s = ""; process.stdin.on("data", d => s += d).on("end", () => {
               try {
-                const p = JSON.parse(s)[0]
+                // npm 12 keys the result by package name; older npm gave an array.
+                const o = JSON.parse(s)
+                const p = Array.isArray(o) ? o[0] : (o.size ? o : Object.values(o)[0])
                 const kb = n => (n / 1024).toFixed(1) + " kB"
                 console.log(`| Package size | ${kb(p.size)} |`)
                 console.log(`| Unpacked size | ${kb(p.unpackedSize)} |`)
                 console.log(`| Files | ${p.entryCount} |`)
               } catch {}
-            })' >> "$GITHUB_STEP_SUMMARY" || true
+            })' | tee -a "$GITHUB_STEP_SUMMARY" || true
 
       # The publishing steps below use --ignore-scripts: the checks built
       # dist/ from this commit, and the listing above shows exactly that.
