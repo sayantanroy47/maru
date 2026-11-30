@@ -394,6 +394,15 @@ export class Animator {
 
   private wanderTarget = { x: 0, y: 0 };
   private wanderUntil = 0;
+  /**
+   * When, on the engine's clock, each kind of motion it starts of its own accord next begins: Infinity where
+   * none will, this frame. Set afresh by every frame that makes them, for `nextMoveIn`.
+   */
+  private blinkDueAt = Infinity;
+  private fidgetDueAt = Infinity;
+  private wanderDueAt = Infinity;
+  /** The eyes were given somewhere new to rest this frame: they have not moved yet, but are about to. */
+  private gazeMoved = false;
 
   private particles: Particle[] = [];
   private ripples: Ripple[] = [];
@@ -487,6 +496,17 @@ export class Animator {
     return this.restFrames >= REST_AFTER_FRAMES;
   }
 
+  /**
+   * How long after the frame just made, in ms, it next starts a motion on its
+   * own clock: a blink, a fidget, the eyes moving to look somewhere new.
+   * Infinity when none is due. A renderer that draws seldom at rest can draw
+   * at that moment, so the motion is seen from its start: a blink shuts in
+   * 70 ms, less than the gap between two resting frames.
+   */
+  get nextMoveIn(): number {
+    return Math.min(this.blinkDueAt, this.fidgetDueAt, this.wanderDueAt) - (this.last ?? 0);
+  }
+
   /** The body just landed on a ledge. `impact` is 0 (a step) to 1 (a hard fall). */
   land(impact: number): void {
     this.flair.land(impact, this.last ?? 0, this.config.behavior.emotes.sfx);
@@ -534,6 +554,8 @@ export class Animator {
     const dt = this.last === null || still ? 0 : clamp((now - this.last) / 1000, 0, 0.05);
     this.last = now;
     this.dt = dt;
+    this.blinkDueAt = this.fidgetDueAt = this.wanderDueAt = Infinity;
+    this.gazeMoved = false;
     const s = this.springs;
 
     this.notice(view);
@@ -910,7 +932,10 @@ export class Animator {
       this.trailing.atRest &&
       ripples === 0 &&
       electrons === 0 &&
+      // Not only open lids: a blink that has just begun has them open still, and is under way all the same.
       blink === 1 &&
+      !this.blinking(view.now) &&
+      !this.gazeMoved &&
       this.flair.pastime === null &&
       this.flair.superpower === null &&
       flair.held.length === 0 &&
@@ -1530,7 +1555,9 @@ export class Animator {
           ? { x: 0, y: 0.05 }
           : { x: (this.random() * 2 - 1) * 0.6, y: (this.random() * 2 - 1) * 0.3 - 0.05 };
       this.wanderUntil = now + 1_100 + this.random() * 2_600;
+      this.gazeMoved = true;
     }
+    this.wanderDueAt = this.wanderUntil;
     return this.wanderTarget;
   }
 
@@ -1592,6 +1619,7 @@ export class Animator {
       this.fidget = { kind, since: now, side: this.random() < 0.5 ? -1 : 1 };
       this.fidgetNoted = false;
     }
+    if (!this.fidget) this.fidgetDueAt = this.nextFidgetAt;
     const fidget = this.fidget;
     if (!fidget) return;
 
@@ -1874,8 +1902,15 @@ export class Animator {
         this.startBlink(now, this.random() < 0.15);
         this.scheduleBlink(view, now);
       }
+      this.blinkDueAt = this.nextBlinkAt;
     }
     return this.lids(now);
+  }
+
+  /** A blink is under way, from the moment it begins (the lids still open) until the last of it is over. */
+  private blinking(now: number): boolean {
+    const elapsed = now - this.blinkStart;
+    return elapsed >= 0 && elapsed < BLINK_SHUT_MS + BLINK_OPEN_MS + (this.blinkDouble ? BLINK_AGAIN_MS : 0);
   }
 
   /** How open the lids are from blinking alone: 1 is open, 0 is shut. */

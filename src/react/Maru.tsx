@@ -219,14 +219,18 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
  * moving (`frame-motion.ts`): often enough that it steps about three quarters
  * of a pixel, within these limits. While anything moves, between 60 a second
  * and 30: a thinking avatar at 30, one ringed by electrons at 60. At rest, when
- * only its breathing and a sleeper's z's move, between 30 and 15: its breathing
- * steps less than a fifth of a pixel at 15, and z's on a 44 px avatar under a
- * pixel. Its own timers (blinks, fidgets, pastimes) go by the clock, not by
- * frames; each is noticed at the next frame, so up to 67 ms later at rest.
+ * only its breathing and a sleeper's z's move, between 30 and 7.5: its
+ * breathing steps less than half a pixel at 7.5 even at 160 px. Its own timers
+ * (blinks, fidgets, the eyes moving on) go by the clock; at rest a frame is
+ * drawn as each begins (`Animator.nextMoveIn`), so none is seen late or begun
+ * part-way. Each costs most where it draws least: in a window, Chromium keeps
+ * its whole pipeline awake for a few refreshes after every frame.
  */
 const FRAME_MS = 1000 / 60;
 const CALM_FRAME_MS = 1000 / 30;
-const REST_FRAME_MS = 1000 / 15;
+const REST_FRAME_MS = 1000 / 7.5;
+/** How much after a motion's start the frame that shows it is drawn: just before it, the motion would wait a resting frame. */
+const MOVE_MARGIN_MS = 2;
 /**
  * A timer this long is too coarse to end a sleep on: Chromium on Windows keeps
  * its fine timer for waits under 32 ms, and a longer one can come 15 ms late.
@@ -653,10 +657,18 @@ export function Maru({
     const pacer = new FramePacer();
     /** The sleep under way is a long one, for a rest or while scrolled away: the pointer moving cuts it short. */
     let longSleep = false;
-    /** How long between frames now: by the speed on screen, within the limits for motion or for rest (see `FRAME_MS`). */
+    /** When, on the frames' clock, the animator next starts a motion of its own (`nextMoveIn`); Infinity for none. */
+    let moveAt = Infinity;
+    /**
+     * How long between frames now: by the speed on screen, within the limits for motion or for rest (see
+     * `FRAME_MS`). At rest, no later than the first refresh after a motion is due to start.
+     */
     const paceMs = (): number => {
       const speedPx = (meter.speed * live.current.size) / VIEW;
-      return animator.atRest && !wake ? frameMsFor(speedPx, CALM_FRAME_MS, REST_FRAME_MS) : frameMsFor(speedPx, FRAME_MS, CALM_FRAME_MS);
+      if (!animator.atRest || wake) return frameMsFor(speedPx, FRAME_MS, CALM_FRAME_MS);
+      const pace = frameMsFor(speedPx, CALM_FRAME_MS, REST_FRAME_MS);
+      if (!(moveAt < Infinity) || lastDrawAt === 0 || !(vsync > 0)) return pace;
+      return Math.min(pace, Math.max(1, Math.ceil((moveAt - lastDrawAt) / vsync)) * vsync);
     };
     /** The next frame follows a paced sleep that ran its course, so the pacer learns from its stamp. */
     let paced = false;
@@ -763,6 +775,8 @@ export function Maru({
         if (lastDrawAt !== 0) vsync = refinedInterval(vsync, lastDrawAt, time);
         lastDrawAt = time;
         drawSafely(time);
+        const moveIn = animator.nextMoveIn;
+        moveAt = moveIn > 0 && moveIn < Infinity ? now + moveIn + MOVE_MARGIN_MS : Infinity;
       }
       // Measure the display again every few seconds: the window may have moved to another screen.
       if (probing === 0 && time >= nextProbeAt) {
@@ -781,6 +795,7 @@ export function Maru({
       lastTime = 0;
       lastFrameAt = 0;
       lastDrawAt = 0;
+      moveAt = Infinity;
       measuredAt = 0;
       meter.reset();
       wake = true;

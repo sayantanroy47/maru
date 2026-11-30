@@ -104,7 +104,7 @@ second so either can be compared.
 ## Every thread, and the frames: `node bench/trace.mjs`
 
 ```
-node bench/trace.mjs [--only idle,busy] [--seconds 3] [--size 44] [--css "<rules>"] [--swap <dir>] [--label name] [--top 12] [--json out.json]
+node bench/trace.mjs [--only idle,busy] [--seconds 3] [--size 44] [--css "<rules>"] [--swap <dir>] [--window] [--label name] [--top 12] [--json out.json] [--raw <prefix>]
 ```
 
 `browser.mjs` reads the main thread only. This records a DevTools trace of the
@@ -112,6 +112,10 @@ same page and adds up each event's own time by thread, so the compositor and
 the GPU process are counted too: for a small avatar they do more than the main
 thread does. It prints, in ms of CPU per second:
 
+- the CPU each kind of process used (the page's renderer, the GPU process, the
+  browser), as the browser counts it, over a stretch with no trace running.
+  This is the figure to quote: tracing adds work of its own, and the rest of
+  the report is measured while it runs;
 - the main thread split into script, style, layout, paint and the rest;
 - every thread of the page's renderer and of the GPU process;
 - the costliest events on each thread (`--top`).
@@ -121,6 +125,34 @@ drew, main-thread commits, frames handed to the display, and how evenly those
 came (the usual gap, the 95th-percentile gap, and the share half as long again
 as usual). Callbacks beyond the frames drawn are ones the frame loop had no use
 for; `src/react/frame-pacing.ts` says which of them a browser makes unavoidable.
+
+`--window` measures in a real Chrome window instead of headless, which is how
+an Electron app draws: on the graphics card, through the system compositor.
+The window opens on screen for the run. Measure there before deciding
+anything about frame rates: headless Chrome draws in software and its pipeline
+keeps different hours. In a window, Chromium keeps its whole pipeline awake for
+a few refreshes after every frame (the Viz compositor begins about four frames
+for each one the page draws at rest), so above about 36 frames a second on
+144 Hz it is awake at every refresh. Busy at 48 frames a second instead of 72
+cost the same, and Viz began more frames, not fewer. At rest, where frames are
+far apart, each one dropped counts. The JSON has how often each trace event ran
+on each thread (`often`), which shows how many refreshes each stage of the
+pipeline woke for.
+
+Two things used to swamp a window's figures, and the script now keeps both
+out. A pointer passing over the window is input the page handles at every
+refresh, with a frame for the display at each, which costs more than a resting
+avatar does: the page ignores input while it is measured
+(`Input.setIgnoreInputEvents`). And a fresh profile spends its first seconds
+fetching components and starting extensions, hundreds of ms a second in the
+browser and network processes: the script turns those services off, as an
+Electron app has none, and waits for the browser to settle before the first
+situation. With either let in, the same page read up to twice as high, and
+varied from run to run far more.
+
+`--raw <prefix>` also writes each situation's trace to `<prefix>-<situation>.json`,
+with the stacks that installed each timer and asked for each frame, for
+DevTools' Performance panel or ui.perfetto.dev.
 
 `--css` adds a style sheet before measuring, to switch an effect off and see
 what it cost. The first situation measured runs high, so `empty` goes first.
