@@ -628,7 +628,7 @@ export class Flair {
     this.talkPose(p, ctx);
     this.pastimes.pose(p, ctx);
     // Nodded off in a doze: shut the way sleep shuts them.
-    this.dozing = this.pastimes.active === 'doze' ? clamp(p.dash, 0, 1) * (1 - clamp(p.open, 0, 1)) : 0;
+    this.dozing = this.pastimes.dozes ? clamp(p.dash, 0, 1) * (1 - clamp(p.open, 0, 1)) : 0;
     this.supers.pose(p, ctx);
     this.expressPose(p, ctx);
     this.celebratePose(p, ctx);

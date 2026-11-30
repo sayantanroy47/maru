@@ -1,9 +1,9 @@
 /** The built-in pastime `music`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
-export const musicPastime: BuiltInPastime = {
+export const musicPastime: PastimeDef = {
   ms: 8_000,
   versions: [
     { name: 'jam', feelings: ['joy', 'love', 'yes', 'excited'], weight: 3 },
@@ -87,12 +87,12 @@ export const musicPastime: BuiltInPastime = {
     p.blush = Math.max(p.blush, 0.4 * k);
   },
   stage(kit) {
-    const { q, e, v, out, body, emotes, once, every, spawn, letter, sweat, tear, hands, held } = kit;
+    const { q, e, v, out, body, emotes, once, every, spawn, letter, sweat, tear } = kit;
     if (v === 'earworm') {
       const beat = Math.sin((e / 560) * Math.PI * 2);
-      if (q < 0.4) hands.push({ x: -29, y: 6, wy: -4 * Math.max(0, beat) }, { x: 29, y: 6, wy: -4 * Math.max(0, -beat) });
-      else if (q < 0.5) hands.push({ x: -25, y: -16 }, { x: 25, y: -16 });
-      else if (q > 0.6 && q < 0.8) hands.push({ x: -27, y: -4, wy: 1.5 * Math.sin(e / 70) }, { x: 27, y: -4, wy: -1.5 * Math.sin(e / 70) });
+      if (q < 0.4) { kit.hand(-29, 6, undefined, -4 * Math.max(0, beat)); kit.hand(29, 6, undefined, -4 * Math.max(0, -beat)); }
+      else if (q < 0.5) { kit.hand(-25, -16); kit.hand(25, -16); }
+      else if (q > 0.6 && q < 0.8) { kit.hand(-27, -4, undefined, 1.5 * Math.sin(e / 70)); kit.hand(27, -4, undefined, -1.5 * Math.sin(e / 70)); }
       if (emotes.music && q < 0.38 && every(470)) {
         spawn({ kind: 'note', life: 1_300, x: 26 * kit.flip(), y: -24, vx: 7 * kit.flip(), vy: -13, wobble: 3, wobbleRate: 5, scale0: 1.3, scale1: 1.9, rot0: 12 * kit.flip() });
       }
@@ -103,7 +103,7 @@ export const musicPastime: BuiltInPastime = {
         for (let i = 0; i < count; i++) {
           const angle = e / 420 + (i * Math.PI * 2) / 3;
           const born = i === 0 ? 1 : smoothstep(i === 1 ? 0.6 : 0.7, i === 1 ? 0.63 : 0.73, q);
-          held.push({ kind: 'note', x: body.x + 31 * Math.cos(angle), y: body.y - 33 + 6 * Math.sin(angle), scale: 1.7 * born * clamp(out, 0, 1), rot: 14 * Math.sin(angle * 2), opacity: fade });
+          kit.draw({ kind: 'note', x: body.x + 31 * Math.cos(angle), y: body.y - 33 + 6 * Math.sin(angle), scale: 1.7 * born * clamp(out, 0, 1), rot: 14 * Math.sin(angle * 2), opacity: fade });
         }
       }
       if (once('off', 0.46)) letter('ふぅ', 28, -32, 8);
@@ -118,11 +118,11 @@ export const musicPastime: BuiltInPastime = {
     if (v === 'wrong') {
       const beat = Math.sin((e / 560) * Math.PI * 2);
       const sway = Math.sin((e / 760) * Math.PI * 2);
-      if (q < 0.36) hands.push({ x: -29, y: 6, wy: -4 * Math.max(0, beat) * (q < 0.3 ? 1 : 0) }, { x: 29, y: 6, wy: -4 * Math.max(0, -beat) * (q < 0.3 ? 1 : 0) });
-      else if (q < 0.5) hands.push({ x: -29, y: 8 }, { x: 25, y: -15, wx: 1.4 * Math.sin(e / 50) });
-      else if (q < 0.715) hands.push({ x: -27, y: -14, wy: 5 * sway }, { x: 27, y: -14, wy: -5 * sway });
-      else if (q < 0.78) hands.push({ x: -27, y: -14 }, { x: 27, y: -14 });
-      else hands.push({ x: -15, y: 10 }, { x: 15, y: 10 });
+      if (q < 0.36) { kit.hand(-29, 6, undefined, -4 * Math.max(0, beat) * (q < 0.3 ? 1 : 0)); kit.hand(29, 6, undefined, -4 * Math.max(0, -beat) * (q < 0.3 ? 1 : 0)); }
+      else if (q < 0.5) { kit.hand(-29, 8); kit.hand(25, -15, 1.4 * Math.sin(e / 50)); }
+      else if (q < 0.715) { kit.hand(-27, -14, undefined, 5 * sway); kit.hand(27, -14, undefined, -5 * sway); }
+      else if (q < 0.78) { kit.hand(-27, -14); kit.hand(27, -14); }
+      else { kit.hand(-15, 10); kit.hand(15, 10); }
       if (emotes.music && q < 0.3 && every(470)) {
         spawn({ kind: 'note', life: 1_300, x: 26 * kit.flip(), y: -24, vx: 7 * kit.flip(), vy: -13, wobble: 3, wobbleRate: 5, scale0: 1.3, scale1: 1.9, rot0: 12 * kit.flip() });
       }
@@ -147,7 +147,8 @@ export const musicPastime: BuiltInPastime = {
     const ballad = v === 'ballad';
     const beat = Math.sin((e / (ballad ? 1_300 : 560)) * Math.PI * 2);
     const lift = ballad ? 1.5 : 4;
-    hands.push({ x: -29, y: 6, wy: -lift * Math.max(0, beat) }, { x: 29, y: 6, wy: -lift * Math.max(0, -beat) });
+    kit.hand(-29, 6, undefined, -lift * Math.max(0, beat));
+    kit.hand(29, 6, undefined, -lift * Math.max(0, -beat));
     if (emotes.music && every(ballad ? 950 : 470, 'notes')) {
       spawn({ kind: 'note', life: ballad ? 1_800 : 1_300, x: 26 * kit.flip(), y: -24, vx: (ballad ? 3 : 7) * kit.flip(), vy: ballad ? -7 : -13, wobble: 3, wobbleRate: ballad ? 2 : 5, scale0: 1.3, scale1: 1.9, rot0: 12 * kit.flip() });
     }

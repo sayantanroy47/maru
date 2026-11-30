@@ -1,6 +1,6 @@
 /** The built-in pastime `stargaze`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, FREE } from '../pastime-kit';
+import { bell, type PastimeDef, FREE } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** Stargazing, a shower: what it wishes for as they keep coming. */
@@ -44,7 +44,7 @@ function saucerAt(q: number, e: number): { x: number; y: number; scale: number; 
   return { x: lerp(2, -90, t), y: lerp(-52, -96, t), scale: lerp(1.25, 0.5, t), rot: -20 * t, opacity: 1 - smoothstep(0.91, 0.94, q) };
 }
 
-export const stargazePastime: BuiltInPastime = {
+export const stargazePastime: PastimeDef = {
   ms: 8_400,
   versions: [
     { name: 'wish', feelings: ['love', 'joy', 'proud', 'grateful'], weight: 3 },
@@ -126,10 +126,10 @@ export const stargazePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, out, now, body, emotes, once, every, spawn, letter, hands, held } = kit;
+    const { q, e, v, out, now, body, emotes, once, every, spawn, letter } = kit;
     if (v === 'shower' || v === 'ufo') {
       const looking = bell(q, 0.06, 0.16, 0.94, 0.99);
-      held.push({ kind: 'moon', x: -38, y: -58 + 1.5 * Math.sin(e / 900), scale: 1.1 * clamp(out, 0, 1), rot: -14, opacity: looking });
+      kit.draw({ kind: 'moon', x: -38, y: -58 + 1.5 * Math.sin(e / 900), scale: 1.1 * clamp(out, 0, 1), rot: -14, opacity: looking });
       if (looking > 0.5 && every(620)) {
         kit.emit({ ...FREE, kind: 'glint', born: now, life: 900, x: -50 + 100 * kit.random(), y: -74 + 30 * kit.random(), scale0: 0.4, scale1: 0.9, spin: 40 });
       }
@@ -137,13 +137,13 @@ export const stargazePastime: BuiltInPastime = {
         // Shooting stars, one after another, faster than wishes.
         const star = meteorAt(q);
         if (star.on > 0) {
-          held.push({ kind: 'glint', x: star.x, y: star.y, scale: 1.4, rot: e / 3, opacity: star.on });
+          kit.draw({ kind: 'glint', x: star.x, y: star.y, scale: 1.4, rot: e / 3, opacity: star.on });
           if (every(40)) kit.emit({ ...FREE, kind: 'spark', born: now, life: 300, x: star.x - 3, y: star.y - 1, scale0: 0.6, scale1: 0.15 });
         }
         const second = meteorAt(q - 0.035);
-        if (q > 0.5 && second.on > 0) held.push({ kind: 'glint', x: second.x - 20, y: second.y + 10, scale: 1.1, rot: -e / 3, opacity: second.on });
+        if (q > 0.5 && second.on > 0) kit.draw({ kind: 'glint', x: second.x - 20, y: second.y + 10, scale: 1.1, rot: -e / 3, opacity: second.on });
         if (once('wa', 0.32)) letter('わっ', 28, -30, 10);
-        if (q > 0.42 && q < 0.78) hands.push({ x: -4, y: 13 }, { x: 4, y: 13 });
+        if (q > 0.42 && q < 0.78) { kit.hand(-4, 13); kit.hand(4, 13); }
         for (const [name, when, text] of SHOWER_WISHES) {
           if (once(name, when)) letter(text, when < 0.6 ? -36 : 30, -30 + 4 * Math.sin(when * 40), when < 0.6 ? -10 : 10);
         }
@@ -156,8 +156,8 @@ export const stargazePastime: BuiltInPastime = {
       const craft = saucerAt(q, e);
       if (craft.scale > 0.02) {
         const beam = bell(q, 0.56, 0.58, 0.7, 0.72);
-        if (beam > 0.02) held.push({ kind: 'beam', x: body.x + craft.x, y: craft.y + 4, scale: (craft.y > -60 ? 1.05 : 0.8) * clamp(out, 0, 1), sx: 1 + 0.08 * Math.sin(e / 40), rot: 0, opacity: beam * (0.75 + 0.25 * Math.sin(e / 50)) });
-        held.push({ kind: 'saucer', x: body.x + craft.x, y: craft.y, scale: craft.scale * clamp(out, 0, 1), rot: craft.rot, opacity: craft.opacity });
+        if (beam > 0.02) kit.draw({ kind: 'beam', x: body.x + craft.x, y: craft.y + 4, scale: (craft.y > -60 ? 1.05 : 0.8) * clamp(out, 0, 1), sx: 1 + 0.08 * Math.sin(e / 40), rot: 0, opacity: beam * (0.75 + 0.25 * Math.sin(e / 50)) });
+        kit.draw({ kind: 'saucer', x: body.x + craft.x, y: craft.y, scale: craft.scale * clamp(out, 0, 1), rot: craft.rot, opacity: craft.opacity });
       }
       if (once('hm', 0.36)) letter('ん?', 30, -34, 10);
       if (once('whoa', 0.5)) {
@@ -166,8 +166,8 @@ export const stargazePastime: BuiltInPastime = {
       }
       if (once('beam', 0.58)) letter('ピロピロ〜', 34, -12, 10);
       if (q > 0.58 && q < 0.7 && every(160)) spawn({ kind: 'spark', life: 500, x: -14 + 28 * kit.random(), y: 20, vy: -40, scale0: 0.5, scale1: 0.2, spin: 120 });
-      if (q > 0.6 && q < 0.7) hands.push({ x: -31, y: -10, wy: 2 * Math.sin(e / 60) }, { x: 31, y: -10, wy: -2 * Math.sin(e / 60) });
-      if (q > 0.74 && q < 0.88) hands.push({ x: 29, y: -17, wx: 5 * Math.sin(e / 80) });
+      if (q > 0.6 && q < 0.7) { kit.hand(-31, -10, undefined, 2 * Math.sin(e / 60)); kit.hand(31, -10, undefined, -2 * Math.sin(e / 60)); }
+      if (q > 0.74 && q < 0.88) kit.hand(29, -17, 5 * Math.sin(e / 80));
       if (once('hi', 0.76)) letter('…やあ', 32, -30, 10);
       if (once('zoom', 0.88)) {
         spawn({ kind: 'puff', life: 520, x: craft.x, y: craft.y, vx: -40, vy: -20, scale0: 0.6, scale1: 1.2 });
@@ -178,14 +178,14 @@ export const stargazePastime: BuiltInPastime = {
     }
     const looking = bell(q, 0.06, 0.16, 0.9, 0.97);
     // A moon, and stars coming out.
-    held.push({ kind: 'moon', x: -38, y: -58 + 1.5 * Math.sin(e / 900), scale: 1.1 * clamp(out, 0, 1), rot: -14, opacity: looking });
+    kit.draw({ kind: 'moon', x: -38, y: -58 + 1.5 * Math.sin(e / 900), scale: 1.1 * clamp(out, 0, 1), rot: -14, opacity: looking });
     if (looking > 0.5 && every(620)) {
       kit.emit({ ...FREE, kind: 'glint', born: now, life: 900, x: -50 + 100 * kit.random(), y: -74 + 30 * kit.random(), scale0: 0.4, scale1: 0.9, spin: 40 });
     }
     // The shooting star.
     const pass = clamp((q - 0.48) / 0.1, 0, 1);
     if (q > 0.48 && q < 0.58) {
-      held.push({ kind: 'glint', x: lerp(-64, 62, pass), y: lerp(-76, -52, pass), scale: 1.5, rot: e / 3, opacity: 1 });
+      kit.draw({ kind: 'glint', x: lerp(-64, 62, pass), y: lerp(-76, -52, pass), scale: 1.5, rot: e / 3, opacity: 1 });
       kit.emit({ ...FREE, kind: 'spark', born: now, life: 320, x: lerp(-64, 62, pass) - 4, y: lerp(-76, -52, pass) - 1, scale0: 0.7, scale1: 0.2 });
     }
     if (v === 'missed') {
@@ -194,7 +194,7 @@ export const stargazePastime: BuiltInPastime = {
       return { mouth: yawn > 0.05 ? [0.85 * yawn, 0] : null, head: null };
     }
     // Hands together: a wish.
-    if (q > 0.66 && q < 0.92) hands.push({ x: -4, y: 13 }, { x: 4, y: 13 });
+    if (q > 0.66 && q < 0.92) { kit.hand(-4, 13); kit.hand(4, 13); }
     if (once('wish', 0.68)) letter('おねがい…', 28, -30, 8);
     if (once('granted', 0.9)) spawn({ kind: 'glint', life: 560, x: 0, y: -34, scale0: 0.7, scale1: 1.8, spin: 160 });
     return { mouth: q > 0.5 && q < 0.64 ? [0.4, 0] : null, head: null };

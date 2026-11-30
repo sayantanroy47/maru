@@ -106,7 +106,7 @@ describe('the endings of the original pastimes', () => {
     for (const name of ORIGINALS) {
       PASTIME_VERSIONS[name].forEach((version, index) => {
         const label = `${name}/${version.name}`;
-        const feeling: Emotion = version.feelings[index % version.feelings.length] ?? 'joy';
+        const feeling = (version.feelings[index % version.feelings.length] ?? 'joy') as Emotion;
         const mood = PASTIME_MOODS[index % PASTIME_MOODS.length] ?? 'easy';
         const scene = setup(5 + index);
         scene.send({ type: 'pastime', name, version: version.name, mood, feeling });

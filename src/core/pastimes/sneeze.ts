@@ -1,6 +1,6 @@
 /** The built-in pastime `sneeze`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { lerp, smoothstep } from '../spring';
 
 /** A chain of sneezes: when each one goes, and how hard. The fourth is the big one; the last, a tiny afterthought. */
@@ -14,7 +14,7 @@ const CHAIN_SNEEZES = [
 
 const CHAIN_WORDS = ['くしゅ', 'くしゅん', 'へっくし', 'ぶぇっくしょん!!', 'くちゅ'] as const;
 
-export const sneezePastime: BuiltInPastime = {
+export const sneezePastime: PastimeDef = {
   ms: 4_400,
   versions: [
     { name: 'big', feelings: ['embarrassed', 'shock', 'laugh'], weight: 3 },
@@ -113,7 +113,7 @@ export const sneezePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, now, once, every, spawn, letter, sweat, hands } = kit;
+    const { q, e, v, now, once, every, spawn, letter, sweat } = kit;
     if (v === 'chain') {
       let open = 0;
       for (let i = 0; i < CHAIN_SNEEZES.length; i++) {
@@ -130,7 +130,7 @@ export const sneezePastime: BuiltInPastime = {
       }
       if (once('ha', 0.12)) letter('は…', 22, -30, 6);
       if (once('zubi', 0.66)) letter('ずび', -30, -28, -8);
-      if (q > 0.62 && q < 0.82) hands.push({ x: 14, y: 7, wx: 1.4 * Math.sin(e / 60) });
+      if (q > 0.62 && q < 0.82) kit.hand(14, 7, 1.4 * Math.sin(e / 60));
       return { mouth: open > 0.05 ? [0.95 * open, 0.2] : q > 0.62 && q < 0.84 ? [0.14, 0] : null, head: null };
     }
     if (v === 'stifled') {
@@ -138,7 +138,7 @@ export const sneezePastime: BuiltInPastime = {
       if (once('ha1', 0.1)) letter('は', 22, -30, 6);
       if (once('ha2', 0.28)) letter('はっ…', 26, -34, 10);
       // Both hands clamped over its mouth.
-      if (q > 0.35 && q < 0.66) hands.push({ x: 1, y: 12.5, wx: 0.8 * Math.sin(e / 30) }, { x: 5, y: 15, wx: -0.8 * Math.sin(e / 30) });
+      if (q > 0.35 && q < 0.66) { kit.hand(1, 12.5, 0.8 * Math.sin(e / 30)); kit.hand(5, 15, -0.8 * Math.sin(e / 30)); }
       if (once('mm', 0.44)) letter('むぐぐ', -36, -30, -10);
       if (q > 0.42 && q < 0.58 && every(260)) sweat();
       if (once('pshu', 0.6)) {
@@ -171,7 +171,7 @@ export const sneezePastime: BuiltInPastime = {
       }
     }
     // A hand to its nose afterwards.
-    if (q > 0.82 && q < 0.97) hands.push({ x: 5, y: 9, wx: 1.2 * Math.sin(e / 70) });
+    if (q > 0.82 && q < 0.97) kit.hand(5, 9, 1.2 * Math.sin(e / 70));
     return { mouth: achoo > 0.05 ? [0.95 * achoo, 0.2] : gasp > 0.05 ? [0.5 * gasp, 0] : null, head: null };
   },
 };

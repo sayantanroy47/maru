@@ -1,6 +1,6 @@
 /** The built-in pastime `dance`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** Dancing, spin: how many turns it has made, speeding up then slowing to a stop. */
@@ -10,7 +10,7 @@ function spinTurns(q: number): number {
   return 6 * t * t * (3 - 2 * t);
 }
 
-export const dancePastime: BuiltInPastime = {
+export const dancePastime: PastimeDef = {
   ms: 7_000,
   versions: [
     { name: 'nailed', feelings: ['proud', 'joy', 'excited'], weight: 2 },
@@ -84,7 +84,7 @@ export const dancePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, body, emotes, once, every, spawn, letter, sweat, hands, held } = kit;
+    const { q, e, v, body, emotes, once, every, spawn, letter, sweat } = kit;
     if (v === 'spin') {
       const on = bell(q, 0.04, 0.1, 0.3, 0.34);
       const step = Math.sin((e / 840) * Math.PI * 2);
@@ -93,10 +93,12 @@ export const dancePastime: BuiltInPastime = {
       if (spin > 0.3) {
         // Arms out, swinging round with it.
         const facing = Math.cos(spinTurns(q) * Math.PI * 2);
-        hands.push({ x: -30 * facing, y: -6 }, { x: 30 * facing, y: -6 });
+        kit.hand(-30 * facing, -6);
+        kit.hand(30 * facing, -6);
       } else if (dizzy > 0.3) {
-        hands.push({ x: -30, y: 2 + 4 * Math.sin(e / 190) }, { x: 30, y: 2 - 4 * Math.sin(e / 190) });
-      } else if (q < 0.34) hands.push({ x: -28, y: -4 - 14 * step * on }, { x: 28, y: -4 + 14 * step * on });
+        kit.hand(-30, 2 + 4 * Math.sin(e / 190));
+        kit.hand(30, 2 - 4 * Math.sin(e / 190));
+      } else if (q < 0.34) { kit.hand(-28, -4 - 14 * step * on); kit.hand(28, -4 + 14 * step * on); }
       if (emotes.music && on > 0.5 && every(560)) {
         spawn({ kind: 'note', life: 1_100, x: 26 * kit.flip(), y: -24, vx: 8 * kit.flip(), vy: -13, wobble: 3, wobbleRate: 5, scale0: 1.2, scale1: 1.8, rot0: 12 * kit.flip() });
       }
@@ -109,7 +111,7 @@ export const dancePastime: BuiltInPastime = {
       if (dizzy > 0.05) {
         for (let i = 0; i < 3; i++) {
           const a = e / 220 + (i * Math.PI * 2) / 3;
-          held.push({ kind: 'spark', x: body.x + 22 * Math.cos(a), y: body.y - 30 + 5 * Math.sin(a), scale: 1.2 * dizzy, rot: e / 4, opacity: dizzy });
+          kit.draw({ kind: 'spark', x: body.x + 22 * Math.cos(a), y: body.y - 30 + 5 * Math.sin(a), scale: 1.2 * dizzy, rot: e / 4, opacity: dizzy });
         }
       }
       if (once('fura', 0.64)) letter('ふらふら〜', -36, -30, -10);
@@ -123,8 +125,8 @@ export const dancePastime: BuiltInPastime = {
     const on = tripped ? bell(q, 0.04, 0.1, 0.66, 0.7) : bell(q, 0.04, 0.1, 0.82, 0.86);
     const step = Math.sin((e / 840) * Math.PI * 2);
     const finish = tripped ? 0 : smoothstep(0.86, 0.9, q);
-    if (finish > 0.3) hands.push({ x: -27, y: -18 }, { x: 27, y: -18 });
-    else if (q < 0.9) hands.push({ x: -28, y: -4 - 14 * step * on }, { x: 28, y: -4 + 14 * step * on });
+    if (finish > 0.3) { kit.hand(-27, -18); kit.hand(27, -18); }
+    else if (q < 0.9) { kit.hand(-28, -4 - 14 * step * on); kit.hand(28, -4 + 14 * step * on); }
     if (emotes.music && on > 0.5 && every(560)) {
       spawn({ kind: 'note', life: 1_100, x: 26 * kit.flip(), y: -24, vx: 8 * kit.flip(), vy: -13, wobble: 3, wobbleRate: 5, scale0: 1.2, scale1: 1.8, rot0: 12 * kit.flip() });
     }

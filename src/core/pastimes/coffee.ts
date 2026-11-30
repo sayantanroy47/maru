@@ -1,6 +1,6 @@
 /** The built-in pastime `coffee`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** Coffee: what happens when, for each way it can go. */
@@ -58,7 +58,7 @@ function sugarDrop(q: number): number {
   return clamp((q - (when - SUGAR_HOLD)) / (SUGAR_HOLD + 0.006), 0, 1);
 }
 
-export const coffeePastime: BuiltInPastime = {
+export const coffeePastime: PastimeDef = {
   ms: 9_000,
   versions: [
     { name: 'good', feelings: ['joy', 'love', 'relieved', 'determined'], weight: 3 },
@@ -111,7 +111,7 @@ export const coffeePastime: BuiltInPastime = {
     p.stretch += 0.025 * b.sigh * k;
   },
   stage(kit) {
-    const { q, e, v, size, emotes, put, once, every, spawn, letter, hands } = kit;
+    const { q, e, v, size, emotes, put, once, every, spawn, letter } = kit;
     if (v === 'bitter') {
       const sip = bitterSip(q);
       const yuck = bell(q, 0.27, 0.29, 0.38, 0.44);
@@ -120,7 +120,7 @@ export const coffeePastime: BuiltInPastime = {
       const y = lerp(11, 8, sip) + 2 * yuck;
       const tilt = -42 * sip + 8 * Math.sin(e / 50) * yuck;
       put('mug', x, y, tilt, 1.05);
-      hands.push({ x: x + 14 * size * Math.cos((tilt * Math.PI) / 180), y: y + 2 + 14 * size * Math.sin((tilt * Math.PI) / 180) });
+      kit.hand(x + 14 * size * Math.cos((tilt * Math.PI) / 180), y + 2 + 14 * size * Math.sin((tilt * Math.PI) / 180));
       // One, two, three sugar cubes, each held over the mug and let go.
       const cube = sugarDrop(q);
       const which = sugarIndex(q);
@@ -129,7 +129,7 @@ export const coffeePastime: BuiltInPastime = {
         const cy = lerp(-17, y - 7, fall * fall);
         put('sugarCube', x - 2, cy, 25 * fall, 1.9, 1 - smoothstep(0.92, 1, cube));
         // Pinched from above, then let go.
-        hands.push({ x: x - 2, y: -17 - 8 * size - 2 * fall });
+        kit.hand(x - 2, -17 - 8 * size - 2 * fall);
       }
       if (sip < 0.4 && every(430)) {
         spawn({ kind: 'steam', life: 1_250, x: x - 2 + 4 * kit.random(), y: y - 14, vy: -9, wobble: 2.6, wobbleRate: 3.4, scale0: 0.75, scale1: 1.3 });
@@ -162,7 +162,7 @@ export const coffeePastime: BuiltInPastime = {
       tilt = lerp(tilt, -165, b.peer) + 9 * Math.sin(e / 60) * bell(q, 0.58, 0.62, 0.72, 0.78);
     }
     put('mug', x, y, tilt, 1.05);
-    hands.push({ x: x + 14 * size * Math.cos((tilt * Math.PI) / 180), y: y + 2 + 14 * size * Math.sin((tilt * Math.PI) / 180) });
+    kit.hand(x + 14 * size * Math.cos((tilt * Math.PI) / 180), y + 2 + 14 * size * Math.sin((tilt * Math.PI) / 180));
     // Steam, while there is coffee and the mug is not at its mouth.
     if (v !== 'empty' && b.sip < 0.4 && every(v === 'hot' ? 240 : 430, 'steam')) {
       spawn({ kind: 'steam', life: 1_250, x: x - 2 + 4 * kit.random(), y: y - 14, vy: -9, wobble: 2.6, wobbleRate: 3.4, scale0: 0.75, scale1: 1.3 });

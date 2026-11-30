@@ -1,6 +1,6 @@
 /** The built-in pastime `butterfly`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** The butterfly: in from the right, a rest on its head, away to the left. Shy ones do not stay. */
@@ -83,7 +83,7 @@ function butterflyPair(q: number, e: number): typeof PAIR {
   return PAIR;
 }
 
-export const butterflyPastime: BuiltInPastime = {
+export const butterflyPastime: PastimeDef = {
   ms: 9_000,
   versions: [
     { name: 'stays', feelings: ['love', 'joy', 'awe'], weight: 3 },
@@ -152,14 +152,14 @@ export const butterflyPastime: BuiltInPastime = {
     else blend(p, happy, smoothstep(0.92, 0.97, q) * k);
   },
   stage(kit) {
-    const { q, e, v, now, size, body, emotes, once, every, spawn, letter, sweat, hands, held } = kit;
+    const { q, e, v, now, size, body, emotes, once, every, spawn, letter, sweat } = kit;
     if (v === 'sneeze') {
       const fly = butterflyAt(q, e, v);
       const landed = q > 0.32 && q < 0.58;
       const near = bell(q, 0.24, 0.32, 0.56, 0.58);
       const flap = landed ? 0.55 + 0.45 * Math.abs(Math.sin(e / 300)) : 0.2 + 0.8 * Math.abs(Math.sin(e / 62));
       if (fly.opacity > 0.02) {
-        held.push({ kind: 'butterfly', x: fly.x + body.x * near, y: fly.y + body.y * near, scale: lerp(1.25, 0.75, near) * size, sx: flap, rot: fly.rot, opacity: fly.opacity });
+        kit.draw({ kind: 'butterfly', x: fly.x + body.x * near, y: fly.y + body.y * near, scale: lerp(1.25, 0.75, near) * size, sx: flap, rot: fly.rot, opacity: fly.opacity });
       }
       if (once('ha', 0.42)) letter('は…', 26, -32, 8);
       if (once('ha2', 0.5)) letter('はっ…', -32, -32, -8);
@@ -172,7 +172,7 @@ export const butterflyPastime: BuiltInPastime = {
         sweat();
         letter('ごめん…', -34, -30, -8);
       }
-      if (q > 0.7 && q < 0.94) hands.push({ x: -29, y: -16, wx: 4 * Math.sin(e / 80) });
+      if (q > 0.7 && q < 0.94) kit.hand(-29, -16, 4 * Math.sin(e / 80));
       const sneezed = bell(q, 0.575, 0.58, 0.62, 0.66);
       const gasp = Math.max(bell(q, 0.42, 0.46, 0.48, 0.5), bell(q, 0.5, 0.54, 0.57, 0.58));
       return { mouth: sneezed > 0.05 ? [0.95 * sneezed, 0.2] : gasp > 0.05 ? [0.45 * gasp, 0] : null, head: null };
@@ -181,13 +181,13 @@ export const butterflyPastime: BuiltInPastime = {
       const two = butterflyPair(q, e);
       const flapA = two.restA ? 0.55 + 0.45 * Math.abs(Math.sin(e / 420)) : 0.2 + 0.8 * Math.abs(Math.sin(e / 62));
       const flapB = 0.2 + 0.8 * Math.abs(Math.sin(e / 58 + 1));
-      if (two.a.opacity > 0.02) held.push({ kind: 'butterfly', x: two.a.x + body.x * two.ride, y: two.a.y + body.y * two.ride, scale: 1.25 * size, sx: flapA, rot: two.a.rot, opacity: two.a.opacity });
-      if (two.b.opacity > 0.02) held.push({ kind: 'butterfly', x: two.b.x, y: two.b.y, scale: 1 * size, sx: flapB, rot: two.b.rot, opacity: two.b.opacity });
+      if (two.a.opacity > 0.02) kit.draw({ kind: 'butterfly', x: two.a.x + body.x * two.ride, y: two.a.y + body.y * two.ride, scale: 1.25 * size, sx: flapA, rot: two.a.rot, opacity: two.a.opacity });
+      if (two.b.opacity > 0.02) kit.draw({ kind: 'butterfly', x: two.b.x, y: two.b.y, scale: 1 * size, sx: flapB, rot: two.b.rot, opacity: two.b.opacity });
       if (emotes.love && once('heart', 0.4)) spawn({ kind: 'heart', life: 1_300, x: -20, y: -22, vx: -4, vy: -10, scale0: 0.7, scale1: 1.3 });
       if (once('friend', 0.42)) letter('あ、おともだち', -40, -30, -10);
       if (once('hira', 0.56)) letter('ひらひら〜', 30, -40, 10);
       if (emotes.love && q > 0.52 && q < 0.82 && every(700)) spawn({ kind: 'heart', life: 1_100, x: two.a.x, y: two.a.y, vy: -10, scale0: 0.4, scale1: 0.8 });
-      if (q > 0.84 && q < 0.97) hands.push({ x: -29, y: -16, wx: 5 * Math.sin(e / 80) });
+      if (q > 0.84 && q < 0.97) kit.hand(-29, -16, 5 * Math.sin(e / 80));
       return { mouth: q > 0.3 && q < 0.48 ? [0.22, 0] : q > 0.5 ? [0.4, 1] : null, head: null };
     }
     const shy = v === 'shy';
@@ -198,7 +198,7 @@ export const butterflyPastime: BuiltInPastime = {
     const near = bell(q, 0.24, 0.32, leaves - 0.02, leaves + 0.04);
     const flap = landed ? 0.55 + 0.45 * Math.abs(Math.sin(e / 420)) : 0.2 + 0.8 * Math.abs(Math.sin(e / 62));
     if (fly.opacity > 0.02) {
-      held.push({ kind: 'butterfly', x: fly.x + body.x * near, y: fly.y + body.y * near, scale: 1.25 * size, sx: flap, rot: fly.rot, opacity: fly.opacity });
+      kit.draw({ kind: 'butterfly', x: fly.x + body.x * near, y: fly.y + body.y * near, scale: 1.25 * size, sx: flap, rot: fly.rot, opacity: fly.opacity });
     }
     if (shy) {
       if (once('ah', 0.46)) letter('あ…', 28, -32, 8);
@@ -207,7 +207,7 @@ export const butterflyPastime: BuiltInPastime = {
     if (emotes.love && once('heart', 0.42)) {
       spawn({ kind: 'heart', life: 1_300, x: -20, y: -22, vx: -4, vy: -10, scale0: 0.7, scale1: 1.3 });
     }
-    if (q > 0.76 && q < 0.95) hands.push({ x: -29, y: -16, wx: 5 * Math.sin(e / 80) });
+    if (q > 0.76 && q < 0.95) kit.hand(-29, -16, 5 * Math.sin(e / 80));
     return { mouth: landed ? [0.22, 0] : q > 0.76 ? [0.4, 1] : null, head: null };
   },
 };

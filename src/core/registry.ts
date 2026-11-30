@@ -12,7 +12,7 @@ import type { AvatarColors, AvatarEmotes, ConfigOverrides } from './config';
 import { EMOTIONS, PASTIMES, type Emotion, type EmotionId, type PastimeId } from './events';
 import type { Targets } from './expressions';
 import type { BodyState, ParticleSpec, SpriteFrame } from './flair';
-import type { PackPastimeDef } from './pastime-kit';
+import type { PastimeDef } from './pastime-kit';
 import type { Paint, Shape } from './shapes';
 import type { Settle } from './sleepwear';
 import type { Outfit } from './wardrobe';
@@ -195,7 +195,7 @@ export interface FeelingDef {
 // ── the store ───────────────────────────────────────────────────────────────
 
 const wearables = new Map<string, WearableDef>();
-const pastimes = new Map<string, PackPastimeDef>();
+const pastimes = new Map<string, PastimeDef>();
 const feelings = new Map<string, FeelingDef>();
 /** A registered feeling's length, already brought within range. */
 const feelingLengths = new Map<string, number>();
@@ -210,7 +210,7 @@ export function addedWearable(name: unknown): WearableDef | undefined {
 }
 
 /** A pastime a pack added, or undefined. Built-in pastimes are not in here. */
-export function addedPastime(name: unknown): PackPastimeDef | undefined {
+export function addedPastime(name: unknown): PastimeDef | undefined {
   return pastimes.get(name as string);
 }
 
@@ -269,7 +269,7 @@ export function storeWearable(name: string, def: WearableDef): void {
 }
 
 /** Store a pastime. The caller has checked the name and the definition. */
-export function storePastime(name: string, def: PackPastimeDef): void {
+export function storePastime(name: string, def: PastimeDef): void {
   pastimes.set(name, def);
   pastimeList = [...pastimeList, name];
 }

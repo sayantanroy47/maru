@@ -1,6 +1,6 @@
 /** The built-in pastime `cookie`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import type { SpriteKind } from '../shapes';
 import { clamp, lerp, smoothstep } from '../spring';
 
@@ -9,7 +9,7 @@ function chewing(q: number): number {
   return Math.max(bell(q, 0.2, 0.22, 0.36, 0.4), bell(q, 0.42, 0.44, 0.58, 0.62), bell(q, 0.64, 0.66, 0.8, 0.84));
 }
 
-export const cookiePastime: BuiltInPastime = {
+export const cookiePastime: PastimeDef = {
   ms: 7_600,
   versions: [
     { name: 'yum', feelings: ['love', 'joy', 'laugh', 'grateful'], weight: 3 },
@@ -86,7 +86,7 @@ export const cookiePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, size, emotes, put, once, spawn, letter, sweat, hands } = kit;
+    const { q, e, v, size, emotes, put, once, spawn, letter, sweat } = kit;
     if (v === 'raisin') {
       const lunge = bell(q, 0.15, 0.19, 0.21, 0.25);
       // Turned round to be looked at, then held as far away as an arm goes.
@@ -97,8 +97,8 @@ export const cookiePastime: BuiltInPastime = {
       const turning = clamp((q - 0.48) / 0.05, 0, 1);
       const kind: SpriteKind = q < 0.2 ? 'cookie' : turning < 0.5 ? 'cookieBite' : 'cookieRaisin';
       put(kind, x, y, -8 + 6 * Math.sin(e / 700) - 20 * look + 30 * away, 1.05 + 0.15 * look - 0.15 * away, 1 - smoothstep(0.93, 1, q), Math.max(0.08, Math.abs(Math.cos(turning * Math.PI))));
-      if (away > 0.5) hands.push({ x: x - 1, y: y - 10 * size, wx: 0.6 * Math.sin(e / 28) });
-      else hands.push({ x: x + 9 * size, y: y + 5 });
+      if (away > 0.5) kit.hand(x - 1, y - 10 * size, 0.6 * Math.sin(e / 28));
+      else kit.hand(x + 9 * size, y + 5);
       if (once('bite', 0.2)) {
         for (let i = 0; i < 3; i++) {
           spawn({ kind: 'crumb', life: 620, x: 9 + 3 * i, y: 12, vx: 8 + 9 * kit.random(), vy: -16 - 10 * kit.random(), gravity: 120, scale0: 0.9, scale1: 0.7 });
@@ -135,7 +135,7 @@ export const cookiePastime: BuiltInPastime = {
       const my = lerp(12, 11, Math.max(lift, bite)) - 3 * part * (1 - bite);
       if (!broken) put('cookie', mx, my, -8 + 10 * Math.sin(e / 700), 1.05);
       else if (q < 0.79) put('cookieLast', mx, my, -6, q < 0.72 ? 1.05 : 0.75);
-      if (q < 0.79) hands.push({ x: mx + 9 * size, y: my + 5 });
+      if (q < 0.79) kit.hand(mx + 9 * size, my + 5);
       if (broken) {
         // The other half, carried down to the friend.
         const give = smoothstep(0.5, 0.6, q);
@@ -143,7 +143,7 @@ export const cookiePastime: BuiltInPastime = {
         const gy = lerp(my, 23, give);
         const left = q < 0.66 ? 1 : lerp(1, 0.45, smoothstep(0.66, 0.88, q));
         put('cookieLast', gx, gy, 180 + 30 * give, lerp(1.05, 0.62, give) * left, 1 - smoothstep(0.92, 1, q));
-        if (q < 0.62) hands.push({ x: gx - 4 * size, y: gy - 4 * size });
+        if (q < 0.62) kit.hand(gx - 4 * size, gy - 4 * size);
       }
       if (once('piyo', 0.22)) letter('ピヨ', 52, -4, 10);
       if (once('snap', 0.44)) {
@@ -174,7 +174,7 @@ export const cookiePastime: BuiltInPastime = {
       const fall = smoothstep(0.42, 0.5, q);
       const bounce = 5 * Math.abs(Math.sin((q - 0.5) * 60)) * (1 - smoothstep(0.5, 0.6, q)) * (q > 0.5 ? 1 : 0);
       put('cookieBite', lerp(24, 25, fall), lerp(12, 24.5, fall * fall) - bounce, 160 * fall, 1.05, 1 - smoothstep(0.92, 1, q));
-      if (q > 0.6 && q < 0.88) hands.push({ x: 20, y: 17 });
+      if (q > 0.6 && q < 0.88) kit.hand(20, 17);
       if (once('land', 0.5)) {
         for (let i = 0; i < 3; i++) {
           spawn({ kind: 'crumb', life: 520, x: 22 + 3 * i, y: 24, vx: -10 + 10 * i, vy: -14, gravity: 120, scale0: 0.9, scale1: 0.7 });
@@ -185,7 +185,7 @@ export const cookiePastime: BuiltInPastime = {
       const kind: SpriteKind | null = taken === 0 ? 'cookie' : taken === 1 ? 'cookieBite' : taken === 2 ? 'cookieLast' : null;
       if (kind) {
         put(kind, x, y, -8 + 10 * Math.sin(e / 700), 1.05);
-        hands.push({ x: x + 9 * size, y: y + 5 });
+        kit.hand(x + 9 * size, y + 5);
       }
     }
     bites.forEach((when, index) => {

@@ -1,9 +1,9 @@
 /** The built-in pastime `plant`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, happy, sad, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { lerp, smoothstep } from '../spring';
 
-export const plantPastime: BuiltInPastime = {
+export const plantPastime: PastimeDef = {
   ms: 9_000,
   versions: [
     { name: 'blooms', feelings: ['love', 'proud', 'joy'], weight: 2 },
@@ -52,7 +52,7 @@ export const plantPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, size, emotes, put, once, every, spawn, letter, sweat, hands } = kit;
+    const { q, e, v, size, emotes, put, once, every, spawn, letter, sweat } = kit;
     if (v === 'giant') {
       const pour = bell(q, 0.18, 0.26, 0.54, 0.6);
       // Shooting up out of the pot, in jerks, with a shake at each.
@@ -66,7 +66,7 @@ export const plantPastime: BuiltInPastime = {
         const cx = lerp(6, 10, pour);
         const cy = lerp(8, -6, pour);
         put('can', cx, cy, 34 * pour, 0.95 * canOut);
-        hands.push({ x: cx - 12 * size, y: cy + 1 });
+        kit.hand(cx - 12 * size, cy + 1);
         if (pour > 0.7 && every(130)) spawn({ kind: 'drop', life: 330, x: cx + 17, y: cy + 8, vx: 4, vy: 44, scale0: 0.5, scale1: 0.5 });
       }
       if (once('rumble', 0.62)) letter('ゴゴゴ…', -36, -28, -10);
@@ -80,7 +80,7 @@ export const plantPastime: BuiltInPastime = {
         letter('ドーン!', -38, -36, -10);
       }
       if (once('haha', 0.9)) letter('あはは…', -34, -26, -8);
-      if (q > 0.84 && q < 0.95) hands.push({ x: -28, y: -10 });
+      if (q > 0.84 && q < 0.95) kit.hand(-28, -10);
       return { mouth: q > 0.64 && q < 0.88 ? [0.5 + 0.2 * bell(q, 0.8, 0.82, 0.86, 0.9), 0] : q >= 0.88 ? [0.45, 1] : null, head: null };
     }
     const wilts = v === 'wilts';
@@ -93,14 +93,14 @@ export const plantPastime: BuiltInPastime = {
       const cx = lerp(6, 10, pour);
       const cy = lerp(8, -6, pour);
       put('can', cx, cy, 34 * pour, 0.95 * canOut);
-      hands.push({ x: cx - 12 * size, y: cy + 1 });
+      kit.hand(cx - 12 * size, cy + 1);
       if (pour > 0.7 && every(130)) spawn({ kind: 'drop', life: 330, x: cx + 17, y: cy + 8, vx: 4, vy: 44, scale0: 0.5, scale1: 0.5 });
       // Too much: it runs over the sides.
       if (wilts && q > 0.52 && kit.flip() > 0 && pour > 0.7) {
         if (once(`spill${Math.floor(q * 40)}`, q)) spawn({ kind: 'drop', life: 380, x: 24 + 12 * kit.random(), y: 18, vx: -6 + 12 * kit.random(), vy: 10, scale0: 0.5, scale1: 0.4 });
       }
     } else if (q > turn + 0.08 && q < 0.95) {
-      hands.push({ x: 22, y: 12 });
+      kit.hand(22, 12);
     }
     if (once('turn', turn)) {
       if (wilts) {

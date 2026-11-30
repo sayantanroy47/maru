@@ -1,6 +1,6 @@
 /** The built-in pastime `bubbles`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /**
@@ -28,7 +28,7 @@ function giantBubble(q: number): { x: number; y: number; scale: number } {
   return { x: 0, y: -1 - 1.5 * Math.sin(q * 80), scale: 1.08 };
 }
 
-export const bubblesPastime: BuiltInPastime = {
+export const bubblesPastime: PastimeDef = {
   ms: 7_400,
   versions: [
     { name: 'drift', feelings: ['joy', 'love', 'awe'], weight: 3 },
@@ -109,7 +109,7 @@ export const bubblesPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, out, now, size, body, put, once, spawn, letter, hands, held } = kit;
+    const { q, e, v, out, now, size, body, put, once, spawn, letter } = kit;
     if (v === 'giant') {
       const dip = bell(q, 0.08, 0.12, 0.16, 0.2);
       const down = smoothstep(0.58, 0.64, q);
@@ -118,10 +118,10 @@ export const bubblesPastime: BuiltInPastime = {
       const wr = 40 - 30 * down;
       put('wand', wx, wy, wr, 1.05);
       const a = (wr * Math.PI) / 180;
-      hands.push({ x: wx - 10 * Math.sin(a) * size, y: wy + 10 * Math.cos(a) * size });
+      kit.hand(wx - 10 * Math.sin(a) * size, wy + 10 * Math.cos(a) * size);
       const bubble = giantBubble(q);
       if (bubble.scale > 0.02) {
-        held.push({ kind: 'bigBubble', x: body.x + bubble.x, y: body.y + bubble.y, scale: bubble.scale * clamp(out, 0, 1), sx: 1 + 0.05 * Math.sin(e / 140), rot: 0, opacity: 1 });
+        kit.draw({ kind: 'bigBubble', x: body.x + bubble.x, y: body.y + bubble.y, scale: bubble.scale * clamp(out, 0, 1), sx: 1 + 0.05 * Math.sin(e / 140), rot: 0, opacity: 1 });
       }
       if (once('chapu', 0.12)) letter('ちゃぷ', 34, -4, 10);
       if (once('fuu', 0.28)) letter('ふぅ〜〜', -36, -30, -10);
@@ -151,11 +151,11 @@ export const bubblesPastime: BuiltInPastime = {
       const wr = 40 + 28 * Math.sin(e / 45) * shake + 55 * droop;
       put('wand', wx, wy, wr, 1.05);
       const a = (wr * Math.PI) / 180;
-      hands.push({ x: wx - 10 * Math.sin(a) * size, y: wy + 10 * Math.cos(a) * size });
+      kit.hand(wx - 10 * Math.sin(a) * size, wy + 10 * Math.cos(a) * size);
       const ringX = wx + 11 * Math.sin(a) * size;
       const ringY = wy - 11 * Math.cos(a) * size;
       // The one sad little bubble, and its end.
-      if (q > 0.52 && q < 0.56) held.push({ kind: 'bubble', x: body.x + ringX + 3 * smoothstep(0.52, 0.56, q), y: body.y + ringY - 3 * smoothstep(0.52, 0.56, q), scale: 0.6 * clamp(out, 0, 1), rot: 0, opacity: 1 });
+      if (q > 0.52 && q < 0.56) kit.draw({ kind: 'bubble', x: body.x + ringX + 3 * smoothstep(0.52, 0.56, q), y: body.y + ringY - 3 * smoothstep(0.52, 0.56, q), scale: 0.6 * clamp(out, 0, 1), rot: 0, opacity: 1 });
       if (once('fu1', 0.2)) {
         spawn({ kind: 'puff', life: 520, x: ringX, y: ringY, vx: 16, vy: -6, scale0: 0.5, scale1: 1 });
         letter('ふーっ', -34, -30, -10);
@@ -178,7 +178,7 @@ export const bubblesPastime: BuiltInPastime = {
     const blow = Math.max(...blows.map((when) => bell(q, when - 0.06, when - 0.02, when + 0.04, when + 0.08)));
     // Held out to the side, so the ring is clear of its face.
     put('wand', 24, 8, 40, 1.05);
-    hands.push({ x: 24 - 6.4 * size, y: 8 + 7.7 * size });
+    kit.hand(24 - 6.4 * size, 8 + 7.7 * size);
     blows.forEach((when, index) => {
       if (!once(`blow${index}`, when)) return;
       for (let i = 0; i < 4; i++) {
@@ -201,7 +201,7 @@ export const bubblesPastime: BuiltInPastime = {
       // One drifts back and lands on its nose.
       const back = smoothstep(0.74, 0.84, q);
       if (q > 0.74 && q < 0.84) {
-        held.push({ kind: 'bubble', x: body.x + lerp(24, 1, back), y: body.y + lerp(-16, 5, back) + 3 * Math.sin(e / 160), scale: lerp(1.6, 2.4, back), rot: 0, opacity: 1 });
+        kit.draw({ kind: 'bubble', x: body.x + lerp(24, 1, back), y: body.y + lerp(-16, 5, back) + 3 * Math.sin(e / 160), scale: lerp(1.6, 2.4, back), rot: 0, opacity: 1 });
       }
       if (once('pachin', 0.84)) {
         spawn({ kind: 'burst', life: 220, x: 1, y: 5, scale0: 0.35, scale1: 0.7 });

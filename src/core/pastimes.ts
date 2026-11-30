@@ -21,7 +21,7 @@ import { PASTIMES, PASTIME_MOODS, type EmotionId, type PastimeId, type PastimeMo
 import type { Targets } from './expressions';
 import type { BodyState, FlairContext, FlairHost, ParticleSpec, SpriteFrame } from './flair';
 import { dayPart, lifeMood, type DayPart, type LifeMood } from './life';
-import { FREE, NOTHING, type BuiltInPastime, type BuiltInStageKit, type PackPastimeDef, type PackPastimeVersion, type PastimeStage, type PastimeVersion, type PoseMoment } from './pastime-kit';
+import { FREE, NOTHING, type PastimeDef, type PastimeStage, type PastimeVersion, type PoseMoment, type StageKit } from './pastime-kit';
 import { BUILT_IN_PASTIMES } from './pastimes/index';
 import { addedPastime, pastimeNames } from './registry';
 import { RepeatTimers } from './repeat';
@@ -29,10 +29,10 @@ import type { SpriteKind } from './shapes';
 import { Spring, clamp, lerp } from './spring';
 
 /** A built-in pastime, from its own file under `pastimes/`. */
-const builtIn = (name: PastimeName): BuiltInPastime => BUILT_IN_PASTIMES[name];
+const builtIn = (name: PastimeName): PastimeDef => BUILT_IN_PASTIMES[name];
 
 /** A built-in pastime, or one a pack added, or undefined. */
-const pastimeDef = (name: PastimeId): BuiltInPastime | PackPastimeDef | undefined =>
+const pastimeDef = (name: PastimeId): PastimeDef | undefined =>
   Object.hasOwn(BUILT_IN_PASTIMES, name) ? BUILT_IN_PASTIMES[name as PastimeName] : addedPastime(name);
 
 const each = <T>(value: (name: PastimeName) => T): Record<PastimeName, T> =>
@@ -82,7 +82,7 @@ const PLAIN: readonly PastimeVersion[] = [{ name: 'plain', feelings: ['joy'] }];
 const NO_LEANING: Partial<Record<DayPart | Exclude<LifeMood, 'content'>, number>> = {};
 
 /** A pastime's versions, built-in or from a pack. */
-function versionsOf(name: PastimeId): readonly PackPastimeVersion[] {
+function versionsOf(name: PastimeId): readonly PastimeVersion[] {
   return addedPastime(name)?.versions ?? PASTIME_VERSIONS[name as PastimeName] ?? PLAIN;
 }
 
@@ -173,7 +173,10 @@ export class Pastimes {
    * again each frame. What only reads the avatar is bound here, once; what
    * depends on the frame is set in \`stage\`.
    */
-  private readonly kit: BuiltInStageKit = {
+  /** Where this frame's hands and held props go: set in `stage`, filled by the kit's `hand` and `draw`. */
+  private stageHands: Reach[] = [];
+  private stageHeld: SpriteFrame[] = [];
+  private readonly kit: StageKit = {
     q: 0,
     e: 0,
     v: '',
@@ -186,7 +189,8 @@ export class Pastimes {
     config: null as unknown as AvatarConfig,
     emotes: null as unknown as AvatarConfig['behavior']['emotes'],
     put: () => {},
-    hand: (x, y, wx, wy) => void this.kit.hands.push({ x, y, wx, wy }),
+    hand: (x, y, wx, wy) => void this.stageHands.push({ x, y, wx, wy }),
+    draw: (sprite) => void this.stageHeld.push(sprite),
     once: () => false,
     every: () => false,
     flip: () => this.flip,
@@ -195,8 +199,6 @@ export class Pastimes {
     sweat: () => {},
     tear: () => {},
     random: () => this.host.random(),
-    hands: [],
-    held: [],
     ripple: (at, from, to, strength, life) => this.host.ripple(at, from, to, strength, life),
     emit: (particle) => this.host.spawn(particle),
   };
@@ -227,6 +229,11 @@ export class Pastimes {
   /** The pastime playing now, if any. */
   get active(): PastimeId | null {
     return this.current?.name ?? null;
+  }
+
+  /** Whether the pastime playing now is one that dozes off (`PastimeDef.dozes`). */
+  get dozes(): boolean {
+    return this.current !== null && pastimeDef(this.current.name)?.dozes === true;
   }
 
   /** Which way the current pastime is turning out. */
@@ -568,9 +575,9 @@ export class Pastimes {
     kit.letter = letter;
     kit.sweat = sweat;
     kit.tear = tear;
-    kit.hands = hands;
-    kit.held = held;
-    return (def as BuiltInPastime).stage(kit) ?? NOTHING;
+    this.stageHands = hands;
+    this.stageHeld = held;
+    return def.stage(kit) ?? NOTHING;
   }
 
   /**
@@ -601,7 +608,7 @@ export class Pastimes {
   }
 
   /** One version at random: in good spirits things tend to go well, wound up they tend not to. */
-  private draw(versions: readonly PackPastimeVersion[], ctx: FlairContext): PackPastimeVersion | undefined {
+  private draw(versions: readonly PastimeVersion[], ctx: FlairContext): PastimeVersion | undefined {
     const { life } = ctx.view;
     const felt = ctx.config.behavior.life;
     const weights = versions.map((entry, index) => {

@@ -1,6 +1,6 @@
 /** The built-in pastime `game`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, fierce, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import type { SpriteKind } from '../shapes';
 import { lerp, smoothstep } from '../spring';
 
@@ -14,7 +14,7 @@ const BUZZERS = [
   ['boo2', 0.65, 1],
 ] as const;
 
-export const gamePastime: BuiltInPastime = {
+export const gamePastime: PastimeDef = {
   ms: 9_000,
   versions: [
     { name: 'win', feelings: ['proud', 'joy', 'excited', 'smug'], weight: 4 },
@@ -136,7 +136,7 @@ export const gamePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, now, size, emotes, put, once, every, spawn, letter, sweat, tear, hands } = kit;
+    const { q, e, v, now, size, emotes, put, once, every, spawn, letter, sweat, tear } = kit;
     if (v === 'highscore') {
       const playing = 1 - smoothstep(0.56, 0.58, q);
       const push = smoothstep(0.2, 0.55, q);
@@ -146,7 +146,8 @@ export const gamePastime: BuiltInPastime = {
       const y = lerp(20, -30, elated) + (0.9 + push) * Math.sin(e / (50 - 16 * push)) * playing + 0.7 * Math.sin(e / 26) * close;
       put('console', 0, y, 6 * Math.sin(e / 210) * playing + 8 * Math.sin((q - 0.78) * 30) * elated, 1.05);
       const half = 17 * size;
-      hands.push({ x: -half, y: y + 1, wy: (1.2 + push) * Math.sin(e / 40) * playing }, { x: half, y: y + 1, wy: (1.2 + push) * Math.cos(e / 33) * playing });
+      kit.hand(-half, y + 1, undefined, (1.2 + push) * Math.sin(e / 40) * playing);
+      kit.hand(half, y + 1, undefined, (1.2 + push) * Math.cos(e / 33) * playing);
       if (playing > 0.5 && every(520 - 300 * push, 'taps')) {
         spawn({ kind: kit.flip() > 0 ? 'spark' : 'glint', life: 420, x: kit.flip() * (8 + 8 * kit.random()), y: 6, vy: -14, scale0: 0.5, scale1: 1.2, spin: 180 });
       }
@@ -183,10 +184,12 @@ export const gamePastime: BuiltInPastime = {
       put('console', cx, cy, rot, 1.05 - 0.15 * slam);
       if (slam < 0.5) {
         const half = 17 * size;
-        hands.push({ x: cx - half, y: cy + 1, wy: (1.2 + 2 * mash) * Math.sin(e / 30) * play }, { x: cx + half, y: cy + 1, wy: (1.2 + 2 * mash) * Math.cos(e / 26) * play });
+        kit.hand(cx - half, cy + 1, undefined, (1.2 + 2 * mash) * Math.sin(e / 30) * play);
+        kit.hand(cx + half, cy + 1, undefined, (1.2 + 2 * mash) * Math.cos(e / 26) * play);
       } else if (q > 0.8) {
         // Arms folded.
-        hands.push({ x: -7, y: 15, wx: 0 }, { x: 8, y: 13 });
+        kit.hand(-7, 15, 0);
+        kit.hand(8, 13);
       }
       if (play > 0.5 && mash < 0.3 && every(520)) {
         spawn({ kind: kit.flip() > 0 ? 'spark' : 'glint', life: 420, x: kit.flip() * (8 + 8 * kit.random()), y: 6, vy: -14, scale0: 0.5, scale1: 1.2, spin: 180 });
@@ -223,7 +226,8 @@ export const gamePastime: BuiltInPastime = {
       const rot = 6 * Math.sin(e / 210) * playing + 16 * Math.sin(e / 55) * shake * (1 - peer) + 24 * peer + 14 * despair;
       put('console', x, y, rot, 1.05 - 0.08 * despair);
       const half = 17 * size;
-      hands.push({ x: x - half, y: y + 1, wy: (1.2 + frantic) * Math.sin(e / 40) * playing }, { x: x + half, y: y + 1, wy: (1.2 + frantic) * Math.cos(e / 34) * playing + 2 * Math.sin(e / 45) * shake });
+      kit.hand(x - half, y + 1, undefined, (1.2 + frantic) * Math.sin(e / 40) * playing);
+      kit.hand(x + half, y + 1, undefined, (1.2 + frantic) * Math.cos(e / 34) * playing + 2 * Math.sin(e / 45) * shake);
       // The battery light, blinking, then out.
       if (q > 0.3 && q < 0.94) {
         const blink = q < 0.585 ? (Math.sin(e / 140) > -0.2 ? 1 : 0.15) : 1;
@@ -257,7 +261,8 @@ export const gamePastime: BuiltInPastime = {
     const y = lerp(20, -30, won ? ending : 0) + 0.9 * Math.sin(e / 50) * playing;
     put('console', 0, y, 6 * Math.sin(e / 210) * playing + (won ? 0 : 10 * ending), 1.05);
     const half = 17 * size;
-    hands.push({ x: -half, y: y + 1, wy: 1.2 * Math.sin(e / 45) * playing }, { x: half, y: y + 1, wy: 1.2 * Math.cos(e / 38) * playing });
+    kit.hand(-half, y + 1, undefined, 1.2 * Math.sin(e / 45) * playing);
+    kit.hand(half, y + 1, undefined, 1.2 * Math.cos(e / 38) * playing);
     if (playing > 0.5 && every(520)) {
       spawn({ kind: kit.flip() > 0 ? 'spark' : 'glint', life: 420, x: kit.flip() * (8 + 8 * kit.random()), y: 6, vy: -14, scale0: 0.5, scale1: 1.2, spin: 180 });
     }

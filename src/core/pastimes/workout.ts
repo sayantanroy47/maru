@@ -1,9 +1,9 @@
 /** The built-in pastime `workout`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, fierce, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
-export const workoutPastime: BuiltInPastime = {
+export const workoutPastime: PastimeDef = {
   ms: 7_200,
   versions: [
     { name: 'strong', feelings: ['determined', 'proud', 'excited'], weight: 2 },
@@ -71,16 +71,16 @@ export const workoutPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, put, once, every, spawn, letter, sweat, hands } = kit;
+    const { q, e, v, put, once, every, spawn, letter, sweat } = kit;
     if (v === 'heavy') {
       // On the floor in front of it, and there it stays: it only ever trembles.
       const strain = bell(q, 0.2, 0.24, 0.5, 0.52);
       const heave = bell(q, 0.52, 0.54, 0.58, 0.585);
       const tremble = 0.4 * Math.sin(e / 25) * (strain + heave);
       put('dumbbell', tremble, 23 - 1.5 * heave, 0, 1.05);
-      if (q > 0.18 && q < 0.585) hands.push({ x: -14, y: 23 - 1.5 * heave, wx: 0.6 * Math.sin(e / 28) * strain }, { x: 14, y: 23 - 1.5 * heave, wx: -0.6 * Math.sin(e / 28) * strain });
-      else if (q > 0.585 && q < 0.66) hands.push({ x: -32, y: -18 }, { x: 32, y: -18 });
-      else if (q > 0.7 && q < 0.82) hands.push({ x: 12, y: 15 + 2.5 * Math.max(0, Math.sin(e / 70)) });
+      if (q > 0.18 && q < 0.585) { kit.hand(-14, 23 - 1.5 * heave, 0.6 * Math.sin(e / 28) * strain); kit.hand(14, 23 - 1.5 * heave, -0.6 * Math.sin(e / 28) * strain); }
+      else if (q > 0.585 && q < 0.66) { kit.hand(-32, -18); kit.hand(32, -18); }
+      else if (q > 0.7 && q < 0.82) kit.hand(12, 15 + 2.5 * Math.max(0, Math.sin(e / 70)));
       if (once('yosh', 0.1)) letter('よしっ', 28, -34, 10);
       if (once('gunu', 0.3)) letter('ぐぬぬ…', -36, -30, -10);
       if (q > 0.3 && q < 0.52 && every(300)) sweat();
@@ -107,15 +107,15 @@ export const workoutPastime: BuiltInPastime = {
     }
     if (wiped) {
       const flat = smoothstep(0.64, 0.72, q);
-      if (flat > 0.3) hands.push({ x: -29, y: 17 }, { x: 29, y: 17 });
-      else hands.push({ x: -24, y: 6 - 14 * down }, { x: 24, y: 6 - 14 * down });
+      if (flat > 0.3) { kit.hand(-29, 17); kit.hand(29, 17); }
+      else { kit.hand(-24, 6 - 14 * down); kit.hand(24, 6 - 14 * down); }
       if (once('pant', 0.76)) letter('ぜぇぜぇ', 28, -22, 8);
       if (flat > 0.8 && every(620)) sweat();
       return { mouth: flat > 0.3 ? [0.3 + 0.2 * Math.abs(Math.sin(e / 160)), 0] : down > 0.6 ? [0.3, 0] : null, head: null };
     }
     const flex = smoothstep(0.84, 0.9, q);
-    if (flex > 0.3) hands.push({ x: -27, y: -15 }, { x: 27, y: -15 });
-    else hands.push({ x: -24, y: 6 - 14 * down }, { x: 24, y: 6 - 14 * down });
+    if (flex > 0.3) { kit.hand(-27, -15); kit.hand(27, -15); }
+    else { kit.hand(-24, 6 - 14 * down); kit.hand(24, 6 - 14 * down); }
     if (once('flex', 0.86)) spawn({ kind: 'glint', life: 520, x: 30, y: -24, scale0: 0.7, scale1: 1.7, spin: 180 });
     return { mouth: flex > 0.3 ? [0.5, 1] : down > 0.6 ? [0.3, 0] : null, head: null };
   },

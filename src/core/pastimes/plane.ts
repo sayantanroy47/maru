@@ -1,6 +1,6 @@
 /** The built-in pastime `plane`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** The paper plane's loop the loop: climbing, round once, and down onto its head. */
@@ -78,7 +78,7 @@ function planeAt(q: number, v: string): { x: number; y: number; rot: number; opa
   return { x: lerp(hand.x, at.x, join), y: lerp(hand.y, at.y, join), rot: lerp(-18, at.heading, join), opacity: 1 };
 }
 
-export const planePastime: BuiltInPastime = {
+export const planePastime: PastimeDef = {
   ms: 6_400,
   versions: [
     { name: 'caught', feelings: ['proud', 'joy', 'smug'], weight: 3 },
@@ -122,11 +122,11 @@ export const planePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, put, once, every, spawn, letter, hands } = kit;
+    const { q, e, v, put, once, every, spawn, letter } = kit;
     const flight = planeAt(q, v);
     if (flight.opacity > 0.02) put('plane', flight.x, flight.y, flight.rot, 1.7, flight.opacity);
-    if (q < 0.34) hands.push({ x: flight.x + 2, y: flight.y + 6 });
-    else if (q < 0.42) hands.push({ x: 33, y: -12 });
+    if (q < 0.34) kit.hand(flight.x + 2, flight.y + 6);
+    else if (q < 0.42) kit.hand(33, -12);
     if (once('throw', 0.31)) {
       spawn({ kind: 'puff', life: 420, x: 30, y: 2, vx: -8, vy: -2, scale0: 0.6, scale1: 1.2 });
       letter('ひゅー', 30, -34, 10);
@@ -136,7 +136,7 @@ export const planePastime: BuiltInPastime = {
         spawn({ kind: 'burst', life: 240, x: -6, y: -8, scale0: 0.6, scale1: 1.1 });
         letter('ぺちっ', -34, -30, -10);
       }
-      if (q > 0.8 && q < 0.95) hands.push({ x: -8, y: -12, wx: 1.5 * Math.sin(e / 70) });
+      if (q > 0.8 && q < 0.95) kit.hand(-8, -12, 1.5 * Math.sin(e / 70));
       return { mouth: q > 0.34 && q < 0.72 ? [0.3, 0.2] : q < 0.84 && q >= 0.72 ? [0.5, 0] : null, head: null };
     }
     if (v === 'loop') {
@@ -147,15 +147,15 @@ export const planePastime: BuiltInPastime = {
         letter('ぷすっ', 28, -40, 10);
       }
       if (once('laugh', 0.92)) letter('えへへ', -32, -30, -8);
-      if (q > 0.86 && q < 0.97) hands.push({ x: 10, y: -24, wx: 1.2 * Math.sin(e / 70) });
+      if (q > 0.86 && q < 0.97) kit.hand(10, -24, 1.2 * Math.sin(e / 70));
       return { mouth: q > 0.34 && q < 0.77 ? [0.3, 0.2] : q < 0.86 && q >= 0.77 ? [0.5, 0] : q >= 0.9 ? [0.4, 1] : null, head: null };
     }
     if (v === 'lost') {
       if (once('bye', 0.76)) letter('あ〜', -32, -32, -8);
-      if (q > 0.78 && q < 0.95) hands.push({ x: -29, y: -17, wx: 5 * Math.sin(e / 80) });
+      if (q > 0.78 && q < 0.95) kit.hand(-29, -17, 5 * Math.sin(e / 80));
       return { mouth: q > 0.34 && q < 0.9 ? [0.3, 0] : null, head: null };
     }
-    if (q > 0.86) hands.push({ x: 28, y: 6 });
+    if (q > 0.86) kit.hand(28, 6);
     if (once('catch', 0.93)) spawn({ kind: 'glint', life: 460, x: 30, y: -6, scale0: 0.6, scale1: 1.5, spin: 160 });
     return { mouth: q > 0.34 && q < 0.86 ? [0.3, 0.2] : q >= 0.93 ? [0.4, 1] : null, head: null };
   },

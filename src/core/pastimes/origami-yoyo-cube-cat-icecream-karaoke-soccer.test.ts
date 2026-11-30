@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Animator, type Frame } from '../animator';
 import { resolveConfig, type AvatarConfig } from '../config';
 import { AvatarEngine } from '../engine';
-import { EMOTIONS, PASTIME_MOODS, type Emotion, type PastimeName } from '../events';
+import { EMOTIONS, PASTIME_MOODS, type Emotion, type EmotionId, type PastimeName } from '../events';
 import { PASTIME_MS, PASTIME_VERSIONS } from '../pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES, type SpriteKind } from '../shapes';
 import { SPRITES_B } from '../sprites/pack-b';
@@ -16,7 +16,7 @@ const config = (): AvatarConfig => resolveConfig('balanced', { behavior: { fidge
 const NAMES = ['origami', 'yoyo', 'cube', 'cat', 'icecream', 'karaoke', 'soccer'] as const satisfies readonly PastimeName[];
 
 /** Play one version of one pastime, plainly, handing every frame to `each`. */
-function play(name: PastimeName, version: string, each: (frame: Frame, at: number) => void, feeling: Emotion | 'none' = 'none', mood: (typeof PASTIME_MOODS)[number] = 'easy', seed = 11): void {
+function play(name: PastimeName, version: string, each: (frame: Frame, at: number) => void, feeling: EmotionId | 'none' = 'none', mood: (typeof PASTIME_MOODS)[number] = 'easy', seed = 11): void {
   let t = 1_000;
   const random = () => {
     seed = (seed * 16807) % 2147483647;
@@ -71,7 +71,7 @@ describe('origami, yoyo, cube, cat, icecream, karaoke and soccer', () => {
       }
       // The first goes well: it is the likeliest, and none of its feelings are unhappy ones.
       const [first, ...rest] = versions;
-      expect(first?.feelings.some((feeling) => sad.has(feeling)), name).toBe(false);
+      expect(first?.feelings.some((feeling) => sad.has(feeling as Emotion)), name).toBe(false);
       for (const other of rest) expect(first?.weight ?? 1, name).toBeGreaterThanOrEqual(other.weight ?? 1);
     }
   });

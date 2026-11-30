@@ -1,9 +1,9 @@
 /** The built-in pastime `teeth`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { lerp, smoothstep } from '../spring';
 
-export const teethPastime: BuiltInPastime = {
+export const teethPastime: PastimeDef = {
   ms: 7_000,
   versions: [
     { name: 'fresh', feelings: ['proud', 'joy', 'smug'], weight: 2 },
@@ -57,14 +57,14 @@ export const teethPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, size, body, emotes, put, once, every, spawn, letter, tear, hands, held } = kit;
+    const { q, e, v, size, body, emotes, put, once, every, spawn, letter, tear } = kit;
     if (v === 'mint') {
       const brushing = Math.max(bell(q, 0.1, 0.16, 0.4, 0.42), bell(q, 0.78, 0.82, 0.95, 0.98) * 0.6);
       const frozen = bell(q, 0.42, 0.44, 0.74, 0.78);
       if (q < 0.97) {
         const x = 6 + 5 * Math.sin(e / 60) * brushing;
         put('brush', x, MOUTH.y + 0.5 + 2 * frozen, 6 * Math.sin(e / 300) - 10 * frozen, 1.1);
-        hands.push({ x: x + 17 * size, y: MOUTH.y + 2 + 2 * frozen, wx: 0.8 * Math.sin(e / 22) * frozen });
+        kit.hand(x + 17 * size, MOUTH.y + 2 + 2 * frozen, 0.8 * Math.sin(e / 22) * frozen);
       }
       if (brushing > 0.5 && every(320)) {
         spawn({ kind: 'puff', life: 520, x: MOUTH.x + 5 * kit.flip(), y: MOUTH.y + 3, vx: 6 * kit.flip(), vy: 5, scale0: 0.35, scale1: 0.8 });
@@ -95,7 +95,7 @@ export const teethPastime: BuiltInPastime = {
     if (q < 0.8) {
       const x = 6 + 5 * Math.sin(e / 60) * brushing;
       put('brush', x, MOUTH.y + 0.5, 6 * Math.sin(e / 300), 1.1);
-      hands.push({ x: x + 17 * size, y: MOUTH.y + 2 });
+      kit.hand(x + 17 * size, MOUTH.y + 2);
     }
     if (brushing > 0.5 && every(foam ? 150 : 320, 'foam')) {
       spawn({ kind: 'puff', life: 520, x: MOUTH.x + 5 * kit.flip(), y: MOUTH.y + 3, vx: 6 * kit.flip(), vy: 5, scale0: 0.35, scale1: 0.8 });
@@ -106,7 +106,7 @@ export const teethPastime: BuiltInPastime = {
       const heap = smoothstep(0.4, 0.8, q) * (1 - smoothstep(0.86, 0.9, q));
       if (heap > 0.03) {
         for (let i = 0; i < 3; i++) {
-          held.push({ kind: 'puff', x: body.x + MOUTH.x - 7 + 7 * i, y: body.y + MOUTH.y + 2 + (i === 1 ? 2 : 0), scale: (1 + 0.5 * (i === 1 ? 1 : 0)) * 1.5 * heap, rot: 20 * i, opacity: 1 });
+          kit.draw({ kind: 'puff', x: body.x + MOUTH.x - 7 + 7 * i, y: body.y + MOUTH.y + 2 + (i === 1 ? 2 : 0), scale: (1 + 0.5 * (i === 1 ? 1 : 0)) * 1.5 * heap, rot: 20 * i, opacity: 1 });
         }
       }
       if (once('blow', 0.87)) {

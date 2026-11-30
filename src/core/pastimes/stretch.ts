@@ -1,9 +1,9 @@
 /** The built-in pastime `stretch`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { lerp, smoothstep } from '../spring';
 
-export const stretchPastime: BuiltInPastime = {
+export const stretchPastime: PastimeDef = {
   ms: 5_200,
   versions: [
     { name: 'good', feelings: ['determined', 'joy', 'relieved'], weight: 3 },
@@ -88,10 +88,10 @@ export const stretchPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, now, body, emotes, once, every, spawn, letter, sweat, hands } = kit;
+    const { q, e, v, now, body, emotes, once, every, spawn, letter, sweat } = kit;
     if (v === 'crack') {
       const up = bell(q, 0.06, 0.3, 0.5, 0.62);
-      if (up > 0.08) hands.push({ x: -23, y: lerp(8, -37, up) }, { x: 23, y: lerp(8, -37, up) });
+      if (up > 0.08) { kit.hand(-23, lerp(8, -37, up)); kit.hand(23, lerp(8, -37, up)); }
       if (once('nobi', 0.16)) letter('のび〜', 30, -34, 10);
       if (once('crack', 0.36)) {
         for (const side of [-1, 1]) spawn({ kind: 'burst', life: 220, x: 20 * side, y: -8, scale0: 0.35, scale1: 0.7 });
@@ -112,12 +112,13 @@ export const stretchPastime: BuiltInPastime = {
     if (v === 'topple') {
       const up = bell(q, 0.06, 0.3, 0.52, 0.56);
       const sway = smoothstep(0.2, 0.5, q) * (1 - smoothstep(0.52, 0.56, q));
-      if (up > 0.08 && sway < 0.4) hands.push({ x: -23, y: lerp(8, -38, up) }, { x: 23, y: lerp(8, -38, up) });
+      if (up > 0.08 && sway < 0.4) { kit.hand(-23, lerp(8, -38, up)); kit.hand(23, lerp(8, -38, up)); }
       else if (up > 0.08) {
         // Windmilling.
         const a = e / 110;
-        hands.push({ x: -28 + 6 * Math.cos(a), y: -24 + 7 * Math.sin(a) }, { x: 28 + 6 * Math.cos(a + Math.PI), y: -24 + 7 * Math.sin(a + Math.PI) });
-      } else if (q > 0.58 && q < 0.86) hands.push({ x: 36, y: 22 }, { x: 4, y: 26 });
+        kit.hand(-28 + 6 * Math.cos(a), -24 + 7 * Math.sin(a));
+        kit.hand(28 + 6 * Math.cos(a + Math.PI), -24 + 7 * Math.sin(a + Math.PI));
+      } else if (q > 0.58 && q < 0.86) { kit.hand(36, 22); kit.hand(4, 26); }
       if (once('nobi', 0.12)) letter('のび〜', 30, -36, 10);
       if (once('oto', 0.4)) {
         sweat();
@@ -134,7 +135,7 @@ export const stretchPastime: BuiltInPastime = {
     }
     const cramp = v === 'cramp';
     const up = cramp ? bell(q, 0.06, 0.3, 0.48, 0.52) : bell(q, 0.06, 0.3, 0.62, 0.78);
-    if (up > 0.08) hands.push({ x: -23, y: lerp(8, -37, up) }, { x: 23, y: lerp(8, -37, up) });
+    if (up > 0.08) { kit.hand(-23, lerp(8, -37, up)); kit.hand(23, lerp(8, -37, up)); }
     if (once('nobi', 0.16)) letter('のび〜', 30, -34, 10);
     const yawn = bell(q, 0.18, 0.34, cramp ? 0.46 : 0.52, cramp ? 0.5 : 0.64);
     if (cramp) {
@@ -143,7 +144,7 @@ export const stretchPastime: BuiltInPastime = {
         letter('いたっ', -34, -30, -10);
       }
       // A hand on the sore spot.
-      if (q > 0.56 && q < 0.96) hands.push({ x: 22, y: 9, wx: 0.8 * Math.sin(e / 60) });
+      if (q > 0.56 && q < 0.96) kit.hand(22, 9, 0.8 * Math.sin(e / 60));
       if (once('sore', 0.66)) sweat();
       const ow = bell(q, 0.5, 0.52, 0.6, 0.66);
       return { mouth: ow > 0.05 ? [0.7 * ow, 0] : yawn > 0.05 ? [0.9 * yawn, 0] : null, head: null };

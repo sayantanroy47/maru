@@ -1,9 +1,9 @@
 /** The built-in pastime `squeeze`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, fierce, halfLid, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { lerp, smoothstep } from '../spring';
 
-export const squeezePastime: BuiltInPastime = {
+export const squeezePastime: PastimeDef = {
   ms: 6_400,
   versions: [
     { name: 'calm', feelings: ['joy', 'proud', 'yes', 'relieved'], weight: 2 },
@@ -59,7 +59,7 @@ export const squeezePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, put, once, every, spawn, letter, sweat, hands } = kit;
+    const { q, e, v, put, once, every, spawn, letter, sweat } = kit;
     if (v === 'slime') {
       const working = bell(q, 0.08, 0.14, 0.36, 0.38);
       const grip = Math.max(0, Math.sin(e / 260)) * working;
@@ -68,7 +68,7 @@ export const squeezePastime: BuiltInPastime = {
       const flung = smoothstep(0.8, 0.86, q);
       if (q < 0.38) {
         put('gum', 22, 11, 0, 1.7 * (1 - 0.22 * grip), 1, 1 + 0.5 * grip);
-        hands.push({ x: 24, y: 13, wx: -2 * grip });
+        kit.hand(24, 13, -2 * grip);
       } else {
         // Gone to goo on its hand: it hangs, it stretches, it will not let go, then it does.
         const hx = 24 + swing * (1 - flung);
@@ -77,7 +77,7 @@ export const squeezePastime: BuiltInPastime = {
         const sx = lerp(hx, 46, flung);
         const sy = lerp(hy + 6 * stretch, 25, flung * flung) - 14 * Math.sin(flung * Math.PI);
         put('slime', sx, sy, swing * 2 * (1 - flung), 1.6 * (flung < 1 ? 1 : 0.8), 1 - smoothstep(0.94, 0.99, q), 1 / stretch);
-        if (q < 0.92) hands.push({ x: hx, y: hy, wx: 0 });
+        if (q < 0.92) kit.hand(hx, hy, 0);
       }
       if (once('gyu', 0.16)) letter('ぎゅっ', 30, -30, 10);
       if (once('guni', 0.38)) {
@@ -101,10 +101,10 @@ export const squeezePastime: BuiltInPastime = {
     if (q < until) {
       // A ball that gives under its fingers.
       put('gum', 22, 11, 0, 1.7 * (1 - 0.22 * grip), 1, 1 + 0.5 * grip);
-      hands.push({ x: 24, y: 13, wx: -2 * grip });
+      kit.hand(24, 13, -2 * grip);
     } else if (!burst && q < 0.94) {
       put('gum', 22, 11, 0, 1.7 * (1 - smoothstep(0.86, 0.94, q)));
-      hands.push({ x: 24, y: 13 });
+      kit.hand(24, 13);
     }
     if (once('gyu', 0.16)) letter('ぎゅっ', 30, -30, 10);
     if (burst) {

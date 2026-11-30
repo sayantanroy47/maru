@@ -41,7 +41,7 @@ import {
 } from './registry';
 import { NOTHING_WORN, WEAR_SLOTS, wornIn, type Outfit } from './wardrobe';
 import { SUPERPOWERS, registerPackSuperpowers } from './superpowers';
-import type { PackPastimeDef } from './pastime-kit';
+import type { PastimeDef } from './pastime-kit';
 import type { SuperpowerDef } from './superpower-kit';
 
 /** Everything one pack brings. Every part is optional except the name. */
@@ -55,7 +55,7 @@ export interface MaruPack {
   /** Things to wear, by name. */
   wearables?: Readonly<Record<string, WearableDef>>;
   /** Little things it does for itself, by name. */
-  pastimes?: Readonly<Record<string, PackPastimeDef>>;
+  pastimes?: Readonly<Record<string, PastimeDef>>;
   /** Feelings it can act out, by name. */
   feelings?: Readonly<Record<string, FeelingDef>>;
   /** Ready-made outfits, by name: built-in pieces, or this pack's or another's. */
@@ -127,7 +127,7 @@ export function registerWearables(wearables: Readonly<Record<string, WearableDef
  * for with the `pastime` event, and can be switched off in
  * `behavior.pastimeKinds` (it is on unless set to false there). Never throws.
  */
-export function registerPastimes(pastimes: Readonly<Record<string, PackPastimeDef>>): void {
+export function registerPastimes(pastimes: Readonly<Record<string, PastimeDef>>): void {
   registerAlone('registerPastimes', addPastimes, pastimes);
 }
 
@@ -350,6 +350,7 @@ function pastimeProblem(def: unknown): string | null {
   if (def.greets !== undefined && (!Array.isArray(def.greets) || !def.greets.every((part) => DAY_PARTS.includes(part)))) {
     return 'greets lists times of day: morning, day, evening, night';
   }
+  if (def.dozes !== undefined && typeof def.dozes !== 'boolean') return 'dozes is true or false';
   for (const key of ['rests', 'restsBadly'] as const) {
     const rests = def[key];
     if (rests !== undefined && (!isObject(rests) || !optionalFinite(rests.fatigue) || !optionalFinite(rests.stress))) {

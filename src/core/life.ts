@@ -189,7 +189,7 @@ export interface PastimeRest {
  * What the built-in pastimes do for its inner life, besides lifting its
  * spirits when they go well and fraying it a little when they do not:
  * `rests` when one goes well, `restsBadly` when it does not, in the terms a
- * pack's pastime uses (`PackPastimeDef.rests`). A pastime not here does
+ * pack's pastime uses (`PastimeDef.rests`). A pastime not here does
  * nothing more.
  */
 export const PASTIME_RESTS: Readonly<Partial<Record<PastimeName, { rests?: PastimeRest; restsBadly?: PastimeRest }>>> = {

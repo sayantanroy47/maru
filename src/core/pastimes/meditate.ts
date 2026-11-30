@@ -1,6 +1,6 @@
 /** The built-in pastime `meditate`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { asleep, blend, fierce, halfLid, happy, wide } from '../expressions';
-import { bell, type BuiltInPastime, NOTHING } from '../pastime-kit';
+import { bell, type PastimeDef, NOTHING } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /**
@@ -31,7 +31,7 @@ function levitation(q: number): number {
   return (up + wobble) * (1 - smoothstep(0.76, 0.88, q));
 }
 
-export const meditatePastime: BuiltInPastime = {
+export const meditatePastime: PastimeDef = {
   ms: 8_400,
   versions: [
     { name: 'serene', feelings: ['proud', 'yes', 'joy', 'relieved'], weight: 3 },
@@ -103,20 +103,21 @@ export const meditatePastime: BuiltInPastime = {
     else blend(p, happy, smoothstep(0.94, 0.98, q) * k);
   },
   stage(kit) {
-    const { q, e, v, out, now, body, emotes, once, every, spawn, letter, sweat, hands, held } = kit;
+    const { q, e, v, out, now, body, emotes, once, every, spawn, letter, sweat } = kit;
     if (v === 'fly') {
       const calm = bell(q, 0.06, 0.2, 0.5, 0.53);
       const fly = gnatAt(q, e);
       if (fly.opacity > 0.02) {
-        held.push({ kind: 'gnat', x: body.x * fly.ride + fly.x, y: body.y * fly.ride + fly.y, scale: 2.2 * clamp(out, 0, 1), sx: 0.3 + 0.7 * Math.abs(Math.sin(e / 18)), rot: 10 * Math.sin(e / 70), opacity: fly.opacity });
+        kit.draw({ kind: 'gnat', x: body.x * fly.ride + fly.x, y: body.y * fly.ride + fly.y, scale: 2.2 * clamp(out, 0, 1), sx: 0.3 + 0.7 * Math.abs(Math.sin(e / 18)), rot: 10 * Math.sin(e / 70), opacity: fly.opacity });
       }
-      if (calm > 0.3 && q < 0.52) hands.push({ x: -30, y: 10 }, { x: 30, y: 10 });
-      else if (q >= 0.52 && q < 0.58) hands.push({ x: -3, y: -30 }, { x: 3, y: -30 });
+      if (calm > 0.3 && q < 0.52) { kit.hand(-30, 10); kit.hand(30, 10); }
+      else if (q >= 0.52 && q < 0.58) { kit.hand(-3, -30); kit.hand(3, -30); }
       else if (q >= 0.58 && q < 0.84) {
         // Swiping at it, left, right.
         const side = Math.sin(e / 120);
-        hands.push({ x: 26 * side, y: -18 + 8 * Math.cos(e / 120) }, { x: -29, y: 8 });
-      } else if (q > 0.93) hands.push({ x: -30, y: 10 }, { x: 30, y: 10 });
+        kit.hand(26 * side, -18 + 8 * Math.cos(e / 120));
+        kit.hand(-29, 8);
+      } else if (q > 0.93) { kit.hand(-30, 10); kit.hand(30, 10); }
       if (once('breath', 0.16)) letter('すぅー', 28, -38, 8);
       if (q > 0.22 && q < 0.82 && every(700)) letter('ブーン', 34 * kit.flip(), -40, 8 * kit.flip());
       if (once('twitch', 0.42)) {
@@ -137,7 +138,7 @@ export const meditatePastime: BuiltInPastime = {
     if (v === 'levitate') {
       const calm = bell(q, 0.06, 0.2, 0.9, 0.97);
       const rise = levitation(q);
-      if (calm > 0.3) hands.push({ x: -30, y: 10 }, { x: 30, y: 10 });
+      if (calm > 0.3) { kit.hand(-30, 10); kit.hand(30, 10); }
       if (rise > 9 && every(140)) {
         // Sparks streaming down from under it as it rises.
         spawn({ kind: 'spark', life: 520, x: -16 + 32 * kit.random(), y: 26, vy: 30, scale0: 0.6, scale1: 0.2, spin: 160 });
@@ -158,7 +159,7 @@ export const meditatePastime: BuiltInPastime = {
     }
     const dozing = v === 'asleep';
     const calm = dozing ? bell(q, 0.06, 0.2, 0.5, 0.7) : bell(q, 0.06, 0.2, 0.86, 0.95);
-    if (calm > 0.3) hands.push({ x: -30, y: 10 }, { x: 30, y: 10 });
+    if (calm > 0.3) { kit.hand(-30, 10); kit.hand(30, 10); }
     if (calm > 0.6 && every(1_700)) {
       kit.ripple(now, 30, 64, 0.4, 1_500);
       spawn({ kind: 'glint', life: 900, x: 24 * kit.flip(), y: -30, vy: -6, scale0: 0.5, scale1: 1.3, spin: 60 });

@@ -1,9 +1,9 @@
 /** The built-in pastime `selfie`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { lerp, smoothstep } from '../spring';
 
-export const selfiePastime: BuiltInPastime = {
+export const selfiePastime: PastimeDef = {
   ms: 6_400,
   versions: [
     { name: 'great', feelings: ['proud', 'joy', 'love', 'smug'], weight: 3 },
@@ -83,7 +83,7 @@ export const selfiePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, now, size, body, emotes, put, once, spawn, letter, sweat, hands, held } = kit;
+    const { q, e, v, now, size, body, emotes, put, once, spawn, letter, sweat } = kit;
     if (v === 'flash' || v === 'photobomb') {
       const flash = v === 'flash';
       const check = flash ? smoothstep(0.7, 0.76, q) : smoothstep(0.58, 0.68, q);
@@ -93,9 +93,9 @@ export const selfiePastime: BuiltInPastime = {
       const y = lerp(-19, 19, check);
       put('phone', x, y, lerp(flash ? -8 : 14, 0, check), 1.15);
       if (check < 0.5) {
-        if (flash && q > 0.4) hands.push({ x: x + 1, y: y + 8 * size }, { x: -17, y: -4, wx: 1.6 * Math.sin(e / 55) * (q < 0.68 ? 1 : 0) });
-        else hands.push({ x: x + 1, y: y + 8 * size }, { x: -28, y: -8, wx: posing ? 2.5 * Math.sin(e / 90) : 0 });
-      } else hands.push({ x: -8 * size, y: y + 2 }, { x: 8 * size, y: y + 2 });
+        if (flash && q > 0.4) { kit.hand(x + 1, y + 8 * size); kit.hand(-17, -4, 1.6 * Math.sin(e / 55) * (q < 0.68 ? 1 : 0)); }
+        else { kit.hand(x + 1, y + 8 * size); kit.hand(-28, -8, posing ? 2.5 * Math.sin(e / 90) : 0); }
+      } else { kit.hand(-8 * size, y + 2); kit.hand(8 * size, y + 2); }
       if (once('flash', 0.4)) {
         kit.ripple(now, 26, flash ? 90 : 72, flash ? 1 : 0.75, 420);
         spawn({ kind: 'glint', life: flash ? 520 : 380, x: flash ? 12 : 31, y: -18, scale0: 1, scale1: flash ? 4.4 : 2.6, spin: 120 });
@@ -108,7 +108,7 @@ export const selfiePastime: BuiltInPastime = {
         if (spots > 0.05) {
           for (let i = 0; i < 3; i++) {
             const a = e / 380 + i * 2.1;
-            held.push({ kind: 'glint', x: body.x + 16 * Math.cos(a) - 2, y: body.y - 4 + 9 * Math.sin(a * 1.3), scale: (0.9 + 0.3 * Math.sin(e / 120 + i)) * spots, rot: e / 6, opacity: 0.85 * spots });
+            kit.draw({ kind: 'glint', x: body.x + 16 * Math.cos(a) - 2, y: body.y - 4 + 9 * Math.sin(a * 1.3), scale: (0.9 + 0.3 * Math.sin(e / 120 + i)) * spots, rot: e / 6, opacity: 0.85 * spots });
           }
         }
         if (once('chika', 0.55)) letter('チカチカ', -36, -30, -10);
@@ -141,8 +141,8 @@ export const selfiePastime: BuiltInPastime = {
     const x = lerp(31, 0, check);
     const y = lerp(-19, 19, check);
     put('phone', x, y, lerp(14, 0, check), 1.15);
-    if (check < 0.5) hands.push({ x: x + 1, y: y + 8 * size }, { x: -28, y: -8, wx: posing ? 2.5 * Math.sin(e / 90) : 0 });
-    else hands.push({ x: -8 * size, y: y + 2 }, { x: 8 * size, y: y + 2 });
+    if (check < 0.5) { kit.hand(x + 1, y + 8 * size); kit.hand(-28, -8, posing ? 2.5 * Math.sin(e / 90) : 0); }
+    else { kit.hand(-8 * size, y + 2); kit.hand(8 * size, y + 2); }
     if (once('flash', 0.4)) {
       kit.ripple(now, 26, 72, 0.75, 420);
       spawn({ kind: 'glint', life: 380, x: 31, y: -22, scale0: 1, scale1: 2.6, spin: 120 });

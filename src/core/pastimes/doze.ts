@@ -1,9 +1,9 @@
 /** The built-in pastime `doze`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { asleep, blend, halfLid, happy, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
-export const dozePastime: BuiltInPastime = {
+export const dozePastime: PastimeDef = {
   ms: 6_400,
   versions: [
     { name: 'caught', feelings: ['embarrassed', 'nervous', 'shy'], weight: 2 },
@@ -14,6 +14,7 @@ export const dozePastime: BuiltInPastime = {
     { name: 'bubble', feelings: ['confused', 'embarrassed', 'shock'] },
   ],
   leans: { night: 2.5, morning: 0.5, tired: 5 },
+  dozes: true,
   pose(p, m) {
     const { q, e, v, k } = m;
     if (v === 'falling' || v === 'bubble') {
@@ -85,7 +86,7 @@ export const dozePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, out, now, body, emotes, once, every, spawn, letter, sweat, hands, held } = kit;
+    const { q, e, v, out, now, body, emotes, once, every, spawn, letter, sweat } = kit;
     if (v === 'falling') {
       if (emotes.sleep) {
         for (const [name, when] of [['z1', 0.34], ['z2', 0.46], ['z3', 0.56]] as const) {
@@ -104,8 +105,8 @@ export const dozePastime: BuiltInPastime = {
         letter('ゆめか…', -34, -30, -8);
       }
       // Flung out at the jolt, then a hand on its racing heart.
-      if (q > 0.655 && q < 0.72) hands.push({ x: -33, y: -18 }, { x: 33, y: -18 });
-      else if (q >= 0.72 && q < 0.94) hands.push({ x: -13, y: 19, wy: 0.8 * Math.sin(e / 70) });
+      if (q > 0.655 && q < 0.72) { kit.hand(-33, -18); kit.hand(33, -18); }
+      else if (q >= 0.72 && q < 0.94) kit.hand(-13, 19, undefined, 0.8 * Math.sin(e / 70));
       const gasp = bell(q, 0.655, 0.665, 0.72, 0.76);
       const pant = bell(q, 0.72, 0.74, 0.84, 0.88);
       return { mouth: gasp > 0.05 ? [0.7 * gasp, 0] : pant > 0.05 ? [(0.25 + 0.15 * Math.abs(Math.sin(e / 110))) * pant, 0] : null, head: null };
@@ -115,7 +116,7 @@ export const dozePastime: BuiltInPastime = {
       if (blowing > 0.02) {
         // It swells away from its nose, so its eyes stay clear.
         const swell = lerp(1, 3.4, smoothstep(0.3, 0.78, q)) * (0.72 + 0.28 * Math.sin(e / 520));
-        held.push({ kind: 'bubble', x: body.x + 5 + 3.4 * swell, y: body.y + 9 + 1.6 * swell, scale: swell * blowing * clamp(out, 0, 1), rot: 0, opacity: 1 });
+        kit.draw({ kind: 'bubble', x: body.x + 5 + 3.4 * swell, y: body.y + 9 + 1.6 * swell, scale: swell * blowing * clamp(out, 0, 1), rot: 0, opacity: 1 });
       }
       if (emotes.sleep) {
         for (const [name, when] of [['z1', 0.4], ['z2', 0.54], ['z3', 0.68]] as const) {
@@ -132,7 +133,7 @@ export const dozePastime: BuiltInPastime = {
         spawn({ kind: 'question', life: 1_000, x: 24, y: -30, vy: -3, scale0: 0.4, scale1: 0.5 });
         letter('ん…?', -32, -30, -8);
       }
-      if (q > 0.9 && q < 0.98) hands.push({ x: 14, y: 7, wx: 1.6 * Math.sin(e / 60) });
+      if (q > 0.9 && q < 0.98) kit.hand(14, 7, 1.6 * Math.sin(e / 60));
       const startle = bell(q, 0.8, 0.805, 0.84, 0.88);
       return { mouth: startle > 0.05 ? [0.5 * startle, 0] : q > 0.4 && q < 0.8 ? [0.12, 0] : q > 0.86 ? [0.16, 0] : null, head: null };
     }

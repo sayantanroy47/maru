@@ -1,6 +1,6 @@
 /** The built-in pastime `juggle`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** Juggling, bonk: the one ball thrown far too high, and where it is. */
@@ -30,7 +30,7 @@ function juggled(i: number, e: number): { x: number; y: number } {
   return { x, y: 14 - 196 * u * (1 - u) };
 }
 
-export const jugglePastime: BuiltInPastime = {
+export const jugglePastime: PastimeDef = {
   ms: 8_000,
   versions: [
     { name: 'caught', feelings: ['proud', 'joy', 'smug'], weight: 2 },
@@ -89,7 +89,7 @@ export const jugglePastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, now, body, put, once, spawn, letter, sweat, hands, held } = kit;
+    const { q, e, v, now, body, put, once, spawn, letter, sweat } = kit;
     if (v === 'bonk') {
       const rising = smoothstep(0, 0.08, q);
       const hold = smoothstep(0.5, 0.54, q);
@@ -112,9 +112,9 @@ export const jugglePastime: BuiltInPastime = {
         if (opacity > 0.03) put('gum', x, y, 0, 1.05, opacity);
       }
       const toss = Math.sin(e / 150);
-      if (q < 0.5) hands.push({ x: -15, y: 15, wy: -2.4 * Math.max(0, toss) }, { x: 15, y: 15, wy: -2.4 * Math.max(0, -toss) });
-      else if (q < 0.72 || q > 0.88) hands.push({ x: -15, y: 15 }, { x: 15, y: 15 });
-      else hands.push({ x: -15, y: 15 }, { x: 8, y: -27, wx: 1.6 * Math.sin(e / 60) });
+      if (q < 0.5) { kit.hand(-15, 15, undefined, -2.4 * Math.max(0, toss)); kit.hand(15, 15, undefined, -2.4 * Math.max(0, -toss)); }
+      else if (q < 0.72 || q > 0.88) { kit.hand(-15, 15); kit.hand(15, 15); }
+      else { kit.hand(-15, 15); kit.hand(8, -27, 1.6 * Math.sin(e / 60)); }
       if (once('ho', 0.3)) letter('ほっ ほっ', 26, -34, 10);
       if (once('up', 0.5)) letter('それっ', -32, -32, -10);
       if (once('huh', 0.6)) letter('あれ?', 28, -34, 10);
@@ -128,7 +128,7 @@ export const jugglePastime: BuiltInPastime = {
       if (dizzy > 0.05) {
         for (let i = 0; i < 3; i++) {
           const a = e / 260 + (i * Math.PI * 2) / 3;
-          held.push({ kind: 'spark', x: body.x + 20 * Math.cos(a), y: body.y - 30 + 5 * Math.sin(a), scale: 1.3 * dizzy, rot: e / 4, opacity: dizzy });
+          kit.draw({ kind: 'spark', x: body.x + 20 * Math.cos(a), y: body.y - 30 + 5 * Math.sin(a), scale: 1.3 * dizzy, rot: e / 4, opacity: dizzy });
         }
       }
       if (once('ehe', 0.92)) {
@@ -162,7 +162,7 @@ export const jugglePastime: BuiltInPastime = {
       if (scale > 0.03) put('gum', x, y, 0, scale);
     }
     const toss = Math.sin(e / 150);
-    if (q < 0.92) hands.push({ x: -15, y: 15, wy: -2.4 * Math.max(0, toss) }, { x: 15, y: 15, wy: -2.4 * Math.max(0, -toss) });
+    if (q < 0.92) { kit.hand(-15, 15, undefined, -2.4 * Math.max(0, toss)); kit.hand(15, 15, undefined, -2.4 * Math.max(0, -toss)); }
     if (once('end', 0.83)) {
       if (caught) {
         spawn({ kind: 'glint', life: 520, x: -22, y: -22, scale0: 0.6, scale1: 1.6, spin: 180 });

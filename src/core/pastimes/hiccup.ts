@@ -1,6 +1,6 @@
 /** The built-in pastime `hiccup`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** Hiccup, jump: how high the one big hiccup throws it, up and back down onto the ledge. */
@@ -10,7 +10,7 @@ function hiccupHeight(q: number): number {
   return 30 * 4 * t * (1 - t);
 }
 
-export const hiccupPastime: BuiltInPastime = {
+export const hiccupPastime: PastimeDef = {
   ms: 6_400,
   versions: [
     { name: 'cured', feelings: ['proud', 'joy', 'relieved'], weight: 2 },
@@ -64,14 +64,14 @@ export const hiccupPastime: BuiltInPastime = {
     blend(p, halfLid, relief * 0.7);
   },
   stage(kit) {
-    const { q, v, now, once, spawn, letter, hands } = kit;
+    const { q, v, now, once, spawn, letter } = kit;
     if (v === 'jump') {
       for (const [name, when] of [['hic0', 0.12], ['hic1', 0.28]] as const) {
         if (!once(name, when)) continue;
         spawn({ kind: 'bubble', life: 900, x: MOUTH.x + 3, y: MOUTH.y - 2, vx: 6, vy: -16, wobble: 3, wobbleRate: 4, scale0: 0.7, scale1: 1.5 });
         letter(when < 0.2 ? 'ひっく' : 'ひっ', when < 0.2 ? 28 : -32, -30, when < 0.2 ? 10 : -10);
       }
-      if (q > 0.38 && q < 0.52) hands.push({ x: 2, y: 12 });
+      if (q > 0.38 && q < 0.52) kit.hand(2, 12);
       if (once('big', 0.52)) {
         spawn({ kind: 'bubble', life: 1_100, x: MOUTH.x + 3, y: MOUTH.y - 2, vx: 8, vy: -20, wobble: 3, wobbleRate: 4, scale0: 1.2, scale1: 2.6 });
         for (const side of [-1, 1]) spawn({ kind: 'dust', life: 520, x: 10 * side, y: 25, vx: 20 * side, vy: -4, scale0: 1, scale1: 1.8 });
@@ -80,7 +80,7 @@ export const hiccupPastime: BuiltInPastime = {
       }
       // Up in the air, arms flung wide.
       const up = hiccupHeight(q);
-      if (up > 6) hands.push({ x: -31, y: -16 }, { x: 31, y: -16 });
+      if (up > 6) { kit.hand(-31, -16); kit.hand(31, -16); }
       if (once('land', 0.665)) {
         for (const side of [-1, 1]) spawn({ kind: 'dust', life: 520, x: 12 * side, y: 25, vx: 18 * side, vy: -6, scale0: 1, scale1: 1.7 });
         letter('ドスン', -34, -26, -10);
@@ -102,7 +102,7 @@ export const hiccupPastime: BuiltInPastime = {
     });
     const hic = Math.max(...hics.map((when) => bell(q, when - 0.02, when, when + 0.02, when + 0.06)));
     // Holding its breath, a hand over its mouth.
-    if (q > 0.6 && q < 0.84) hands.push({ x: 2, y: 12 });
+    if (q > 0.6 && q < 0.84) kit.hand(2, 12);
     if (once('phew', 0.85)) {
       for (const side of [-1, 1]) {
         spawn({ kind: 'puff', life: 560, x: MOUTH.x + 6 * side, y: MOUTH.y, vx: 18 * side, vy: -6, scale0: 0.7, scale1: 1.4 });

@@ -1,6 +1,6 @@
 /** Every built-in pastime, by name, one file each beside this one. */
 import type { PastimeName } from '../events';
-import type { BuiltInPastime } from '../pastime-kit';
+import type { PastimeDef } from '../pastime-kit';
 import { coffeePastime } from './coffee';
 import { cookiePastime } from './cookie';
 import { gamePastime } from './game';
@@ -42,7 +42,7 @@ import { karaokePastime } from './karaoke';
 import { soccerPastime } from './soccer';
 
 /** In `PASTIMES` order. */
-export const BUILT_IN_PASTIMES: Readonly<Record<PastimeName, BuiltInPastime>> = {
+export const BUILT_IN_PASTIMES: Readonly<Record<PastimeName, PastimeDef>> = {
   coffee: coffeePastime,
   cookie: cookiePastime,
   game: gamePastime,

@@ -1,9 +1,9 @@
 /** The built-in pastime `umbrella`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, FREE } from '../pastime-kit';
+import { bell, type PastimeDef, FREE } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
-export const umbrellaPastime: BuiltInPastime = {
+export const umbrellaPastime: PastimeDef = {
   ms: 8_200,
   versions: [
     { name: 'dry', feelings: ['proud', 'joy', 'smug'], weight: 3 },
@@ -83,7 +83,7 @@ export const umbrellaPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, out, now, body, put, once, every, spawn, letter, hands, held } = kit;
+    const { q, e, v, out, now, body, put, once, every, spawn, letter } = kit;
     if (v === 'inside' || v === 'rainbow') {
       const inside = v === 'inside';
       const open = smoothstep(0.16, 0.24, q) * (inside ? 1 : 1 - smoothstep(0.56, 0.62, q));
@@ -91,7 +91,7 @@ export const umbrellaPastime: BuiltInPastime = {
       const cloudIn = smoothstep(0.02, 0.1, q);
       const cloudOut = smoothstep(inside ? 0.8 : 0.5, inside ? 0.94 : 0.64, q);
       const shake = 12 * Math.sin(e / 38) * bell(q, 0.42, 0.44, 0.5, 0.54);
-      held.push({
+      kit.draw({
         kind: 'cloud',
         x: lerp(-50, 0, cloudIn) + 70 * cloudOut,
         y: -58 + 2 * Math.sin(e / 500),
@@ -104,7 +104,7 @@ export const umbrellaPastime: BuiltInPastime = {
       const lower = inside ? smoothstep(0.84, 0.9, q) : smoothstep(0.56, 0.62, q);
       if (lower < 1) {
         put(flipped ? 'umbrellaInside' : 'umbrella', 21 + 4 * tip, 6 - 6 * tip, -22 + shake - 40 * tip + 50 * lower, 1, 1 - lower, flipped ? 1 : lerp(0.16, 1, open));
-        hands.push({ x: 21, y: 7 });
+        kit.hand(21, 7);
       }
       const raining = inside ? q > 0.12 && q < 0.74 : q > 0.12 && q < 0.5;
       if (raining && every(110)) {
@@ -134,9 +134,9 @@ export const umbrellaPastime: BuiltInPastime = {
       // The rainbow, rising over it.
       const bow = smoothstep(0.6, 0.72, q);
       if (bow > 0.02) {
-        held.push({ kind: 'rainbow', x: body.x, y: body.y - 36, scale: 1.35 * lerp(0.8, 1, bow) * clamp(out, 0, 1), rot: 0, opacity: bow });
+        kit.draw({ kind: 'rainbow', x: body.x, y: body.y - 36, scale: 1.35 * lerp(0.8, 1, bow) * clamp(out, 0, 1), rot: 0, opacity: bow });
         for (const side of [-1, 1]) {
-          held.push({ kind: 'cloud', x: body.x + 43 * side, y: body.y - 34, scale: 0.75 * bow * clamp(out, 0, 1), rot: 0, opacity: bow });
+          kit.draw({ kind: 'cloud', x: body.x + 43 * side, y: body.y - 34, scale: 0.75 * bow * clamp(out, 0, 1), rot: 0, opacity: bow });
         }
       }
       if (once('niji', 0.68)) {
@@ -153,7 +153,7 @@ export const umbrellaPastime: BuiltInPastime = {
     const cloudOut = smoothstep(0.72, 0.9, q);
     const shake = bell(q, 0.8, 0.83, 0.9, 0.94);
     // The cloud is the weather's, not its own: it does not ride on the body.
-    held.push({
+    kit.draw({
       kind: 'cloud',
       x: lerp(-50, 0, cloudIn) + 70 * cloudOut,
       y: -58 + 2 * Math.sin(e / 500),
@@ -164,7 +164,7 @@ export const umbrellaPastime: BuiltInPastime = {
     if (blown < 1) {
       // A gust turns it over and takes it.
       put('umbrella', 21 + 70 * blown, 6 - 46 * blown, -22 + 12 * Math.sin(e / 38) * shake + 110 * blown, 1, 1 - smoothstep(0.6, 1, blown), lerp(0.16, 1, open));
-      if (blown < 0.2) hands.push({ x: 21, y: 7 });
+      if (blown < 0.2) kit.hand(21, 7);
     }
     if (q > 0.12 && q < 0.72 && every(110)) {
       const x = -22 + 46 * kit.random();

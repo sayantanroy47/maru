@@ -1,6 +1,6 @@
 /** The built-in pastime `noodles`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, fierce, halfLid, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** Spicy noodles: when it breathes fire, and how much. */
@@ -15,7 +15,7 @@ function endlessLift(q: number): number {
   return pulls * (1 - smoothstep(0.56, 0.6, q));
 }
 
-export const noodlesPastime: BuiltInPastime = {
+export const noodlesPastime: PastimeDef = {
   ms: 8_600,
   versions: [
     { name: 'slurp', feelings: ['joy', 'love', 'proud', 'grateful'], weight: 3 },
@@ -95,20 +95,20 @@ export const noodlesPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, size, put, once, every, spawn, letter, sweat, tear, hands } = kit;
+    const { q, e, v, size, put, once, every, spawn, letter, sweat, tear } = kit;
     if (v === 'spicy') {
       put('bowlSpicy', -4, 21, 0, 1.05);
-      hands.push({ x: -4 - 15 * size, y: 22 });
+      kit.hand(-4 - 15 * size, 22);
       const lift = Math.max(bell(q, 0.12, 0.18, 0.24, 0.3), bell(q, 0.6, 0.66, 0.7, 0.76));
       if (lift > 0.05) {
         const x = lerp(2, 5, lift);
         const y = lerp(12, -3, lift);
         put('noodle', x, y, 0, 1.05, smoothstep(0.05, 0.3, lift));
-        hands.push({ x: x + 14 * size, y: y - 11 * size });
+        kit.hand(x + 14 * size, y - 11 * size);
       } else if (q > 0.5 && q < 0.62) {
         // Fanning its mouth, uselessly.
-        hands.push({ x: 15, y: 10, wx: 3 * Math.sin(e / 40) });
-      } else if (q > 0.3) hands.push({ x: 16, y: 6 });
+        kit.hand(15, 10, 3 * Math.sin(e / 40));
+      } else if (q > 0.3) kit.hand(16, 6);
       if (q < 0.3 && every(520)) spawn({ kind: 'steam', life: 1_200, x: -8 + 8 * kit.random(), y: 12, vy: -8, wobble: 2.4, wobbleRate: 3, scale0: 0.7, scale1: 1.2 });
       // Steam out of the top of its head.
       if (q > 0.32 && q < 0.64 && every(180)) spawn({ kind: 'steam', life: 900, x: -10 + 20 * kit.random(), y: -26, vy: -16, wobble: 2, wobbleRate: 4, scale0: 0.9, scale1: 1.6 });
@@ -147,10 +147,10 @@ export const noodlesPastime: BuiltInPastime = {
         }
       }
       put('bowl', -4, 21, 0, 1.05);
-      hands.push({ x: -4 - 15 * size, y: 22 });
+      kit.hand(-4 - 15 * size, 22);
       if (q > 0.1 && q < 0.83) {
         put('noodle', cx, cy, 0, 1.05);
-        hands.push({ x: cx + 14 * size, y: cy - 11 * size });
+        kit.hand(cx + 14 * size, cy - 11 * size);
       }
       for (const [name, when] of [['pull0', 0.22], ['pull1', 0.36], ['pull2', 0.5]] as const) {
         if (once(name, when)) letter(when < 0.3 ? 'あれ?' : when < 0.45 ? 'まだ…' : 'ながっ!', when < 0.45 ? -34 : 30, -30, when < 0.45 ? -10 : 10);
@@ -170,7 +170,7 @@ export const noodlesPastime: BuiltInPastime = {
     const lifts = [0.14, 0.36, 0.58] as const;
     const eating = bell(q, 0.04, 0.1, 0.82, 0.9);
     put('bowl', -4, 21, 0, 1.05);
-    hands.push({ x: -4 - 15 * size, y: 22 });
+    kit.hand(-4 - 15 * size, 22);
     // Lifted from the bowl to its mouth, slurped, gone.
     const lift = Math.max(...lifts.map((when) => bell(q, when, when + 0.06, when + 0.12, when + 0.16)));
     const index = lifts.filter((when) => q >= when).length - 1;
@@ -179,9 +179,9 @@ export const noodlesPastime: BuiltInPastime = {
       const x = lerp(2, 5, lift);
       const y = lerp(12, -3, lift);
       put('noodle', x, y, 0, 1.05, 1 - smoothstep(0.11, 0.15, since));
-      hands.push({ x: x + 14 * size, y: y - 11 * size });
+      kit.hand(x + 14 * size, y - 11 * size);
     } else if (eating > 0.3) {
-      hands.push({ x: 16, y: 6 });
+      kit.hand(16, 6);
     }
     if (eating > 0.5 && every(520)) {
       spawn({ kind: 'steam', life: 1_200, x: -8 + 8 * kit.random(), y: 12, vy: -8, wobble: 2.4, wobbleRate: 3, scale0: 0.7, scale1: 1.2 });
@@ -198,7 +198,7 @@ export const noodlesPastime: BuiltInPastime = {
         letter('ぴちゃっ', -34, -30, -10);
       }
       // Wiping its face.
-      if (q > 0.8 && q < 0.95) hands.push({ x: 8, y: 2, wx: 3 * Math.sin(e / 70) });
+      if (q > 0.8 && q < 0.95) kit.hand(8, 2, 3 * Math.sin(e / 70));
       return { mouth: slurp > 0.05 ? [0.3 * slurp, 0] : null, head: null };
     }
     if (once('puha', 0.86)) {

@@ -1,6 +1,6 @@
 /** The built-in pastime `comic`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, happy, sad, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime } from '../pastime-kit';
+import { bell, type PastimeDef } from '../pastime-kit';
 import { lerp, smoothstep } from '../spring';
 
 /** Comic: the funny pages. */
@@ -8,7 +8,7 @@ function giggling(q: number): number {
   return Math.max(bell(q, 0.4, 0.44, 0.54, 0.58), bell(q, 0.72, 0.76, 0.86, 0.9));
 }
 
-export const comicPastime: BuiltInPastime = {
+export const comicPastime: PastimeDef = {
   ms: 9_000,
   versions: [
     { name: 'funny', feelings: ['laugh', 'joy', 'mischief'], weight: 2 },
@@ -76,7 +76,7 @@ export const comicPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, now, size, emotes, put, once, every, spawn, letter, sweat, tear, hands } = kit;
+    const { q, e, v, now, size, emotes, put, once, every, spawn, letter, sweat, tear } = kit;
     if (v === 'scary') {
       const turning = bell(q, 0.2, 0.21, 0.23, 0.24) + bell(q, 0.37, 0.38, 0.39, 0.4) + bell(q, 0.76, 0.77, 0.79, 0.8) > 0.5;
       const close = smoothstep(0.1, 0.38, q) * (1 - smoothstep(0.39, 0.4, q));
@@ -88,7 +88,8 @@ export const comicPastime: BuiltInPastime = {
       // Snapped shut: the book folds to its spine.
       put(turning ? 'mangaFlip' : 'manga', shiver, y, 12 * toss - 6 * shut, 0.95 + 0.08 * hide, 1, lerp(1, 0.22, shut));
       const half = lerp(19, 6, shut) * size;
-      hands.push({ x: -half + shiver, y: y - 1 }, { x: half + shiver, y: y - 1 });
+      kit.hand(-half + shiver, y - 1);
+      kit.hand(half + shiver, y - 1);
       if (once('gulp', 0.3)) {
         sweat();
         letter('ごくり', 28, -32, 8);
@@ -113,7 +114,8 @@ export const comicPastime: BuiltInPastime = {
     // Romance: hiding behind the book. A twist: pulling it close.
     const y = 19 + 2.4 * Math.abs(Math.sin(e / 88)) * giggle - (v === 'romance' ? 17 : v === 'twist' ? 5 : 0) * moved;
     put(turning ? 'mangaFlip' : 'manga', 0, y, -4 * giggle, 0.95 + (v === 'twist' ? 0.1 * moved : 0));
-    hands.push({ x: -19 * size, y: y - 1 }, { x: 19 * size, y: y - 1 });
+    kit.hand(-19 * size, y - 1);
+    kit.hand(19 * size, y - 1);
     if (v === 'funny') {
       if (once('ha1', 0.44) || once('ha2', 0.76)) letter('あはは', 28, -32, 10);
     } else if (v === 'sad') {

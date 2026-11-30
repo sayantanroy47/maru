@@ -1,6 +1,6 @@
 /** The built-in pastime `gum`: how long it takes, how it can turn out, what it suits, and how it is played. */
 import { blend, halfLid, happy, squeeze, wide } from '../expressions';
-import { bell, type BuiltInPastime, MOUTH } from '../pastime-kit';
+import { bell, type PastimeDef, MOUTH } from '../pastime-kit';
 import { clamp, lerp, smoothstep } from '../spring';
 
 /** Gum, floating: how high the bubble has lifted it. It drops the instant the bubble goes. */
@@ -9,7 +9,7 @@ function gumLift(q: number, e: number): number {
   return (16 + 2.4 * Math.sin(e / 300)) * up;
 }
 
-export const gumPastime: BuiltInPastime = {
+export const gumPastime: PastimeDef = {
   ms: 6_600,
   versions: [
     { name: 'popped', feelings: ['embarrassed', 'laugh', 'shock'] },
@@ -68,7 +68,7 @@ export const gumPastime: BuiltInPastime = {
     }
   },
   stage(kit) {
-    const { q, e, v, now, body, put, once, every, spawn, letter, sweat, hands } = kit;
+    const { q, e, v, now, body, put, once, every, spawn, letter, sweat } = kit;
     if (v === 'float') {
       const chew = 1 - smoothstep(0.2, 0.26, q);
       const grow = smoothstep(0.26, 0.56, q);
@@ -83,7 +83,7 @@ export const gumPastime: BuiltInPastime = {
         const fade = 1 - smoothstep(0.92, 0.97, q);
         put('gum', -15, 9, 0, 0.55 * fade, 1, 1.4);
         if (q < 0.9) put('gum', 16, 7, 0, 0.5 * fade, 1, 1.3);
-        if (q > 0.88) hands.push({ x: 18, y: 8, wx: 1.5 * Math.sin(e / 60) });
+        if (q > 0.88) kit.hand(18, 8, 1.5 * Math.sin(e / 60));
       }
       if (once('fuwa', 0.5)) letter('ふわっ', -34, -30, -10);
       if (once('high', 0.64)) {
