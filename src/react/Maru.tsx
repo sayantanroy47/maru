@@ -58,6 +58,7 @@ import { World, type Ledge } from '../core/world';
 import { MAX_TRAILS, type TrailFrame } from '../core/trails';
 import { wearInfo, type WearSlot } from '../core/wardrobe';
 import { ActionMenu, type MaruAction } from './ActionMenu';
+import { MotionMeter, frameMsFor } from './frame-motion';
 import { FramePacer, refinedInterval, refreshInterval } from './frame-pacing';
 import { SpeechBubble } from './SpeechBubble';
 
@@ -213,24 +214,19 @@ const FOOT_GAP = (VIEW / 2 - BODY_RADIUS - 0.6) / VIEW;
 /** A fall this fast (px/s) counts as the hardest landing. */
 const HARD_LANDING = 1500;
 const SVG_NS = 'http://www.w3.org/2000/svg';
-/** Drawn frames: about 60 a second while anything moves. */
+/**
+ * Drawn frames. How often follows how fast the fastest thing on screen is
+ * moving (`frame-motion.ts`): often enough that it steps about three quarters
+ * of a pixel, within these limits. While anything moves, between 60 a second
+ * and 30: a thinking avatar at 30, one ringed by electrons at 60. At rest, when
+ * only its breathing and a sleeper's z's move, between 30 and 15: its breathing
+ * steps less than a fifth of a pixel at 15, and z's on a 44 px avatar under a
+ * pixel. Its own timers (blinks, fidgets, pastimes) go by the clock, not by
+ * frames; each is noticed at the next frame, so up to 67 ms later at rest.
+ */
 const FRAME_MS = 1000 / 60;
-/**
- * At rest only its breathing moves, and by less than a fifth of a pixel from
- * one frame to the next even at 160 px, so 15 frames a second show it as well
- * as 60 would. Its own timers (blinks, fidgets, pastimes) go by the clock, not
- * by frames; each is noticed at the next frame, so up to this much later.
- */
+const CALM_FRAME_MS = 1000 / 30;
 const REST_FRAME_MS = 1000 / 15;
-/**
- * Symbols adrift at rest (a sleeper's z's, a nose bubble) move at up to about
- * `DRIFT_SPEED` view units a second. While any show, frames come often enough
- * that none steps more than `DRIFT_STEP_PX`: 15 a second up to 45 px, 21 at
- * 64 px, and `DRIFT_FRAME_MS` (30 a second) from 90 px up.
- */
-const DRIFT_SPEED = 15;
-const DRIFT_STEP_PX = 0.75;
-const DRIFT_FRAME_MS = 1000 / 30;
 /**
  * A timer this long is too coarse to end a sleep on: Chromium on Windows keeps
  * its fine timer for waits under 32 ms, and a longer one can come 15 ms late.
@@ -476,7 +472,7 @@ export function Maru({
   // that is the avatar itself; perched, it is the composer it stands on.
   const onScreen = useRef(true);
   /** Brings the frame loop back to full rate at once: set by the loop, called on input. */
-  const wakeRef = useRef<(() => void) | null>(null);
+  const wakeRef = useRef<((urgent?: boolean) => void) | null>(null);
   const home = perch?.home;
   useEffect(() => {
     const el = floating ? resolve(home) : root.current;
@@ -510,8 +506,11 @@ export function Maru({
     let layerX = Number.NaN;
     let layerY = Number.NaN;
     let layerBox = Number.NaN;
-    /** Symbols show in the frame last drawn. At rest those can only be the slow, drifting ones. */
-    let drifting = false;
+    /** The layer moved in the frame last drawn: it is following the host's UI, and does so at every refresh. */
+    let following = false;
+    const meter = new MotionMeter();
+    /** The stamp of the frame the meter last took in. */
+    let measuredAt = 0;
     const pointer = pointerRef.current;
     // Refilled every frame rather than made anew; the animator reads them at once and keeps nothing.
     const centreAt = { x: 0, y: 0 };
@@ -520,6 +519,7 @@ export function Maru({
 
     /** Read the host's ledges and move the floating layer. Returns the avatar's centre. */
     const stand = (time: number): { x: number; y: number } | null => {
+      following = false;
       const { perch: place, size: box } = live.current;
       const layer = root.current;
       if (!place || !layer) return null;
@@ -530,13 +530,13 @@ export function Maru({
       if (animator.still) world.settleNow();
       const at = world.step(animator.still ? 0 : dt);
 
-      // Following the host's UI as it moves is motion too: keep to the full rate.
-      // A new size moves the layer too: it is placed by its top-left corner.
+      // Following the host's UI as it moves is motion too, and the host moves at every
+      // refresh. A new size moves the layer too: it is placed by its top-left corner.
       if (at.x !== layerX || at.y !== layerY || box !== layerBox) {
         layerX = at.x;
         layerY = at.y;
         layerBox = box;
-        wake = true;
+        following = true;
         layer.style.transform = `translate(${n(at.x - box / 2)}px, ${n(at.y - box + box * FOOT_GAP)}px)`;
       }
       worldInput.mode = at.mode;
@@ -596,7 +596,8 @@ export function Maru({
         }
       }
       const frame = animator.step(engine);
-      drifting = frame.emotes.length > 0;
+      meter.measure(frame, measuredAt === 0 ? 0 : time - measuredAt);
+      measuredAt = time;
       if (frame.stroll !== null) world.walkBy(frame.stroll);
       if (frame.goHome) world.goHome();
       paint(frame);
@@ -633,11 +634,10 @@ export function Maru({
     }
 
     // ── pacing ──────────────────────────────────────────────────────────
-    // About 60 drawn frames a second whatever the display's rate, about 15
-    // while nothing moves (more for a large avatar with symbols adrift, see
-    // `DRIFT_SPEED`), and none while it is hidden or scrolled away. Any
-    // event, pointer movement or start of motion brings it straight back to
-    // full rate on the very next frame, so nothing reacts late. Refreshes it
+    // Frames come as often as the fastest thing on screen needs (see
+    // `FRAME_MS`), whatever the display's rate, and not at all while it is
+    // hidden or scrolled away. An event brings it straight back to full rate,
+    // so nothing reacts late, and the pointer moving ends a rest. Refreshes it
     // does not draw in are slept through on a timer, and it wakes where the
     // browser will give it the fewest frames it has no use for:
     // `frame-pacing.ts` says where that is.
@@ -651,9 +651,13 @@ export function Maru({
     const probeGaps: number[] = [];
     let nextProbeAt = 0;
     const pacer = new FramePacer();
-    /** How long between frames at rest: see `REST_FRAME_MS` and `DRIFT_SPEED`. */
-    const restFrameMs = (): number =>
-      drifting ? Math.min(REST_FRAME_MS, Math.max(DRIFT_FRAME_MS, (1000 * DRIFT_STEP_PX * VIEW) / (DRIFT_SPEED * live.current.size))) : REST_FRAME_MS;
+    /** The sleep under way is a long one, for a rest or while scrolled away: the pointer moving cuts it short. */
+    let longSleep = false;
+    /** How long between frames now: by the speed on screen, within the limits for motion or for rest (see `FRAME_MS`). */
+    const paceMs = (): number => {
+      const speedPx = (meter.speed * live.current.size) / VIEW;
+      return animator.atRest && !wake ? frameMsFor(speedPx, CALM_FRAME_MS, REST_FRAME_MS) : frameMsFor(speedPx, FRAME_MS, CALM_FRAME_MS);
+    };
     /** The next frame follows a paced sleep that ran its course, so the pacer learns from its stamp. */
     let paced = false;
 
@@ -662,14 +666,16 @@ export function Maru({
     };
     const sleep = (ms: number) => {
       lastFrameAt = 0;
+      longSleep = true;
       timer = window.setTimeout(() => {
         timer = 0;
         request();
       }, ms);
     };
-    /** Sleeps `ms`, to the millisecond, then asks for the frame the pacer aimed at. */
-    const sleepPaced = (ms: number) => {
+    /** Sleeps `ms`, to the millisecond, then asks for the frame the pacer aimed at. `resting`: it is a rest's sleep. */
+    const sleepPaced = (ms: number, resting: boolean) => {
       lastFrameAt = 0;
+      longSleep = resting;
       const ask = () => {
         timer = 0;
         paced = true;
@@ -694,9 +700,15 @@ export function Maru({
       timer = 0;
       paced = false;
     };
-    const wakeUp = () => {
+    /**
+     * Ends a rest. `urgent` (an event, a touch): it will react, so frames come at
+     * full rate at once. Not urgent (the pointer moved somewhere): the frame that
+     * is coming anyway is soon enough, unless it is a rest's.
+     */
+    const wakeUp = (urgent = true) => {
       wake = true;
-      if (timer && !document.hidden) {
+      if (urgent) meter.wake();
+      if (timer && !document.hidden && (urgent || longSleep)) {
         window.clearTimeout(timer);
         timer = 0;
         request();
@@ -745,8 +757,7 @@ export function Maru({
           return;
         }
       }
-      const frameMs = animator.atRest && !wake ? restFrameMs() : FRAME_MS;
-      if (wake || lastDrawAt === 0 || pacer.due(time, lastDrawAt, frameMs, vsync)) {
+      if (following || lastDrawAt === 0 || pacer.due(time, lastDrawAt, paceMs(), vsync)) {
         wake = false;
         // Two drawn frames are a whole number of refreshes apart: a finer measure of the display than back-to-back ones give.
         if (lastDrawAt !== 0) vsync = refinedInterval(vsync, lastDrawAt, time);
@@ -761,9 +772,8 @@ export function Maru({
       }
       // The next frame: at the next refresh if it is to be drawn in, else after a sleep
       // through the ones that are not.
-      const resting = animator.atRest && !wake;
-      const wait = probing > 0 || wake ? 0 : pacer.sleepFor(lastDrawAt, resting ? restFrameMs() : FRAME_MS, vsync, now + (performance.now() - clock), time);
-      if (wait > 0) sleepPaced(wait);
+      const wait = probing > 0 || following ? 0 : pacer.sleepFor(lastDrawAt, paceMs(), vsync, now + (performance.now() - clock), time);
+      if (wait > 0) sleepPaced(wait, animator.atRest && !wake);
       else request();
     };
     const start = () => {
@@ -771,7 +781,10 @@ export function Maru({
       lastTime = 0;
       lastFrameAt = 0;
       lastDrawAt = 0;
+      measuredAt = 0;
+      meter.reset();
       wake = true;
+      following = false;
       probing = PROBE_FRAMES;
       probeGaps.length = 0;
       if (!document.hidden) request();
@@ -799,7 +812,7 @@ export function Maru({
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       pointer.inside = true;
-      wakeRef.current?.();
+      wakeRef.current?.(false);
       const now = engine.now();
       if (now - pointer.lastActiveAt > 1_000) {
         pointer.lastActiveAt = now;
@@ -808,7 +821,7 @@ export function Maru({
     };
     const onLeave = () => {
       pointer.inside = false;
-      wakeRef.current?.();
+      wakeRef.current?.(false);
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     document.documentElement.addEventListener('pointerleave', onLeave);
