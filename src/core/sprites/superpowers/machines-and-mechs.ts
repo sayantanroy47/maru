@@ -64,7 +64,7 @@ export const P18_MISSILES = 12;
 export const P18_TRAIL_STEPS = 8;
 
 /** One missile's path: a curve from its pod to a drone, with a corkscrew wound round it. */
-export interface P18Missile {
+interface P18Missile {
   x0: number;
   y0: number;
   c1x: number;

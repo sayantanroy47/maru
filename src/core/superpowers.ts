@@ -166,7 +166,7 @@ export function beatsAt(def: SuperpowerDef, e: number): number {
 const NO_QUICK: readonly (readonly [number, number])[] = [];
 
 /** What a superpower asks of the body this frame, beyond what it draws. */
-export interface SuperStage extends PastimeStage {
+interface SuperStage extends PastimeStage {
   tint: { paint: Paint; amount: number } | null;
   flash: number;
   size: number;

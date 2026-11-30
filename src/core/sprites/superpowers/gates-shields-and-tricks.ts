@@ -48,8 +48,8 @@ function cutEdges(points: readonly Pt[]): string {
 
 // ── the great boulder, and the cuts through it ───────────────────────────────
 // A big boulder standing on its base (the origin): a knobbly round top, a flat foot.
-export const P26_ROCK_RX = 21;
-export const P26_ROCK_RY = 22;
+const P26_ROCK_RX = 21;
+const P26_ROCK_RY = 22;
 const ROCK_PTS: Pt[] = [];
 for (let i = 0; i < 26; i++) {
   const a = (i / 26) * Math.PI * 2;
@@ -61,7 +61,7 @@ const ROCK_SHADE = 'M12 -38C20 -30 22 -16 19 -4L19 0H11C15 -10 15 -26 12 -38Z';
 const ROCK_CRACKS = 'M-13 -30L-9 -26L-11 -21M4 -36L6 -31M-15 -8L-10 -6M8 -12L12 -9L11 -5';
 
 /** The claw cuts: four parallel lines running steeply down to the right. */
-export const P26_CLAW_ANGLE = 62;
+const P26_CLAW_ANGLE = 62;
 const CA = (P26_CLAW_ANGLE * Math.PI) / 180;
 const DX = Math.cos(CA);
 const DY = Math.sin(CA);
@@ -70,7 +70,7 @@ const NY = DX;
 const ROCK_MID = -P26_ROCK_RY + 1;
 const MID_V = NY * ROCK_MID;
 const MID_T = DY * ROCK_MID;
-export const P26_CLAW_CUTS = [-14, -4.8, 4.8, 14];
+const P26_CLAW_CUTS = [-14, -4.8, 4.8, 14];
 
 /** A slab between two cuts. Only its cut on the `lo` side is marked, so each fresh face is drawn once. */
 function slab(lo: number | null, hi: number | null, rock: readonly Pt[]): Pt[] {
@@ -140,7 +140,7 @@ const slabShapes = (pts: readonly Pt[], glow: 'fxGold' | 'fxGreen' = 'fxGold'): 
 // mirrored. Carved across the pair: ten circles joined by lines, a lattice
 // three columns wide, split down the seam.
 export const P26_GATE_W = 30;
-export const P26_GATE_H = 104;
+const P26_GATE_H = 104;
 /** Where the eye looks out of the dark, from the door's foot. */
 export const P26_GATE_EYE_Y = -72;
 const GW = P26_GATE_W;

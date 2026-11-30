@@ -13,9 +13,9 @@ import { clamp, lerp } from '../spring';
 export const RAD = Math.PI / 180;
 
 /** What `stage` hands back. One object, refilled, since the caller reads it at once. */
-export const SAID: PastimeStage = { mouth: null, head: null };
+const SAID: PastimeStage = { mouth: null, head: null };
 
-export const MOUTH_SHAPE: [number, number] = [0, 0];
+const MOUTH_SHAPE: [number, number] = [0, 0];
 
 export const HUSH: PastimeStage = { mouth: null, head: null };
 

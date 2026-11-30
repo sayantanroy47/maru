@@ -9,7 +9,7 @@
  * it every frame.
  */
 import type { AvatarColors, AvatarEmotes, ConfigOverrides } from './config';
-import { EMOTIONS, PASTIMES, type Emotion, type EmotionId, type PastimeId } from './events';
+import { EMOTIONS, PASTIMES, type EmotionId, type PastimeId } from './events';
 import type { Targets } from './expressions';
 import type { BodyState, ParticleSpec, SpriteFrame } from './flair';
 import type { PastimeDef } from './pastime-kit';
@@ -279,11 +279,6 @@ export function storeFeeling(name: string, def: FeelingDef): void {
   feelings.set(name, def);
   feelingLengths.set(name, Math.min(10_000, Math.max(200, def.ms)));
   feelingList = [...feelingList, name];
-}
-
-/** Whether a built-in feeling has this name. */
-export function isBuiltInFeeling(name: unknown): name is Emotion {
-  return (EMOTIONS as readonly unknown[]).includes(name);
 }
 
 // ── outfits, palettes and temperaments from packs ───────────────────────────

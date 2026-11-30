@@ -23,7 +23,6 @@
   },
   "include": [
     "src",
-    "playground",
     "examples",
     "parity",
     "vite.config.ts",

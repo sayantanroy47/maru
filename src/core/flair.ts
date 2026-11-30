@@ -214,7 +214,7 @@ const HOLD_AT: Record<PropHold, PropPoint> = {
 type Reach = { x: number; y: number; wx?: number; wy?: number };
 
 /** What it breathes out asleep, and where from. */
-export interface Snore {
+interface Snore {
   kind: SpriteKind;
   /** For lettering: the letter, and its colour. */
   text: string | undefined;

@@ -17,8 +17,8 @@ export type BuiltInFeeling = Omit<FeelingDef, 'ms' | 'lifts' | 'title'>;
 export { FREE } from '../pastime-kit';
 
 /** Bored: when the tumbleweed sets off across the ledge, and how long it takes. */
-export const TUMBLE_FROM_MS = 380;
-export const TUMBLE_MS = 1_250;
+const TUMBLE_FROM_MS = 380;
+const TUMBLE_MS = 1_250;
 export const SIDES = [-1, 1] as const;
 
 /** A smooth rise and fall, 0 to 1 to 0, peaking at `at` and `half` ms wide on each side. */

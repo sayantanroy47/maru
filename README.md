@@ -41,36 +41,19 @@
 
 **See it move:** [the agent's states](#wiring-it-into-a-harness) · [feelings](#feelings) · [standing on your UI](#standing-on-your-ui) · [saying and talking](#saying-something) · [pastimes](#pastimes) · [a day of its inner life](#its-inner-life) · [superpowers](#superpowers) · [the wardrobe](#look) · [asleep in its clothes](#asleep-in-its-clothes)
 
-The package is called `maru-kit` and is on the public npm registry: `npm install maru-kit` (see [Distributing it](#distributing-it) for the other routes). Status: prototype. It runs in the playground and installs cleanly into another project; it has not yet been wired into a real harness.
+The package is called `maru-kit` and is on the public npm registry: `npm install maru-kit` (see [Distributing it](#distributing-it) for the other routes). Status: prototype. It runs in a playground of its own and installs cleanly into another project; it has not yet been wired into a real harness.
 
 ## Try it
 
 ```
 npm install
-npm run dev      # playground at http://localhost:5183
-npm test         # engine and animator unit tests
+npm test         # unit tests, and the frame-parity takes under parity/
 npm run build    # library build into dist/
+npm run bench    # speed, garbage per frame, an eight-hour run: see bench/README.md
+npm run check    # typecheck, test and build, as CI runs it
 ```
 
-The playground has a mock composer with a scripted session, a button for every event, a **Customize** panel for every option (it prints the props to copy), a wardrobe whose outfits can be shown at 76, 44 or 28 pixels, and a gallery holding every state at a readable size. `#art` is an art board: every drawing on its own, large, which is how the art gets judged and redrawn.
-
-Two more tools, for working on it:
-
-```
-npm run bench                                    # speed, garbage per frame, an eight-hour run: see bench/README.md
-node tools/look.mjs "pastime=game&version=ragequit&feeling=angry&at=0.2,0.5,0.8,1.07" out.png
-```
-
-`tools/look.mjs` photographs the playground's `#look` page with a headless browser (the dev server has to be running). The page freezes each avatar on a clock of its own at exactly the moment asked for, so a drawing, a moment of a pastime (`at` is the fraction of its length; past 1 is the feeling after it), a feeling (`feeling=sulk&at=300,900,1500`) or a wearable (`wear=beanie,scope&state=working&hour=23`) can be judged from a picture in about two seconds. `outfit=wizard,chef` (or `outfit=all`) shows the whole avatar in each ready-made outfit, and `item=robe,tuxedo` shows each thing from the wardrobe worn alone in its own slot. [playground/Look.tsx](playground/Look.tsx) lists every option.
-
-The animations on this page show the real avatar. Each is a page in the playground, `#reel/<name>`: the banner at the top is `#reel/banner`, and the reels in the sections below are `states`, `feelings`, `perch`, `talk`, `pastimes`, `day`, `superpowers`, `roulette`, `wardrobe` and `sleep`, all drawn with the manga kit in [playground/manga.tsx](playground/manga.tsx). Opened in the playground, a reel plays and plays again. To record one (the dev server has to be running; the encoder needs Pillow):
-
-```
-node tools/reel.mjs perch .frames/perch                    # every frame, at 1600 pixels wide
-python tools/reel.py .frames/perch media/perch --still 70  # media/perch.webp, and media/perch.png from frame 70
-```
-
-`tools/reel.mjs` runs the page on a clock of its own: timers, animation frames, `performance.now`, `Date.now`, event time stamps and `Math.random` move only when it says, a sixtieth of a second at a time, so every frame is the same on every run. A reel is an ordinary page that schedules what happens with `setTimeout`; a drag or a throw is real mouse input sent at the moment the reel asks for it, and a reel may run its clock on before the first frame so an avatar starts already asleep. `tools/reel.py` keeps each animation under 10 MB with `--width`, `--quality` and `--frames`.
+The frame-parity takes (`parity/`) play every built-in feeling, pastime, piece of the wardrobe, outfit, superpower and agent state on a seeded simulator and fingerprint every frame, so a change that alters what is drawn fails the take that shows it. The demo playground, the tools that photograph a frozen moment of the avatar, and the recorder for the animations on this page live in a separate repository, beside this one.
 
 ## Distributing it
 
@@ -809,7 +792,6 @@ A drawing may have up to 64 shapes (`MAX_SPRITE_SHAPES`), and a frame up to 12 d
 
 **Small avatars.** The moves are framed for an avatar 110 px across. On a smaller one (the presets are 32, 44 and 60 px) a wide shot does not shrink the avatar below its own size: it pulls back only as far as keeps the picture the size it was framed at, so the avatar and the lettering stay readable and the scene takes the room it was designed to take. `behavior.superpowerStage` sets that size: lower keeps a small avatar's moves more compact, 0 plays every shot exactly as written. A renderer of your own can do the same with `stageZoom(frame.camera.zoom, sizeInPixels, stage)`.
 
-The playground has a page for them, `#super`: a stage with room round it, a button for each, and one that plays them all in turn.
 
 **When.** Only when asked, never by itself. Anything real ends one at once: a turn finishing or failing, the agent needing the user, going offline. It wakes up for one, and puts a pastime away for one. None plays in calm mode or with reduced motion.
 
@@ -1010,7 +992,7 @@ Send `activity`, `stream_delta` or `tool_progress` whenever something real happe
 
 To hide it, do not render it. Size, colour, personality and hiding are per-user choices for the harness to store.
 
-Everything in the playground's **Customize** panel is one of these props; the panel prints the exact JSX for whatever is dialled in. The only controls that are not props are the playground's own: its theme switch, the simulated agent heartbeat, and "sleeps after", which is the `sleepAfterMs` engine option.
+Every control in the settings panel (`MaruSettings`) is one of these props, or the `sleepAfterMs` engine option ("sleeps after").
 
 Engine options (`useAvatarEngine({...})`): `sleepAfterMs` (1 800 000, half an hour), `watchMs` (1 500), `minHoldMs` (300), `minToolMs` (450), `failedToolMs` (700), `energyHalfLifeMs` (3 000), `typingHalfLifeMs` (500), `energyPerEvent` (0.6), `verdictDedupeMs` (800), `drowsyMs` (60 000), `pokesForDizzy` (4), `pokeWindowMs` (2 500), `maxTools` (64), `maxSubagents` (32), `reactionMs` (the length of each reaction), `stuckAfterMs` (0, never gives up), `listenTimeoutMs` (15 000: stops listening after this long with nothing heard), `answerTimeoutMs` (30 000: gives up on an answer that has not moved for this long), `now`. The ranges and the callbacks are in [API.md](API.md#engineoptions).
 
@@ -1188,7 +1170,7 @@ What keeps it from popping between states:
 - **Hands travel.** Going from holding a book to a pencil to clapping is one continuous movement, and a hand with nothing to do draws back into the body.
 - **Props wait and linger.** A tool that finishes in under about 170 ms does not get its prop out; between two calls close together it keeps the prop in hand. A prop comes out from behind the body and goes back the same way.
 - **The thought bubble waits** 450 ms, so a blip of thinking between tools shows nothing.
-- **It costs little.** Attributes are only written when they change, the drawing is built once per avatar, and an avatar scrolled out of view does almost no work. Measured in the playground with 56 avatars on the page: a steady 144 frames per second through a whole scripted session, worst frame 14 ms.
+- **It costs little.** Attributes are only written when they change, the drawing is built once per avatar, and an avatar scrolled out of view does almost no work. Measured on a demo page with 56 avatars on it: a steady 144 frames per second through a whole scripted session, worst frame 14 ms.
 
 If transitions still feel abrupt in your harness, the usual cause is upstream: facts arriving late or in bursts. Send events as they happen and let the engine pace them.
 
@@ -1227,9 +1209,9 @@ From the research (web research by subagents; product details are from secondary
 ## Not done yet
 
 - Not tried inside a real Electron app, and the Copilot SDK bridge has not been run against a live session. It compiles against the SDK's 2.0.1 type definitions and passes its tests with a stand-in session, so the order events really arrive in (for example `session.error` before `session.idle`) is taken from the SDK's types and docs, not observed.
-- Looked at as frozen moments with `tools/look.mjs`, in the dark theme at 96 px: all 157 versions of the 39 pastimes at six moments each, the thirty feelings at 44 px, and the 28 original wearables while working, asleep and at night. That is stills, not motion: timing and the feel of a movement were judged only for the handful watched live in the playground. Moods other than `easy`, and each ending's other feelings, are covered by tests for bad numbers, not by eye.
+- Looked at as frozen moments with the playground's look tool, in the dark theme at 96 px: all 157 versions of the 39 pastimes at six moments each, the thirty feelings at 44 px, and the 28 original wearables while working, asleep and at night. That is stills, not motion: timing and the feel of a movement were judged only for the handful watched live. Moods other than `easy`, and each ending's other feelings, are covered by tests for bad numbers, not by eye.
 - The hands are mittens with a thumb, turned to point away from the body, and the mouth can be lopsided (a smirk for `smug` and `mischief`, a curl for `disgust`). Both were judged in stills at 200 to 260 px, not yet at 44 px or in motion. Hands drawn by a superpower itself are not turned.
-- The right-click menu was tried in the playground with a mouse and the keyboard, not yet with a screen reader or inside a real Electron window.
+- The right-click menu was tried with a mouse and the keyboard, not yet with a screen reader or inside a real Electron window.
 - Not watched end to end by eye: the daily hello at each time of day, the tired and glum looks, strolling, the 20 s wave, boredom, each fidget, petting and heart eyes, the lens flash. The tests run those paths but cannot judge how they look.
 - The inner life's rates (how fast stress fades, how long before it is worn out) are first guesses. They are in one file, `src/core/life.ts`, and want tuning against real sessions.
 - The art is hand-written vector paths. An illustrator would improve it; the sprite format (a list of paths with named colours) is built so drawings can be replaced one at a time.

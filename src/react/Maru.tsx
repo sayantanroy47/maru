@@ -1462,7 +1462,7 @@ export type PaintNodes = Record<string, SVGElement | null>;
  * remembered raw: a part whose numbers are exactly what they were is skipped
  * before any text is built, which is most of a frame at rest.
  */
-export interface PaintCache {
+interface PaintCache {
   tone: string;
   pastime: string | null;
   superpower: string | null;

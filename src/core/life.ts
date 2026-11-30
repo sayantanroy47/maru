@@ -90,7 +90,7 @@ export function copyLife(life: AvatarLife): AvatarLife {
 }
 
 /** Things that happen to it. Each is caused by an event the host sent. */
-export type LifeCause =
+type LifeCause =
   | 'turn_done'
   | 'turn_failed'
   | 'tool_failed'
