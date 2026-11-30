@@ -58,6 +58,7 @@ import { World, type Ledge } from '../core/world';
 import { MAX_TRAILS, type TrailFrame } from '../core/trails';
 import { wearInfo, type WearSlot } from '../core/wardrobe';
 import { ActionMenu, type MaruAction } from './ActionMenu';
+import { FramePacer, refinedInterval, refreshInterval } from './frame-pacing';
 import { SpeechBubble } from './SpeechBubble';
 
 /** Preset sizes in CSS pixels. */
@@ -212,9 +213,31 @@ const FOOT_GAP = (VIEW / 2 - BODY_RADIUS - 0.6) / VIEW;
 /** A fall this fast (px/s) counts as the hardest landing. */
 const HARD_LANDING = 1500;
 const SVG_NS = 'http://www.w3.org/2000/svg';
-/** Drawn frames: about 60 a second while anything moves, 30 while nothing does. */
+/** Drawn frames: about 60 a second while anything moves. */
 const FRAME_MS = 1000 / 60;
-const REST_FRAME_MS = 1000 / 30;
+/**
+ * At rest only its breathing moves, and by less than a fifth of a pixel from
+ * one frame to the next even at 160 px, so 15 frames a second show it as well
+ * as 60 would. Its own timers (blinks, fidgets, pastimes) go by the clock, not
+ * by frames; each is noticed at the next frame, so up to this much later.
+ */
+const REST_FRAME_MS = 1000 / 15;
+/**
+ * Symbols adrift at rest (a sleeper's z's, a nose bubble) move at up to about
+ * `DRIFT_SPEED` view units a second. While any show, frames come often enough
+ * that none steps more than `DRIFT_STEP_PX`: 15 a second up to 45 px, 21 at
+ * 64 px, and `DRIFT_FRAME_MS` (30 a second) from 90 px up.
+ */
+const DRIFT_SPEED = 15;
+const DRIFT_STEP_PX = 0.75;
+const DRIFT_FRAME_MS = 1000 / 30;
+/**
+ * A timer this long is too coarse to end a sleep on: Chromium on Windows keeps
+ * its fine timer for waits under 32 ms, and a longer one can come 15 ms late.
+ * So a long sleep ends with a short timer of its own.
+ */
+const COARSE_TIMER_MS = 30;
+const FINE_TIMER_TAIL_MS = 20;
 /** Back-to-back frames used to measure the display, and how often to measure it again. */
 const PROBE_FRAMES = 6;
 const PROBE_EVERY_MS = 5_000;
@@ -487,6 +510,8 @@ export function Maru({
     let layerX = Number.NaN;
     let layerY = Number.NaN;
     let layerBox = Number.NaN;
+    /** Symbols show in the frame last drawn. At rest those can only be the slow, drifting ones. */
+    let drifting = false;
     const pointer = pointerRef.current;
     // Refilled every frame rather than made anew; the animator reads them at once and keeps nothing.
     const centreAt = { x: 0, y: 0 };
@@ -571,6 +596,7 @@ export function Maru({
         }
       }
       const frame = animator.step(engine);
+      drifting = frame.emotes.length > 0;
       if (frame.stroll !== null) world.walkBy(frame.stroll);
       if (frame.goHome) world.goHome();
       paint(frame);
@@ -607,10 +633,14 @@ export function Maru({
     }
 
     // ── pacing ──────────────────────────────────────────────────────────
-    // About 60 drawn frames a second whatever the display's rate, about 30
-    // while nothing moves, and none while it is hidden or scrolled away. Any
+    // About 60 drawn frames a second whatever the display's rate, about 15
+    // while nothing moves (more for a large avatar with symbols adrift, see
+    // `DRIFT_SPEED`), and none while it is hidden or scrolled away. Any
     // event, pointer movement or start of motion brings it straight back to
-    // full rate on the very next frame, so nothing reacts late.
+    // full rate on the very next frame, so nothing reacts late. Refreshes it
+    // does not draw in are slept through on a timer, and it wakes where the
+    // browser will give it the fewest frames it has no use for:
+    // `frame-pacing.ts` says where that is.
     let raf = 0;
     let timer = 0;
     let lastDrawAt = 0;
@@ -618,8 +648,14 @@ export function Maru({
     /** The display's frame interval, measured from back-to-back frames now and then. */
     let vsync = 1000 / 60;
     let probing = PROBE_FRAMES;
-    let probeMin = Infinity;
+    const probeGaps: number[] = [];
     let nextProbeAt = 0;
+    const pacer = new FramePacer();
+    /** How long between frames at rest: see `REST_FRAME_MS` and `DRIFT_SPEED`. */
+    const restFrameMs = (): number =>
+      drifting ? Math.min(REST_FRAME_MS, Math.max(DRIFT_FRAME_MS, (1000 * DRIFT_STEP_PX * VIEW) / (DRIFT_SPEED * live.current.size))) : REST_FRAME_MS;
+    /** The next frame follows a paced sleep that ran its course, so the pacer learns from its stamp. */
+    let paced = false;
 
     const request = () => {
       if (!raf) raf = requestAnimationFrame(loop);
@@ -631,11 +667,32 @@ export function Maru({
         request();
       }, ms);
     };
+    /** Sleeps `ms`, to the millisecond, then asks for the frame the pacer aimed at. */
+    const sleepPaced = (ms: number) => {
+      lastFrameAt = 0;
+      const ask = () => {
+        timer = 0;
+        paced = true;
+        request();
+      };
+      if (ms < COARSE_TIMER_MS) {
+        timer = window.setTimeout(ask, ms);
+        return;
+      }
+      const until = performance.now() + ms;
+      timer = window.setTimeout(() => {
+        // What the clock says is left, and never more than was planned (a test's clock may stand still).
+        const left = Math.min(FINE_TIMER_TAIL_MS, until - performance.now());
+        if (left < 1) ask();
+        else timer = window.setTimeout(ask, left);
+      }, ms - FINE_TIMER_TAIL_MS);
+    };
     const cancel = () => {
       if (raf) cancelAnimationFrame(raf);
       if (timer) window.clearTimeout(timer);
       raf = 0;
       timer = 0;
+      paced = false;
     };
     const wakeUp = () => {
       wake = true;
@@ -650,10 +707,18 @@ export function Maru({
       raf = 0;
       if (probing > 0 && lastFrameAt > 0) {
         const gap = time - lastFrameAt;
-        if (gap > 2 && gap < 60) probeMin = Math.min(probeMin, gap);
-        if (--probing === 0 && probeMin < Infinity) vsync = probeMin;
+        if (gap > 2 && gap < 60) probeGaps.push(gap);
+        if (--probing === 0) vsync = refreshInterval(probeGaps) ?? vsync;
       }
       lastFrameAt = time;
+      // A frame's stamp and the clock agree in a browser. Where they do not (a
+      // test's stand-in for either), go by the stamp.
+      const clock = performance.now();
+      const now = clock >= time && clock - time < 1_000 ? clock : time;
+      if (paced) {
+        paced = false;
+        pacer.woke(time, vsync, now);
+      }
       // A perched avatar rests only while it stands on a ledge: walking, falling or
       // held, it keeps the full rate. An avatar still in view is found so below.
       const mayRest = !live.current.perch || worldInput.mode === 'perched';
@@ -680,24 +745,26 @@ export function Maru({
           return;
         }
       }
-      const frameMs = animator.atRest && !wake ? REST_FRAME_MS : FRAME_MS;
-      if (wake || lastDrawAt === 0 || time - lastDrawAt >= frameMs - vsync / 2) {
+      const frameMs = animator.atRest && !wake ? restFrameMs() : FRAME_MS;
+      if (wake || lastDrawAt === 0 || pacer.due(time, lastDrawAt, frameMs, vsync)) {
         wake = false;
+        // Two drawn frames are a whole number of refreshes apart: a finer measure of the display than back-to-back ones give.
+        if (lastDrawAt !== 0) vsync = refinedInterval(vsync, lastDrawAt, time);
         lastDrawAt = time;
         drawSafely(time);
       }
       // Measure the display again every few seconds: the window may have moved to another screen.
       if (probing === 0 && time >= nextProbeAt) {
         probing = PROBE_FRAMES;
-        probeMin = Infinity;
+        probeGaps.length = 0;
         nextProbeAt = time + PROBE_EVERY_MS;
       }
-      // The next frame: on the next vsync if one is due by then, else sleep until just before.
-      // Moving, it wakes a little earlier, so a late timer never costs a frame.
+      // The next frame: at the next refresh if it is to be drawn in, else after a sleep
+      // through the ones that are not.
       const resting = animator.atRest && !wake;
-      const wait = lastDrawAt + (resting ? REST_FRAME_MS : FRAME_MS) - (resting ? vsync : vsync * 1.5) - time;
-      if (probing > 0 || wake || wait < 4) request();
-      else sleep(wait);
+      const wait = probing > 0 || wake ? 0 : pacer.sleepFor(lastDrawAt, resting ? restFrameMs() : FRAME_MS, vsync, now + (performance.now() - clock), time);
+      if (wait > 0) sleepPaced(wait);
+      else request();
     };
     const start = () => {
       cancel();
@@ -706,7 +773,7 @@ export function Maru({
       lastDrawAt = 0;
       wake = true;
       probing = PROBE_FRAMES;
-      probeMin = Infinity;
+      probeGaps.length = 0;
       if (!document.hidden) request();
     };
     start();

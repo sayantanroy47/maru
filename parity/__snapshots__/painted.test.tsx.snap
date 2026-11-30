@@ -4,7 +4,7 @@ exports[`the mounted component paints exactly as before > a superpower 1`] = `
 "
     0: 5d763db8cf 18197ff51d 0bf730aa36 e155f24106 261c351c62 e361f310e0 e2f11036b3 7855f49b6f
   240: da4a6b2382 777ee110c3 ce8dea96c0 05c73f913e e4fcee1ffe e851f3b82f 4d3c6fc27e 721b0cfde1
-  480: e8536a2417 c3e9282a63 efbece43a8
+  480: aa2f444729 ad7f142304 53b9fb7940
  life: d21ce3d334
 "
 `;
@@ -12,8 +12,8 @@ exports[`the mounted component paints exactly as before > a superpower 1`] = `
 exports[`the mounted component paints exactly as before > a turn with tools, then joy 1`] = `
 "
     0: aaf7b4f658 995cd3f52e 2cf8ce9f52 f3e0d93aba 55ee25fddf 8fa6298490 b70e78bac4 095a148d2a
-  240: c41fdb7328 7b2d69d7b7 5300c5ed34
- life: 25346769ab
+  240: b1d1af31dc 75bb0dd715 e0cc765f5a
+ life: 6bcdb55286
 "
 `;
 
@@ -50,49 +50,49 @@ exports[`the mounted component paints exactly as before > dressed piece by piece
 
 exports[`the mounted component paints exactly as before > idle 1`] = `
 "
-    0: 7f3eb2e72b e3355aec7b 4ffe40fc47
+    0: 240c96dcc5 f22765a347 a2d1de8bcc
  life: d21ce3d334
 "
 `;
 
 exports[`the mounted component paints exactly as before > palette: classic 1`] = `
 "
-    0: 6ad2e38618
+    0: c0e17c284f
  life: d21ce3d334
 "
 `;
 
 exports[`the mounted component paints exactly as before > palette: graphite 1`] = `
 "
-    0: 8ea421e198
+    0: 0190fb734f
  life: d21ce3d334
 "
 `;
 
 exports[`the mounted component paints exactly as before > palette: mint 1`] = `
 "
-    0: 6217c4a181
+    0: 23a7207056
  life: d21ce3d334
 "
 `;
 
 exports[`the mounted component paints exactly as before > palette: rose 1`] = `
 "
-    0: 4f9a98cd0f
+    0: f3c3e98cce
  life: d21ce3d334
 "
 `;
 
 exports[`the mounted component paints exactly as before > palette: sun 1`] = `
 "
-    0: 6b9859673b
+    0: dc1d3bd65f
  life: d21ce3d334
 "
 `;
 
 exports[`the mounted component paints exactly as before > palette: violet 1`] = `
 "
-    0: d106e699bd
+    0: baf1745c38
  life: d21ce3d334
 "
 `;
@@ -106,7 +106,7 @@ exports[`the mounted component paints exactly as before > reduced motion 1`] = `
 
 exports[`the mounted component paints exactly as before > saying something 1`] = `
 "
-    0: 7faae839c1 8c148646df 87c7dc8882 a5f769c9fe f4defc3321 88e3d6e72f
- life: 8b0e5e1822
+    0: 7faae839c1 8c148646df 87c7dc8882 a5f769c9fe ff98aaa2cd a1a8af107e
+ life: a2b83a95ab
 "
 `;
