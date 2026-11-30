@@ -23,12 +23,18 @@ This project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- The superpowers are a file for each set of moves, named by what is in them (`superpowers/sports.ts`, `superpowers/young-ninja.ts`, …), and their drawings a file of the same name under `sprites/superpowers/`. The props for the pastimes and the marks for the feelings are named the same way. Move names and the order they are picked in are unchanged.
+
 - One shape for a pastime, built in or from a pack: `PastimeDef` takes `rests`, `restsBadly`, `dozes` and `title`; `PastimeVersion` may end on any feeling, a pack's too; `StageKit.put` draws a pack's drawings too. `PackPastimeDef`, `PackPastimeVersion` and `PackStageKit` are kept as deprecated names for the same types.
 
 - The built-in feelings each have a file of their own under `src/core/feelings/`, written in one shape close to a pack's feeling: pose, mouth, hands, what it does as it begins, the marks that stay while it plays, and eyes of its own. Before, each feeling was spread over half a dozen switches in the renderer. Nothing changes on screen: every parity take is the same, frame for frame.
 - The built-in pastimes each have a file of their own under `src/core/pastimes/`, named after the pastime: all 39 in the shape of a pack's pastime (`ms`, `versions`, `leans`, `pose`, `stage`), and `pastimes.ts` only schedules them. Before, 25 were drawn inside two switches of 1 500 and 1 900 lines in the scheduler, with their lengths, versions and leanings in tables beside it, and the other 14 lived seven to a file. Nothing changes on screen: every parity take is the same, frame for frame, and so is the inner life each version leaves.
 - A pastime's `pose` and `stage` are handed the same `PoseMoment` and `StageKit` objects every frame, filled in again, instead of new ones. Read from them during the call; do not keep them. A frame of a pastime is faster for it, by up to a tenth.
 - `MAX_SPRITE_SHAPES` is 64; it was 16. A drawing's paths are built once, when it first shows, and only moved after that, so the higher limit costs elements on the page, not work per frame. `MAX_PROP_SHAPES` stays 16.
+
+### Removed
+
+- 64 superpower drawings no move drew any more, and the shapes only they were made of. Nothing that is drawn changes.
 
 ## [2.0.1] - 2026-11-29
 

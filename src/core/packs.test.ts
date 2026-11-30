@@ -3,12 +3,12 @@ import { EMOTIONS, EMOTION_MS, PASTIMES } from './events';
 import { BUILT_IN_PASTIMES } from './pastimes/index';
 import { PASTIME_MS, PASTIME_VERSIONS } from './pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES } from './shapes';
-import { SPRITES_A } from './sprites/pack-a';
-import { SPRITES_B } from './sprites/pack-b';
-import { SPRITES_C } from './sprites/pack-c';
-import { SPRITES_F } from './sprites/pack-f';
+import { MOVIE_TO_TEA_PROPS } from './sprites/movie-fishing-kite-painting-cards-magic-tea';
+import { ORIGAMI_TO_SOCCER_PROPS } from './sprites/origami-yoyo-cube-cat-icecream-karaoke-soccer';
+import { PASTIME_ENDING_PROPS } from './sprites/pastime-endings';
+import { FEELING_MARKS } from './sprites/feeling-marks';
 
-const PACKS = { A: SPRITES_A, B: SPRITES_B, C: SPRITES_C, F: SPRITES_F };
+const PACKS = { A: MOVIE_TO_TEA_PROPS, B: ORIGAMI_TO_SOCCER_PROPS, C: PASTIME_ENDING_PROPS, F: FEELING_MARKS };
 
 describe('sprite packs', () => {
   it('never reuse a name: a pack that did would silently replace another drawing', () => {

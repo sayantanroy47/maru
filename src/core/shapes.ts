@@ -11,11 +11,11 @@
  */
 
 import { O, circle, ellipse, focus, hexagon, rays, star, sunburst, tilted } from './shape-kit';
-import { SPRITES_A } from './sprites/pack-a';
-import { SPRITES_B } from './sprites/pack-b';
-import { SPRITES_C } from './sprites/pack-c';
-import { SPRITES_F } from './sprites/pack-f';
-import type { SuperSpriteKind } from './sprites/super';
+import { MOVIE_TO_TEA_PROPS } from './sprites/movie-fishing-kite-painting-cards-magic-tea';
+import { ORIGAMI_TO_SOCCER_PROPS } from './sprites/origami-yoyo-cube-cat-icecream-karaoke-soccer';
+import { PASTIME_ENDING_PROPS } from './sprites/pastime-endings';
+import { FEELING_MARKS } from './sprites/feeling-marks';
+import type { SuperSpriteKind } from './sprites/superpowers/index';
 import { WARDROBE_HEAD } from './sprites/wardrobe/head';
 import { WARDROBE_FACE } from './sprites/wardrobe/face';
 import { WARDROBE_BODY } from './sprites/wardrobe/body';
@@ -1116,10 +1116,10 @@ const CORE_SPRITES: Record<CoreSpriteKind, readonly Shape[]> = {
  */
 const BASE_SPRITES = {
   ...CORE_SPRITES,
-  ...SPRITES_A,
-  ...SPRITES_B,
-  ...SPRITES_C,
-  ...SPRITES_F,
+  ...MOVIE_TO_TEA_PROPS,
+  ...ORIGAMI_TO_SOCCER_PROPS,
+  ...PASTIME_ENDING_PROPS,
+  ...FEELING_MARKS,
   ...WARDROBE_HEAD,
   ...WARDROBE_FACE,
   ...WARDROBE_BODY,

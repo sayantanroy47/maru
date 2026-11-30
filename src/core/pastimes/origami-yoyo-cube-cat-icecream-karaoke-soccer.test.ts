@@ -5,7 +5,7 @@ import { AvatarEngine } from '../engine';
 import { EMOTIONS, PASTIME_MOODS, type Emotion, type EmotionId, type PastimeName } from '../events';
 import { PASTIME_MS, PASTIME_VERSIONS } from '../pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES, type SpriteKind } from '../shapes';
-import { SPRITES_B } from '../sprites/pack-b';
+import { ORIGAMI_TO_SOCCER_PROPS } from '../sprites/origami-yoyo-cube-cat-icecream-karaoke-soccer';
 import { BUILT_IN_PASTIMES } from './index';
 
 /** A fixed time of day, and already greeted, so nothing here depends on when the tests run. */
@@ -89,7 +89,7 @@ describe('origami, yoyo, cube, cat, icecream, karaoke and soccer', () => {
   });
 
   it('draws every prop with one to eight shapes, each with something to paint', () => {
-    const names = Object.keys(SPRITES_B) as (keyof typeof SPRITES_B)[];
+    const names = Object.keys(ORIGAMI_TO_SOCCER_PROPS) as (keyof typeof ORIGAMI_TO_SOCCER_PROPS)[];
     expect(names.length).toBeGreaterThan(20);
     for (const name of names) {
       const shapes = SPRITES[name];
@@ -104,7 +104,7 @@ describe('origami, yoyo, cube, cat, icecream, karaoke and soccer', () => {
   });
 
   it('keeps every version drawable from start to finish, uses only its props, and puts them away', () => {
-    const own = new Set<string>(Object.keys(SPRITES_B));
+    const own = new Set<string>(Object.keys(ORIGAMI_TO_SOCCER_PROPS));
     for (const name of NAMES) {
       for (const { name: version } of PASTIME_VERSIONS[name]) {
         const label = `${name}/${version}`;

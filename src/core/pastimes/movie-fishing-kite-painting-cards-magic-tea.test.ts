@@ -5,7 +5,7 @@ import { AvatarEngine } from '../engine';
 import { EMOTIONS, PASTIME_MOODS, type PastimeName } from '../events';
 import { PASTIME_MS, PASTIME_VERSIONS } from '../pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES } from '../shapes';
-import { SPRITES_A } from '../sprites/pack-a';
+import { MOVIE_TO_TEA_PROPS } from '../sprites/movie-fishing-kite-painting-cards-magic-tea';
 import { BUILT_IN_PASTIMES } from './index';
 
 const PACK: readonly PastimeName[] = ['movie', 'fishing', 'kite', 'painting', 'cards', 'magic', 'tea'];
@@ -77,7 +77,7 @@ describe('movie, fishing, kite, painting, cards, magic and tea', () => {
   });
 
   it('draws every prop within the shape limit', () => {
-    for (const [name, shapes] of Object.entries(SPRITES_A)) {
+    for (const [name, shapes] of Object.entries(MOVIE_TO_TEA_PROPS)) {
       expect(shapes.length, name).toBeGreaterThanOrEqual(1);
       expect(shapes.length, name).toBeLessThanOrEqual(MAX_SPRITE_SHAPES);
       for (const shape of shapes) {
@@ -104,7 +104,7 @@ describe('movie, fishing, kite, painting, cards, magic and tea', () => {
         });
         expect(seen * 16, label).toBeGreaterThan(PASTIME_MS[name] * 0.9);
         // It used at least one of its own props.
-        expect([...kinds].some((kind) => kind in SPRITES_A), label).toBe(true);
+        expect([...kinds].some((kind) => kind in MOVIE_TO_TEA_PROPS), label).toBe(true);
         let after: Frame | null = null;
         scene.run(600, (frame) => {
           after = frame;
@@ -142,7 +142,7 @@ describe('movie, fishing, kite, painting, cards, magic and tea', () => {
         scene.send({ type: 'pastime', name, version: version.name, mood: 'easy', feeling: 'none' });
         scene.run(PASTIME_MS[name], (frame) => {
           for (const sprite of frame.held) {
-            if (!(sprite.kind in SPRITES_A)) continue;
+            if (!(sprite.kind in MOVIE_TO_TEA_PROPS)) continue;
             expect(Math.abs(sprite.x), `${label}: ${sprite.kind} x`).toBeLessThan(110);
             expect(Math.abs(sprite.y), `${label}: ${sprite.kind} y`).toBeLessThan(120);
           }
