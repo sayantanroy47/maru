@@ -1,0 +1,1565 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`feelings draw exactly as before > angry 1`] = `
+"
+    0: 6ed5d118b7 8703e2fcf0 7698f8b73a 0a92b9db1e 134c339666 9c0c3fa673 60b4538680
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > angry, 5 s 1`] = `
+"
+    0: 8037e79d78 a031db6f1f 7c9f55a191 9453b52928 0fc85cd5cb a1140387f3 b787c3da0d 6c51686643
+  240: 7199e554d7 1dcb06721b 25b3927dad 1103537d02 29abe16f06
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > angry, celebrating 1`] = `
+"
+    0: ee377174bd a62119658a 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b b0b03b673c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > angry, during a turn 1`] = `
+"
+    0: 50a2e34cbb e5663d88c1 edef3365c2 f6d7c5b665 ddf7d3d294 77ae9d1c07 895f02c0c1 3ecccd2bb2
+  240: 515707565b 84fd235f64
+ life: 6b657074b7
+"
+`;
+
+exports[`feelings draw exactly as before > angry, failed 1`] = `
+"
+    0: 7a90844c9c 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 981f3c26b3
+ life: e7a79aba2f
+"
+`;
+
+exports[`feelings draw exactly as before > angry, powered 1`] = `
+"
+    0: eb2c2681cf 7c0dc92637 b39abf4b42 f539b714bf 3cbe94e9e7 6ebdd3c592
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > angry, still 1`] = `
+"
+    0: 6af5b286a7 b34da7a21b b34da7a21b b34da7a21b b34da7a21b 9081728d32 9855d5da8a
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > angry, waving 1`] = `
+"
+    0: 20dc92cb54 dd5547cd4a 9a0519b187 c709465ffe 47150e1ecb 7106db6a96
+ life: c1413e6aa3
+"
+`;
+
+exports[`feelings draw exactly as before > awe 1`] = `
+"
+    0: 4d8418ee83 60707d8c87 b39e584cb3 5a82a681f9 323233e8a2 58f8e7b260 2a6c099d9c 99216efe2d
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > awe, celebrating 1`] = `
+"
+    0: ee377174bd cc23a5fd39 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 0112e356f1
+  240: 53754cfc35
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > awe, during a turn 1`] = `
+"
+    0: 50a2e34cbb 6320a4f966 7b2199fa12 61983787ec 44b1a3bfcc 16421f6619 52631a7fe1 10fa591771
+  240: 791737e80a 625d71d12d 5e87cf360d
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > awe, failed 1`] = `
+"
+    0: 7ec4d6ce8b 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 0087a02de3 c0d66ff79e
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > awe, powered 1`] = `
+"
+    0: 6fd14c6129 e64e9bfbf5 1823bc553e daacc20a34 14ed919928 357ef32f12 cc78b1c821
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > awe, still 1`] = `
+"
+    0: 5ec60b5c59 ab331ef90f ab331ef90f ab331ef90f ab331ef90f 8044f240ca e4646cadc9 dcc548d568
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > awe, waving 1`] = `
+"
+    0: fd7306f7c2 2a549243c2 a447939d87 14fee295c9 208a0bfa82 5ed70b931f 4fd3c26524
+ life: abec2e6d49
+"
+`;
+
+exports[`feelings draw exactly as before > bored 1`] = `
+"
+    0: 26a505ff7a 00a3b645a6 22e5f7eae6 7a2dfeb667 a374710192 b11b4f86ac a62b0090f1 48a900a4b1
+  240: 49e6b848c8
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > bored, celebrating 1`] = `
+"
+    0: ee377174bd 9e4bcdb815 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 0112e356f1
+  240: 06570b1f12
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > bored, during a turn 1`] = `
+"
+    0: 50a2e34cbb fe463e40a5 cb9ea1ee90 122482df2f 2a93d417ec d8c9241eea aed36495b2 ea0c57906e
+  240: aba8e1384f 36095f7f3a d91030c296 52fe66f8e0
+ life: 61efe45341
+"
+`;
+
+exports[`feelings draw exactly as before > bored, failed 1`] = `
+"
+    0: 9cbdc76a7d 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 0087a02de3 455ac3dd81
+ life: 2fd905ed28
+"
+`;
+
+exports[`feelings draw exactly as before > bored, powered 1`] = `
+"
+    0: 475337f6b1 32f3e43c41 7a64030a64 f7d2a97e20 aca63903d2 ff07649b12 53cf930852
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > bored, still 1`] = `
+"
+    0: d5e75a1ee9 a951a1facb a951a1facb a951a1facb a951a1facb a951a1facb 498168df18 e4646cadc9
+  240: b8aaa1387b
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > bored, waving 1`] = `
+"
+    0: 81d769dbc1 1949b52632 a9b7e3b3af 539c111c2a ffba1b8ff5 70cead8d8a 82f1db3bf7
+ life: d694cfd446
+"
+`;
+
+exports[`feelings draw exactly as before > confused 1`] = `
+"
+    0: 3b7ad25ae9 ac11a00f40 cfbf5096c6 62500f3ab7 a2fbbf9999 97fd259150 25f99c71a7
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > confused, celebrating 1`] = `
+"
+    0: ee377174bd 499d8086d5 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b b0b03b673c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > confused, during a turn 1`] = `
+"
+    0: 50a2e34cbb f424df1ccf b5ac35a1bb 3a0ed944a5 d7f896b932 5ea6a56ddb 1013536341 e634e0384a
+  240: 84809fa54d 527430d069
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > confused, failed 1`] = `
+"
+    0: c75540d0fc 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 981f3c26b3
+ life: e7a79aba2f
+"
+`;
+
+exports[`feelings draw exactly as before > confused, powered 1`] = `
+"
+    0: 786b15d0a5 4fb73beb91 1d485596bb 4669119f53 41691a89ba cb751ff946
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > confused, still 1`] = `
+"
+    0: aa933bf0df 8c55ddb797 8c55ddb797 8c55ddb797 8c55ddb797 e4646cadc9 4052cff834
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > confused, waving 1`] = `
+"
+    0: 73c78fe50c 4fea1b42ed 814314f7a1 5f0aaf0cd5 3e41d37bfe 8c5d0760f4
+ life: 889a60e3e7
+"
+`;
+
+exports[`feelings draw exactly as before > cry 1`] = `
+"
+    0: 177b6b75f2 75f707c754 1d2cb068e8 85af2d5e2e 2d0b645ce0 bbdae03c0c 75b85ff953 38e3740155
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > cry, 5 s 1`] = `
+"
+    0: 9948267755 eff8153e9a d1e460f77d 8375b936f9 c2062b6117 d86c2a11fb 22f1ae70ee ccd1918130
+  240: 521c5e2c25 dfd98a59d9 63fdb6207e 8fa6f39d3e 76dcb20bb9
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > cry, celebrating 1`] = `
+"
+    0: ee377174bd 3b27bc6b21 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 0112e356f1
+  240: 53754cfc35
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > cry, during a turn 1`] = `
+"
+    0: 50a2e34cbb b7afc224e9 a5a6bfa20f 01286dff45 1a589bc263 6a4566b64f 591be7b816 bf2dbf8cde
+  240: e532b75624 b887feef2c 1e45a884f6
+ life: 6b657074b7
+"
+`;
+
+exports[`feelings draw exactly as before > cry, failed 1`] = `
+"
+    0: 5715d41f92 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 0087a02de3 c0d66ff79e
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > cry, powered 1`] = `
+"
+    0: 51bb7301ac 1188cdc282 741859e104 c746b1e696 6a0b7e4187 893f5c656b 18f516a0ed
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > cry, still 1`] = `
+"
+    0: 64af3507b3 8ab14e1bdd 06c1a77374 61eee54ab7 994bcb43dd 1687ed3aa7 9081728d32 840337f103
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > cry, waving 1`] = `
+"
+    0: e68515989c a01e1df5cb 4d98275d65 8905f9be14 7baae25251 e88e53575b 094797d6e3
+ life: a69aa100ed
+"
+`;
+
+exports[`feelings draw exactly as before > curious 1`] = `
+"
+    0: c92d13778e 064235f0b5 3a55492d9f a868e9d2a6 d7441477e1 3c1a3d3fa4 57fc3c105d 607a7c7708
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > curious, celebrating 1`] = `
+"
+    0: ee377174bd 39f33d58ba 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 8cf472f303
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > curious, during a turn 1`] = `
+"
+    0: 50a2e34cbb 19605d9024 56b60d28dd 203a9a8da1 46e10e2737 c12970b7ef 0257f47db8 f6ec0cf293
+  240: 58651a71a0 27c67c51c5 e6c73deeb2
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > curious, failed 1`] = `
+"
+    0: 31451fca90 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 40e9dfc558
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > curious, powered 1`] = `
+"
+    0: 2e8be4cc71 8c5c7e42e3 51da434b58 a462b27a69 851902ac5a 67e60cebdf ba0b31de0a
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > curious, still 1`] = `
+"
+    0: 052e2b51df 19d8174e2a 19d8174e2a 19d8174e2a 19d8174e2a 76f9735ee6 e4646cadc9 fc09705891
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > curious, waving 1`] = `
+"
+    0: 36b6fc9990 bf0ec5bff5 f587e48139 0d5e7a5b74 f4aa9c0efb a91293d4f8 4bf7f2999e
+ life: 664a1b48a9
+"
+`;
+
+exports[`feelings draw exactly as before > determined 1`] = `
+"
+    0: 5bf0663e65 b6d54895e6 8e7abfa3b6 e6c1c04013 39db66e758 be54bb68c2 5ad225b236
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > determined, celebrating 1`] = `
+"
+    0: ee377174bd cc9d5fb8b2 5963d14047 3e5102f57a 9b665b95da c57fb79904 5a1baec951
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > determined, during a turn 1`] = `
+"
+    0: 50a2e34cbb 7d8a998fd6 ef737a1590 50ddc654c3 8c0d47992f 15e7bf8795 f4fd7876ac e1446ee52f
+  240: 1b35870a8e d156d1d631
+ life: 4b0f5fd42c
+"
+`;
+
+exports[`feelings draw exactly as before > determined, failed 1`] = `
+"
+    0: 975634043c 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 bbd56c6820
+ life: 702a7f1c08
+"
+`;
+
+exports[`feelings draw exactly as before > determined, powered 1`] = `
+"
+    0: 824ac4adc3 5321cd80f8 dee6301647 7be95a6b63 afe67a8d0e
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > determined, still 1`] = `
+"
+    0: bb0dfb1a24 23aa1f8e4e 23aa1f8e4e 23aa1f8e4e 34cbc7959c e4646cadc9 b8aaa1387b
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > determined, waving 1`] = `
+"
+    0: 6a8ffc7d6b eeb83da5f2 a8c3c887a1 14821ff317 d01f7c4eb4
+ life: 0c423c7fd1
+"
+`;
+
+exports[`feelings draw exactly as before > disgust 1`] = `
+"
+    0: 1661f51a0c 61e0f3c970 9abc4c05df 2d4d65edf0 8da7d21f6e 97f7ca0a95 43833227da
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > disgust, celebrating 1`] = `
+"
+    0: ee377174bd 0000ea68d2 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 7d1ecc582c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > disgust, during a turn 1`] = `
+"
+    0: 50a2e34cbb 80e823e331 c8546ce164 d910951521 331f87d6f2 16c3e10347 a2081e1ef9 9050c18eb0
+  240: eff0f3bd34 54fa41c229
+ life: 4b0f5fd42c
+"
+`;
+
+exports[`feelings draw exactly as before > disgust, failed 1`] = `
+"
+    0: d9ffecddd8 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 04805a0f72
+ life: 702a7f1c08
+"
+`;
+
+exports[`feelings draw exactly as before > disgust, powered 1`] = `
+"
+    0: b9e91a44a0 e98df3d077 96d900c9ad 6b84c4cae8 1596dc619b 70d1ffad10
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > disgust, still 1`] = `
+"
+    0: 28201b75c9 0e1435aa06 0e1435aa06 0e1435aa06 a94cabb24a e4646cadc9 e94347ea7f
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > disgust, waving 1`] = `
+"
+    0: c49b587079 88cc83b9a1 b51f1391ef 38e2d5105f 6deabd4e2c 9613f979a7
+ life: ef1ce3ebe9
+"
+`;
+
+exports[`feelings draw exactly as before > embarrassed 1`] = `
+"
+    0: a70caee7fb 9038f19065 70893039a3 4286f9ecfa f1e53a91b7 35d859ffe5 6f2fffd6fe
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > embarrassed, celebrating 1`] = `
+"
+    0: ee377174bd e6c8aef519 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b b0b03b673c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > embarrassed, during a turn 1`] = `
+"
+    0: 50a2e34cbb 2f93477741 fc768f1fb9 cb977b5122 b7357fce66 e7a405a03a 7b2d85c377 ae2ccc3b11
+  240: 733356733e 527430d069
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > embarrassed, failed 1`] = `
+"
+    0: 073ad5689c 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 981f3c26b3
+ life: e7a79aba2f
+"
+`;
+
+exports[`feelings draw exactly as before > embarrassed, powered 1`] = `
+"
+    0: 611bf53490 10e33ce4c7 9ac0bb8aa1 4d5b3b8352 b5fad4e02d b8217a37d7
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > embarrassed, still 1`] = `
+"
+    0: 81344ee7fd 22fa5172c5 22fa5172c5 22fa5172c5 22fa5172c5 e4646cadc9 4052cff834
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > embarrassed, waving 1`] = `
+"
+    0: 021d1e51ac b32eb7b220 900b3dabd2 fd5db41df4 9886f4c9d5 fdd64862ca
+ life: 889a60e3e7
+"
+`;
+
+exports[`feelings draw exactly as before > excited 1`] = `
+"
+    0: 12c00617ea 2a251d48b9 ee67bf9d6f e534757d04 63af593115 dbc0dc55ac abd881bafb
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > excited, celebrating 1`] = `
+"
+    0: ee377174bd be6f56d540 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 7d1ecc582c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > excited, during a turn 1`] = `
+"
+    0: 50a2e34cbb 622debbfe3 68d1228fb9 eddeb493cc 9b98bf9573 177982e14c 94d3be085d 3c9aa161a8
+  240: 736e692dcb e04a13081a
+ life: 4b0f5fd42c
+"
+`;
+
+exports[`feelings draw exactly as before > excited, failed 1`] = `
+"
+    0: 9fde0c4d74 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 04805a0f72
+ life: 702a7f1c08
+"
+`;
+
+exports[`feelings draw exactly as before > excited, powered 1`] = `
+"
+    0: 09cdfca169 5b8873cefe d0c0eafe99 b7a5dbe5bb b9cc55b3b5 863f87513a
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > excited, still 1`] = `
+"
+    0: 7c6d89ac30 dfe694d8f2 dfe694d8f2 dfe694d8f2 1cd53b0d49 e4646cadc9 e94347ea7f
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > excited, waving 1`] = `
+"
+    0: 2c81c50839 6cf2ece2e5 cb7303e2be c9183b2fb0 d384ff840f 2ed80b97a1
+ life: ef1ce3ebe9
+"
+`;
+
+exports[`feelings draw exactly as before > exhausted 1`] = `
+"
+    0: ff8ae02d51 76458c96ce acb2aaf567 52a693625d 8f91f71c05 63963c3572 996db4d15e d30df7d354
+  240: 3d371b57fd
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > exhausted, celebrating 1`] = `
+"
+    0: ee377174bd 4f9860ec6a 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 0112e356f1
+  240: 06570b1f12
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > exhausted, during a turn 1`] = `
+"
+    0: 50a2e34cbb 3ef8f479a1 9ef51ec2d1 71ef9df46f d3e15faaef d047c071a1 cc1ce4ba2c 7de567e134
+  240: bd4a5f851a cd88c2a272 5078774afa 52fe66f8e0
+ life: 61efe45341
+"
+`;
+
+exports[`feelings draw exactly as before > exhausted, failed 1`] = `
+"
+    0: c7c03dabdc 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 0087a02de3 455ac3dd81
+ life: 2fd905ed28
+"
+`;
+
+exports[`feelings draw exactly as before > exhausted, powered 1`] = `
+"
+    0: 43adb2e88e c6d7c8a276 2331161248 beb1c78c36 d50f3da1ae 80e611e52b fb3a0e7486
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > exhausted, still 1`] = `
+"
+    0: dbd6705a26 f9eab9c07a f9eab9c07a f9eab9c07a f9eab9c07a f9eab9c07a 3c00704ff9 e4646cadc9
+  240: b8aaa1387b
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > exhausted, waving 1`] = `
+"
+    0: a41ee14f15 61805b09e7 470c0de5b8 6d49e666a3 951415a094 8a35d5d175 4c05cb2363
+ life: d694cfd446
+"
+`;
+
+exports[`feelings draw exactly as before > grateful 1`] = `
+"
+    0: 5cbed17bcc 01ef122fc7 0cfef5f5b4 079f3d3727 08d2019421 6c0b6973e5 971e75e301 eb2b7a5ce5
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > grateful, celebrating 1`] = `
+"
+    0: ee377174bd 42e042df1e 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 8cf472f303
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > grateful, during a turn 1`] = `
+"
+    0: 50a2e34cbb 25ce4f1f33 a60b0080a6 9ac9dbdb17 19c4a9b48e 5ef659130f 570ed0c99b 4b8e7d06b7
+  240: 2eab6499f5 b031081b27 fea3499a54
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > grateful, failed 1`] = `
+"
+    0: 9e753fd37d 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 40e9dfc558
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > grateful, powered 1`] = `
+"
+    0: 7c9c621b14 f488fc629d 1edd00e3d9 0ae9fb05cb 4654a8c004 26d36b1efc 5bb4ab6fae
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > grateful, still 1`] = `
+"
+    0: 7204e6ac75 cb1d41d914 cb1d41d914 cb1d41d914 cb1d41d914 cb178aa3f2 e4646cadc9 fc09705891
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > grateful, waving 1`] = `
+"
+    0: 48811a3247 6a1a46a80a 32962401e6 0a970a6791 803ed0ad3d 56d189c296 92ea6f3bb4
+ life: 664a1b48a9
+"
+`;
+
+exports[`feelings draw exactly as before > greet 1`] = `
+"
+    0: 8ee67041f1 f964969b6a 7f4cfc0df4 6320b6d697 c4f5dbe698 71601a566c
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > greet, celebrating 1`] = `
+"
+    0: ee377174bd 398769c2af 5963d14047 3e5102f57a 9b665b95da c57fb79904 f025c6f720
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > greet, during a turn 1`] = `
+"
+    0: 50a2e34cbb c8174b33a6 26f30481a8 8fee5ada7f bd49871a7b d7633896a6 95412db06c 7bfd5d610e
+  240: bfe973f7eb
+ life: 4b0f5fd42c
+"
+`;
+
+exports[`feelings draw exactly as before > greet, failed 1`] = `
+"
+    0: 248fb15b58 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 219c91d9e4
+ life: 26d8ddfa4f
+"
+`;
+
+exports[`feelings draw exactly as before > greet, powered 1`] = `
+"
+    0: 7036ae836c 249ff4d5b0 f630f88c5b 8fa3fb9b96 2b53ad9cb4
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > greet, still 1`] = `
+"
+    0: 28eee34a02 2127a06ab5 2127a06ab5 2127a06ab5 e4646cadc9 4052cff834
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > greet, waving 1`] = `
+"
+    0: 97ab4cace2 426903dc4f 1642bbb263 74143655a1 980ff0ec29
+ life: 0c423c7fd1
+"
+`;
+
+exports[`feelings draw exactly as before > joy 1`] = `
+"
+    0: 9b335ba7a2 6746d13992 85c82b1b60 e527fa43cf b7ea98e951 9556c0ea91
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > joy, 5 s 1`] = `
+"
+    0: 25a7e2117e 32700bd6e0 a519a20cc9 a936f07c45 bfed29708a 48bc16827c a4ae4817a0 eda57dd721
+  240: d982756ab3 030ccada4e 220216f681 24a9dcb92e e8b6856f1b
+ life: 274a39de5c
+"
+`;
+
+exports[`feelings draw exactly as before > joy, celebrating 1`] = `
+"
+    0: ee377174bd c490f28539 5963d14047 3e5102f57a 9b665b95da c57fb79904 f025c6f720
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > joy, during a turn 1`] = `
+"
+    0: 50a2e34cbb c1512af88b 45f610b200 2325b8f6d5 00e51795c3 fb2c688f03 66aa1a0d6c 15263a2b28
+  240: 21bb44eb9f
+ life: 0afcc333f1
+"
+`;
+
+exports[`feelings draw exactly as before > joy, failed 1`] = `
+"
+    0: 53ea936329 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 219c91d9e4
+ life: 26d8ddfa4f
+"
+`;
+
+exports[`feelings draw exactly as before > joy, powered 1`] = `
+"
+    0: f7890d0689 bedb04977f 074e0de9cf dd3f49ae9e dc3ac9d22f
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > joy, still 1`] = `
+"
+    0: c26e74b069 32b87f4bf7 32b87f4bf7 32b87f4bf7 4d135eb3c4 63fa38360d
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > joy, waving 1`] = `
+"
+    0: 71d101d602 e2f4b2f924 121b467f14 5847fd906f 3e8622b822
+ life: 7bb52ce1cf
+"
+`;
+
+exports[`feelings draw exactly as before > laugh 1`] = `
+"
+    0: 36b74d7398 3d1559c5bb 0735042d8e bc5b651c5d f0cb47b625 643d30f150 3348b1ebf7
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > laugh, celebrating 1`] = `
+"
+    0: ee377174bd 9041ad6591 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 7d1ecc582c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > laugh, during a turn 1`] = `
+"
+    0: 50a2e34cbb 6c45d7ec41 390a23d100 cdb3802166 dd1e780085 c0c170e903 bdd898965e 1473a43050
+  240: 5970607602 747c82cdc3
+ life: 0afcc333f1
+"
+`;
+
+exports[`feelings draw exactly as before > laugh, failed 1`] = `
+"
+    0: 08055cd055 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 04805a0f72
+ life: 702a7f1c08
+"
+`;
+
+exports[`feelings draw exactly as before > laugh, powered 1`] = `
+"
+    0: 55075117f1 8af06d8054 059b47ef8c b268245d08 c5758ed644 da33051a4e
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > laugh, still 1`] = `
+"
+    0: ac9e824311 3161b3bde9 3161b3bde9 3161b3bde9 98a07c1e7f 4d135eb3c4 34752c731f
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > laugh, waving 1`] = `
+"
+    0: f89a75115a 5ba38a92fa c45de7e7a9 f85585dca1 c444496f68 4334b3318b
+ life: 7b6360f4ce
+"
+`;
+
+exports[`feelings draw exactly as before > love 1`] = `
+"
+    0: 9e9a572290 1e345b82eb a6a4a8b9c8 79f8911711 00883a953d a4fbd67b60 bb187745bd a4018bc137
+ life: 274a39de5c
+"
+`;
+
+exports[`feelings draw exactly as before > love, 5 s 1`] = `
+"
+    0: b9a3f9859c 94529efdff 3cf51a97a4 06b95e5ade 6fa1e66edd 418bb346ca 2c0e118914 525e0e7ebd
+  240: f335617d23 763d148950 7adb147fb1 dcd42b1725 04948615d2
+ life: 274a39de5c
+"
+`;
+
+exports[`feelings draw exactly as before > love, celebrating 1`] = `
+"
+    0: ee377174bd e593f8613b 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b b6cdfc4695
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > love, during a turn 1`] = `
+"
+    0: 50a2e34cbb 00a98209b8 1b2fe4b19e 9607f6f5e2 7effeda744 6be0233a00 4869184380 07b01ff251
+  240: 3492d2af4f 927f71f8fb 18957a679f
+ life: 93d500795b
+"
+`;
+
+exports[`feelings draw exactly as before > love, failed 1`] = `
+"
+    0: 0a3d8cbb27 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 dd04744739
+ life: e7a79aba2f
+"
+`;
+
+exports[`feelings draw exactly as before > love, powered 1`] = `
+"
+    0: ceff3e0cb6 d73f2dfa4e a18c04c139 4b4cd51a58 19da35416b 88ab30c9d1
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > love, still 1`] = `
+"
+    0: 478ac1ce5f 4267888f09 4267888f09 4267888f09 4267888f09 16e3b6ebeb 4d135eb3c4 2013096e14
+ life: 274a39de5c
+"
+`;
+
+exports[`feelings draw exactly as before > love, waving 1`] = `
+"
+    0: dd4a021a68 50401dfd31 4b484dcd7b 629994984c 06fc4366c9 d9d643c7e6
+ life: b1652bcf72
+"
+`;
+
+exports[`feelings draw exactly as before > mischief 1`] = `
+"
+    0: 737c8eed54 2288d5389e cf35f4b947 aa25a2b330 90cdcd3983 366606e257 ae416c4a5f a185ca7516
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > mischief, celebrating 1`] = `
+"
+    0: ee377174bd 53a77f0fe6 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 8cf472f303
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > mischief, during a turn 1`] = `
+"
+    0: 50a2e34cbb 7cc66e8485 1a99b8a6f5 8a801f4d18 5f076cbdad baa1d68d13 cc3ed1c8e5 02591e2162
+  240: 48d54b4f71 e6b31f945a e6c73deeb2
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > mischief, failed 1`] = `
+"
+    0: 4b93e45d62 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 40e9dfc558
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > mischief, powered 1`] = `
+"
+    0: 4be7a5feb0 b90cbb166c 0592f0a787 85e5db249e 99d4cfb681 74e1fbad49 d3707e24b7
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > mischief, still 1`] = `
+"
+    0: 3626d631ea 08d10451a3 08d10451a3 08d10451a3 08d10451a3 f6ed1002a0 e4646cadc9 fc09705891
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > mischief, waving 1`] = `
+"
+    0: 2c5d60ea9d 90ac40e64b 0339aa5571 88876fabab b99f5e46bf c4037efba8 66f52f3a6d
+ life: 664a1b48a9
+"
+`;
+
+exports[`feelings draw exactly as before > nervous 1`] = `
+"
+    0: 6cec44236b d9ce471653 547cb2b8b7 20a16e64c4 7828a5702b 9249a7a812 aeda0adf22
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > nervous, 5 s 1`] = `
+"
+    0: 6486a30b75 ecf00b376c f82bfe256d b516dd4e15 6cf924befe 8dde3e3826 629c29031c a226ce3519
+  240: 3c0227ec0b 7c20ee1580 92a007d772 083b8d9040 b6829f922d
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > nervous, celebrating 1`] = `
+"
+    0: ee377174bd 81eec14220 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b b0b03b673c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > nervous, during a turn 1`] = `
+"
+    0: 50a2e34cbb 06ad5265b5 d2fb68ab6f 7683095f86 51c20c30e5 222e68b27e 1d3645e3cf 17b7ec838d
+  240: e5d1db479f 527430d069
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > nervous, failed 1`] = `
+"
+    0: 75e17b38e1 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 981f3c26b3
+ life: e7a79aba2f
+"
+`;
+
+exports[`feelings draw exactly as before > nervous, powered 1`] = `
+"
+    0: 730b3933d1 c42af347c5 88223a3c57 59cbb40916 e38048606d f485992c02
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > nervous, still 1`] = `
+"
+    0: 9710645f70 582ce279cc 582ce279cc 582ce279cc 582ce279cc e4646cadc9 4052cff834
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > nervous, waving 1`] = `
+"
+    0: c3952dcd2e d287f5abf0 ecb15e27a9 0951f1d864 5d44d185c2 89ecdc84ef
+ life: 889a60e3e7
+"
+`;
+
+exports[`feelings draw exactly as before > no 1`] = `
+"
+    0: 29b692a78c 595af0f9c3 0e51e91771 035b82ffe2 16335793d6
+ life: 43e14c472e
+"
+`;
+
+exports[`feelings draw exactly as before > no, celebrating 1`] = `
+"
+    0: ee377174bd 66940b3533 5963d14047 3e5102f57a 9b665b95da 3ca30f4bce
+ life: 3557ba9ffd
+"
+`;
+
+exports[`feelings draw exactly as before > no, during a turn 1`] = `
+"
+    0: 50a2e34cbb 0db6494cc4 3021376677 4ed3f33b97 ac75b709d0 b002357378 fd75aa0e5f a7c3953666
+ life: eb24213d38
+"
+`;
+
+exports[`feelings draw exactly as before > no, failed 1`] = `
+"
+    0: d82702297c 012d0dc1d8 a763840ab8 66bd2fe6de
+ life: 22514ce05c
+"
+`;
+
+exports[`feelings draw exactly as before > no, powered 1`] = `
+"
+    0: eae647ff74 615238ccb7 de95b25bf3 5c21664f22
+ life: 43e14c472e
+"
+`;
+
+exports[`feelings draw exactly as before > no, still 1`] = `
+"
+    0: 7530e8b746 1fd22703b4 8b5c122253 9081728d32 0d72722c6e
+ life: 43e14c472e
+"
+`;
+
+exports[`feelings draw exactly as before > no, waving 1`] = `
+"
+    0: fb37226d43 97fcd5e331 a06e35efda b938b5748a
+ life: 455b5cbbc6
+"
+`;
+
+exports[`feelings draw exactly as before > panic 1`] = `
+"
+    0: 65dd628c15 6a62cdca51 40120b5cb4 61cf788857 af7936a268 11979cd24b 65724358cb
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > panic, celebrating 1`] = `
+"
+    0: ee377174bd a24ca15ab2 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 7d1ecc582c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > panic, during a turn 1`] = `
+"
+    0: 50a2e34cbb 38b7cd3d4d 67804d8e69 b194614210 8bce22e1d7 679ce4a076 3d8c330e7b c2f1b21c5c
+  240: 99dfd6fea4 81443afb5f
+ life: 4b0f5fd42c
+"
+`;
+
+exports[`feelings draw exactly as before > panic, failed 1`] = `
+"
+    0: 426fbeee3d 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 04805a0f72
+ life: 702a7f1c08
+"
+`;
+
+exports[`feelings draw exactly as before > panic, powered 1`] = `
+"
+    0: 5c7e776820 4c32b8874c 1fdf116a51 2788817c42 1f0b88ba38 4ac151b4ef
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > panic, still 1`] = `
+"
+    0: f4c20f6268 cebd83e765 cebd83e765 cebd83e765 6271f71ce9 e4646cadc9 e94347ea7f
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > panic, waving 1`] = `
+"
+    0: 48efbd3105 eb56ced1f6 208e6b955b 4f67d06331 2c181df0ef 3f60ba43a7
+ life: ef1ce3ebe9
+"
+`;
+
+exports[`feelings draw exactly as before > proud 1`] = `
+"
+    0: c9ac677945 4d5f7ec7b5 faa9fc9d49 689e434dc9 a25fe7f8f0 e7b45e181c 5454f379dd
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > proud, 5 s 1`] = `
+"
+    0: 44ab164276 1b97946b41 d0d3290371 db0ec888a0 71a0a83d16 4c108b6055 e7bf56d079 8023d88e29
+  240: 648b12d108 f81a632983 4b5d56a018 13d63de4bc 5d6fd99897
+ life: 274a39de5c
+"
+`;
+
+exports[`feelings draw exactly as before > proud, celebrating 1`] = `
+"
+    0: ee377174bd 2a49279f27 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 7d1ecc582c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > proud, during a turn 1`] = `
+"
+    0: 50a2e34cbb a0f06f4193 7d03ed2754 4189961123 095b9bc924 444ad49563 7d0f4e0b28 9999e4477e
+  240: 0475fc97fa 747c82cdc3
+ life: 0afcc333f1
+"
+`;
+
+exports[`feelings draw exactly as before > proud, failed 1`] = `
+"
+    0: 14f01924fd 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 04805a0f72
+ life: 702a7f1c08
+"
+`;
+
+exports[`feelings draw exactly as before > proud, powered 1`] = `
+"
+    0: d5e5e33ce6 d286ce7ffe 3d318481fe 67298c4393 8f69877c48 b0b4a8059b
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > proud, still 1`] = `
+"
+    0: f543bcdee4 34d1ec70c1 34d1ec70c1 34d1ec70c1 ad086cc7a0 4d135eb3c4 34752c731f
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > proud, waving 1`] = `
+"
+    0: 0888b88cb6 9bc72d5ff0 94fe6b362f 918ba64d3e 428a62ea33 23330a332a
+ life: 7b6360f4ce
+"
+`;
+
+exports[`feelings draw exactly as before > relieved 1`] = `
+"
+    0: 3c97e8adf9 6a2a6a4895 99dc260cb1 c8c88aabf4 c64b97d11a 98dca0130d 0776f575d5 1a80ae2aa8
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > relieved, celebrating 1`] = `
+"
+    0: ee377174bd 15e9ab698f 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 8cf472f303
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > relieved, during a turn 1`] = `
+"
+    0: 50a2e34cbb da429dff6b 2dded5cd34 3027a251f9 ac7ba91108 3622b7999b 0e6e80f0fc b7e91306c5
+  240: 0e2b630efb 1a90a09ab6 e6c73deeb2
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > relieved, failed 1`] = `
+"
+    0: 3f940511a6 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 40e9dfc558
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > relieved, powered 1`] = `
+"
+    0: 81698ae182 46f7b75cd2 db3e1de2d5 0e91d2bd9e 704998711f d35509e6c8 3a85076a10
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > relieved, still 1`] = `
+"
+    0: 61bd8d6efd e30713152e e30713152e e30713152e e30713152e 9f737fa88c e4646cadc9 fc09705891
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > relieved, waving 1`] = `
+"
+    0: 2d13d2d7df ecb192f564 257f0fd019 bfd9b68ae4 9edc29dc2d 9651622343 52050008ae
+ life: 664a1b48a9
+"
+`;
+
+exports[`feelings draw exactly as before > sad 1`] = `
+"
+    0: f52f8d334a 123306ad36 38f5d1abe7 1fabe5343f 6e36e1f81a 7313094d14 b8aff86493 885933a19b
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > sad, celebrating 1`] = `
+"
+    0: ee377174bd d022f52932 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 8cf472f303
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > sad, during a turn 1`] = `
+"
+    0: 50a2e34cbb d6815d0723 efe4a34b03 97ff7ff5b0 aa83b7ebda 670c03d8ad ad62a7c0ff f51e7cc5ec
+  240: 512f3b3f64 3491b685d1 9e3585e92b
+ life: 6b657074b7
+"
+`;
+
+exports[`feelings draw exactly as before > sad, failed 1`] = `
+"
+    0: 9041fffb6f 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 40e9dfc558
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > sad, powered 1`] = `
+"
+    0: 5bdac45f92 6e4e0f9401 f1065ca8a2 eb0c738148 ba3cab4e57 7007ae7151 5ef2a47ee4
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > sad, still 1`] = `
+"
+    0: 18426c6d9e e9d23138bf d26a59995e ae6ade89a4 77c1b12e5e 15c7874c57 9081728d32 551c0f5c77
+ life: 672d3a0033
+"
+`;
+
+exports[`feelings draw exactly as before > sad, waving 1`] = `
+"
+    0: 4e51471fe0 e9b30948fa 8a3654a9b8 a5cc2cb224 44c0e27920 036583c6dd 6c0e0c4bb4
+ life: e5a6daaa44
+"
+`;
+
+exports[`feelings draw exactly as before > said with a feeling 1`] = `
+"
+    0: ca78282a5c 4d5f7ec7b5 faa9fc9d49 689e434dc9 a25fe7f8f0 e7b45e181c 089bd63482 45a3554b65
+  240: 076603ed0d c9fbdf83f8 72cbeb8ccb 4c451175b7 1418f05a9e
+ life: 274a39de5c
+"
+`;
+
+exports[`feelings draw exactly as before > scared 1`] = `
+"
+    0: 59c696fdda 2308f73c8b 7e4ffb109a a16c26f98f 2f5f49cdec 9eed4522f8 c75e46c6ee
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > scared, celebrating 1`] = `
+"
+    0: ee377174bd 1667ba8b29 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 7d1ecc582c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > scared, during a turn 1`] = `
+"
+    0: 50a2e34cbb f057efefd3 f9cf46cae3 6176c44b9a 5c622ac138 9a5c01e410 82d3fcf412 b9275a45e0
+  240: b35562259e 788772b408
+ life: 4b0f5fd42c
+"
+`;
+
+exports[`feelings draw exactly as before > scared, failed 1`] = `
+"
+    0: c141a58c9e 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 04805a0f72
+ life: 702a7f1c08
+"
+`;
+
+exports[`feelings draw exactly as before > scared, powered 1`] = `
+"
+    0: 0ceda1b691 1c6f8a7ce1 4a45030b31 0a14999bb2 56062d016b 213868e4e6
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > scared, still 1`] = `
+"
+    0: c146eb2211 2065dbdff9 2065dbdff9 2065dbdff9 f9f59e8219 e4646cadc9 e94347ea7f
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > scared, waving 1`] = `
+"
+    0: 81f9a43165 bfd1b3dba6 35f59d0af4 13aabc5c14 7f73ffec2d dd34b129d1
+ life: ef1ce3ebe9
+"
+`;
+
+exports[`feelings draw exactly as before > shock 1`] = `
+"
+    0: 2dc84da372 3a7c03b06b 4c2028c735 ee3edb547c 68104ea94b 2977195b8f
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > shock, celebrating 1`] = `
+"
+    0: ee377174bd 485a8b17ce 5963d14047 3e5102f57a 9b665b95da 2cd1cb6589
+ life: 3557ba9ffd
+"
+`;
+
+exports[`feelings draw exactly as before > shock, during a turn 1`] = `
+"
+    0: 50a2e34cbb a7b726043c cd89fd630d 484d83b77d f26d3a8f1d 8714033d03 e3c3d7521a ce369085b3
+  240: 0389b2460b
+ life: ff5a6e2a86
+"
+`;
+
+exports[`feelings draw exactly as before > shock, failed 1`] = `
+"
+    0: af35f8980d 012d0dc1d8 a763840ab8 66bd2fe6de 9a70c59172
+ life: 26d8ddfa4f
+"
+`;
+
+exports[`feelings draw exactly as before > shock, powered 1`] = `
+"
+    0: 72cf162844 675e3434fb 0b77d0ab46 7d8d965da1
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > shock, still 1`] = `
+"
+    0: 06171a015f f2933f2017 f2933f2017 6f1587f56e e4646cadc9 314e34f50e
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > shock, waving 1`] = `
+"
+    0: 04a3fb9d44 2be61d276d 6a30104071 bc76456d69
+ life: 599eb2d743
+"
+`;
+
+exports[`feelings draw exactly as before > shy 1`] = `
+"
+    0: 56ef0db1f0 fdb6546933 5295785d7a 915495b8df 925d681f31 aac914571f f0d96e7621 051b431b6c
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > shy, celebrating 1`] = `
+"
+    0: ee377174bd ed911fbb6c 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 8cf472f303
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > shy, during a turn 1`] = `
+"
+    0: 50a2e34cbb da06adbfe5 d0164ab78e 899f8ef360 4b8c882580 b609671bd2 b596b4f827 8e9db19d68
+  240: 4d56bb1c62 0ff03eadb4 e6c73deeb2
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > shy, failed 1`] = `
+"
+    0: f121f93d29 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 40e9dfc558
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > shy, powered 1`] = `
+"
+    0: 8aa14cb21e 4ffd4e1008 696679b643 0f0791430a a951a77960 a38ab4bdbe 4cbfd01ccb
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > shy, still 1`] = `
+"
+    0: 186bc6d6ad b53ca20f55 b53ca20f55 b53ca20f55 b53ca20f55 b0bbaa019b e4646cadc9 fc09705891
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > shy, waving 1`] = `
+"
+    0: 9d1f1fcfdd 14dc8fb4b3 3897675638 c92c9a653a f595eeb4e2 69fa7e9127 f8d32b6fa7
+ life: 664a1b48a9
+"
+`;
+
+exports[`feelings draw exactly as before > sleepy 1`] = `
+"
+    0: 9d733e9b43 e945cb66ff e04f0fe8ad ce7f9d4a78 37817807cf 5252de24f0 39d97c07da 313189f0ba
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > sleepy, celebrating 1`] = `
+"
+    0: ee377174bd 56cd750497 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 0112e356f1
+  240: 2c738b2448
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > sleepy, during a turn 1`] = `
+"
+    0: 50a2e34cbb c55e64eb38 4d82bda645 b2830aeaf2 6d10a6b598 4b95b75f7a 22d5c919ba ac701dc5c7
+  240: 909c9295ed 778ba35c63 77f9d80f44
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > sleepy, failed 1`] = `
+"
+    0: 929494593c 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 de39584f30
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > sleepy, powered 1`] = `
+"
+    0: e14fe199e6 9e94b6595a 7c989c217d 0addd2982d 59b63673d6 12f8d98540 6ed0bd34e7
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > sleepy, still 1`] = `
+"
+    0: 2e7c8c4787 21fd833a55 21fd833a55 21fd833a55 21fd833a55 39b6f5e6b6 e4646cadc9 e94347ea7f
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > sleepy, waving 1`] = `
+"
+    0: 5e5f305042 dc72024ab8 3662313754 3c7651ac34 3bfe71d7d2 43873f0393 14c6eb3c93
+ life: 163551ef63
+"
+`;
+
+exports[`feelings draw exactly as before > smug 1`] = `
+"
+    0: c58e662a70 da9e1ffa09 8898894a52 d73960ef4a 863eaba611 f408cb3de8 425260d6f7
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > smug, celebrating 1`] = `
+"
+    0: ee377174bd 983966aee4 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b b0b03b673c
+ life: e23077463a
+"
+`;
+
+exports[`feelings draw exactly as before > smug, during a turn 1`] = `
+"
+    0: 50a2e34cbb 5fc8a133fa 45fa9a93ac 089a5af9a9 05e43e9270 49cb6b0fd4 c471a52657 48a66d0093
+  240: f5a9f2f329 5539f70488
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > smug, failed 1`] = `
+"
+    0: 758064f5ab 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 981f3c26b3
+ life: e7a79aba2f
+"
+`;
+
+exports[`feelings draw exactly as before > smug, powered 1`] = `
+"
+    0: ad8e7fad78 22239b8993 078f892920 e515adb7aa 470cc63b12 8c90131f9f
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > smug, still 1`] = `
+"
+    0: faa0affd8f 5c239177a8 5c239177a8 5c239177a8 5c239177a8 e4646cadc9 4052cff834
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > smug, waving 1`] = `
+"
+    0: 3d4b4dd2fe e8a8fc8b44 fe47904596 dd56755302 04aa7af755 d540f65a90
+ life: 889a60e3e7
+"
+`;
+
+exports[`feelings draw exactly as before > sulk 1`] = `
+"
+    0: 8a14a27189 33c609dccc 4860d215ca 1853f25221 f4dc7a8f07 f9d042fd1d 27f510896a 62c5320e02
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > sulk, celebrating 1`] = `
+"
+    0: ee377174bd ac4afa7b6e 5963d14047 3e5102f57a 9b665b95da c57fb79904 7a091c436b 0112e356f1
+  240: 53754cfc35
+ life: 59700a5aad
+"
+`;
+
+exports[`feelings draw exactly as before > sulk, during a turn 1`] = `
+"
+    0: 50a2e34cbb 6e3532303d 87b1f25dd9 aaf0d5e162 51e63f74de 4eeed34edb fd0c029377 1a3bc85229
+  240: 0d1cbed405 925f33ed52 47f360f159
+ life: 1601c8a7f5
+"
+`;
+
+exports[`feelings draw exactly as before > sulk, failed 1`] = `
+"
+    0: 9a94e5bcf3 012d0dc1d8 a763840ab8 66bd2fe6de 8d4a4abbd5 6a26dbaaa9 0087a02de3 c0d66ff79e
+ life: 721f8acfae
+"
+`;
+
+exports[`feelings draw exactly as before > sulk, powered 1`] = `
+"
+    0: 7ac06ec8b8 76fdfc5f03 25f3cf2dc0 97f41d899b ec0feec811 96e7917d73 c075a2dd26
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > sulk, still 1`] = `
+"
+    0: fc26f62e25 7364904f91 7364904f91 7364904f91 7364904f91 ceca1cc828 e4646cadc9 dcc548d568
+ life: d21ce3d334
+"
+`;
+
+exports[`feelings draw exactly as before > sulk, waving 1`] = `
+"
+    0: 2e15b26907 a50b2786da de5e622265 45cb1d754c 7e1e47f785 6b40b04e2c 79a8a96abc
+ life: abec2e6d49
+"
+`;
+
+exports[`feelings draw exactly as before > yes 1`] = `
+"
+    0: 2f201dcf1f fd05a5f122 4f423c5860 03a8f3bf11 ab1a9be132
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > yes, celebrating 1`] = `
+"
+    0: ee377174bd d08318e640 5963d14047 3e5102f57a 9b665b95da b470f995ca
+ life: 3557ba9ffd
+"
+`;
+
+exports[`feelings draw exactly as before > yes, during a turn 1`] = `
+"
+    0: 50a2e34cbb ad3ffcdd0d cd591101b8 9a7ade4c98 3bc6268a5a 7d24375540 6147edbdf8 2b58957197
+ life: fb030890e7
+"
+`;
+
+exports[`feelings draw exactly as before > yes, failed 1`] = `
+"
+    0: 57fc46e31a 012d0dc1d8 a763840ab8 6bd782028f
+ life: e826bb953b
+"
+`;
+
+exports[`feelings draw exactly as before > yes, powered 1`] = `
+"
+    0: 064ea01928 20d4297dd7 b4fdd3bb91 44ea5a9f3b
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > yes, still 1`] = `
+"
+    0: 4f0b992457 7212b0d241 ac3a1e9632 4d135eb3c4 6dfd6ea1f0
+ life: b0b38bb979
+"
+`;
+
+exports[`feelings draw exactly as before > yes, waving 1`] = `
+"
+    0: 2d9e365eee 6432b56a30 260d846d2c c1881f2175
+ life: 100888c457
+"
+`;

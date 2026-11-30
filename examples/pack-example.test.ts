@@ -167,6 +167,25 @@ describe('the example pack', () => {
     expect(core.sanitizeSettings({ wear: { head: 'not a hat', body: 'crown' } }).wear).toMatchObject({ head: 'none', body: 'none' });
   });
 
+  it('dresses in its outfit, colours with its palette and starts from its temperament', async () => {
+    const { core, pack } = await fresh();
+    core.registerPack(pack);
+    const look = core.resolveConfig('balanced', { look: { outfit: 'example.athlete' } }).look;
+    expect(look.wear).toEqual({ head: 'example.headband', face: 'none', body: 'jersey', back: 'none' });
+    expect(core.outfitOf(look.wear, look.trailing)).toBe('example.athlete');
+    expect(core.paletteNamed('example.dusk')).toEqual({ body: '#5b4b8a', blush: '#ff9eb5' });
+    expect(core.resolveConfig('example.steady').behavior.motion).toBe(0.85);
+    expect(core.outfitNames()).toContain('example.athlete');
+    expect(core.paletteNames()).toContain('example.dusk');
+    expect(core.personalityNames()).toContain('example.steady');
+  });
+
+  it('lets its headband slip when it falls asleep', async () => {
+    const { core, pack } = await fresh();
+    core.registerPack(pack);
+    expect(core.settleOf('example.headband')).toEqual({ y: 4, rot: -12, about: [0, -12] });
+  });
+
   it('changes nothing when registered twice', async () => {
     const { core, pack } = await fresh();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -210,7 +229,7 @@ describe('the example pack', () => {
       {},
       { name: 4 },
       { name: 'junk', wearables: 'hat', pastimes: [1, 2], feelings: null },
-      { name: 'junk2', wearables: { 'junk2.hat': { sprite: 'no' }, 'junk2.big': { sprite: Array.from({ length: 40 }, () => ({ d: 'M0 0' })) } } },
+      { name: 'junk2', wearables: { 'junk2.hat': { sprite: 'no' }, 'junk2.big': { sprite: Array.from({ length: core.MAX_SPRITE_SHAPES + 1 }, () => ({ d: 'M0 0' })) } } },
       { name: 'junk3', feelings: { 'junk3.meh': { ms: Number.NaN, pose: () => {} }, 'junk3.nopose': { ms: 900 } } },
       { name: 'junk4', pastimes: { 'junk4.idle': { ms: 4_000, versions: [], pose: () => {}, stage: () => null } } },
       { name: 'junk5', feelings: { 'bad name': { ms: 900, pose: () => {} }, 'Junk5.upper': { ms: 900, pose: () => {} } } },

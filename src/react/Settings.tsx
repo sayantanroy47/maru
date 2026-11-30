@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { PALETTES, type AvatarConfig, type PaletteName, type PersonalityName, type TrailingName } from '../core/config';
+import { paletteNamed, paletteNames, personalityNames, type AvatarConfig, type TrailingName } from '../core/config';
 import type { AvatarEngine } from '../core/engine';
 import type { AvatarEvent, PastimeId } from '../core/events';
 import { dayPart } from '../core/life';
@@ -22,13 +22,13 @@ import {
   type FineControl,
   type FineSectionName,
 } from '../core/settings';
-import { addedPastime, addedWearable, pastimeNames } from '../core/registry';
+import { addedOutfit, addedPalette, addedPastime, addedPersonality, addedWearable, pastimeNames } from '../core/registry';
 import type { SpriteKind } from '../core/shapes';
-import { OUTFIT_NAMES, WEAR_SLOTS, outfitOf, wearChoices, type OutfitName, type WearSlot } from '../core/wardrobe';
+import { WEAR_SLOTS, outfitNames, outfitOf, wearChoices, type OutfitId, type WearSlot } from '../core/wardrobe';
 import { Maru, MaruSprite, useAvatarEngine } from './Maru';
 
-const PERSONALITY_NAMES: readonly PersonalityName[] = ['calm', 'balanced', 'playful'];
-const PALETTE_NAMES = Object.keys(PALETTES) as PaletteName[];
+/** The body colour a swatch shows for a palette that does not set one. */
+const DEFAULT_BODY = '#4f6ef7';
 const TRAILING_OPTIONS: readonly { value: TrailingName; label: string }[] = [
   { value: 'none', label: 'None' },
   { value: 'scarf', label: 'Scarf' },
@@ -170,7 +170,7 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
     }
   };
 
-  const accent = value.fine.colors.body ?? PALETTES[value.palette]?.body ?? '#4f6ef7';
+  const accent = value.fine.colors.body ?? paletteNamed(value.palette)?.body ?? DEFAULT_BODY;
   const preview = useMemo(() => settingsToProps(value), [value]);
   const effective = useMemo(() => effectiveConfig(value), [value]);
   const fineChanged = fineChanges(value);
@@ -193,7 +193,11 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   const busy = given !== undefined && !trialing && realBusy;
   const busyTitle = 'Busy with a real turn';
   // Each radio group takes one Tab stop: its checked option, or the first when none is checked.
-  const colourStop = Math.max(0, PALETTE_NAMES.indexOf(value.palette));
+  // The built-in palettes, temperaments and outfits, then any that packs registered.
+  const palettes = paletteNames();
+  const personalities = personalityNames();
+  const outfits = outfitNames();
+  const colourStop = Math.max(0, palettes.indexOf(value.palette));
   // The built-in things for the slot being dressed, and the built-in pastimes, then any that packs registered.
   const wearables = wearChoices(slot);
   const pastimeList = pastimeNames();
@@ -201,7 +205,7 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
   // The ready-made outfit it is wearing, slot for slot; none when the slots are a mix of its own.
   const outfit = outfitOf(value.wear, value.trailing);
   const bare = value.trailing === 'none' && WEAR_SLOTS.every((each) => value.wear[each] === 'none');
-  const outfitStop = outfit ? OUTFIT_NAMES.indexOf(outfit) + 1 : 0;
+  const outfitStop = outfit ? outfits.indexOf(outfit) + 1 : 0;
 
   const togglePastime = (pastime: PastimeId) => {
     const next = new Set(off);
@@ -331,24 +335,24 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
             <Segmented
               label="Temperament"
               value={value.personality}
-              options={PERSONALITY_NAMES.map((entry) => ({ value: entry, label: titleCase(entry) }))}
+              options={personalities.map((entry) => ({ value: entry, label: nameOf(entry, addedPersonality(entry)?.title) }))}
               onChange={(next) => onChange(withPersonality(value, next))}
               disabled={quiet}
             />
           </Row>
           <Row label="Colour" stacked>
             <div className="maru-s-swatches" role="radiogroup" aria-label="Colour" onKeyDown={onRadioKey}>
-              {PALETTE_NAMES.map((entry, at) => (
+              {palettes.map((entry, at) => (
                 <button
                   key={entry}
                   type="button"
                   role="radio"
                   aria-checked={value.palette === entry}
                   tabIndex={at === colourStop ? 0 : -1}
-                  aria-label={titleCase(entry)}
-                  title={titleCase(entry)}
+                  aria-label={nameOf(entry, addedPalette(entry)?.title)}
+                  title={nameOf(entry, addedPalette(entry)?.title)}
                   className="maru-s-swatch"
-                  style={{ ['--mr-s-swatch' as string]: PALETTES[entry].body }}
+                  style={{ ['--mr-s-swatch' as string]: paletteNamed(entry)?.body ?? DEFAULT_BODY }}
                   onClick={() => onChange(withPalette(value, entry))}
                 />
               ))}
@@ -379,7 +383,7 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
           </Row>
           <Row label="Outfit" hint="Dresses every slot at once; change single pieces below" stacked>
             <div className="maru-s-cloud" role="radiogroup" aria-label="Outfit" onKeyDown={onRadioKey}>
-              {(['none', ...OUTFIT_NAMES] as const).map((name, at) => {
+              {(['none', ...outfits] as const).map((name, at) => {
                 const on = name === 'none' ? bare : outfit === name;
                 return (
                   <button
@@ -390,9 +394,9 @@ export function MaruSettings({ value, onChange, engine: given, name = 'Maru', th
                     tabIndex={at === outfitStop ? 0 : -1}
                     className="maru-s-chip"
                     data-on={on || undefined}
-                    onClick={() => onChange(withOutfit(value, name as OutfitName | 'none'))}
+                    onClick={() => onChange(withOutfit(value, name as OutfitId | 'none'))}
                   >
-                    {name === 'none' ? 'None' : name === 'dj' ? 'DJ' : titleCase(name)}
+                    {name === 'none' ? 'None' : name === 'dj' ? 'DJ' : nameOf(name, addedOutfit(name)?.title)}
                   </button>
                 );
               })}

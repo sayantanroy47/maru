@@ -9,9 +9,9 @@
  * one-shot effects.
  */
 import type { AvatarConfig, AvatarEmotes } from './config';
-import type { Emotion, EmotionId, PastimeMood } from './events';
+import type { EmotionId, PastimeMood } from './events';
 import type { Targets } from './expressions';
-import type { BodyState, FlairContext, ParticleSpec } from './flair';
+import type { BodyState, FlairContext, ParticleSpec, SpriteFrame } from './flair';
 import type { DayPart, LifeMood } from './life';
 import type { SpriteKind } from './shapes';
 import { smoothstep } from './spring';
@@ -19,8 +19,8 @@ import { smoothstep } from './spring';
 /** One way a pastime can turn out, and the feelings that fit that outcome. */
 export interface PastimeVersion {
   name: string;
-  /** How it may feel about it afterwards. One is picked at random each time. */
-  feelings: readonly Emotion[];
+  /** How it may feel about it afterwards: built-in feelings, or ones a pack registered. One is picked at random each time. */
+  feelings: readonly EmotionId[];
   /** How often it is picked, relative to the others. Default 1. */
   weight?: number;
 }
@@ -43,7 +43,7 @@ export const bell = (q: number, a: number, b: number, c: number, d: number): num
 /** Where its mouth is, near enough, in body units. */
 export const MOUTH = { x: 0, y: 11.6 };
 
-/** Where it is in the pastime, for `pose`. */
+/** Where it is in the pastime, for `pose`. The same object every frame, filled in again: do not keep it. */
 export interface PoseMoment {
   /** 0..1 through the pastime. */
   q: number;
@@ -57,7 +57,11 @@ export interface PoseMoment {
   ctx: FlairContext;
 }
 
-/** Everything `stage` needs. Positions are in body units, relative to the body's centre; +x is right, +y is down. */
+/**
+ * Everything `stage` needs. Positions are in body units, relative to the
+ * body's centre; +x is right, +y is down. The same object every frame, filled
+ * in again: do not keep it, or its functions, for later.
+ */
 export interface StageKit {
   q: number;
   e: number;
@@ -74,8 +78,15 @@ export interface StageKit {
   config: AvatarConfig;
   /** Which emotes are switched on. Check before spawning a symbol of that kind. */
   emotes: AvatarEmotes;
-  /** Draw a prop. It comes out from behind the body and goes back the same way. */
-  put(kind: SpriteKind, x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
+  /** Draw a prop: a built-in drawing, or one a pack registered. It comes out from behind the body and goes back the same way. */
+  put(kind: SpriteKind | (string & {}), x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
+  /**
+   * Draw a prop exactly as given: where it is in the avatar's own coordinates
+   * (add `body.x` and `body.y` to place it on the body), at its own size and
+   * opacity, not brought out and put away as `put` does. For what stays out
+   * in the world: a puddle, a kite on its string, a beam of light.
+   */
+  draw(sprite: SpriteFrame): void;
   /** Put a hand somewhere, usually on what it is holding. `wx`, `wy` wiggle it. */
   hand(x: number, y: number, wx?: number, wy?: number): void;
   /** True exactly once, the first frame `q` has passed `when`. For one-shot effects. */
@@ -98,6 +109,10 @@ export interface StageKit {
   sweat(): void;
   /** A tear from one eye. */
   tear(): void;
+  /** A ripple through the soft body: from one side (`from`, -1..1) to the other (`to`), `strength` 0..1, over `life` ms, starting at `at`. */
+  ripple(at: number, from: number, to: number, strength: number, life: number): void;
+  /** Let a particle go exactly as given: in the avatar's own coordinates, born when it says. `spawn` places one on the body instead. */
+  emit(particle: ParticleSpec): void;
   /** 0..1, from the avatar's own source of chance. Never use Math.random. */
   random(): number;
 }
@@ -115,43 +130,38 @@ export interface PastimeDef {
   pose(p: Targets, at: PoseMoment): void;
   /** Place props and hands, fire effects, and say what the mouth does. Called every frame. */
   stage(kit: StageKit): PastimeStage | null;
-}
-
-// ── pastimes from packs ─────────────────────────────────────────────────────
-
-/** One way a pastime from a pack can turn out: as `PastimeVersion`, but it may end on a feeling a pack added too. */
-export interface PackPastimeVersion {
-  name: string;
-  /** How it may feel about it afterwards: built-in feelings, or ones a pack registered. One is picked at random each time. */
-  feelings: readonly EmotionId[];
-  /** How often it is picked, relative to the others. Default 1. */
-  weight?: number;
-}
-
-/** What `stage` is given in a pastime from a pack: the same kit, whose `put` also draws what a pack registered. */
-export interface PackStageKit extends Omit<StageKit, 'put'> {
-  /** Draw a prop: a built-in drawing, or one a pack registered. It comes out from behind the body and goes back the same way. */
-  put(kind: SpriteKind | (string & {}), x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
-}
-
-/**
- * A pastime a pack adds (`registerPastimes`, `registerPack`): a `PastimeDef`,
- * written against the same kit as the built-in ones, which may also end on a
- * pack's own feelings, draw a pack's own props, and say what it does for its
- * inner life.
- */
-export interface PackPastimeDef extends Omit<PastimeDef, 'versions' | 'stage'> {
-  /** The ways it can turn out. The first is the one where things go well. At least one. */
-  versions: readonly PackPastimeVersion[];
-  /** Place props and hands, fire effects, and say what the mouth does. Called every frame. */
-  stage(kit: PackStageKit): PastimeStage | null;
   /**
-   * What finishing it well does for its inner life (the built-in ones have
-   * theirs in `afterPastime`): how far it eases fatigue and stress toward
-   * nothing, 0..1 each. A negative amount pushes that one up instead, as a
-   * workout tires it.
+   * What finishing it well does for its inner life: how far it eases fatigue
+   * and stress toward nothing, 0..1 each. A negative amount pushes that one up
+   * instead, as a workout tires it. (The built-in pastimes keep theirs in
+   * `PASTIME_RESTS`, where the engine reads them.)
    */
   rests?: { fatigue?: number; stress?: number };
+  /**
+   * What it does for its inner life when it does not go well, in the same
+   * terms as `rests`: a meditation that keeps being interrupted still calms
+   * it a little; a workout tires it either way. Left out, nothing.
+   */
+  restsBadly?: { fatigue?: number; stress?: number };
+  /** It dozes off: while it plays, a hat and glasses slip whenever its eyes are shut (with `behavior.sleepStyle` not `plain`). */
+  dozes?: boolean;
   /** What a settings panel calls it. Left out, a name is made from the id. */
   title?: string;
 }
+
+// ── the names packs used before there was one shape ────────────────────────
+
+/** @deprecated The same as `PastimeVersion`, which a pack's pastime now uses too. */
+export type PackPastimeVersion = PastimeVersion;
+/** @deprecated The same as `StageKit`, which a pack's pastime now gets too. */
+export type PackStageKit = StageKit;
+/** @deprecated The same as `PastimeDef`: a pack's pastime and a built-in one take one shape. */
+export type PackPastimeDef = PastimeDef;
+
+// ── the library's own pastimes ──────────────────────────────────────────────
+
+/** A particle with nothing moving it: spread first, then say what changes. */
+export const FREE = { x: 0, y: 0, vx: 0, vy: 0, gravity: 0, wobble: 0, wobbleRate: 0, scale0: 1, scale1: 1, rot0: 0, spin: 0 };
+
+/** A stage with nothing on it: the mouth and head left to the rest of the avatar. */
+export const NOTHING: PastimeStage = { mouth: null, head: null };

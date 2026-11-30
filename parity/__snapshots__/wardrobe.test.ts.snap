@@ -1,0 +1,1313 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the wardrobe draws exactly as before > back: backpack 1`] = `
+"
+    0: 5cbcff0a06 7ad4a65ad4 ab51e84270 cae9cb83de 62077119ca 065750045d 22fe008773 331a0ea8c1
+  240: 5b9fc4ce8d e9fc4f8dea c9c7b4ac6d ac5502816f 4ec03444a6 7db4ae936b
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: batWings 1`] = `
+"
+    0: f7f5eda0f9 4c90c49cb8 2206011895 0fd1f2716b a773c5805f 09c88a5eab 05f91bfbcd 56de35aac7
+  240: a40a5d245a ec99b9f32d 2501e01fa0 bc038326bc 621f115440 954c3f8303
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: greatScroll 1`] = `
+"
+    0: af64ddcb10 eea22144fc 2e71790998 129e0c69cd eb9a6dbb58 10df5fcf21 b9fa7a4f6e 7f6c5d4d72
+  240: 5d65cb6323 98bad0c239 fa7a229a27 594d96a1e3 bc193a0edc 1d6b7f3018
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: greatSword 1`] = `
+"
+    0: 1594567067 ec4b7bdb87 66d7d882cd d8c0073b40 eee6fdeecb 472b5737eb aef435ac54 f028e3bae5
+  240: 8d285a4716 c0aeeae265 e2dd5fa1c5 fd8dfbb7e0 8af69978eb 6457bc2474
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: guitar 1`] = `
+"
+    0: 8c8cccbb39 e443a50d21 bf501b4d0f e7e97a1570 846b41b51f 08f8cfba29 6af92bc543 d3f7305ac1
+  240: db02510456 b8264c376e 7f26ed0371 39192fa32b d6e2f496fc 8d531dd257
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: jetpack 1`] = `
+"
+    0: d0f29939de 08d6451b57 6265dd4551 4684b43059 2983e767be 46c7ef95e5 73e28f2d54 a9bf975549
+  240: dd3295f440 82a347edab b0a77caf4d 8cccf00ca8 7f401774c6 03b95f0a0c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: katana 1`] = `
+"
+    0: 99bb917de1 978b3de5ec 023d5e4259 b4e76a9a3e 4d585fa9f5 301b40da17 4b15b52485 149093492b
+  240: eed2b677d8 a6ab921769 b4e0c0744d 3d5f031ba9 1fb694e12e 9a6b979c5c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: quiver 1`] = `
+"
+    0: b457efa81f a9d4823447 13af190a41 7da326af62 5d5a1b4b2a 28fcd0d274 261d4916bc c0266bd076
+  240: 9df0a8a776 e4735d32fd 1e5ee90ca1 d4c1cd0b3f 61cb10941a 03f58e0bb0
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: staff 1`] = `
+"
+    0: 9ca623eaac b20555a1d7 12cf77b7df f0549816ab c11d506444 b319019bd1 000dc5334b 234f29bd0d
+  240: 2d6b59842c 700058bf3e f6c91cd973 5bc90d9e5a 225f6b9aeb a726cac8cc
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: turtleShell 1`] = `
+"
+    0: e7619c6a3e 7cdaf4f94c a66019edd6 4955a0ba81 5f24ed80f1 9a541a812c 02a69ffff6 046970f1db
+  240: 2917fecf59 2fc03ede1e 74b0b8270b 84289d8623 f1337277b8 bcea22607a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > back: wings 1`] = `
+"
+    0: 912101415a c08b2541cc 2654eeb343 b2674e61bc 56b70f1348 b6bea85111 97201e59e7 ee861277c9
+  240: 13caf3d8f0 fa521f75ea 799dc41532 6c0bf7e579 8834e7c0a7 c3ed9a92a5
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: apron 1`] = `
+"
+    0: 03325050f5 cfb2b46c2b fe577105c5 ba7af1f361 a1503b3541 9c8d16c1b8 72768ba2ec 2bb0a4352e
+  240: 3ad8cd9f5f e43fad2dd8 ccae68c56c 872c103b8a 5eed476c67 fa0dc6c9b1
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: armour 1`] = `
+"
+    0: 17637b772a 4e022b5d07 de5dff6457 e0686302d2 11fe911d91 095d38d6a6 e3cc580f25 8b86e1ce52
+  240: a4e29d2159 edf5944298 6777ec8fa1 f7e9784346 a3146adfe4 a1af94a72c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: battleArmour 1`] = `
+"
+    0: 0e72dcb4e1 1c763cd482 e1c5f7dace a1ffda2e49 b53528f234 13a23789a8 8cd355c58f 2e86ef5268
+  240: ab7e485cdb 6b67c0e977 64fc80bd4b ddca96e8d4 b3064a6a2e 3a83a1ff2a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: beeSuit 1`] = `
+"
+    0: 0fd4eb8764 0ff75ea8fe 7222ad0bb4 cae0e8427f 4fdf5e7f6c dbf866c8b4 6ce2ca2ab5 50a3e60aff
+  240: 9b00a4f480 fb61d5e7d9 cc4ec217cc 95471922f5 71fe58691e ca6e4d8bbc
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: blazer 1`] = `
+"
+    0: e469d81493 3ac360c185 b093ae3e4d 9a3c3c81d8 bd145a1945 abd164483b a001ea03b2 b7d196a2f1
+  240: 7f701e76ae 0a0c37ac5f fbe1240b11 f562abe608 3461dd3f22 002199e54b
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: cardigan 1`] = `
+"
+    0: e8fcc02e27 159f7fb75b 7318dbf067 1e782c85c8 4c50c24765 3ce50d424e 38da057eeb f34f089c73
+  240: eded5728cc 3d10e158a2 b4a6925ef8 5a3665fd6c aed2a2c3fc 75feafb485
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: checkHaori 1`] = `
+"
+    0: 0dedf7fd5f 7866cb9e5c 0f7b872d57 ca1ea9c2b1 264243d32f 1593a1e5c1 7f935d8829 d1140571c5
+  240: 5bfce7c359 9e3d854bd7 4ce6400596 c815d1eea8 a581344532 cd1af7a050
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: cheerTop 1`] = `
+"
+    0: ff843f4a7b cf187c7f32 3a537f5d3b 9f041b1b87 058899e1cb 822b4dea04 45591b7c32 8037744812
+  240: c184bdd247 1260f0f394 3e14b04e0c c44fdd8a55 f3ad16b8b0 d9bc492991
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: cloudCloak 1`] = `
+"
+    0: 9cb2abf314 6d94cafb5f 591f07fa03 f206d5f780 5a8ccd65d3 86d687abd1 90f5977108 302f10cb50
+  240: b45c3fb6c2 96d166d333 a6b596dc4c 67ff2450a5 10bd5d56a7 b6fa5eba80
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: fieldJacket 1`] = `
+"
+    0: b41e816fdd 0b2a96e78e 64eba0b457 7c4e161bad b9e6f77553 e1b1c29d64 7b1e6c5522 c8e895bb50
+  240: c3903e8ad1 3bb85e55c5 490624d502 beb207a41e 4551853d28 1afdcf5810
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: furTunic 1`] = `
+"
+    0: d792db6192 d7ad1f95cf 21b128a677 ba01d76336 66035a317c 55b3e49059 38c99f3344 5247b3b1ee
+  240: 20b1dec4a6 86fffccc1b efb733c5e2 21b4bc6de5 21bc5ce6db 48505e0924
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: gi 1`] = `
+"
+    0: 3366558abf ac9ecfaa08 e33886b13c 4e0465b587 4eb6543f1a 59aa3de097 13627e49fb 187602dba1
+  240: 8bff1a9b35 83580e79e9 6ec92e9102 682431413a 7de7472366 2b10bda1e8
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: gown 1`] = `
+"
+    0: cb1c5229f5 f377c0a6e7 90e5c34821 bbaabd1d40 f48d02b476 e3c226d033 c3bda85bf8 7f25931cef
+  240: f86129a4f4 a10be71935 81fa6373c4 486c5c9c31 5ac30be9a5 94ec5df63c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: hawaiianShirt 1`] = `
+"
+    0: dc3455b249 d642c49006 e8c9d697f7 3f17ec6f16 89247d5b43 ef0f5d7d13 d610806a7f e8177c2136
+  240: f3dc5bade0 66e839e5f9 d74e88601b e6dbb663fa e28825412a 353185f41d
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: heroSuit 1`] = `
+"
+    0: 3724036da1 22afdffaac 40de2bf035 d6f67147a3 77f17f95ba 8e4d613eab f4cab09471 360af94d82
+  240: fe52399786 3877ac3d1a 6a07b1b213 42d72d9bcd 22673e520b b8456be1ef
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: hiVisVest 1`] = `
+"
+    0: e2f13dc4a9 b3363101cc 697a6a4523 b92f528fb1 81c67ee7be 5e8eea2f72 32ea674564 bc0ef6e08b
+  240: f2cc1de931 ac7ddf5618 7c70ffd985 6f72d8cfac 1d5c10da88 57d6ce747a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: hoodie 1`] = `
+"
+    0: baec7082d9 83998fb512 151f14dc6d 1081bc6032 39b85162b1 c2ad059715 22764d428f 20844b0a98
+  240: 0ee64444be 880ab3eac9 1d90de534e 1bdd834e31 0f0d6dff64 b717330cc2
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: jersey 1`] = `
+"
+    0: a591e6632f 0eceac56fe ee2869e898 1d074b7cc8 9b30287c2a 54709ab7df b8a73fb79c dbd6de0919
+  240: 934f7df58c 09db0a4ce2 89ddbca630 77b58518ef feb20ea593 f066673268
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: jumper 1`] = `
+"
+    0: 9f7353d9a3 0e0d77a127 9e23a11433 36ef5711ed 8969c7b9fa 98c0acbf06 f79375f206 a12e15bcb3
+  240: 201e29d887 5f11eca5d2 0c87ccf593 3a212fdaa2 b24b5a6906 3976f0d7e8
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: kimono 1`] = `
+"
+    0: d836ae0ccd 21890be4ec 05c80944d4 eb1241eb9e 9706b54951 97189a0d1a d747de6460 65efd59815
+  240: b1abb2dbdd 8edb0fd6a4 9da5dbe75d 01e3fc8ba4 9bed8f230c 0823edc133
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: labCoat 1`] = `
+"
+    0: 625f046345 22b706d4a4 8fb7b7847f 34e44f3eb7 61fea1ca16 fb94c180d7 2970246d50 6e1399bee5
+  240: af8c01c281 e9cb2af83a b48607070c b0b4edfd14 847de55dc6 5f180e377c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: leatherJacket 1`] = `
+"
+    0: e55ddbe3e4 00dd249637 f0f0657a52 25ee46d667 aeffd832ca 4fac1a4632 dfdfd917d6 38bb18e2a6
+  240: 9c7e594ccd b7d44937e9 a259df01c7 0b5f9e1e05 7fb7ac9d47 74cffd66bb
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: longCoat 1`] = `
+"
+    0: eb294e9314 64b59a4d64 06437cb194 db3cb3d7ea 2a5d55f4a5 9c3e0ba395 20bf1d338b 4b45003ced
+  240: 61b6580716 5e3ad8579b 721bb1487c 7a49c6f1be 38b65bc48a bd7702ad46
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: martialGi 1`] = `
+"
+    0: d3f43d0347 f05b81aae8 a010f33300 3d3fe81cfc 1c802bf68b baf7d29614 7f5f32e9d3 a534990183
+  240: 7fed964699 3cb737d334 7bc4c76a46 b0b31c0be6 d698ad9a11 f9b336eb43
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: overalls 1`] = `
+"
+    0: 44f55cccdf d46b510cac d70a8385f7 14bc6395ee 7198ad9e88 2e0a212d53 5a0afbb128 86056ae2ff
+  240: 8c63124fb1 55f1b6dd78 90e05aa123 a18e4d0d78 40e1b88142 73385f0c06
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: petalDress 1`] = `
+"
+    0: 26ca05f1a2 e99370fadd 65ed76f920 4c3a7d7d68 8dc5b421df 650502b2b8 6fbbaa1272 42dfd94f26
+  240: 33b16f77f3 4959d5fc93 3faf82edb4 a50e7bd6ba cbf4ddc035 9688d6f55b
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: pilotSuit 1`] = `
+"
+    0: ff3b121873 250e16fd23 d9d30e3f56 523509ff6f 2908ff9cc7 4882e7b5a5 86bee7ed22 ffe3b2e004
+  240: 3f37d8ff0e d79fa491d9 a8f9d44cc3 c2a4b00e1e 6382ae3426 64dfe134ce
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: pirateCoat 1`] = `
+"
+    0: 7294af5b26 9546cfbf0b 69ecd23d5a f672f24875 8159a2e44d 4bf1ebb765 9ad63aeb9d 3d63032173
+  240: 3928832ea1 7fe19b269f c9f62d5c0b 8ac5540fd6 a285ac78e6 544ef0b9af
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: plateArmour 1`] = `
+"
+    0: 537b9e9e82 35480c556b 00aa28390b c22efcf652 3b6d4b85c9 6597bf266a 9594c72d1b 7f587aca21
+  240: 7bcd3ae386 2f5841f48f c5e238e695 f3d619b346 373c02d869 4f1d482f27
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: poloShirt 1`] = `
+"
+    0: 29dfcb727d 8744767b63 e1340f7a5b c330d63bba d1a7889b31 83b701ae6a 5b90e2f0d0 0936b9ab41
+  240: c754d02620 7c56d8cc46 c236f6e2ba d290e962be e0747bd412 eee7948932
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: pufferCoat 1`] = `
+"
+    0: 343c9e9725 504efc6f40 4c0c5de781 d122484ef2 3481117528 c9f303883b 0b829efeba 894eb15a16
+  240: 6d47c8f159 9673998f04 ac57b2ce39 472ebfcaef d83b609e66 eddc1d5528
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: pyjamas 1`] = `
+"
+    0: 34b50ab55b 03580304b2 10aaf8300f 17f8bbfa3b b448c140dc a58bb2bee4 60242fb427 7ea15ea1e7
+  240: 7aa15367e7 7b01893cc6 8d22500c76 240dd4606d 2f0af0838d d30a3afb3f
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: raincoat 1`] = `
+"
+    0: 729c98a441 098fced18e f082bdabef 5efe160b89 db0ca418d6 97351fdf61 b91aa2558c 10641fbf4c
+  240: 4aebae6990 8f21a64501 29b6a8c961 5850244ef0 5970da6144 b50347772d
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: robe 1`] = `
+"
+    0: fdb14db972 d7555684ab 0eef8c4311 e75d1d16f6 bcc6939c32 3a6196acea bc3a3e70d0 a0b1f7ee0d
+  240: 7195b3cca0 d6952a0e4c 95b76ca25d 46d46b8e76 4d68422626 a4b8312aef
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: royalRobe 1`] = `
+"
+    0: 204c6db903 94dc4fb2e6 5d3107b5d8 95acb1ed11 2fc08907fb 593f893857 dc828bd1f4 45157e271b
+  240: 3fd3550138 87d9ce3038 cb52d8b050 b5a94715ff 7a8ff931d9 d7451f8e34
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: sailorTop 1`] = `
+"
+    0: 43756f1e6f 03e1870fb5 fe0d6e8719 5f1f9ca006 c94c5a1c50 639cd6651f 8897a8445c 0b5f0f841f
+  240: 13059ac80d 786552b520 a9565e39f9 9f92ce5e34 7db6e9c01e e4ded58ddd
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: schoolJacket 1`] = `
+"
+    0: eacfe56bbe 0e25a7ce92 9dcf1d771c 7ed9c60d12 9eb06eb304 ff2e0f7db7 7141621659 4b43ec9cb4
+  240: a683318cb2 b261548c2e 3d2b4c8f83 ed3e689407 3077e30f12 86a17849b4
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: smock 1`] = `
+"
+    0: e8d2065693 c8d40e3ff7 c7c88b4274 edf2ec76ee cf7c101880 359b6e83bf a6ab3c8ece 3ee575768c
+  240: 3259148072 78146bfdc8 10ced6d9bf ee67599f55 899d60ceb5 70936b8981
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: spacesuit 1`] = `
+"
+    0: 7e3156e217 23acea8574 2f5d4c8ccb 442a5a494b 3f3762311f 0eab804fcf fca4e58a14 a7e87b8498
+  240: 79eed811f9 c3aeb178b6 6d7d2f55e0 70c10aaacf 32a0edf223 e6c4e89e2b
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: tankTop 1`] = `
+"
+    0: b628aef0b9 ba22d02f8c d86ff45097 2e2ef11f43 c235d7b4be 6b4fc816ae 5ef9cbe62f 7fbd2015fd
+  240: d76e5dc40c 5382406595 651cd853c2 c273dc02a1 9848bc6fe6 c58b6199a1
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: toga 1`] = `
+"
+    0: 6338cbef7f d14b8246b0 98b2eeed3e 69fe593c5a 2191add82c 79328715da f62f1c6cd3 e4dca5dd24
+  240: ab9d8d181f d62926fafd 12dbd7509a 4915df4a39 7c76641807 40363c28d3
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: trenchCoat 1`] = `
+"
+    0: dfa6db8111 06619eab0d b12e5f6f03 7d621ace3f bb890f3137 e1379ad6d2 644b82fdf3 48ef1744ae
+  240: f4d26b1f3c 139303304a c3ca425aba b538bcf213 93bcd88193 0f1dac6d35
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: tuxedo 1`] = `
+"
+    0: 2a80761452 2d609b7711 1ab3cf4075 81328699fc 8c5d86f73e 8f1961479e 8e1f8b8ea3 43ef77a7ec
+  240: 8d8f1876c0 e8d6c4f3e6 dc6b2d249e e4f40e7522 75f6c97b43 3b2dd752ec
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > body: vest 1`] = `
+"
+    0: 5dc766b6c5 d00288a916 507e8f0fc9 1dafb28ead 7cfe20087d f120065c94 3054b81643 39b1dedc26
+  240: 60d6c9d9f7 f2f52e7392 19dde413c1 f5c87b9440 cb9acd8a47 8fbc5c4ebc
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: cheekScar 1`] = `
+"
+    0: 4d74e37312 92ac220177 069d0f60ba e33ec118ad 2129cb3890 e9c05d51d4 d8032ea1d4 1aabcbd3d8
+  240: e96d1cf352 2cb6132cf8 b6b6f5ff12 234f593a3a 7603a83988 eb3587671a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: cyberVisor 1`] = `
+"
+    0: 192c56e4c7 e6f92b5f82 2502291ff7 06c841c957 712f98af27 1478887bdd f96c949824 cb5efa29ed
+  240: 7fa974707f e616f82c99 fecc895c56 3928da931e d481a19eb1 ff0fb7893f
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: eyepatch 1`] = `
+"
+    0: ff33815eff e0dee43410 c1b2a66cec f655db91df 0776a3a030 7ea303e936 fbcbd93ab2 322ed0ad4c
+  240: 2b978fa4ad fa674c8860 40bde0ae87 1dfa470d96 3c90de9ec2 950d672427
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: glasses 1`] = `
+"
+    0: f3a0555bba 6be2f43b5d 95ecb46a76 82159881cc 6d37ce32ad f18efa4b55 90bb42bd47 460904bf29
+  240: 5268218b8a 85928591a1 3171bbd4f0 160f25943e c5289bc506 2e8ec7ef74
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: halfGlasses 1`] = `
+"
+    0: fd47bb1410 4693a4c039 6f9f3b6f71 d9849b1afe c792c144fa 807f955702 fa67e08999 d0108cda10
+  240: f1284228c9 e6bc06f3cd afe3df0866 5487afd916 5c87fbf637 b0ecb30202
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: heartGlasses 1`] = `
+"
+    0: 1b1b94adb3 3782dce448 6d956d2666 89b27cb3c7 ffd80c4bf4 27e9bada56 70d7c0701d 0e7df0c969
+  240: cab26c1660 2f9ab13c75 447a7391ab 603d038d41 8069a094c3 f12b0d4430
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: heroMask 1`] = `
+"
+    0: 67d859276f 12e4a690e5 d228510454 72afcfef5e 96446a9990 6c4b3af122 be64df7d50 f4e89f0179
+  240: 5f968452d0 647758b07f 3953600f05 9cfc60a145 d6b17888fe c2e696422c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: monocle 1`] = `
+"
+    0: 270e434be9 ed308dd58f 4bb7ea3a35 197dd911e6 2cf22e00a9 e7719b0550 d0bb80406e 5298c014b0
+  240: 49d381271f f1de2f0c6d 1d5d7577b5 bed7d8ea46 798a08eee8 dd74bb4a07
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: moustache 1`] = `
+"
+    0: 47cab1d355 6a8b089877 71eb4060bc 9b4ac8e733 ecbaddfd39 7d8cbc7ffe dd717fa1db 5c69a6635d
+  240: cdb0b92eb8 b2ac02cf25 2284a92fa2 0bbc2958ab 22858e4ff8 b7c55a87cb
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: ninjaMask 1`] = `
+"
+    0: 72e580bfb7 5ece25eca3 2c3be63a18 f47a04092d cd43498891 479d548639 dfe8c6dc5a cfed5f19dd
+  240: 99a082377e 0806a7d56d 7488f28afd ca74e46179 bd0bd4b219 fbe1cd8f84
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: scope 1`] = `
+"
+    0: 110bc2d1fe 5b0aec8303 fd958ac3ff 1fe16dcc1a 45dc8903ba 5a5f1d4b37 2537a37993 0ccf8e8c03
+  240: 3a0b84eb73 01aa1e4d25 3e868777c2 a5a09e3196 b598b6a6ea 225b394114
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: shades 1`] = `
+"
+    0: 9a3a7f5044 254c662da8 bf77d0b439 68bd99eb91 063ed738d1 679690e62c 4927c2b7c1 15b3581a9b
+  240: 195312e473 707649b928 3df3870a29 a9e5254d13 c86cacb0ac ca35c57b55
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: sleepMask 1`] = `
+"
+    0: 1ffa87dd65 ba9804063e 00cdaa1b0d 0a8d57742c 562192107c c5024cfc7a cc67681218 bcf2f4acaa
+  240: 78b1c09ab3 80c43bca57 c3899c5ad5 17eb68ac50 3b62bd8bd1 29171f15d6
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > face: whiskerMarks 1`] = `
+"
+    0: c7df5b2dfe ccc0b555d1 008f26bbd1 72a8f6499a e1fe43b9b4 692a4598f2 ae436e1920 cdd6c2fb27
+  240: e56718987d d5a29c92a0 f1b13a4af3 2b7e5469ff 1713304ca8 2b29bd7aed
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: antenna 1`] = `
+"
+    0: 8b30922ad6 6754010e7b 56a8517f81 03d5a2b45a a5755cf7b6 8efa550f3e d78d9d5ffb c3b5109018
+  240: 6bbecbc49e 2a38fb31b4 cc9e3be203 e057337b56 4632b2f2e0 544500aa28
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: aviatorCap 1`] = `
+"
+    0: f12afab680 66830b2b69 7e79060261 8a51c6c69e 319b252470 cd0d3e385d 3f52482a3a cacb416c3a
+  240: b48c34c0cc 607c356965 7ec350a7be 54eff4a98e 2f58d4c1ce ab960c03e4
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: bandana 1`] = `
+"
+    0: 05f580aa90 4adafe10a3 080a01ad87 3fd40e13d1 6c21d14029 4c5fe5c8f5 10c24b015b 440e10dd4b
+  240: af894408f4 54421a145d 5ea8421d0c f9a51487a3 b64f42520a 3965d11b66
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: beanie 1`] = `
+"
+    0: 7cbe7b5b48 52bed3dce2 573c13cf59 0d934c6c8a 768556a71e 6e6b71e175 64c8f62896 1ed1350fd3
+  240: 6dd0eb790a 4f6cfa91cb 1d52a7ee16 7231cbc2a3 54c224f90e 9ead1ddc49
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: beret 1`] = `
+"
+    0: 6d9cb7c0d1 47096acbf1 210682608e 8a15157ab1 db45f70451 92556fa3dd ac7a048cd1 47f9e1d5a6
+  240: 3412541221 43d7e6eb21 23d145f1ed 67e1d1c409 c0e0266658 9fe383228f
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: bow 1`] = `
+"
+    0: cdbd035c83 b10b8eda10 28bab300c1 85f7531461 ab4f1bfcdc ce5a2e44e3 e1b86ef556 4037580bdb
+  240: c11433cad4 9c231be19c 070f9dd615 e1588e3151 0335ec1a50 3b71e1d145
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: bunnyEars 1`] = `
+"
+    0: 424f1f6069 3889ccbbc0 1edddaa91f 6795c6accf fb40e2562f df415be5ba 3a5bd1e72a 8e0d3937cc
+  240: 16111424ac adc7101bc9 90ec306455 913ef1e072 ba6b249fec 6b1b945cef
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: cap 1`] = `
+"
+    0: 6dada879ff f0af7474fc f01fdc4ef5 7dbadcb92f c4a2d8e8cb b976277ee8 09a83131b1 507ece6f4d
+  240: 1d6951abb2 a72b9afc10 f480737ee3 7e19cf41c9 8bd3aea58d db04e5febc
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: catEars 1`] = `
+"
+    0: 7673993581 a5073a5de8 0b60eb78e0 c68f6cff8e 3c4302fa45 92afe4e5b4 9a963f8b30 8bdbc90d53
+  240: 135db3e6f7 45bb12a9cb e7e100135c 2e298cb92a e1341fb5d6 c8405a4e77
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: chefHat 1`] = `
+"
+    0: 87f4fdbf28 50a602dff8 37e9b2bf5c 59f34419af 402f94d6e2 d4bb4aa445 97bbf243b7 6631b437be
+  240: 6a59fafce6 5a03614d66 b0348236b1 274a821648 7c89d4bd69 9690ffad89
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: conicalHat 1`] = `
+"
+    0: 266a958fa5 da0033f0f5 759a2bc89a 3a307927d4 b96bbd33a8 990af76cb2 009f4ba09a 649a319442
+  240: 9748bed8d9 acc5ce98cd 4111c0c72a f07b0d352f f933a728be d78bf397f4
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: cowboyHat 1`] = `
+"
+    0: 0648f10115 1a7505e115 2b1b0b0b39 72cf69f3cb 089c0314bf 724032ab7d 94f2d6c530 a40ec182c9
+  240: 7dea561769 68a0fed1b2 987d12ad79 a71f09b3ee 6faa25cd9c 589a69568b
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: crown 1`] = `
+"
+    0: 515e0473db de53b7fb2a e2c29a6a02 ee89c1394d dd5fc3ceb6 794c1bf8c2 5400a99e4b b652570606
+  240: 06d020787c 08e03d3498 0709aa622f 967d710af7 d3693cb222 4b3a5f7be0
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: deerstalker 1`] = `
+"
+    0: 8a3c827a71 989e67abc4 0a12ea2891 c23dc9c20b b091dd372e 15c23bdf6e a2218d5968 7c4380b2c3
+  240: 7badb563d5 2666c09bba 93867a7e19 b7cd7f8d25 023705a150 5412932ebe
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: dish 1`] = `
+"
+    0: 53560b4985 10d79a59b7 20a3abd4aa ad5509134c b7e840474e f1a2104969 3d565b18ef 2fca263ccd
+  240: 2160efb7b1 0af2e7009b f30534fd48 23f2970861 3ba4d600c9 97e28fc9cf
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: earmuffs 1`] = `
+"
+    0: 85348451b4 80e376c16c 532b6d56d5 c97ac1ff4f 8dec70ce6c 3fc607b51a 03c467228a 946a0b12ac
+  240: e41703fa3f 45f79cdb07 c5b4d2950e 0d9df2e8b2 0e4e6a979b 89af272eaf
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: flowerCrown 1`] = `
+"
+    0: e99bcd6877 4deeda0912 ace46ac061 50b708b210 1f1843911d fbc7acb13a 2c67425f16 9c9c317adc
+  240: 375fb116a7 edf39f3f73 26a03b9bac 5feb1c4e70 ce632b1b6a ac60616240
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: foxMask 1`] = `
+"
+    0: 4825db4d58 0668409844 dd03eba303 b95afbf5d7 14c5465c09 197b848601 cb534e8ec2 9c2b633e6d
+  240: 7d8cb681ae 7454a4f7e9 0599deaf5f 3a410d6a38 2882ae2d61 afc1b0db57
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: goggles 1`] = `
+"
+    0: dd4340b18c 4c4cdbd7aa 2086cc8d60 8a3b5d7732 8025552b29 b46398e28e 8b8f2afa4d 228ed3043f
+  240: 78c09bec43 82981851c6 79e83319d4 944b9d51fb 35a7d0d920 f5b179d2b3
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: halo 1`] = `
+"
+    0: 76dbd16f7d 50b9b7ff00 986e7870e2 b0c92c181c 6eda4aaf57 c85cc49c63 e78d258495 57a411750d
+  240: b62b01da6e 3ef8f23e4d d09e6072b5 8c9000e43c 3ed4b23179 2c7bec3bdd
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: hardhat 1`] = `
+"
+    0: 64793342d0 76dfb06758 c28001e145 f6a72ebad6 0ea07d9d43 ce342c4100 198bc91404 3d3186d635
+  240: 2f2bfe994c a26fc934db 35be25ccbe 89fb9c4919 fae9d101be 67924307b0
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: headband 1`] = `
+"
+    0: 33ecceea90 3a6a8737c5 032ff115c4 48c19a4348 4602bc0c46 7112bdbc90 5a3a9ad479 1f3c308753
+  240: 1b44724460 432bc08841 8e3b8a815e d4a7aebe18 53e735d442 767b53b660
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: headlamp 1`] = `
+"
+    0: a61083ff79 2b0be33ed3 002cb4a41e cea1815c07 7c9a49190b 8751932d3e f76f8e0b9c 127412df51
+  240: 6981a6970b f313610170 1ccd309ae6 1a4c38ecb3 1f6873899b 6517402f9d
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: headphones 1`] = `
+"
+    0: 958858075a ed359d6669 80ef463bc1 01b81db3e5 6a576a4857 45b9b56d9f c5853ca420 f5b4b67ce8
+  240: 0f49724e05 ec8ac7d667 ddab3d207c 40ac1d1f1d 4302cd836d e03204a463
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: kabuto 1`] = `
+"
+    0: 96b0430a59 88cb3959cf e152f8dae6 bf0802482a 126ff0547e 694167447e 95e3bf7983 91a9839c5e
+  240: 93de9b0f7e 9d53bd937a 29de78b3a9 2699c6bf13 bfbb1d142a 0522572593
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: knightHelm 1`] = `
+"
+    0: d0604579fa 08446e07bb 6b1ffb6e4a 494dfb1fa1 3b27fd9d25 91e85e9e75 67a23bdd04 129d4bbcac
+  240: e55d574fe7 f0375f23fe 849cf93571 a4c587ef92 5c16e87cd6 0fc224addd
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: leafCrown 1`] = `
+"
+    0: 421f7fabf7 c9f7cf77c0 e62ee3ff51 50d522b172 457b819505 41310c3b5a 17d79d6f47 f1dbfc3c88
+  240: 765861551d 41aa81c7be 6273620280 bf4a720b9a a6b9f2536d 64b4c0ce30
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: mohawk 1`] = `
+"
+    0: b932701d1e dadfbb7c72 a0c93b2102 4e4fc5030a a098ddd81e 03735ac952 2704c71edc 60b0b8f4ae
+  240: 5c9333d227 a330c7ca29 e50980b70c e93587e54a 23f42d68a3 fa6459c0ff
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: mortarboard 1`] = `
+"
+    0: bf2cfd75bb 9258e9f0db 3b5561e553 51cd76b173 5376b0150f 7301308e6a d24cb9702b af415b1140
+  240: ab7fb5e7e1 1f90b26fd0 41ca752084 3c5dbdd7b8 0fed29ae4a 76b3b4271a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: nightcap 1`] = `
+"
+    0: bd00ad0fa1 f7963b813b b067995e04 dae24fa3a0 e10c102f62 bb30856e11 0f2ab641a4 1a0175d402
+  240: 5ff110f77c cfe08c808d 4fe14d25cc a74682a042 1801713cc8 6e898069af
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: oniHorns 1`] = `
+"
+    0: 43751a990c 5341a95d40 8e50e8db2f 8e5b5f46e5 2465416ed2 5e52da99ad a1aaa5524c 39d5cede57
+  240: 8c8500f33c 7c56aeb573 f2d83af920 d63bec60e7 ba4c0cd202 15eb364b8d
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: peakedCap 1`] = `
+"
+    0: b27673f000 a9a951078a ab95a4008c 643c19ae2f 125304f7b7 9cf43ec533 8e5d9f7d2e cce8f2651a
+  240: 8d4f66010e 35c297d7f6 dee0a9bbbe c5ecbc5c9b 7efb366818 780bff0ba4
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: plateHeadband 1`] = `
+"
+    0: 9715a6fbbc 4b9bf716f3 25e3bd003d 5b272e716e 9f3c2f15b8 3ce10d79df e8fb6f71f8 71c0d6bbf0
+  240: 14d65d144f 48ae378276 08821a403e 7fa13edb82 e2eef52423 13586f9d20
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: propeller 1`] = `
+"
+    0: 015a7d56ee b2068f9c80 70d4086cba 13013ded04 f2f0b2b583 46e5896224 53b3b5814a c95791e3f3
+  240: 5bdd26303d 0b1ad0eec7 8567395677 21198e3506 a1f7ec18b3 cde0cda01d
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: racingHelmet 1`] = `
+"
+    0: 5b9e9468cc 86b60de755 ee9202a6f6 9d9cdb72b6 bfdc853cb5 5a4fcd9d7e 01471fef2c e386570b4b
+  240: f95b9a0810 0239898c19 f88af00720 73c454ea00 0859a90b76 0a2e9e4669
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: sailorCap 1`] = `
+"
+    0: 791e3531a4 1cc8396c10 0ac7505d50 df2b55491a a6415670aa 9b775dd998 9603b83b48 ccc8d1224e
+  240: f8e4bf0705 a3c72e0150 10833f875c 4fc104ca6c 59f913455c 5c8c945938
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: spaceHelmet 1`] = `
+"
+    0: c43efa4db3 7bf7ad704d 61808f2e15 f2d5273b07 186324b0cd d3db625a19 7ff3eebef8 e3067f9ee7
+  240: 4c95d14b28 391fb04d6a 3c9f5a3ee0 44b2b9842d a5a15a53e0 5823df1355
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: spikyHair 1`] = `
+"
+    0: 43d0e3deb8 6f1df95427 caf3234864 1de8a1a241 79f5f732a4 3930f01c22 65d64e8c92 8da21811be
+  240: c961ee340c beb400c6f6 6e21142ecf 41c1d173b3 d08ee38a06 87e690b93a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: sprout 1`] = `
+"
+    0: 53861e3420 d4421a2456 85c6410e4a f8eeae2565 150661838c f812c495cf ed26af413f fa5b156af5
+  240: 993ae6a38d 20a5c6d902 d5c4c95fcd 5a67b29793 85d26278c6 84ce2d6777
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: strawHat 1`] = `
+"
+    0: 45602c1fd5 aaccbc144f aef7c16a7e bfab0036e0 e829a24325 27298c2bc1 cc7dd3f3e1 986cb1f5e8
+  240: c983fc49d0 f35f0ce33e f72f3e9956 911ffbfad8 592ebbf6c2 16a992bc2b
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: topHat 1`] = `
+"
+    0: 44867a9a5a 6bca8c0faa fc97c411bc e0b43e2f4e 0b144323f4 bcccb9a9de 6af8c77f76 208e96af8f
+  240: 76e2c370dd 9f0f64d8b3 e75e734793 c88f909f75 263e355e76 09bff58322
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: topknot 1`] = `
+"
+    0: b97b471d3e 1d6da04bf8 dc8f5e4d3d 2929ab8dfd a0776584c5 d026c14bee d86db7a2d9 08669684c9
+  240: fabd35d6dc 63f17b34df 2d4882d857 13db7e59bb 78efe8175e 57b12d0e92
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: tricorn 1`] = `
+"
+    0: ebe1d76ab9 fca999829f cc28e789e6 b9d0aa75f1 c724f3dcbd 497fa45ac4 35b99f64bc 19e6d2f078
+  240: 216a1e298b 84dba9c06d 69f43f23bc 1677add8b4 279d44294e 23c8736fe0
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: twinBuns 1`] = `
+"
+    0: 9b2e3fe0b1 30033a63eb a116a2fcfc 053400589e b8845c7203 88f4d27699 25626386a9 b4d72024d3
+  240: 8a7850390c 243edb9e59 4143a62f12 32cb3fa39e 8e410114c7 d8bab91b23
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: unicornHorn 1`] = `
+"
+    0: 25aa1e1ae6 05bed4451b e46c0c9ff9 0d27143575 b4c9f9394f 8b37f40eda 7cffb84220 e26a0755cc
+  240: b316085c16 d29e89cb93 88713f8769 2f6f3d1a60 e477add319 a70e1e4259
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: vikingHelm 1`] = `
+"
+    0: 4c43dc4651 699d57df35 ef9fa3e058 81d391819b 0c39ba675d a5142c7885 c717c3fd11 c85f33e66f
+  240: eae2ce80cc c8fb204389 602ba14ae2 1959745bbe fd28518ecf a1f29a77b2
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: visor 1`] = `
+"
+    0: 99955830a0 e30d019ccb 976e790ea4 b954d44ccb 3ace1f791a a1dc435aeb d0eea30221 a439ed9ed1
+  240: 18508c1006 a4abf69646 70ae7b86ff 8f01c68ff7 53944cb963 3d44817f86
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > head: wizardHat 1`] = `
+"
+    0: 84ce0e9ddb 90c9c272e5 2e20fa3948 328156f531 e6507523a5 4cf1a9b977 2ff66ebe7e 511e13bfe7
+  240: ad481e1552 e0ff06efd7 4af9ea8323 590caf29af e6aad8e50a 66f281032c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > legacy wearable: crown 1`] = `
+"
+    0: 515e0473db de53b7fb2a e2c29a6a02 ee89c1394d dd5fc3ceb6 794c1bf8c2 5400a99e4b b652570606
+  240: 06d020787c 08e03d3498 0709aa622f 967d710af7 d3693cb222 4b3a5f7be0
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: angel 1`] = `
+"
+    0: f48307c902 5516b86c7e 62b7230139 b1e3c05b9a 3d1140087c 1fa48394d1 27ee5ea9d3 24ac8b7413
+  240: 4589eae4dd 0160294df7 878ddf8c38 a4d34efcaf aff511498b 6879cde0a9
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: artist 1`] = `
+"
+    0: d7e2450eed e0dfe91b9d 36513a6a83 37af214e0b eadc1a38d9 6b94fcdafd 65ceafc19a e7d8456ea0
+  240: 64129716c8 506afd9235 63fc92a8f4 a32845194c 22e5aeada0 bb2abc0a81
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: astronaut 1`] = `
+"
+    0: 13537e22a5 ace410d343 e951928fca cd550dceb5 62c5338c69 be8725ddf6 351a6d7662 ac2ecbd1c9
+  240: 49061f7ccd 1d1c83fe61 356ce4805a d494cd65d7 09b7534ff2 7040aefeb0
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: aviator 1`] = `
+"
+    0: f729af40ad 80376d0a46 72020e6b83 02676201b1 d8e5b72c97 37725f0fc1 b4a4176e16 bac376b490
+  240: 250abfa18c daa3fc8a67 627d082645 ca0fe6d9cc cce40a8214 30c6eb1d8a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: bee 1`] = `
+"
+    0: 0bd25bbfb1 ffa79a91f6 bb0c95a7a8 74d07c3d20 6e2618c570 eba3b84155 f918dfd2f3 7a76216b18
+  240: affe900106 d6add00baa b7c5e70b85 d4b86d999c ed961b3255 40ea77f66c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: builder 1`] = `
+"
+    0: 7b1aff20bb cae466024b 41af284243 f481a3413e 3ae0d30447 22d90e4a7f 8578b6a1eb c878b7f8d2
+  240: 1cb7d1d57c d501aed4d3 b0ea10029a e57285b499 4ae1f00eea 9ddc8fc85d
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: cat 1`] = `
+"
+    0: 7673993581 a5073a5de8 0b60eb78e0 c68f6cff8e c1f8bf780a d3bf4481e3 9dcf6ac96c b4708838e3
+  240: 57284f74e8 65f648af5c 2ce13e0b88 645236318f bde536893c c2fe9b6dc5
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: chef 1`] = `
+"
+    0: e6c4e651ab ddda2ff4c4 525a0bffb6 79a65918da 0656bf8b61 356b7b996d 8829ac2f74 c94f6a8756
+  240: 02e08aae25 a263d5da93 1a2db93c32 0e562b00ca 279632ee99 606a6745bf
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: cowboy 1`] = `
+"
+    0: 6828df982b 0d1f7cc8c6 149b5c31ad 3f73df90a4 ed9b98cd8f 9fa83e5af0 c3865b4f2a 1a217617cb
+  240: 4199f4761f 8ba412c31b 22605d099d 5f139a6a8e d5f88539f2 c44e05bfc2
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: demon 1`] = `
+"
+    0: 58323a8291 8359cd8a63 c9a1b0bc4c d242985ec7 b8bc440532 bb0eb125c2 fd333a86a5 1226fce796
+  240: 5c4e71c582 87d00f3f9b d4f5df5bb7 77050d3e7b 64fed9f096 38ca41cfd8
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: detective 1`] = `
+"
+    0: ef72d23aa2 acdab93a16 a23583c2a1 9d9eab65c5 ee91d8cca9 98a3c3d79c 19237cbc2d b5e95d054f
+  240: f87fced239 eae2697520 dc18865a45 19dd7de63c 9d54e92cc3 d59d74eb9a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: dj 1`] = `
+"
+    0: db2dfbd72e 83111d4595 4ec83242af 3086d88f42 d06bf28596 5bd7dafd5e 2db4f76612 897937300a
+  240: b133812890 2cc3dfa3f3 24dbb12e21 3b84c283b0 ef528c4674 c4bc5e1e1f
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: elite 1`] = `
+"
+    0: 392172d206 324efb0945 946e1f0b01 1220bc99ed 30a09ae669 4eabffa3e8 de4b9e4de7 0381e2493c
+  240: c6d9f5f2ee dac938569a c2a4bc88ba 4887c3b112 041cbc5f84 7919ca6621
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: fairy 1`] = `
+"
+    0: 07a674f5e6 b3b63b9b7a 537b78a958 63fbf4ba5b 8311cb893a 1f0b9c9e7f c33ec75f82 ced308d96e
+  240: 14ed6258d3 7ebb3c82c9 5e50033c1c f7a25514f3 7aec01fc34 91dd9469ef
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: farmer 1`] = `
+"
+    0: 834adeec96 6225e748a9 ed6427608d 81b3d1214b faff470b44 9c342849d1 a8b99ea8de 03bf7674f9
+  240: c2cc1f55ab 8307373d2e c7185344be 91055fa607 b97bd605cb 9775414482
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: festival 1`] = `
+"
+    0: 06af1f866a c9bc53267c 69e92e6d2d ebd870363b 81f53af93a de4f1b6cf8 3ca44381b5 d2ab28bda1
+  240: fe964b6d6f 56adc6dd5b dcc1712085 5baa9c6d3f 8ddfc62941 138e90fba8
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: fighter 1`] = `
+"
+    0: 2952df6eac 176f68194d 2871b3fcb4 1132ab1d76 1856670764 a5caf2ecfe 281ec37970 18b1c025a3
+  240: 9216dd8584 f0163afd8b 8648ab434b 9d6db44d5f a6c2160564 2edd45ff77
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: graduate 1`] = `
+"
+    0: d710e931fd 3ebc796333 0fb083c1ef a6f8bb429d 6473c0ff79 eafc40221a b8dd7a45a7 c937113a82
+  240: 04a7d3924c 589c9af19d 5bfdc46b27 7ca99f0d6e 22bbc70147 4587b5dc2f
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: hermit 1`] = `
+"
+    0: 7ad5ad9df6 3220cae6c0 f58d4b3b77 0172cba29c f82e12b776 e5b8180086 b1fb9403de 81ad1879e1
+  240: cb2cb859f4 c56a904597 782d554f04 7644ca0762 96be8525f1 69ec790abb
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: holiday 1`] = `
+"
+    0: febddafe5c 82fb70d003 04f5b3957d 2618c872a1 7550a84504 11ad80ef3c 01117e13d3 82ee85cf1e
+  240: a4ae01b545 b4d42086a3 c8f41e43c6 a733d0120f a6680e75b0 da58b2e64a
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: knight 1`] = `
+"
+    0: 3f44223844 cbb2c35b6e c0fa36fc3b 800a0700c4 754c854eb3 618c47b460 bc23a7b3fb 0143c47a2e
+  240: cebd586c9c dc95da8952 a3b148469d 37d77a26c7 1209afed5c b0fa2ac1c2
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: magical 1`] = `
+"
+    0: 5dc41995ca ad59d4ea89 186f271a5e 9349e41486 1c850561aa f5e5f6b1e4 492af9fbe1 448ff52bad
+  240: c0c9db80ff 47f689e01a 87324320cf 5eb11ae070 4761a48ffb 7d917dee39
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: magician 1`] = `
+"
+    0: a20f331db9 8b9e3710a0 1fad08f69f 6f9002d25a 9d9543429a 3217963c66 189a7206f3 0389efa7f1
+  240: d4fd125226 8ac992f7b2 526ff95b2a 42ae0466cc 5f5ac65d7f dec62e0fc6
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: ninja 1`] = `
+"
+    0: 695d175e9d 7139f4cf63 a1844b8fdb a2736e74a2 24f429db84 fe24e470d4 64070ecbf4 6c5670868d
+  240: 5d074257bc 4eb5e11431 27e2415a57 ba4df5baae 9f328a5316 025daf7304
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: pilot 1`] = `
+"
+    0: 25b32b801f b0ba5689ed 6c5c3cd325 5f0f7dda96 ce7803ac8a 70f23544c0 422ad003da 44d6c4db5b
+  240: a21ebb011d 368626efce 98183ed80d c6ad1618e0 c50be294db 96881520dc
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: pirate 1`] = `
+"
+    0: 92aad1e724 0eea2dfe3e 0143233977 e0b6544b92 0624d40502 d015a4e2c5 3fa34460d7 ba21a806a5
+  240: 536b9cd539 a69d299c80 3e8777f264 65645b2b2d 753c43d619 e9e5073c44
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: pyjamas 1`] = `
+"
+    0: f24cccd3fb b6643d8797 fa30f5dc4b 9b12927864 d2bf8c28e6 493b2dac9e 3f05f841e5 c3d7ee392e
+  240: e333d38885 bbd20c5cfc 862c5f6158 ca449a2575 c324d6c3c0 c28928cafe
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: rocker 1`] = `
+"
+    0: f7b172b312 01b9aa1709 bb1a560217 0a5efbdeb3 a47678fb8c 1fa8320289 a07a195a0d 4a6603a8cb
+  240: ee906ad6f4 dc36ae35d9 6267c0623e 4692cffece 9b6669953d ecb067f625
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: royal 1`] = `
+"
+    0: e8f8d87c6a 59c7427c42 b6cdf297be dfa9ed6e31 61127f130c ef1ab54171 53a020b9ae 9029b57355
+  240: a62d5eccc3 95b01697cc 4dfed6ba91 3e8ec7b1a8 f5a1227a4d e0bec40956
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: sailor 1`] = `
+"
+    0: 4f869343ad e22f23df94 d14a57c330 d20d7ab503 1e6f7879f9 ac81a5ff89 b50c372aa9 6839ad7341
+  240: 2c0cf73760 8c90878fa6 e06d1ff5e2 a5f0fb144b 43dfed6513 518cabd614
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: samurai 1`] = `
+"
+    0: 7051246147 8e347a6460 d0a50e7f6a a3d43fb817 9bfa76148e 94a0249c61 3a8f66fcc9 373c006f5b
+  240: 39fe682897 0f50ed4304 7e9b4bed8b 76a63d8a69 299899cb01 3901c9b107
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: scientist 1`] = `
+"
+    0: 9c826e58e1 6291e6e14f fabb214f72 cdadcb4243 653f6314ba db25e32af7 acd57fd2ea 07e8bf4bf1
+  240: 8a2330c2c0 9bb44d4b94 5b70c6d2e3 ccce8940df ee828d65ea f72235d4fe
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: shinobi 1`] = `
+"
+    0: 92041baf18 fd4d86edb4 104a9be612 8556ceff64 a4f536e5e6 ecf562900b 168097478d 81b15342ca
+  240: e098650470 d2b11d06cc 2c30ad5561 c027db97af fdddf74944 ea861b39f7
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: slayer 1`] = `
+"
+    0: 9332cc1f58 39ba19c204 08cbc07885 457e304160 af2675f011 485dbdc232 0f33cb41bb af44ddc593
+  240: 8ab456afd7 21fe17e4ac 40bc6d3683 52175d5da4 94fcba18a7 b2e2d4a701
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: superhero 1`] = `
+"
+    0: 4d4fb0b16d 94c3f1546f 1ca43e6509 c2f6aa378e fc2c3397fd dc1bd7413f 7765f8675a 405db4bcc9
+  240: ec58ad00d8 c7311ad44e 817dfe06e3 09d186d34d 289867338a 7de4d6d85f
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: unicorn 1`] = `
+"
+    0: 25aa1e1ae6 05bed4451b e46c0c9ff9 0d27143575 b4c9f9394f 8b37f40eda 7cffb84220 e26a0755cc
+  240: b316085c16 d29e89cb93 88713f8769 2f6f3d1a60 e477add319 a70e1e4259
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: viking 1`] = `
+"
+    0: 72773cb008 639bb4e019 c4c2c7914d 3a60e3655c 27fdd49dd7 2bf27bb1e7 78e09473f1 04b169d21d
+  240: e195b7ff38 bb81d335af 7cdd97bb8f 13f3e501f7 062eea2e08 1190e676bd
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: wanderer 1`] = `
+"
+    0: ed1f418266 a3a52d1fce b0f071f6e7 250b6edd49 c9aad147ed 49196a3231 d5610589bc f9a7c7f3f9
+  240: 2c680d3df2 02b5734fbc 351d877166 4a1d341f29 42750f1b66 7a8ec5119d
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: winter 1`] = `
+"
+    0: f077ac186f 9e4273eca1 c9cf77885d e4bfe52a27 a1b73b0fdb 422b7f9f7b e216e75731 3830d818c9
+  240: 67ed32e3fe 84ee9e2377 29f2e675ac 90366ac1a6 5770aaf290 74322546ff
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > outfit: wizard 1`] = `
+"
+    0: 191fabcdec b18a0a4f3e 91fded7e96 4180ef68e6 7d409ef758 c1b067fa59 75820829b6 c14521ca5c
+  240: 4595f62bf3 bc5c0ff217 7196765ec8 fdb1684587 e2851dce31 db0377d58c
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > trailing: cape 1`] = `
+"
+    0: c64ab87602 7a79912669 ac043e1291 5ca33fdbb3 f4b16fff05 008c0c535f 2fa4b0093b 3d27217d8c
+  240: a9de9a8e9b d30b577745
+ life: bc39416a7e
+"
+`;
+
+exports[`the wardrobe draws exactly as before > trailing: ribbon 1`] = `
+"
+    0: 97e22118c6 b643c2dc62 dd8adad094 eefa998d36 143325da8e 2341ea33bd 23d2ba0589 71bbf21496
+  240: 1dfae050de 6a1b5f1cea
+ life: bc39416a7e
+"
+`;
+
+exports[`the wardrobe draws exactly as before > trailing: scarf 1`] = `
+"
+    0: 186b1d4351 ee32ccbf26 5575119fe7 f6a3d32769 b98c2e1324 4591c26a5f 9728eaf13e 12533a0798
+  240: a41d3f6772 d455ff9dc3
+ life: bc39416a7e
+"
+`;
+
+exports[`the wardrobe draws exactly as before > wizard asleep, plain 1`] = `
+"
+    0: 191fabcdec b18a0a4f3e 91fded7e96 4180ef68e6 98bfbb9f08 d1648bcc8b 474b50ae4b 13e71d7b59
+  240: 2c1227d47d fec6d73c72 2cc1446c43 0cff0d9278 384e36ab0b eefd828d9e
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > wizard asleep, settled 1`] = `
+"
+    0: 191fabcdec b18a0a4f3e 91fded7e96 4180ef68e6 183693882f 1f47263918 db484380a2 9e06496053
+  240: 47511c327e 71b59c9555 8ba623335e a4b869e031 8242e5ee69 07467f2e04
+ life: d21ce3d334
+"
+`;
+
+exports[`the wardrobe draws exactly as before > wizard asleep, signature 1`] = `
+"
+    0: 191fabcdec b18a0a4f3e 91fded7e96 4180ef68e6 7d409ef758 c1b067fa59 75820829b6 c14521ca5c
+  240: 4595f62bf3 bc5c0ff217 7196765ec8 fdb1684587 e2851dce31 db0377d58c
+ life: d21ce3d334
+"
+`;

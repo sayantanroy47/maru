@@ -2,7 +2,7 @@
 
 This describes `<MaruSettings>` exactly enough to rebuild it in another toolkit, and to check the rebuild against the original. If your settings screen can host a React component, do not rebuild it: use the component.
 
-The reference implementation is [src/react/Settings.tsx](src/react/Settings.tsx). Run `npm run dev` and open `#settings` to see it beside a composer it controls, in light and dark.
+The reference implementation is [src/react/Settings.tsx](src/react/Settings.tsx).
 
 Everything the panel knows lives in [src/core/settings.ts](src/core/settings.ts) and needs no React: the settings object, its validation, the functions that apply it, and `FINE_CONTROLS`, the table that every fine-tuning control is drawn from. Import them from `maru-kit/core`. A rebuilt panel that renders from that table gets every control, its limits and its labels for free, and stays right when controls are added.
 

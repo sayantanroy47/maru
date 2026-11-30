@@ -5,7 +5,7 @@ import { AvatarEngine } from './engine';
 import { EMOTIONS, PASTIME_MOODS, type Emotion, type PastimeName } from './events';
 import { PASTIME_MS, PASTIME_VERSIONS, pastimeFeelings } from './pastimes';
 import { MAX_SPRITE_SHAPES, SPRITES } from './shapes';
-import { PACK_C_NAMES, SPRITES_C } from './sprites/pack-c';
+import { PASTIME_ENDING_PROP_NAMES, PASTIME_ENDING_PROPS } from './sprites/pastime-endings';
 
 /** The pastimes written in `pastimes.ts` itself, each with its several endings. */
 const ORIGINALS: readonly PastimeName[] = [
@@ -89,9 +89,9 @@ describe('the endings of the original pastimes', () => {
   });
 
   it('draws every new prop with one to eight shapes', () => {
-    expect(PACK_C_NAMES.length).toBeGreaterThan(0);
-    for (const kind of PACK_C_NAMES) {
-      const shapes = SPRITES_C[kind];
+    expect(PASTIME_ENDING_PROP_NAMES.length).toBeGreaterThan(0);
+    for (const kind of PASTIME_ENDING_PROP_NAMES) {
+      const shapes = PASTIME_ENDING_PROPS[kind];
       expect(shapes.length, kind).toBeGreaterThanOrEqual(1);
       expect(shapes.length, kind).toBeLessThanOrEqual(MAX_SPRITE_SHAPES);
       for (const shape of shapes) {
@@ -106,7 +106,7 @@ describe('the endings of the original pastimes', () => {
     for (const name of ORIGINALS) {
       PASTIME_VERSIONS[name].forEach((version, index) => {
         const label = `${name}/${version.name}`;
-        const feeling: Emotion = version.feelings[index % version.feelings.length] ?? 'joy';
+        const feeling = (version.feelings[index % version.feelings.length] ?? 'joy') as Emotion;
         const mood = PASTIME_MOODS[index % PASTIME_MOODS.length] ?? 'easy';
         const scene = setup(5 + index);
         scene.send({ type: 'pastime', name, version: version.name, mood, feeling });

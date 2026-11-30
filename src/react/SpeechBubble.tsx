@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 /** The avatar's box on screen. The same shape the action menu uses; defined here so the menu's file stays as it is. */
 type Anchor = { left: number; top: number; width: number; height: number };
 
-export interface SpeechBubbleProps {
+interface SpeechBubbleProps {
   /** What it says: one line, already trimmed by the engine, or an answer that may run to several. Empty while `pending`. */
   text: string;
   /**

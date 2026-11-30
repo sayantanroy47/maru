@@ -55,7 +55,7 @@ export type EyeKey =
   | 'asym'
   | 'lid';
 
-export const EYE_KEYS: readonly EyeKey[] = [
+const EYE_KEYS: readonly EyeKey[] = [
   'open',
   'dash',
   'w',

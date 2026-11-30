@@ -184,6 +184,33 @@ A 24-hour run at 10 frames a second levels off at 12.4 MB from about hour 10
 records), and every collection stays at the sizes it had in hour one: nothing
 grows with time.
 
+## 2026-11-29: number formatting, electrons and hands
+
+Every number written into a path or a transform (the eyes, the body's
+outline, the aura's flames, the painter's attributes) went through the
+general number-to-text conversion. `src/core/format.ts` writes the same text
+from whole hundredths or thousandths, about three times as fast per number
+(`format.test.ts` checks it gives identical text over millions of values).
+The animator also stopped making iterators and a sort's working copy for its
+electrons every frame, and the hands stopped copying and sorting their jobs.
+Every parity take is unchanged. "Before" is the previous commit's
+`animator.ts`, `flair.ts`, `jelly.ts` and `Maru.tsx` (`--swap`); each figure
+is the average of two runs on each side, run alternately.
+
+| | before | after |
+| --- | ---: | ---: |
+| `paintFrame()`, idle / busy (8 tools) / celebrating (µs) | 14.2 / 35.2 / 69.0 | 10.8 / 25.4 / 49.7 |
+| `paintFrame()`, every situation | | 15–36% less, the same writes |
+| `Animator.step()`, powered up, median (µs) | 78.8 | 59.5 |
+| `Animator.step()`, working, 8 tools (µs) | 37.9 | 35.3 |
+| Garbage per frame, reduced motion working / 30 tools (bytes) | 14,845 / 14,747 | 11,824 / 12,781 |
+| Real browser, main thread, idle / asleep / pastime (ms per second) | 34.6 / 43.3 / 81.1 | 32.6 / 38.4 / 68.1 |
+| Real browser, script per frame, powered / pastime (ms) | 0.404 / 0.243 | 0.368 / 0.207 |
+
+The other situations moved within the noise of this machine, which is
+5–20% from one run to the next; alternating runs on single situations
+(`pastime: movie`, `cat`, `dance`) showed them level or faster.
+
 ## What could not be measured
 
 - Raster and compositing: Chrome's metrics cover script, style, layout and

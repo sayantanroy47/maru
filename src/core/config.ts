@@ -8,7 +8,8 @@ import { PASTIMES, type PastimeName, type ToolKind } from './events';
 import type { SleepStyle } from './sleepwear';
 import type { PropRegistry } from './props';
 import type { WearableId } from './shapes';
-import { NOTHING_WORN, WEAR_SLOTS, outfitNamed, type OutfitName, type Wearing } from './wardrobe';
+import { addedPalette, addedPaletteNames, addedPersonality, addedPersonalityNames } from './registry';
+import { NOTHING_WORN, WEAR_SLOTS, outfitNamed, type OutfitId, type Wearing } from './wardrobe';
 
 /** What can trail behind it. */
 export const TRAILING = ['none', 'scarf', 'cape', 'ribbon'] as const;
@@ -109,6 +110,30 @@ export const PALETTES = {
 
 export type PaletteName = keyof typeof PALETTES;
 
+/** A palette as a host names it: one of `PALETTES`, or one a pack registered (`registerPalettes`). */
+export type PaletteId = PaletteName | (string & {});
+
+/** The colours of the palette by that name, built in or from a pack, or null for any other name. */
+export function paletteNamed(name: unknown): Partial<AvatarColors> | null {
+  if (typeof name !== 'string') return null;
+  if (Object.hasOwn(PALETTES, name)) return PALETTES[name as PaletteName];
+  return addedPalette(name)?.colors ?? null;
+}
+
+const PALETTE_NAMES = Object.keys(PALETTES) as PaletteName[];
+let paletteSeen: readonly string[] | null = null;
+let paletteAll: readonly PaletteId[] = PALETTE_NAMES;
+
+/** Every palette: the built-in ones in `PALETTES` order, then those packs added. The same array until one is added. */
+export function paletteNames(): readonly PaletteId[] {
+  const added = addedPaletteNames();
+  if (added !== paletteSeen) {
+    paletteSeen = added;
+    paletteAll = added.length === 0 ? PALETTE_NAMES : [...PALETTE_NAMES, ...added];
+  }
+  return paletteAll;
+}
+
 // ── look ────────────────────────────────────────────────────────────────────
 
 export interface AvatarLook {
@@ -161,11 +186,11 @@ export interface AvatarLook {
    */
   wear: Wearing;
   /**
-   * A ready-made outfit (`OUTFITS`): one pick for every slot and for what
-   * trails behind. It is where the slots start from, so `wear` and
-   * `trailing` given beside it change single pieces of it.
+   * A ready-made outfit (`OUTFITS`, or one a pack registered): one pick for
+   * every slot and for what trails behind. It is where the slots start from,
+   * so `wear` and `trailing` given beside it change single pieces of it.
    */
-  outfit: OutfitName | 'none';
+  outfit: OutfitId | 'none';
   /**
    * The older single choice: one thing to wear, worn in the slot it belongs
    * to. It fills that slot when `wear` leaves it empty. Its eyes always stay
@@ -498,13 +523,37 @@ export const PERSONALITIES = {
 
 export type PersonalityName = keyof typeof PERSONALITIES;
 
+/** A temperament as a host names it: one of `PERSONALITIES`, or one a pack registered (`registerPersonalities`). */
+export type PersonalityId = PersonalityName | (string & {});
+
+/** The temperament by that name, built in or from a pack, or null for any other name. */
+export function personalityNamed(name: unknown): ConfigOverrides | null {
+  if (typeof name !== 'string') return null;
+  if (Object.hasOwn(PERSONALITIES, name)) return PERSONALITIES[name as PersonalityName];
+  return addedPersonality(name) ?? null;
+}
+
+const PERSONALITY_NAMES = Object.keys(PERSONALITIES) as PersonalityName[];
+let personalitySeen: readonly string[] | null = null;
+let personalityAll: readonly PersonalityId[] = PERSONALITY_NAMES;
+
+/** Every temperament: the built-in ones in `PERSONALITIES` order, then those packs added. The same array until one is added. */
+export function personalityNames(): readonly PersonalityId[] {
+  const added = addedPersonalityNames();
+  if (added !== personalitySeen) {
+    personalitySeen = added;
+    personalityAll = added.length === 0 ? PERSONALITY_NAMES : [...PERSONALITY_NAMES, ...added];
+  }
+  return personalityAll;
+}
+
 /** Defaults, then a personality, then your own overrides. */
 export function resolveConfig(
-  personality: PersonalityName = 'balanced',
+  personality: PersonalityId = 'balanced',
   overrides: ConfigOverrides = {},
 ): AvatarConfig {
-  // An unknown name (from untyped JS or stored JSON) falls back to the balanced preset, so a bad value cannot throw during render.
-  const preset: ConfigOverrides = Object.hasOwn(PERSONALITIES, personality) ? PERSONALITIES[personality] : PERSONALITIES.balanced;
+  // An unknown name (from untyped JS, stored JSON, or a pack not loaded) falls back to the balanced preset, so a bad value cannot throw during render.
+  const preset: ConfigOverrides = personalityNamed(personality) ?? PERSONALITIES.balanced;
   // Overrides read from JSON may be null, so treat anything that is not an object as no overrides.
   const own: ConfigOverrides = overrides && typeof overrides === 'object' ? overrides : {};
   return {
@@ -555,7 +604,7 @@ function resolveLook(preset: ConfigOverrides['look'], own: ConfigOverrides['look
     ...(outfit ? { trailing: outfit.trailing } : null),
     ...base,
     ...mine,
-    outfit: outfit ? (name as OutfitName) : 'none',
+    outfit: outfit ? (name as OutfitId) : 'none',
     wear,
     kindProps: kindProps ?? DEFAULT_CONFIG.look.kindProps,
   } as AvatarLook;

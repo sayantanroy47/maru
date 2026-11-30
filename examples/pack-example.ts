@@ -3,10 +3,13 @@
  *
  * What a pack is. A pack is one plain value, a `MaruPack`, that brings the
  * avatar content it does not have built in: things to wear, feelings it can
- * act out, pastimes it plays when nothing needs it, drawings, superpowers.
- * Every part is optional except `name`. This one has one of each of the first
- * three, and the one drawing its pastime uses: a headband, a salute, and a
- * ball it bounces.
+ * act out, pastimes it plays when nothing needs it, drawings, superpowers,
+ * ready-made outfits, colour sets and temperaments. Every part is optional
+ * except `name`. This one has a headband (which slips when it falls asleep),
+ * a salute, a ball it bounces (and the drawing of the ball), an outfit that
+ * wears the headband with a built-in jersey, a colour set and a temperament.
+ * The built-in content is written in these same shapes, so anything the
+ * library's own feelings and pastimes do, a pack's can.
  *
  * Registering it. Call `registerPack(examplePack)` once, at start-up. It may
  * come before or after the avatar is mounted, and calling it again does
@@ -16,8 +19,9 @@
  * everywhere a built-in one does: `{ type: 'express', emotion:
  * 'example.salute' }`, `{ type: 'pastime', name: 'example.bounce' }`,
  * `look.wear: { head: 'example.headband' }` (a wearable's `place` says which
- * slot it is worn in), `behavior.pastimeKinds`, and the settings panel's
- * wardrobe and pastime list.
+ * slot it is worn in), `look.outfit: 'example.athlete'`, the `palette` and
+ * `personality` props, `behavior.pastimeKinds`, and the settings panel's
+ * wardrobe, outfits, colours, temperaments and pastime list.
  *
  * Publishing one. A pack is an npm package of its own. It lists `maru-kit`
  * as a peer dependency (so the host's copy is the one it registers with),
@@ -42,7 +46,7 @@
  * in a session where that pack is not loaded. Use the same prefix for
  * everything in one pack, and pick one unlikely to be taken.
  */
-import type { FeelingDef, MaruPack, PackPastimeDef, Shape, WearableDef } from '../src/core';
+import type { FeelingDef, MaruPack, OutfitDef, PaletteDef, PastimeDef, PersonalityDef, Shape, WearableDef } from '../src/core';
 
 // ── a wearable ──────────────────────────────────────────────────────────────
 
@@ -55,6 +59,8 @@ import type { FeelingDef, MaruPack, PackPastimeDef, Shape, WearableDef } from '.
 const headband: WearableDef = {
   title: 'Headband',
   place: 'head',
+  // Asleep, it slips down over one eye and tilts, about the middle of the band.
+  settle: { y: 4, rot: -12, about: [0, -12] },
   sprite: [
     { d: 'M-24.8 -12Q0 -19.6 24.8 -12L24.4 -6.6Q0 -14.2 -24.4 -6.6Z', fill: 'wear', stroke: 'outline', width: 1.4 },
     { d: 'M-3.2 -12.6A3.2 3.2 0 1 0 3.2 -12.6A3.2 3.2 0 1 0 -3.2 -12.6Z', fill: 'wearAccent', stroke: 'outline', width: 1.1 },
@@ -118,7 +124,7 @@ function drop(q: number): number {
  * Bouncing a ball: down, up, three times, eyes on it all the way. It is
  * caught every time, or the last bounce gets away and rolls off.
  */
-const bounce: PackPastimeDef = {
+const bounce: PastimeDef = {
   title: 'Bounce a ball',
   ms: 5_000,
   versions: [
@@ -155,6 +161,17 @@ const bounce: PackPastimeDef = {
   },
 };
 
+// ── an outfit, a colour set and a temperament ──────────────────────────────
+
+/** Its own headband with a built-in jersey: an outfit may wear a pack's pieces and built-in ones together. */
+const athlete: OutfitDef = { title: 'Athlete', head: 'example.headband', body: 'jersey' };
+
+/** A dusky violet body with a warm blush. Colours are hex, keyed as `AvatarColors` is. */
+const dusk: PaletteDef = { title: 'Dusk', colors: { body: '#5b4b8a', blush: '#ff9eb5' } };
+
+/** Calmer than `balanced`: fewer fidgets, softer motion. What the host sets itself still wins. */
+const steady: PersonalityDef = { title: 'Steady', behavior: { motion: 0.85, fidgets: 0.5 } };
+
 // ── the pack ────────────────────────────────────────────────────────────────
 
 /** The example pack: register it with `registerPack(examplePack)`. */
@@ -164,4 +181,7 @@ export const examplePack: MaruPack = {
   wearables: { 'example.headband': headband },
   feelings: { 'example.salute': salute },
   pastimes: { 'example.bounce': bounce },
+  outfits: { 'example.athlete': athlete },
+  palettes: { 'example.dusk': dusk },
+  personalities: { 'example.steady': steady },
 };

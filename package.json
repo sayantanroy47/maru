@@ -59,9 +59,7 @@
     "CHANGELOG.md"
   ],
   "scripts": {
-    "dev": "vite",
     "build": "vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json",
-    "build:playground": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "bench": "node bench/run.mjs",

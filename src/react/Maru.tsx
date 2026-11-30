@@ -36,16 +36,17 @@ import {
 } from '../core/animator';
 import {
   COLOR_VARIABLES,
-  PALETTES,
+  paletteNamed,
   resolveConfig,
   type AvatarBehavior,
   type AvatarColors,
   type LookOverrides,
   type DeepPartial,
-  type PaletteName,
-  type PersonalityName,
+  type PaletteId,
+  type PersonalityId,
 } from '../core/config';
 import { AvatarEngine, createAvatarEngine, describeSnapshot, type EngineOptions } from '../core/engine';
+import { fixed3 } from '../core/format';
 import type { AvatarSnapshot } from '../core/events';
 import type { Conversation, ConversationPhase } from '../core/talk';
 import { stageZoom } from '../core/superpowers';
@@ -114,13 +115,13 @@ export interface MaruProps {
   attentionTarget?: ElementLike;
 
   /** A ready-made colour set. `colors` overrides individual entries. */
-  palette?: PaletteName;
+  palette?: PaletteId;
   /** Any CSS colours. Unset ones fall back to the palette, then to `--maru-*` variables. */
   colors?: Partial<AvatarColors>;
   /** How it is drawn: shading, eye proportions, wearable, which parts show. */
   look?: LookOverrides;
   /** A named temperament to start `behavior` from. */
-  personality?: PersonalityName;
+  personality?: PersonalityId;
   /** How it moves and what it reacts to. Overrides the personality. */
   behavior?: DeepPartial<AvatarBehavior>;
   /**
@@ -315,7 +316,7 @@ export function Maru({
 
   const colorKey = JSON.stringify([palette, colors]);
   const colorStyle = useMemo(() => {
-    const merged: Partial<AvatarColors> = { ...(palette ? PALETTES[palette] : null), ...colors };
+    const merged: Partial<AvatarColors> = { ...paletteNamed(palette), ...colors };
     const vars: Record<string, string> = {};
     for (const key of Object.keys(merged) as (keyof AvatarColors)[]) {
       const value = merged[key];
@@ -1250,7 +1251,7 @@ export interface MaruSpriteProps {
   slot?: WearSlot;
   /** Zoom in on the drawing so it fills the box: for icons, whatever the drawing's own size. */
   fill?: boolean;
-  palette?: PaletteName;
+  palette?: PaletteId;
   colors?: Partial<AvatarColors>;
   /** See `MaruProps.styleNonce`. */
   styleNonce?: string;
@@ -1293,7 +1294,7 @@ export function MaruSprite({
   className,
 }: MaruSpriteProps) {
   const clipId = useId();
-  const merged: Partial<AvatarColors> = { ...(palette ? PALETTES[palette] : null), ...colors };
+  const merged: Partial<AvatarColors> = { ...paletteNamed(palette), ...colors };
   const vars: Record<string, string> = {};
   for (const key of Object.keys(merged) as (keyof AvatarColors)[]) {
     const value = merged[key];
@@ -1461,7 +1462,7 @@ export type PaintNodes = Record<string, SVGElement | null>;
  * remembered raw: a part whose numbers are exactly what they were is skipped
  * before any text is built, which is most of a frame at rest.
  */
-export interface PaintCache {
+interface PaintCache {
   tone: string;
   pastime: string | null;
   superpower: string | null;
@@ -2253,7 +2254,8 @@ function usePrefersStill(setting: boolean | 'auto'): boolean {
   return setting === 'auto' ? system : setting;
 }
 
-const n = (value: number): string => (Math.round(value * 1000) / 1000).toString();
+/** A number for an attribute, to three decimals (see `core/format.ts`). */
+const n = fixed3;
 
 /**
  * Every colour is a CSS custom property, set from the `colors` and `palette`

@@ -1,3 +1,4 @@
+import { fixed2 } from './format';
 import { clamp, lerp } from './spring';
 
 /**
@@ -156,7 +157,8 @@ function placeJoints(square: number, pear: number, radius: number): void {
 }
 
 /** Rounds a number to hundredths of a unit, for the path text. */
-const fmt = (value: number): string => (Math.round(value * 100) / 100).toString();
+/** A number for the outline's path, to two decimals (see `format.ts`). */
+const fmt = fixed2;
 
 /** The strength when the angle and strength are usable numbers, otherwise zero: nothing is applied. */
 function usable(angle: number, strength: number): number {

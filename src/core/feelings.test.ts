@@ -4,7 +4,7 @@ import { resolveConfig, type AvatarBehavior, type AvatarConfig, type DeepPartial
 import { AvatarEngine } from './engine';
 import { EMOTIONS, EMOTION_MS, type Emotion } from './events';
 import { MAX_SPRITE_SHAPES, SPRITES } from './shapes';
-import { SPRITES_F } from './sprites/pack-f';
+import { FEELING_MARKS } from './sprites/feeling-marks';
 
 /** The feelings drawn after the first sixteen. */
 const LATER: readonly Emotion[] = [
@@ -156,7 +156,7 @@ describe('feelings', () => {
   });
 
   it('draw their marks only while the switches allow them', () => {
-    const own = new Set<string>(Object.keys(SPRITES_F));
+    const own = new Set<string>(Object.keys(FEELING_MARKS));
     const quiet = config({ emotes: { manga: false, sfx: false, sweat: false, love: false } });
     for (const emotion of EMOTIONS) {
       const scene = setup(quiet);
@@ -184,7 +184,7 @@ describe('feelings', () => {
 
 describe('pack F sprites', () => {
   it('each have 1 to 8 shapes of clean path data', () => {
-    for (const [kind, shapes] of Object.entries(SPRITES_F)) {
+    for (const [kind, shapes] of Object.entries(FEELING_MARKS)) {
       expect(shapes.length, kind).toBeGreaterThanOrEqual(1);
       expect(shapes.length, kind).toBeLessThanOrEqual(MAX_SPRITE_SHAPES);
       for (const shape of shapes) {

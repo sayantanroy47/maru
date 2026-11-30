@@ -13,7 +13,7 @@
  * does when idle, which pastime it reaches for and in what mood, and how
  * soon it nods off.
  */
-import type { PastimeId } from './events';
+import type { PastimeId, PastimeName } from './events';
 import { addedPastime } from './registry';
 import { smoothstep } from './spring';
 
@@ -90,7 +90,7 @@ export function copyLife(life: AvatarLife): AvatarLife {
 }
 
 /** Things that happen to it. Each is caused by an event the host sent. */
-export type LifeCause =
+type LifeCause =
   | 'turn_done'
   | 'turn_failed'
   | 'tool_failed'
@@ -179,6 +179,35 @@ export function passTime(life: AvatarLife, dt: number, rest: Rest, waiting: bool
   if (waiting && life.stress < 0.6) life.stress = clamp(life.stress + dt / (25 * MINUTE), 0, 0.6);
 }
 
+/** How far a pastime eases fatigue and stress toward nothing, 0..1 each; a negative amount pushes that one up. */
+export interface PastimeRest {
+  fatigue?: number;
+  stress?: number;
+}
+
+/**
+ * What the built-in pastimes do for its inner life, besides lifting its
+ * spirits when they go well and fraying it a little when they do not:
+ * `rests` when one goes well, `restsBadly` when it does not, in the terms a
+ * pack's pastime uses (`PastimeDef.rests`). A pastime not here does
+ * nothing more.
+ */
+export const PASTIME_RESTS: Readonly<Partial<Record<PastimeName, { rests?: PastimeRest; restsBadly?: PastimeRest }>>> = {
+  coffee: { rests: { fatigue: 0.3 } },
+  cookie: { rests: { fatigue: 0.12 } },
+  noodles: { rests: { fatigue: 0.12 } },
+  meditate: { rests: { stress: 0.35 }, restsBadly: { stress: 0.1 } },
+  squeeze: { rests: { stress: 0.35 }, restsBadly: { stress: 0.1 } },
+  stretch: { rests: { fatigue: 0.1, stress: 0.06 }, restsBadly: { fatigue: 0.1, stress: 0.06 } },
+  teeth: { rests: { fatigue: 0.1, stress: 0.06 }, restsBadly: { fatigue: 0.1, stress: 0.06 } },
+  // A workout calms it and tires it, however it goes.
+  workout: { rests: { stress: 0.18, fatigue: -0.06 }, restsBadly: { stress: 0.18, fatigue: -0.06 } },
+  doze: { rests: { fatigue: 0.15 }, restsBadly: { fatigue: 0.15 } },
+  music: { rests: { stress: 0.1 }, restsBadly: { stress: 0.1 } },
+  dance: { rests: { stress: 0.1 }, restsBadly: { stress: 0.1 } },
+  stargaze: { rests: { stress: 0.1 }, restsBadly: { stress: 0.1 } },
+};
+
 /** What a finished pastime does for it. `good` is whether it went well. */
 export function afterPastime(life: AvatarLife, name: PastimeId, good: boolean): void {
   if (good) life.spirits = toward(life.spirits, 1, 0.04);
@@ -186,44 +215,14 @@ export function afterPastime(life: AvatarLife, name: PastimeId, good: boolean): 
     life.spirits = toward(life.spirits, -1, 0.03);
     life.stress = toward(life.stress, 1, 0.02);
   }
-  switch (name) {
-    case 'coffee':
-      if (good) life.fatigue = toward(life.fatigue, 0, 0.3);
-      break;
-    case 'noodles':
-    case 'cookie':
-      if (good) life.fatigue = toward(life.fatigue, 0, 0.12);
-      break;
-    case 'meditate':
-    case 'squeeze':
-      life.stress = toward(life.stress, 0, good ? 0.35 : 0.1);
-      break;
-    case 'stretch':
-    case 'teeth':
-      life.fatigue = toward(life.fatigue, 0, 0.1);
-      life.stress = toward(life.stress, 0, 0.06);
-      break;
-    case 'workout':
-      life.stress = toward(life.stress, 0, 0.18);
-      life.fatigue = toward(life.fatigue, 1, 0.06);
-      break;
-    case 'doze':
-      life.fatigue = toward(life.fatigue, 0, 0.15);
-      break;
-    case 'music':
-    case 'dance':
-    case 'stargaze':
-      life.stress = toward(life.stress, 0, 0.1);
-      break;
-    default: {
-      // A pastime a pack added says for itself what it does, and only when it went well.
-      const rests = good ? addedPastime(name)?.rests : undefined;
-      if (rests) {
-        life.fatigue = restOne(life.fatigue, rests.fatigue);
-        life.stress = restOne(life.stress, rests.stress);
-      }
-      break;
-    }
+  // What it does for its inner life besides: a built-in pastime's is in
+  // PASTIME_RESTS, a pack's says for itself. When it went well, `rests`;
+  // when it did not, `restsBadly`.
+  const def = Object.hasOwn(PASTIME_RESTS, name) ? PASTIME_RESTS[name as PastimeName] : addedPastime(name);
+  const rests = good ? def?.rests : def?.restsBadly;
+  if (rests) {
+    life.fatigue = restOne(life.fatigue, rests.fatigue);
+    life.stress = restOne(life.stress, rests.stress);
   }
 }
 

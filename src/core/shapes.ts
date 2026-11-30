@@ -11,11 +11,11 @@
  */
 
 import { O, circle, ellipse, focus, hexagon, rays, star, sunburst, tilted } from './shape-kit';
-import { SPRITES_A } from './sprites/pack-a';
-import { SPRITES_B } from './sprites/pack-b';
-import { SPRITES_C } from './sprites/pack-c';
-import { SPRITES_F } from './sprites/pack-f';
-import type { SuperSpriteKind } from './sprites/super';
+import { MOVIE_TO_TEA_PROPS } from './sprites/movie-fishing-kite-painting-cards-magic-tea';
+import { ORIGAMI_TO_SOCCER_PROPS } from './sprites/origami-yoyo-cube-cat-icecream-karaoke-soccer';
+import { PASTIME_ENDING_PROPS } from './sprites/pastime-endings';
+import { FEELING_MARKS } from './sprites/feeling-marks';
+import type { SuperSpriteKind } from './sprites/superpowers/index';
 import { WARDROBE_HEAD } from './sprites/wardrobe/head';
 import { WARDROBE_FACE } from './sprites/wardrobe/face';
 import { WARDROBE_BODY } from './sprites/wardrobe/body';
@@ -227,8 +227,13 @@ type CoreSpriteKind =
   // wearables
   | Exclude<WearableName, 'none'>;
 
-/** No sprite has more shapes than this. */
-export const MAX_SPRITE_SHAPES = 16;
+/**
+ * The most shapes one drawing may have: a built-in sprite, or one a pack
+ * registers (a pack's drawing with more is skipped, with a warning). The
+ * painter builds a drawing's paths once, when it first shows, and every frame
+ * after only moves it, so a detailed drawing costs nodes, not time per frame.
+ */
+export const MAX_SPRITE_SHAPES = 64;
 
 const HEART =
   'M0 4.4C-6.2 0.2 -4.8 -4.6 -2.3 -4.6C-0.9 -4.6 0 -3.6 0 -2.6C0 -3.6 0.9 -4.6 2.3 -4.6C4.8 -4.6 6.2 0.2 0 4.4Z';
@@ -1111,10 +1116,10 @@ const CORE_SPRITES: Record<CoreSpriteKind, readonly Shape[]> = {
  */
 const BASE_SPRITES = {
   ...CORE_SPRITES,
-  ...SPRITES_A,
-  ...SPRITES_B,
-  ...SPRITES_C,
-  ...SPRITES_F,
+  ...MOVIE_TO_TEA_PROPS,
+  ...ORIGAMI_TO_SOCCER_PROPS,
+  ...PASTIME_ENDING_PROPS,
+  ...FEELING_MARKS,
   ...WARDROBE_HEAD,
   ...WARDROBE_FACE,
   ...WARDROBE_BODY,

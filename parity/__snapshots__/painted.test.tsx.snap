@@ -1,0 +1,112 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the mounted component paints exactly as before > a superpower 1`] = `
+"
+    0: 5d763db8cf 18197ff51d 0bf730aa36 e155f24106 261c351c62 e361f310e0 e2f11036b3 7855f49b6f
+  240: da4a6b2382 777ee110c3 ce8dea96c0 05c73f913e e4fcee1ffe e851f3b82f 4d3c6fc27e 721b0cfde1
+  480: e8536a2417 c3e9282a63 efbece43a8
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > a turn with tools, then joy 1`] = `
+"
+    0: aaf7b4f658 995cd3f52e 2cf8ce9f52 f3e0d93aba 55ee25fddf 8fa6298490 b70e78bac4 095a148d2a
+  240: c41fdb7328 7b2d69d7b7 5300c5ed34
+ life: 25346769ab
+"
+`;
+
+exports[`the mounted component paints exactly as before > a wizard falls asleep 1`] = `
+"
+    0: 87399d6e85 dc16b1138c 48e796490e f41533b9a1 3df2c991c5 43b2cb5f83 7f3d71d9e4 9af3dbf410
+  240: 5c1e376d54 81ef22e993
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > coffee 1`] = `
+"
+    0: 8e0ac7269a f94b818f25 c9850e8685 b3009447a1 7ad5bc46d1 9876e9e815 b41ef58b00 a03bfc00de
+  240: 3d124682fb 23758ad242 30d14e0c82 1444f26059 f929ce0235 ea74e98cf0 cd5bb23a33 8729548378
+  480: ae7dbf99ed 7feb5f2253 67a794289e
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > crying 1`] = `
+"
+    0: 1e6e2583d7 4f5603897c ff374f19f0 82bcff20b3 fd6302d69d 7a5aec1499 0e1ef35f1c
+ life: d2ddb4a02d
+"
+`;
+
+exports[`the mounted component paints exactly as before > dressed piece by piece 1`] = `
+"
+    0: 6a8c580bfa abdf8a3b1c a26a9d6d54 f887e500ee d6667b5073
+ life: 196167c4b8
+"
+`;
+
+exports[`the mounted component paints exactly as before > idle 1`] = `
+"
+    0: 7f3eb2e72b e3355aec7b 4ffe40fc47
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > palette: classic 1`] = `
+"
+    0: 6ad2e38618
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > palette: graphite 1`] = `
+"
+    0: 8ea421e198
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > palette: mint 1`] = `
+"
+    0: 6217c4a181
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > palette: rose 1`] = `
+"
+    0: 4f9a98cd0f
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > palette: sun 1`] = `
+"
+    0: 6b9859673b
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > palette: violet 1`] = `
+"
+    0: d106e699bd
+ life: d21ce3d334
+"
+`;
+
+exports[`the mounted component paints exactly as before > reduced motion 1`] = `
+"
+    0: 1471e17d4b e7c16c9eb6 e7c16c9eb6 2b663171ae b29fdea4aa f8ec8faa79 422c6fe515
+ life: 4c9fbae629
+"
+`;
+
+exports[`the mounted component paints exactly as before > saying something 1`] = `
+"
+    0: 7faae839c1 8c148646df 87c7dc8882 a5f769c9fe f4defc3321 88e3d6e72f
+ life: 8b0e5e1822
+"
+`;

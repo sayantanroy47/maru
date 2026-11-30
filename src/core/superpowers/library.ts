@@ -5,7 +5,7 @@
  * host that would rather carry it from the start imports it from
  * `maru-kit/superpowers` and hands it to `registerSuperpowers`.
  */
-import { SUPER_SPRITES } from '../sprites/super';
+import { SUPER_SPRITES } from '../sprites/superpowers/index';
 import type { SuperpowerLibrary } from '../superpowers';
 import { SUPERPOWERS } from './index';
 

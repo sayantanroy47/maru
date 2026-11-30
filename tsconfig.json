@@ -23,8 +23,8 @@
   },
   "include": [
     "src",
-    "playground",
     "examples",
+    "parity",
     "vite.config.ts",
     "vitest.setup.ts",
     "vite.lib.config.ts"

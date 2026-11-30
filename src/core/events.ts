@@ -237,6 +237,23 @@ export const EMOTION_MS: Record<Emotion, number> = {
   panic: 2_000,
 };
 
+/**
+ * What acting a built-in feeling does to its inner life: `cheer` lifts its
+ * spirits as joy does, `sadden` lowers them as sadness does. A feeling not
+ * here leaves them be. A pack's feeling says for itself (`FeelingDef.lifts`).
+ */
+export const EMOTION_LIFTS: Readonly<Partial<Record<Emotion, 'cheer' | 'sadden'>>> = {
+  joy: 'cheer',
+  laugh: 'cheer',
+  love: 'cheer',
+  proud: 'cheer',
+  yes: 'cheer',
+  sad: 'sadden',
+  cry: 'sadden',
+  angry: 'sadden',
+  no: 'sadden',
+};
+
 /** Little things it does for itself when nothing needs it. */
 export const PASTIMES = [
   'coffee',

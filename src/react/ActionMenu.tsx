@@ -20,7 +20,7 @@ export interface MaruAction {
 /** The avatar's box on screen. */
 type Anchor = { left: number; top: number; width: number; height: number };
 
-export interface ActionMenuProps {
+interface ActionMenuProps {
   items: readonly MaruAction[];
   /** The avatar's box on screen when the menu opened. */
   anchor: Anchor;

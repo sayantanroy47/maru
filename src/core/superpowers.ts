@@ -166,7 +166,7 @@ export function beatsAt(def: SuperpowerDef, e: number): number {
 const NO_QUICK: readonly (readonly [number, number])[] = [];
 
 /** What a superpower asks of the body this frame, beyond what it draws. */
-export interface SuperStage extends PastimeStage {
+interface SuperStage extends PastimeStage {
   tint: { paint: Paint; amount: number } | null;
   flash: number;
   size: number;
@@ -569,8 +569,11 @@ export class Superpowers {
       config,
       emotes: config.behavior.emotes,
       put: (kind, x, y, rot, scale = 1, opacity = 1, sx) =>
-        void staged.held.push({ kind, x: kit.body.x + x * staged.k, y: kit.body.y + lerp(8, y, staged.k), scale: scale * kit.size, sx, rot, opacity }),
+        void staged.held.push({ kind: kind as SpriteKind, x: kit.body.x + x * staged.k, y: kit.body.y + lerp(8, y, staged.k), scale: scale * kit.size, sx, rot, opacity }),
       hand: (x, y, wx, wy) => void staged.hands.push({ x, y, wx, wy }),
+      draw: (sprite) => void staged.held.push(sprite),
+      ripple: (at, from, to, strength, life) => this.host.ripple(at, from, to, strength, life),
+      emit: (particle) => this.host.spawn(particle),
       once: (name, when) => {
         if (!kit.live || kit.q < when || this.fired.has(name)) return false;
         this.fired.add(name);

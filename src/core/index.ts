@@ -1,5 +1,5 @@
 export { AvatarEngine, createAvatarEngine, describeSnapshot, guessToolKind } from './engine';
-export { EMOTIONS, EMOTION_MS, MAX_ANSWER_CHARS, MAX_SPEECH_CHARS, PASTIMES, PASTIME_MOODS } from './events';
+export { EMOTIONS, EMOTION_LIFTS, EMOTION_MS, MAX_ANSWER_CHARS, MAX_SPEECH_CHARS, PASTIMES, PASTIME_MOODS } from './events';
 export type { EngineDiagnosis, EngineOptions } from './engine';
 export { createConversation } from './talk';
 export type { AnswerIO, AnswerResult, Conversation, ConversationOptions, ConversationPhase, ListenIO, TalkTurn } from './talk';
@@ -32,12 +32,12 @@ export type { FlairFrame, ParticleSpec, SpriteFrame, WorldInput } from './flair'
 export { FACE_WEARABLES, MAX_SPRITE_SHAPES, SPRITES, TOOL_PROPS, TOP_WEARABLES, WEARABLES, WEARABLE_CHOICES, registerSprites, wearableNames } from './shapes';
 export { FX_NAMES } from './shapes';
 export type { FxName, Paint, Shape, SpriteKind, WearableId, WearableName } from './shapes';
-export { registerFeelings, registerPack, registerPastimes, registerWearables, registeredPacks } from './packs';
+export { registerFeelings, registerOutfits, registerPack, registerPalettes, registerPastimes, registerPersonalities, registerWearables, registeredPacks } from './packs';
 export type { MaruPack } from './packs';
 export { MAX_PACK_NAME, PACK_NAME_PATTERN, feelingNames, isPackName, pastimeNames } from './registry';
 export { WEARABLE_PLACES } from './registry';
-export type { FeelingDef, FeelingKit, FeelingMoment, WearableDef, WearablePlace } from './registry';
-export { NOTHING_WORN, OUTFITS, OUTFIT_NAMES, WARDROBE, WEAR_SLOTS, outfitNamed, outfitOf, slotOf, wearChoices, wearInfo, wearing, wornIn } from './wardrobe';
+export type { FeelingDef, FeelingKit, FeelingMarks, FeelingMoment, FeelingTraits, LetterOptions, OutfitDef, PaletteDef, PersonalityDef, WearableDef, WearablePlace } from './registry';
+export { NOTHING_WORN, OUTFITS, OUTFIT_NAMES, WARDROBE, WEAR_SLOTS, outfitNamed, outfitNames, outfitOf, slotOf, wearChoices, wearInfo, wearing, wornIn } from './wardrobe';
 export {
   SETTLES,
   SIGNATURE_SETTLES,
@@ -50,7 +50,7 @@ export {
   type SignatureSleep,
   type SleepStyle,
 } from './sleepwear';
-export type { Outfit, OutfitName, WearId, WearInfo, WearName, WearSlot, Wearing } from './wardrobe';
+export type { Outfit, OutfitId, OutfitName, WearId, WearInfo, WearName, WearSlot, Wearing } from './wardrobe';
 export { arcAt, jitter, springAt, tossAt } from './physics';
 export type { Flight, Toss } from './physics';
 export { PASTIME_LEANINGS, PASTIME_MS, PASTIME_VERSIONS, pastimeFeelings } from './pastimes';
@@ -67,7 +67,7 @@ export {
 export type { SuperpowerLibrary } from './superpowers';
 export type { Costume, SuperKit, SuperpowerDef } from './superpower-kit';
 export type { PackPastimeDef, PackPastimeVersion, PackStageKit, PastimeDef, PastimeStage, PoseMoment, StageKit } from './pastime-kit';
-export { NEUTRAL_LIFE, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
+export { NEUTRAL_LIFE, PASTIME_RESTS, ageStoredLife, dayPart, lifeMood, sanitizeLife } from './life';
 export { defineTools } from './tools';
 export {
   DEFAULT_SETTINGS,
@@ -100,7 +100,7 @@ export type {
   SettingsProps,
 } from './settings';
 export type { ToolLook, ToolTable, ToolTableOptions } from './tools';
-export type { AvatarLife, DayPart, LifeMood } from './life';
+export type { AvatarLife, DayPart, LifeMood, PastimeRest } from './life';
 export type { PastimeVersion } from './pastimes';
 export { BUILT_IN_PROPS, DEFAULT_PROP_SIZE, MAX_PROP_SHAPES, checkProp, defineProps, fitProp, isBuiltInProp } from './props';
 export type {
@@ -125,6 +125,10 @@ export {
   TRAILING,
   SUPERPOWER_WEAR,
   type SuperpowerWear,
+  paletteNamed,
+  paletteNames,
+  personalityNamed,
+  personalityNames,
   resolveConfig,
 } from './config';
 export type {
@@ -136,7 +140,9 @@ export type {
   LookOverrides,
   ConfigOverrides,
   DeepPartial,
+  PaletteId,
   PaletteName,
+  PersonalityId,
   PersonalityName,
   TrailingName,
 } from './config';

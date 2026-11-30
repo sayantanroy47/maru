@@ -1,4 +1,5 @@
 import { DEFAULT_CONFIG, type AvatarConfig, SUPERPOWER_WEAR, TRAILING, type TrailingName } from './config';
+import { fixed2 } from './format';
 import type { AvatarEngine } from './engine';
 import type { AvatarView, BaseState, Tracked, ReactionType } from './events';
 import {
@@ -374,6 +375,9 @@ export class Animator {
   private subagentPhase = 2.1;
   private toolElectrons = new Map<string, ElectronRecord>();
   private subagentElectrons = new Map<string, ElectronRecord>();
+  /** The same records as the maps, in the order they were added: walked every frame without an iterator. */
+  private readonly toolOrder: ElectronRecord[] = [];
+  private readonly subagentOrder: ElectronRecord[] = [];
 
   /** The celebration whose spin was last begun, and when that turn starts and ends. */
   private spinSeen = Number.NaN;
@@ -535,9 +539,10 @@ export class Animator {
     this.notice(view);
 
     // Rings first: some poses look at an electron.
-    const tools = this.stepElectrons(this.toolElectrons, view.tools, MAX_TOOL_ELECTRONS, dt, now, this.toolRecords);
+    const tools = this.stepElectrons(this.toolElectrons, this.toolOrder, view.tools, MAX_TOOL_ELECTRONS, dt, now, this.toolRecords);
     const subagents = this.stepElectrons(
       this.subagentElectrons,
+      this.subagentOrder,
       view.subagents,
       MAX_SUBAGENT_ELECTRONS,
       dt,
@@ -1906,6 +1911,7 @@ export class Animator {
 
   private stepElectrons(
     records: Map<string, ElectronRecord>,
+    order: ElectronRecord[],
     tracked: readonly Tracked[],
     max: number,
     dt: number,
@@ -1913,7 +1919,8 @@ export class Animator {
     out: ElectronRecord[],
   ): ElectronRecord[] {
     const still = this.still;
-    for (const record of records.values()) record.present = false;
+    // \`order\` holds the map's records in the map's own order, so a plain loop over it visits them as iterating the map would.
+    for (let i = 0; i < order.length; i++) (order[i] as ElectronRecord).present = false;
     const count = Math.min(max, tracked.length);
     for (let i = 0; i < count; i++) {
       const item = tracked[i] as Tracked;
@@ -1929,6 +1936,7 @@ export class Animator {
           born: now,
         };
         records.set(item.id, record);
+        order.push(record);
       }
       record.present = true;
       record.failed = item.failed;
@@ -1937,8 +1945,11 @@ export class Animator {
     // Scratch lists, reused: this runs twice a frame.
     const present = this.present;
     present.length = 0;
-    for (const record of records.values()) if (record.present) present.push(record);
-    present.sort(bySince);
+    for (let i = 0; i < order.length; i++) {
+      const record = order[i] as ElectronRecord;
+      if (record.present) present.push(record);
+    }
+    sortBySince(present);
     const glide = 1 - Math.exp(-dt * 5);
     for (let index = 0; index < present.length; index++) {
       const record = present[index] as ElectronRecord;
@@ -1957,13 +1968,21 @@ export class Animator {
     // all: a renderer draws only that many, so ones that have finished and
     // are fading must never take the places of ones that have just begun.
     out.length = 0;
-    for (const record of records.values()) {
+    let kept = 0;
+    for (let i = 0; i < order.length; i++) {
+      const record = order[i] as ElectronRecord;
       record.scale += ((record.present ? 1 : 0) - record.scale) * ease;
-      if (!record.present && !(record.scale >= 0.03)) records.delete(record.id);
-      else if (record.present && !Number.isNaN(record.offset)) out.push(record);
+      if (!record.present && !(record.scale >= 0.03)) {
+        records.delete(record.id);
+        continue;
+      }
+      order[kept++] = record;
+      if (record.present && !Number.isNaN(record.offset)) out.push(record);
     }
-    for (const record of records.values()) {
+    order.length = kept;
+    for (let i = 0; i < order.length; i++) {
       if (out.length >= max) break;
+      const record = order[i] as ElectronRecord;
       if (!record.present && !Number.isNaN(record.offset)) out.push(record);
     }
     return out;
@@ -2196,7 +2215,8 @@ export function bodyPath(square: number, pear: number): string {
   );
 }
 
-const f = (value: number): string => (Math.round(value * 100) / 100).toString();
+/** A number for a path, to two decimals (see `format.ts`). */
+const f = fixed2;
 
 /** At most `max` items: the list itself when it already fits, which is nearly always. */
 function atMost<T>(items: T[], max: number): T[] {
@@ -2229,7 +2249,23 @@ const REST_FACE_SPEED = 0.08;
 /** Symbols that drift slowly enough to be drawn less often. */
 const SLOW_SYMBOLS: ReadonlySet<string> = new Set(['bubble', 'moon', 'z']);
 
-const bySince = (a: ElectronRecord, b: ElectronRecord): number => a.since - b.since;
+/**
+ * Sort electrons by when they began, in place and stable, as
+ * \`Array.prototype.sort\` with \`a.since - b.since\` would. An insertion sort:
+ * the list is short and nearly in order every frame, and it allocates nothing,
+ * where the built-in sort makes a working copy each time.
+ */
+function sortBySince(list: ElectronRecord[]): void {
+  for (let i = 1; i < list.length; i++) {
+    const record = list[i] as ElectronRecord;
+    let j = i - 1;
+    while (j >= 0 && (list[j] as ElectronRecord).since - record.since > 0) {
+      list[j + 1] = list[j] as ElectronRecord;
+      j--;
+    }
+    list[j + 1] = record;
+  }
+}
 
 /** A pose's starting point, filled into `p` so no new object is needed. */
 function resetTargets(p: Targets, lean: number): Targets {
