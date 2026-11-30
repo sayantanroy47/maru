@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/journeys-and-mountain-roads.ts: journeys and a mountain road. A silent
+ * Drawings for the superpowers in ../../superpowers/journeys-and-mountain-roads.ts: journeys and a mountain road. A silent
  * shadowy guest offering gold, a broom flight by moonlight with a cat and a
  * radio, a ramshackle walking house on bird legs, a run along the backs of
  * fish-shaped storm waves, a digital giant crowned with stolen icons, and a

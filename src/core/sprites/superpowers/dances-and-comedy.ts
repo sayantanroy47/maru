@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/dances-and-comedy.ts: three dances (an ending-credits line
+ * Drawings for the superpowers in ../../superpowers/dances-and-comedy.ts: three dances (an ending-credits line
  * dance, a cheer routine with pom-poms, a soft swaying idol dance), a stage
  * fright meltdown, a princely welcome in rose petals, a taste that sweeps it
  * off its feet, and a splash of cold water that turns it into a panda.

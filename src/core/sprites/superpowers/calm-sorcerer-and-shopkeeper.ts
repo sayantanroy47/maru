@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/calm-sorcerer-and-shopkeeper.ts: two orbs that merge into a third, a
+ * Drawings for the superpowers in ../../superpowers/calm-sorcerer-and-shopkeeper.ts: two orbs that merge into a third, a
  * starry void, black sparks, a lean quick form and a shopkeeper's sweets.
  *
  * A sprite is a short list of shapes around its own origin, painted back to

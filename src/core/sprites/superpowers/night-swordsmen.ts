@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/night-swordsmen.ts: a little sister whose blood burns as
+ * Drawings for the superpowers in ../../superpowers/night-swordsmen.ts: a little sister whose blood burns as
  * pink fire (a vine-marked face, a ribbon, a bamboo muzzle, a thread monster,
  * flame that opens like a flower, a wooden box with a lid), a quiet girl's
  * gold coin (its two faces, its edge, a little friend, a question, a wish,

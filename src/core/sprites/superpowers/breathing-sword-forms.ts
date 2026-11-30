@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/breathing-sword-forms.ts: four breathing sword forms. A thunder
+ * Drawings for the superpowers in ../../superpowers/breathing-sword-forms.ts: four breathing sword forms. A thunder
  * dragon of fire and lightning, a pool of dead-calm water, a soft rolling
  * mist, and a gale of claws.
  *

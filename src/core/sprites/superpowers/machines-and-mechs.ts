@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/machines-and-mechs.ts: machines. A low red motorbike and the
+ * Drawings for the superpowers in ../../superpowers/machines-and-mechs.ts: machines. A low red motorbike and the
  * light it leaves behind, an iron fist on a rocket flame, a folding jet and
  * its tiny missiles, a blade of pink light, a red horn and mask, and a desk
  * in a dark room. Every name here starts with `p18`, so no two packs can pick

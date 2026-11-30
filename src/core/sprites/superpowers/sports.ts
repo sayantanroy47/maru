@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/sports.ts: seven sports moves. A dunk held at the
+ * Drawings for the superpowers in ../../superpowers/sports.ts: seven sports moves. A dunk held at the
  * top of the jump, a dipping shot kicked off a leg wound right back, a quick
  * spiked from above a wall of blockers, a dribble through defenders with one
  * eye trailing light, a figure-of-eight weave throwing hooks at a heavy bag,

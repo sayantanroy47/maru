@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/machines-and-barriers.ts: machines. A berserk lunge with its
+ * Drawings for the superpowers in ../../superpowers/machines-and-barriers.ts: machines. A berserk lunge with its
  * restraints snapping off, a barrier of concentric orange octagons, a blank
  * blue sky for a round of applause, a drill that grows until it pierces the
  * clouds, a folded-arm rise against a backlit storm, three little machines

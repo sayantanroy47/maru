@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/poses-and-spirits.ts. Every name here starts with `p14`, so
+ * Drawings for the superpowers in ../../superpowers/poses-and-spirits.ts. Every name here starts with `p14`, so
  * no two packs can pick the same name.
  *
  * Throwing knives, a wall clock and a stopped grey world; a splayed hand, a

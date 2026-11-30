@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/ninja-and-masters.ts: ninjas and martial artists. Five hand signs, a
+ * Drawings for the superpowers in ../../superpowers/ninja-and-masters.ts: ninjas and martial artists. Five hand signs, a
  * black seal that spreads over the ground, a great cloud of smoke and the huge
  * pipe-smoking toad in a jacket that comes out of it; leg weights that crater
  * the ledge; a fist that gathers light, the hand that aims it and the boulder

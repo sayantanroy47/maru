@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/staffs-and-blades.ts: staffs, blades and the worlds they
+ * Drawings for the superpowers in ../../superpowers/staffs-and-blades.ts: staffs, blades and the worlds they
  * open. Every name here starts with `p16`, so no two packs can pick the same
  * name.
  *

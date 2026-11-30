@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/monster-hunters.ts: a cursed wind in a sealed palm, a
+ * Drawings for the superpowers in ../../superpowers/monster-hunters.ts: a cursed wind in a sealed palm, a
  * sacred longbow, a great bone boomerang, a charge wrapped in woodblock fire,
  * and a little wooden box with someone small inside.
  *

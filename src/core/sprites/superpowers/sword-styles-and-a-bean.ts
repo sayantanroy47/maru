@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/sword-styles-and-a-bean.ts: a butterfly-winged cloak and a needle
+ * Drawings for the superpowers in ../../superpowers/sword-styles-and-a-bean.ts: a butterfly-winged cloak and a needle
  * blade; a jewelled headband, two great notched cleavers on a chain and the
  * little bombs they scatter; a ribbon-thin blade; a boulder that splits down
  * the middle; a dried gourd for breathing practice; and a small green bean

@@ -8,11 +8,11 @@ import { ORIGAMI_TO_SOCCER_PROPS } from './sprites/origami-yoyo-cube-cat-icecrea
 import { PASTIME_ENDING_PROPS } from './sprites/pastime-endings';
 import { FEELING_MARKS } from './sprites/feeling-marks';
 
-const PACKS = { A: MOVIE_TO_TEA_PROPS, B: ORIGAMI_TO_SOCCER_PROPS, C: PASTIME_ENDING_PROPS, F: FEELING_MARKS };
+const DRAWINGS = { MOVIE_TO_TEA_PROPS, ORIGAMI_TO_SOCCER_PROPS, PASTIME_ENDING_PROPS, FEELING_MARKS };
 
-describe('sprite packs', () => {
+describe('the drawings of the pastimes and feelings', () => {
   it('never reuse a name: a pack that did would silently replace another drawing', () => {
-    const packed = Object.values(PACKS).flatMap((pack) => Object.keys(pack));
+    const packed = Object.values(DRAWINGS).flatMap((pack) => Object.keys(pack));
     expect(new Set(packed).size).toBe(packed.length);
     // Core names plus pack names is every name: nothing in a pack shadows the core set.
     const core = Object.keys(SPRITES).length - packed.length;
@@ -31,7 +31,7 @@ describe('sprite packs', () => {
   });
 });
 
-describe('pastime packs', () => {
+describe('the built-in pastimes', () => {
   it('define every built-in pastime once, and nothing that is not one', () => {
     expect(Object.keys(BUILT_IN_PASTIMES)).toEqual([...PASTIMES]);
   });

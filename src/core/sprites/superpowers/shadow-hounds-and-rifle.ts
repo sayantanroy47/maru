@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/shadow-hounds-and-rifle.ts: two shadow hounds called out of a
+ * Drawings for the superpowers in ../../superpowers/shadow-hounds-and-rifle.ts: two shadow hounds called out of a
  * shadow puppet, a measured cut and the work after hours that follows, a spoken command
  * that stops a rolling boulder, a banked rifle shot with a parrot on its head, and a
  * strongman's sparkling poses.

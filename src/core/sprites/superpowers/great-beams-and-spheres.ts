@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/great-beams-and-spheres.ts: the great beams of a martial-arts saga.
+ * Drawings for the superpowers in ../../superpowers/great-beams-and-spheres.ts: the great beams of a martial-arts saga.
  * Palms with crackling balls of gold, a colossal gold beam and the ridge it
  * erases; a violet beam, a rival blue one and the wobbling ball where they
  * meet; a tight star-flared orb that grows into a sphere and a dome of

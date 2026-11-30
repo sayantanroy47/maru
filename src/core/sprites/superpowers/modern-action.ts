@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/modern-action.ts. Every name here starts with `p15`, so
+ * Drawings for the superpowers in ../../superpowers/modern-action.ts. Every name here starts with `p15`, so
  * no two packs can pick the same name.
  *
  * A sprite is a short list of shapes around its own origin, painted back to

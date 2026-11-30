@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/cyborgs-and-forest-spirits.ts: a tower roof over a lit night city and a
+ * Drawings for the superpowers in ../../superpowers/cyborgs-and-forest-spirits.ts: a tower roof over a lit night city and a
  * cloak that turns it to glass, a green wireframe with code falling in the
  * dark and the cables that plug into it, a staircase under a tall window with a
  * finger gun and a star that goes out, a rainy bus stop under dripping trees

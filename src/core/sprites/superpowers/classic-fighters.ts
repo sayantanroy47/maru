@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/classic-fighters.ts: classic fighting moves. The world they
+ * Drawings for the superpowers in ../../superpowers/classic-fighters.ts: classic fighting moves. The world they
  * happen in (a ground line, a great boulder, a spire of rock, a hill), shaped
  * hands (a finger gun, a fist, a V), light (a bolt of blue-white light, a
  * traced constellation and its shooting stars, a red sphere, its beam and the

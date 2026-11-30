@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/golden-forms-and-gods.ts: the bored god's open palm, the quiet
+ * Drawings for the superpowers in ../../superpowers/golden-forms-and-gods.ts: the bored god's open palm, the quiet
  * dark-violet glow it gathers and a boulder that comes apart into rising
  * violet ash; a little friend's broken pinwheel, sharp golden spikes with one
  * hanging lock, a golden aura laced with blue-white lightning and the rocks it

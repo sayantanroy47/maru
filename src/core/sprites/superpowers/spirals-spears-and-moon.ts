@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/spirals-spears-and-moon.ts: a half-demon swordsman's look (dog
+ * Drawings for the superpowers in ../../superpowers/spirals-spears-and-moon.ts: a half-demon swordsman's look (dog
  * ears, long silver hair, a red robe), a great fang of a sword, a storm beast
  * and the twisters that drill back into it.
  *

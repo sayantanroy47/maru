@@ -1,5 +1,5 @@
 /**
- * Drawings: props for the first set of new pastimes (movie, fishing,
+ * Drawings: props for the pastimes (movie, fishing,
  * kite, painting, cards, magic, tea).
  *
  * A sprite is a short list of shapes around its own origin, painted back to

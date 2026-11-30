@@ -827,7 +827,7 @@ useEffect(() => avatar.setOptions(settingsToEngineOptions(settings)), [avatar, s
 
 ## Packs: adding your own
 
-A pack is content for the avatar that lives outside this library: things to wear, feelings it can act out, pastimes it plays by itself, drawings and superpowers. A pack is one plain value, a `MaruPack`, in which every part is optional except `name`. `registerPack` adds all of it at once. This is the smallest useful one, a single wearable, trimmed from [examples/pack-example.ts](examples/pack-example.ts), which has a feeling, a pastime and a drawing as well:
+A pack is content for the avatar that lives outside this library: things to wear, feelings it can act out, pastimes it plays by itself, drawings, superpowers, ready-made outfits, colour sets and temperaments. A pack is one plain value, a `MaruPack`, in which every part is optional except `name`. `registerPack` adds all of it at once. The built-in feelings and pastimes are written in the same shapes a pack uses, and each of them, registered again as a pack's, acts exactly as it does built in: anything the library's own content does, a pack's can. This is the smallest useful pack, a single wearable, trimmed from [examples/pack-example.ts](examples/pack-example.ts), which has a feeling, a pastime, a drawing, an outfit, a colour set and a temperament as well:
 
 ```ts
 import { registerPack, type MaruPack } from 'maru-kit';
@@ -857,8 +857,11 @@ registerPack(examplePack);
 | `pastimes` | Short stories it plays by itself, each with `versions` and a `stage` | The `pastime` event, the pastimes it picks by itself, `behavior.pastimeKinds` and the settings panel's pastime list |
 | `sprites` | Named drawings, for props and superpowers | The `stage` of a pastime, and the superpowers |
 | `superpowers` | Special moves, as the built-in ones are | The `superpower` event, while `behavior.superpowers` is on |
+| `outfits` | Ready-made outfits: a pick for any slot and the trailing cloth, built-in pieces or a pack's | `look.outfit`, the settings panel's Outfit row |
+| `palettes` | Colour sets, as hex | The `palette` prop, the settings panel's colours |
+| `personalities` | Temperaments: where `behavior` and `look` start from | The `personality` prop, the settings panel's temperaments |
 
-**Registering.** Call `registerPack` once, at start-up. It may come before or after the avatar is mounted. Registration never throws, and it is safe at any time and any number of times: a second call with the same pack does nothing. A name that is already taken keeps what it has. Anything in a pack that cannot be used, or whose name is taken, is skipped, and the skipped items are reported in one `console.warn` naming the pack. Inside `registerPack` the order is drawings, feelings, wearables, pastimes, superpowers, so a pastime may end on a feeling in the same pack. `registerWearables`, `registerPastimes` and `registerFeelings` add one kind on its own, and `registeredPacks()` lists the packs registered so far.
+**Registering.** Call `registerPack` once, at start-up. It may come before or after the avatar is mounted. Registration never throws, and it is safe at any time and any number of times: a second call with the same pack does nothing. A name that is already taken keeps what it has. Anything in a pack that cannot be used, or whose name is taken, is skipped, and the skipped items are reported in one `console.warn` naming the pack. Inside `registerPack` the order is drawings, feelings, wearables, outfits, pastimes, superpowers, palettes, temperaments, so a pastime may end on a feeling in the same pack and an outfit may wear the pack's own pieces. `registerWearables`, `registerFeelings`, `registerPastimes`, `registerOutfits`, `registerPalettes` and `registerPersonalities` add one kind on its own, and `registeredPacks()` lists the packs registered so far.
 
 A wearable is a choice the configuration makes. Register the pack before the configuration that wears it is first applied, or apply that configuration again afterwards.
 
@@ -868,7 +871,7 @@ A wearable is a choice the configuration makes. Register the pack before the con
 
 Once registered, a pack's names work wherever a built-in name does. Events accept them (`{ type: 'express', emotion: 'example.salute' }`), and the settings panel lists them in the wardrobe and with the pastimes. Before the pack is registered, an event that names it is invalid and reported through `onInvalid`. Stored settings keep a pack's name even when that pack is not loaded: a stored wearable is worn as nothing until the pack is back, and a pastime switched off stays off.
 
-**Limits.** A registered feeling's marks and particles are fired once, as it begins, and it has no per-frame marks of its own. A pack wearable is a fixed drawing and has none of the moving parts that some built-in wearables have. The settings panel reads its lists when it renders, so registering does not by itself redraw it: register before the panel is shown, or render it again. Drawing styles cannot be registered.
+**Limits.** A pack wearable is a fixed drawing and has none of the moving parts that some built-in wearables have (a pack wearable can settle when it falls asleep, with `settle`). Signature sleeps belong to the built-in outfits. The settings panel reads its lists when it renders, so registering does not by itself redraw it: register before the panel is shown, or render it again. Drawing styles cannot be registered.
 
 **Publishing a pack.** A pack is an npm package of its own. It lists `maru-kit` as a peer dependency, so the host's copy is the one it registers with, imports only types and helpers from it, and exports the pack value. Registration happens in the host, not on import, so a bundler can leave the package out when it is not used:
 

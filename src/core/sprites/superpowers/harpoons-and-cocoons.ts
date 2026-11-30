@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/harpoons-and-cocoons.ts: soldiers in green cloaks with gas gear,
+ * Drawings for the superpowers in ../../superpowers/harpoons-and-cocoons.ts: soldiers in green cloaks with gas gear,
  * forearm spear launchers, towering plated and hairy giants, a crystal
  * cocoon, and a great stone wall with a gate.
  *

@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/young-ninja.ts: six moves from a story of young
+ * Drawings for the superpowers in ../../superpowers/young-ninja.ts: six moves from a story of young
  * ninja. A spinning sphere of wind held in the palm, a crowd of copies of
  * itself, lightning crackling in one hand, a log left in its place, a run with
  * the arms thrown back, and a pair of red eyes that copy what they see.

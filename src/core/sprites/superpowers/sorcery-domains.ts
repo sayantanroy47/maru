@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/sorcery-domains.ts.
+ * Drawings for the superpowers in ../../superpowers/sorcery-domains.ts.
  *
  * Every name here starts with `p32`, so no two packs can pick the same name.
  *

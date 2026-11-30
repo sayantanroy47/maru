@@ -167,6 +167,25 @@ describe('the example pack', () => {
     expect(core.sanitizeSettings({ wear: { head: 'not a hat', body: 'crown' } }).wear).toMatchObject({ head: 'none', body: 'none' });
   });
 
+  it('dresses in its outfit, colours with its palette and starts from its temperament', async () => {
+    const { core, pack } = await fresh();
+    core.registerPack(pack);
+    const look = core.resolveConfig('balanced', { look: { outfit: 'example.athlete' } }).look;
+    expect(look.wear).toEqual({ head: 'example.headband', face: 'none', body: 'jersey', back: 'none' });
+    expect(core.outfitOf(look.wear, look.trailing)).toBe('example.athlete');
+    expect(core.paletteNamed('example.dusk')).toEqual({ body: '#5b4b8a', blush: '#ff9eb5' });
+    expect(core.resolveConfig('example.steady').behavior.motion).toBe(0.85);
+    expect(core.outfitNames()).toContain('example.athlete');
+    expect(core.paletteNames()).toContain('example.dusk');
+    expect(core.personalityNames()).toContain('example.steady');
+  });
+
+  it('lets its headband slip when it falls asleep', async () => {
+    const { core, pack } = await fresh();
+    core.registerPack(pack);
+    expect(core.settleOf('example.headband')).toEqual({ y: 4, rot: -12, about: [0, -12] });
+  });
+
   it('changes nothing when registered twice', async () => {
     const { core, pack } = await fresh();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});

@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/transmutes-and-teachers.ts: a steel arm that grows a blade, a red
+ * Drawings for the superpowers in ../../superpowers/transmutes-and-teachers.ts: a steel arm that grows a blade, a red
  * coat, blue lightning, a boulder cut in two; a proud parent's photographs; a
  * marked arm that breaks stone; fingers that shoot out as black blades and a
  * pillar sliced like bread; a housewife's throws and her huge husband; a

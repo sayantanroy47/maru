@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/scarf-charge-and-giants.ts: a red wool scarf (worn low, pulled up
+ * Drawings for the superpowers in ../../superpowers/scarf-charge-and-giants.ts: a red wool scarf (worn low, pulled up
  * over the mouth, held open, and its long tail in the wind), short dark hair,
  * the blade-gear boxes at the hips, a skinless giant's hand reaching down, a
  * crescent of blade light, the cold dusk; a galloping horse and its riders, a

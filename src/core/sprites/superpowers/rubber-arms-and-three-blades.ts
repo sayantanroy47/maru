@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/rubber-arms-and-three-blades.ts: a rubber arm and its fist, jet trails,
+ * Drawings for the superpowers in ../../superpowers/rubber-arms-and-three-blades.ts: a rubber arm and its fist, jet trails,
  * a giant blown-up fist, a cloud collar and pop-out eyes, a bent bolt held
  * like a stick, a bandana and three blades, a boulder cut in four, a dark
  * pulse of will, small fainted onlookers, and a raised forearm with a mark.

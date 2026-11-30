@@ -13,7 +13,7 @@ This project follows [Semantic Versioning](https://semver.org/).
 - `WearableDef.settle`: a pack's wearable can settle when its wearer falls asleep, as the built-in pieces do, with the same `Settle` they use. Before, a pack's wearable always stayed as it was worn.
 - `PASTIME_RESTS` and `PastimeRest`: what each built-in pastime does for its fatigue and stress, as data in the terms a pack's pastime uses (`rests`, `restsBadly`). It was a switch inside `afterPastime`.
 - `EMOTION_LIFTS`: which built-in feelings cheer it up and which sadden it, as data beside `EMOTION_MS`. The engine used to keep that list to itself.
-- `PackPastimeDef.restsBadly`: what a pack's pastime does for its inner life when it does not go well. Before, only one that went well could do anything.
+- `PastimeDef.restsBadly`: what a pack's pastime does for its inner life when it does not go well. Before, only one that went well could do anything.
 - Frame-parity tests under `parity/`. Every built-in feeling, pastime (in every version and mood), piece of the wardrobe, outfit, superpower and agent state is played on the seeded simulator, and its frames are fingerprinted, along with the inner life it leaves behind. A few takes go through the mounted `<Maru>` component and fingerprint its markup. A change that alters what is drawn fails the take that shows it. They are there so the built-in content can be moved onto the pack API without anything changing on screen.
 
 ### Performance

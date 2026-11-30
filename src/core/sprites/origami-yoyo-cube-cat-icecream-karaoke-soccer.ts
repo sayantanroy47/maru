@@ -1,5 +1,5 @@
 /**
- * Drawings: props for the second set of new pastimes: origami, the
+ * Drawings: props for the pastimes origami, the
  * yo-yo, the twisty puzzle cube, the visiting cat, ice cream, the karaoke
  * microphone and the football.
  *

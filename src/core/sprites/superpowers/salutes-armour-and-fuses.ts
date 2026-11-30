@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/salutes-armour-and-fuses.ts: a bite and a bolt that call up a giant
+ * Drawings for the superpowers in ../../superpowers/salutes-armour-and-fuses.ts: a bite and a bolt that call up a giant
  * self, a salute with a billowing cloak, a steamed potato in the ranks, a
  * hollow suit of armour with a kitten in it, and a tiny round temper.
  *

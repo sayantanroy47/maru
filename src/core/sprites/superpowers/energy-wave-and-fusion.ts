@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/energy-wave-and-fusion.ts: shaped hands for the poses, an energy
+ * Drawings for the superpowers in ../../superpowers/energy-wave-and-fusion.ts: shaped hands for the poses, an energy
  * ball and a beam, a great gathered sphere, a mirror-image dance partner, a
  * copy of the avatar caught mid-vanish, and the climbing readout of a
  * power-measuring eyepiece.

@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/wall-giants-and-snaps.ts: a giant at a wall, grapple wires and
+ * Drawings for the superpowers in ../../superpowers/wall-giants-and-snaps.ts: a giant at a wall, grapple wires and
  * blades, a clap that raises stone, a snap of flame, a great fang of a sword
  * and a necklace of beads.
  *

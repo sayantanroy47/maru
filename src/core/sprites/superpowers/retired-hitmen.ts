@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/retired-hitmen.ts.
+ * Drawings for the superpowers in ../../superpowers/retired-hitmen.ts.
  *
  * Every name here starts with `p37`, so no two packs can pick the same name.
  *

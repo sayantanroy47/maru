@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/gates-shields-and-tricks.ts: a great stone door in a white void, a
+ * Drawings for the superpowers in ../../superpowers/gates-shields-and-tricks.ts: a great stone door in a white void, a
  * hardened shell of a body, a steel arm and a scolding, claws that slice a
  * boulder, a leaf that turns it into things, and a whip of light. Every name
  * here starts with `p26`, so no two packs can pick the same name.

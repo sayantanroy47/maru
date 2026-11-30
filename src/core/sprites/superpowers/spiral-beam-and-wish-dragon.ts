@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/spiral-beam-and-wish-dragon.ts: a corkscrew beam and the rock it drills,
+ * Drawings for the superpowers in ../../superpowers/spiral-beam-and-wish-dragon.ts: a corkscrew beam and the rock it drills,
  * a buzzing disc of light and the rock it cuts, a silver shimmer and the
  * blasts it slips past, a blinding flash and the bystander it dazzles, and a
  * wish dragon with the seven glowing balls that call it.

@@ -37,6 +37,8 @@ maru.unmount();
 `mount(container: Element, options?: MountOptions): MaruHandle` draws the avatar inside `container`. It throws a `TypeError` if `container` is not an element. Call `unmount()` before the element is removed.
 
 ```ts
+function mount(container: Element, options?: MountOptions): MaruHandle;
+
 type MountProps = Omit<MaruProps, 'engine'>;
 
 interface MountOptions extends MountProps {
@@ -89,7 +91,7 @@ registerSuperpowers(SUPERPOWER_LIBRARY);
 - [Pastimes](#pastimes-1): `PastimeDef`, `PastimeStage`, `PastimeVersion`, `PoseMoment`, `StageKit`, `bell`, `PASTIME_MS`, `PASTIME_VERSIONS`, `PASTIME_LEANINGS`, `PASTIME_RESTS`, `PastimeRest`, `pastimeFeelings`
 - [Superpowers](#superpowers): `SuperpowerDef`, `Costume`, `SuperKit`, `SUPERPOWERS`, `SUPERPOWER_NAMES`, `superpowerTitle`, `stageZoom`, `loadSuperpowers`, `registerSuperpowers`, `superpowersLoaded`, `SuperpowerLibrary`, `SUPERPOWER_LIBRARY`
 - [Wardrobe](#wardrobe): `WEAR_SLOTS`, `WearSlot`, `WARDROBE`, `WearName`, `WearId`, `Wearing`, `NOTHING_WORN`, `WearInfo`, `wearInfo`, `slotOf`, `wearChoices`, `wornIn`, `Outfit`, `OUTFITS`, `OutfitName`, `OUTFIT_NAMES`, `OutfitId`, `outfitNames`, `outfitNamed`, `outfitOf`, `wearing`, `WEARABLE_PLACES`, `withOutfit`, `withWear`, `Settle`, `SETTLES`, `settleOf`, `settleFor`, `SIGNATURE_SLEEPS`, `SignatureSleep`, `SIGNATURE_SETTLES`, `signatureSleep`, `SLEEP_STYLES`, `SleepStyle`
-- [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registerOutfits`, `registerPalettes`, `registerPersonalities`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `OutfitDef`, `PaletteDef`, `PersonalityDef`, `FeelingDef`, `FeelingTraits`, `FeelingKit`, `FeelingMoment`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
+- [Packs](#packs): `MaruPack`, `registerPack`, `registerWearables`, `registerPastimes`, `registerFeelings`, `registerOutfits`, `registerPalettes`, `registerPersonalities`, `registeredPacks`, `wearableNames`, `pastimeNames`, `feelingNames`, `WEARABLE_CHOICES`, `WearableDef`, `WearablePlace`, `OutfitDef`, `PaletteDef`, `PersonalityDef`, `FeelingDef`, `FeelingTraits`, `FeelingKit`, `LetterOptions`, `FeelingMoment`, `FeelingMarks`, `PackPastimeDef`, `PackPastimeVersion`, `PackStageKit`, `WearableId`, `PACK_NAME_PATTERN`, `MAX_PACK_NAME`, `isPackName`
 - [Physics](#physics): `Toss`, `Flight`, `tossAt`, `springAt`, `arcAt`, `jitter`
 - [Life and day](#life-and-day): `AvatarLife`, `NEUTRAL_LIFE`, `LifeMood`, `lifeMood`, `DayPart`, `dayPart`, `sanitizeLife`, `ageStoredLife`
 - [World and ledges](#world-and-ledges): `World`, `Ledge`, `WorldMode`, `WorldOptions`, `WorldFrame`
@@ -2070,20 +2072,28 @@ interface PastimeDef {
   greets?: readonly DayPart[];
   pose(p: Targets, at: PoseMoment): void;
   stage(kit: StageKit): PastimeStage | null;
+  rests?: { fatigue?: number; stress?: number };
+  restsBadly?: { fatigue?: number; stress?: number };
+  dozes?: boolean;
+  title?: string;
 }
 ```
 
-A pastime: how long it takes, how it can turn out, and the two functions that draw it. Both functions are called every frame.
+A pastime: how long it takes, how it can turn out, and the two functions that draw it. Both functions are called every frame. The built-in pastimes and a pack's take this one shape; every built-in pastime, registered again with [`registerPastimes`](#registerpastimes), plays exactly as it does built in.
 
 | Field | Description |
 |---|---|
-| `ms` | How long it takes, in an easy mood. |
-| `versions` | The ways it can turn out. The first is the one where things go well. |
+| `ms` | How long it takes, in an easy mood. A pack's must be from 500 to 60 000 milliseconds. |
+| `versions` | The ways it can turn out, as [`PastimeVersion`](#pastimeversion) entries. The first is the one where things go well. At least one. Their feelings must be feelings the engine knows, built in or from a pack. |
 | `leans` | What it suits: 1 is neutral, more makes it likelier at that time of day or in that state, and 0 rules it out. Keys are a [`DayPart`](#daypart) or one of the moods `happy`, `glum`, `stressed` or `tired`. |
 | `greets` | The times of day when it may be how the avatar says hello. |
 | `costume` | What it wears for this move in place of its own clothes: a pick from the wardrobe for any of `head`, `face`, `body` and `back`, and a `trailing` cloth. Left out, the move is played bare. Name only a slot the move does not draw on itself. Worn when `behavior.superpowerWear` is `costume`. A name that is not worn in its slot is left off. |
 | `pose(p, at)` | Shapes the face and body for this moment. `p` is the face targets. |
-| `stage(kit)` | Places props and hands, fires one-shot effects, and says what the mouth does. Returns a [`PastimeStage`](#pastimestage) or `null`. |
+| `stage(kit)` | Places props and hands, fires one-shot effects, and says what the mouth does. Receives a [`StageKit`](#stagekit) and returns a [`PastimeStage`](#pastimestage) or `null`. |
+| `rests` | What finishing it well does for its inner life: how far it eases fatigue and stress toward nothing, 0 to 1 each. A negative amount pushes that one up instead, as a workout tires it. (The built-in pastimes keep theirs in [`PASTIME_RESTS`](#pastime_rests), where the engine reads them.) |
+| `restsBadly` | What it does for its inner life when it does not go well (any version but the first), in the same terms as `rests`: a meditation that keeps being interrupted still calms it a little, and a workout tires it either way. Left out, nothing. |
+| `dozes` | It dozes off: while it plays, a hat and glasses slip whenever its eyes are shut, as in the built-in `doze` (with `behavior.sleepStyle` not `plain`). |
+| `title` | What a settings panel calls it. Left out, a name is made from the id. |
 
 ### `PastimeStage`
 
@@ -2106,12 +2116,12 @@ What a pastime's `stage` asks of the mouth and head this frame.
 ```ts
 interface PastimeVersion {
   name: string;
-  feelings: readonly Emotion[];
+  feelings: readonly EmotionId[];
   weight?: number;
 }
 ```
 
-One way a pastime can turn out.
+One way a pastime can turn out. `feelings` are built-in feelings or a pack's.
 
 | Field | Description |
 |---|---|
@@ -2158,7 +2168,8 @@ interface StageKit {
   body: BodyState;
   config: AvatarConfig;
   emotes: AvatarEmotes;
-  put(kind: SpriteKind, x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
+  put(kind: SpriteKind | (string & {}), x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
+  draw(sprite: SpriteFrame): void;
   hand(x: number, y: number, wx?: number, wy?: number): void;
   once(name: string, when: number): boolean;
   every(ms: number, id?: string): boolean;
@@ -2167,6 +2178,8 @@ interface StageKit {
   letter(text: string, x: number, y: number, rot: number): void;
   sweat(): void;
   tear(): void;
+  ripple(at: number, from: number, to: number, strength: number, life: number): void;
+  emit(particle: ParticleSpec): void;
   random(): number;
 }
 ```
@@ -2183,7 +2196,8 @@ Everything a pastime's `stage` function receives each frame. Positions are in bo
 | `body` | The `BodyState` of the body: `x`, `y`, `rot`, `spin` (the part of `rot` that is a full turn in the air, as in a celebration), `vx`, `eyeShiftX`, `eyeShiftY` and `eyes`, where each eye is centred. |
 | `config` | The [`AvatarConfig`](#avatarconfig) in effect. |
 | `emotes` | Which [`AvatarEmotes`](#avataremotes) are switched on. Check before spawning a symbol of that kind. |
-| `put(kind, x, y, rot, scale?, opacity?, sx?)` | Draws a prop. It comes out from behind the body and goes back the same way. |
+| `put(kind, x, y, rot, scale?, opacity?, sx?)` | Draws a prop: a built-in drawing, or one a pack registered. It comes out from behind the body and goes back the same way. |
+| `draw(sprite)` | Draws a prop exactly as given, a [`SpriteFrame`](#spriteframe): where it is in the avatar's own coordinates (add `body.x` and `body.y` to place it on the body), at its own size and opacity, not brought out and put away as `put` does. For what stays out in the world: a puddle, a kite on its string, a beam of light. |
 | `hand(x, y, wx?, wy?)` | Puts a hand somewhere, usually on what it is holding. `wx` and `wy` wiggle it. |
 | `once(name, when)` | `true` exactly once: the first frame `q` has passed `when`. For one-shot effects. |
 | `every(ms, id?)` | `true` at most once every `ms`. Each call keeps its own timer, so several can run at once. Name the timer with `id` when the interval changes over time or the call is made only on some frames; unnamed, a call is known by its interval and its order among calls with that interval. |
@@ -2192,6 +2206,8 @@ Everything a pastime's `stage` function receives each frame. Positions are in bo
 | `letter(text, x, y, rot)` | A lettered sound effect. Does nothing when lettering is off. |
 | `sweat()` | A sweat drop by the temple. |
 | `tear()` | A tear from one eye. |
+| `ripple(at, from, to, strength, life)` | A ripple through the soft body, from one side (`from`, -1 to 1) to the other (`to`), `strength` 0 to 1, over `life` milliseconds, starting at `at`. |
+| `emit(particle)` | Lets a particle go exactly as given, a whole [`ParticleSpec`](#particlespec): in the avatar's own coordinates, born when it says. `spawn` places one on the body instead. |
 | `random()` | A number from 0 to 1, from the avatar's own source of chance. |
 
 ### `bell`
@@ -2232,7 +2248,7 @@ What each pastime suits: a time of day or a state of mind. The values are the `l
 const PASTIME_RESTS: Readonly<Partial<Record<PastimeName, { rests?: PastimeRest; restsBadly?: PastimeRest }>>>;
 ```
 
-What the built-in pastimes do for its inner life, besides lifting its spirits a little when one goes well and fraying it a little when one does not. `rests` applies when it went well (the first version), `restsBadly` when it did not, in the same terms as a pack's [`PackPastimeDef`](#packpastimedef). Coffee and food ease fatigue when they go well; meditation and the squeeze toy ease stress, less when interrupted; a stretch, brushing its teeth, a doze, music, a dance and stargazing help either way; a workout eases stress and tires it. A pastime not listed does nothing more.
+What the built-in pastimes do for its inner life, besides lifting its spirits a little when one goes well and fraying it a little when one does not. `rests` applies when it went well (the first version), `restsBadly` when it did not, in the same terms as a pastime's [`PastimeDef`](#pastimedef). Coffee and food ease fatigue when they go well; meditation and the squeeze toy ease stress, less when interrupted; a stretch, brushing its teeth, a doze, music, a dance and stargazing help either way; a workout eases stress and tires it. A pastime not listed does nothing more.
 
 ### `PastimeRest`
 
@@ -2776,7 +2792,7 @@ Everything one pack brings. Every part is optional except `name`.
 | `sprites` | Drawings, by name: props for its pastimes and superpowers. Each name takes the form `prefix.name` (see [`isPackName`](#ispackname)), and a drawing has at most [`MAX_SPRITE_SHAPES`](#max_sprite_shapes) shapes. |
 | `superpowers` | Superpowers, by name, each a [`SuperpowerDef`](#superpowerdef). Performed while `behavior.superpowers` is on. |
 | `wearables` | Things to wear, by name, each a [`WearableDef`](#wearabledef). |
-| `pastimes` | Little things it does for itself, by name, each a [`PackPastimeDef`](#packpastimedef). |
+| `pastimes` | Little things it does for itself, by name, each a [`PastimeDef`](#pastimedef). |
 | `feelings` | Feelings it can act out, by name, each a [`FeelingDef`](#feelingdef). |
 | `outfits` | Ready-made outfits, by name, each an [`OutfitDef`](#outfitdef): built-in pieces, or this pack's or another's. |
 | `palettes` | Colour sets, by name, each a [`PaletteDef`](#palettedef). |
@@ -2946,21 +2962,27 @@ interface FeelingDef {
   mouth?(at: FeelingMoment): readonly [number, number] | readonly [number, number, number] | null;
   hands?(at: FeelingMoment): readonly { x: number; y: number; wx?: number; wy?: number }[] | null;
   begin?(kit: FeelingKit): void;
+  marks?(at: FeelingMarks): void;
+  eyes?(at: FeelingMoment): { kind: string; scale: number } | null;
+  handsFirst?: boolean;
   lifts?: 'cheer' | 'sadden';
   traits?: FeelingTraits;
   title?: string;
 }
 ```
 
-A feeling a pack adds.
+A feeling a pack adds. The built-in feelings take this same shape (their length and lift are kept with their names, in `EMOTION_MS` and `EMOTION_LIFTS`); every built-in feeling, registered again with [`registerFeelings`](#registerfeelings), acts exactly as it does built in.
 
 | Field | Description |
 |---|---|
 | `ms` | How long it takes to act out, in milliseconds, unless the event says otherwise. Kept within 200 to 10 000. Must be a positive number. |
 | `pose(p, at)` | Shapes the face and body, with the same targets the built-in feelings move (`Targets`, internal to the library). Called every frame while it plays; `at` is a [`FeelingMoment`](#feelingmoment). |
 | `mouth(at)` | How the mouth is held: how far open (0 to 1), how wide a grin (0 to 1) and, optionally, how lopsided (-1 to 1). Left out, or `null`, it stays shut. |
-| `hands(at)` | Where its hands go, in body units around the body's centre. Empty or `null` for none. |
+| `hands(at)` | Where its hands go, in body units around the body's centre, each `{ x, y, wx?, wy? }` with an optional wobble. Empty or `null` to leave them to whatever else wants them. Called every frame; it may return the same array each time. |
+| `handsFirst` | Its hands win over waving for an answer and over the powered form's fists, as a greeting's wave does. Left out, they do not. |
 | `begin(kit)` | Marks and particles, fired once as it begins. See [`FeelingKit`](#feelingkit). |
+| `marks(at)` | Marks that stay while it plays, redrawn every frame: speed lines, a sprout, a tumbleweed. Push [`SpriteFrame`](#spriteframe)s into the layers of a [`FeelingMarks`](#feelingmarks). Only with `emotes.manga`. |
+| `eyes(at)` | Its eyes replaced by a drawing while it plays (one of `SPRITES`, or a pack's drawing) at a size, or `null` for its own eyes: awe's shimmer, exhaustion's hollow stare. Only with `emotes.manga`. |
 | `lifts` | What it does to its inner life, as joy (`'cheer'`) or sadness (`'sadden'`) does. Left out, nothing. |
 | `traits` | Marks it brings with it while it plays, drawn by the avatar itself: see [`FeelingTraits`](#feelingtraits). Left out, none. |
 | `title` | What a menu calls it. Left out, a name is made from the id. |
@@ -2992,10 +3014,11 @@ interface FeelingMoment {
   k: number;
   still: boolean;
   now: number;
+  elapsed: number;
 }
 ```
 
-Where a feeling is in its act, for its `pose`, `mouth` and `hands`.
+Where a feeling is in its act, for its `pose`, `mouth`, `hands` and `eyes`. It is the same object every call, filled in again: read from it during the call, and do not keep it.
 
 | Field | Description |
 |---|---|
@@ -3004,6 +3027,37 @@ Where a feeling is in its act, for its `pose`, `mouth` and `hands`.
 | `k` | 0 to 1: how fully it is played. It eases in, holds and eases out over the end, so scale every change by it. |
 | `still` | Motion is reduced: hold a pose, with no wobbles or hops. |
 | `now` | The clock, in milliseconds. |
+| `elapsed` | Milliseconds since it began, whatever motion is set to (`e` is held early in the act with motion reduced). |
+
+### `FeelingMarks`
+
+```ts
+interface FeelingMarks {
+  at: number;
+  q: number;
+  still: boolean;
+  body: BodyState;
+  emotes: SpriteFrame[];
+  backdrop: SpriteFrame[];
+  worn: SpriteFrame[];
+  fade: number;
+  flick: boolean;
+  rad: number;
+}
+```
+
+What a feeling's `marks` receives each frame: where it is in its act, where the body is, and the layers to draw into. The same object every frame, filled in again.
+
+| Field | Description |
+|---|---|
+| `at`, `q`, `still` | Milliseconds since it began, 0 to 1 through the act, and whether motion is reduced. |
+| `body` | Where the body is this frame: its centre (`x`, `y`), its turn (`rot`, degrees) and its eyes. |
+| `emotes` | Marks over the body, drawn in front of it. |
+| `backdrop` | Marks behind the body: focus lines, a glow. |
+| `worn` | Things on the body that turn with it. |
+| `fade` | 0 to 1: faded in over the first 200 milliseconds and out over the end. Multiply opacities by it. |
+| `flick` | Flips every 90 milliseconds, for marks inked as two drawings that alternate. `false` with motion reduced. |
+| `rad` | The body's turn, in radians. |
 
 ### `FeelingKit`
 
@@ -3012,7 +3066,8 @@ interface FeelingKit {
   now: number;
   emotes: AvatarEmotes;
   spawn(particle: Partial<ParticleSpec> & Pick<ParticleSpec, 'kind' | 'life'>): void;
-  letter(text: string, x: number, y: number, rot: number): void;
+  letter(text: string, x: number, y: number, rot: number, options?: LetterOptions): void;
+  flash(strength: number): void;
   random(): number;
 }
 ```
@@ -3024,55 +3079,45 @@ What a feeling can do once, as it begins.
 | `now` | The clock, in milliseconds. |
 | `emotes` | Which [`AvatarEmotes`](#avataremotes) are switched on. Check before spawning a symbol of that kind. |
 | `spawn(particle)` | Lets a particle go. `x` and `y` are in body units around its resting place; it drifts and fades by itself. The particle's fields are a [`ParticleSpec`](#particlespec). |
-| `letter(text, x, y, rot)` | A lettered sound effect. Does nothing when lettering is switched off. |
+| `letter(text, x, y, rot, options?)` | A lettered sound effect, in a tone, size and moment of your choosing ([`LetterOptions`](#letteroptions)). Does nothing when lettering is switched off. |
+| `flash(strength)` | Flashes the whole body this bright (0 to 1), fading over a moment: for a feeling that lands like a blow. |
 | `random()` | A number from 0 to 1, from the avatar's own source of chance. |
+
+### `LetterOptions`
+
+```ts
+interface LetterOptions {
+  tone?: Paint;
+  scale?: number;
+  delay?: number;
+}
+```
+
+How a feeling's lettered sound effect is drawn: its colour (left out, `paper`), its size (left out, 1.05) and how many milliseconds after the feeling begins it appears (left out, 60).
 
 ### `PackPastimeDef`
 
 ```ts
-interface PackPastimeDef extends Omit<PastimeDef, 'versions' | 'stage'> {
-  versions: readonly PackPastimeVersion[];
-  stage(kit: PackStageKit): PastimeStage | null;
-  rests?: { fatigue?: number; stress?: number };
-  restsBadly?: { fatigue?: number; stress?: number };
-  title?: string;
-}
+type PackPastimeDef = PastimeDef;
 ```
 
-A pastime a pack adds. It takes the members of [`PastimeDef`](#pastimedef) (`ms`, `leans`, `greets`, `pose`), with these differences:
-
-| Field | Description |
-|---|---|
-| `ms` | How long it takes, in an easy mood. Must be from 500 to 60 000 milliseconds. |
-| `versions` | The ways it can turn out, as [`PackPastimeVersion`](#packpastimeversion) entries. The first is the one where things go well. At least one. Its feelings must be feelings the engine knows, built in or from a pack. |
-| `stage(kit)` | Places props and hands, fires effects, and says what the mouth does. Called every frame. It receives a [`PackStageKit`](#packstagekit) and returns a [`PastimeStage`](#pastimestage) or `null`. |
-| `pose` | As in `PastimeDef`: shapes the face and body for the moment, every frame. |
-| `leans`, `greets` | As in `PastimeDef`: what it suits, and the times of day when it may be how it says hello. |
-| `rests` | What finishing it well does for its inner life: how far it eases fatigue and stress toward nothing, 0 to 1 each. A negative amount pushes that one up instead, as a workout tires it. |
-| `restsBadly` | What it does for its inner life when it does not go well (any version but the first), in the same terms as `rests`: a meditation that keeps being interrupted still calms it a little, and a workout tires it either way. Left out, nothing. |
-| `title` | What a settings panel calls it. Left out, a name is made from the id. |
+Deprecated: the same as [`PastimeDef`](#pastimedef), which a pack's pastime now takes too.
 
 ### `PackPastimeVersion`
 
 ```ts
-interface PackPastimeVersion {
-  name: string;
-  feelings: readonly EmotionId[];
-  weight?: number;
-}
+type PackPastimeVersion = PastimeVersion;
 ```
 
-One way a pack's pastime can turn out. `feelings` lists the feelings it may end on, built in or from a pack, and one is picked at random each time; `weight` is how often this version is picked, relative to the others (default 1, 0 or more). `name` is what a `version` in the `pastime` event is matched against.
+Deprecated: the same as [`PastimeVersion`](#pastimeversion).
 
 ### `PackStageKit`
 
 ```ts
-interface PackStageKit extends Omit<StageKit, 'put'> {
-  put(kind: SpriteKind | (string & {}), x: number, y: number, rot: number, scale?: number, opacity?: number, sx?: number): void;
-}
+type PackStageKit = StageKit;
 ```
 
-What a pack pastime's `stage` receives each frame: every member of [`StageKit`](#stagekit) except that `put` also takes a drawing a pack registered, by its name. The members are described in the `StageKit` table.
+Deprecated: the same as [`StageKit`](#stagekit), which a pack's pastime now gets too.
 
 ### `PACK_NAME_PATTERN`
 

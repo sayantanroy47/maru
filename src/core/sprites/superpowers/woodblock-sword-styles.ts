@@ -1,5 +1,5 @@
 /**
- * Sprite pack for the superpowers in ../../superpowers/woodblock-sword-styles.ts: blades, and water and fire drawn the
+ * Drawings for the superpowers in ../../superpowers/woodblock-sword-styles.ts: blades, and water and fire drawn the
  * way old woodblock prints draw them. Flat colour in bands, a bold dark
  * outline, curling claws of white foam on the water's crest and licking
  * tongues on the fire. Never a soft glow.
