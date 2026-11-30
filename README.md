@@ -924,18 +924,19 @@ It sits beside a text box all day, so it has to cost almost nothing. `npm run be
 | The same while powered up, the dearest state | 76 µs |
 | Painting one idle frame (the renderer's own JavaScript) | 12 µs |
 | Main-thread time in a real browser, per second: asleep / idle / busy / powered up | 23 / 32 / 92 / 136 ms |
-| Frames drawn per second: busy / idle / asleep | about 60 / 43 / 30, whatever the screen's refresh rate |
+| Frames drawn per second at 44 px: busy / thinking / idle / asleep | 60 (72 on a 144 Hz screen) / 30 / about 18 / about 12 |
+| CPU in a real Chrome window, the page and the GPU process together, 144 Hz, 44 px: asleep / idle / thinking / busy | about 60 / 85 / 140 / 315 ms a second |
 | DOM attribute writes per busy frame | 41 |
 | Heap over eight simulated hours | 10.9 MB at the start, 12.9 MB at the end, level from about the tenth hour of a longer run |
 | Superpowers, while one plays (real browser, 44 px) | about 1.5 ms of main-thread time a frame against 0.55 idle; layout is most of the rise; up to about 1,000 SVG nodes |
 | Superpowers, memory | the moves' code and drawings are a separate 2.65 MB chunk (723 kB gzipped), fetched once when they are switched on; the first time each is played adds about 8 MB more in a browser (compiled code and drawings). Played over and over (1,300 plays), the heap levels off: there is no leak |
 
-- **It draws only as often as the motion needs.** It measures how fast the fastest thing on screen is moving and spaces its frames so that thing steps about three quarters of a pixel: between 60 frames a second and 30 while anything moves (a thinking avatar at 30, one ringed by electrons at 60), and between 30 and 15 at rest, when only its breathing and a sleeper's z's move. The power-up and every superpower play at full rate. An event or a touch brings it to full rate at once; the pointer moving elsewhere only ends a rest. It sleeps on a timer between frames. Its blinks, fidgets and pastimes go by the clock, so they come as often as ever.
+- **It draws only as often as the motion needs.** It measures how fast the fastest thing on screen is moving and spaces its frames so that thing steps about three quarters of a pixel: between 60 frames a second and 30 while anything moves (a thinking avatar at 30, one ringed by electrons at 60), and between 30 and 7.5 at rest, when only its breathing and a sleeper's z's move. The power-up and every superpower play at full rate. An event or a touch brings it to full rate at once; the pointer moving elsewhere only ends a rest. It sleeps on a timer between frames. Its blinks, fidgets and pastimes go by the clock, so they come as often as ever, and at rest it wakes for the moment a blink, a fidget or a new glance begins, so each is drawn from its start.
 - **It writes only what changed.** The painter remembers what it last wrote and skips any part that has not moved; hidden parts are not visited.
 - **Off screen or in a hidden window it nearly stops**: two repaints a second to keep its state honest, and none while the window is hidden. A perched avatar rests the same way while the composer it stands on is scrolled out of view and it is standing still; while it walks, falls or is held it keeps its full rate.
 - **Frames are read-only.** Parts that did not change (an eye at rest) are the same objects from one frame to the next, so do not alter a frame you are handed.
 
-The browser figures were taken with other work running on the machine and on a 144 Hz screen; raster and compositing time, a 60 Hz screen, battery use and Electron itself were not measured.
+The browser figures were taken with other work running on the machine and on a 144 Hz screen. The CPU row comes from a real Chrome window with a graphics card (`node bench/trace.mjs --window`), which draws the way Electron does, measured with the browser's background services off and the pointer kept out of the window; each figure is the mean of three runs, and single runs strayed from it by up to 40%. A 60 Hz screen, battery use, WebKit (Tauri on macOS and Linux) and Electron itself were not measured.
 
 ## Events
 

@@ -4,7 +4,7 @@ exports[`the mounted component paints exactly as before > a superpower 1`] = `
 "
     0: 88887a0c15 eaf514d4ce 067a751cc9 9f92a0e233 8c6980e2a5 e361f310e0 e2f11036b3 7855f49b6f
   240: da4a6b2382 777ee110c3 ce8dea96c0 05c73f913e e4fcee1ffe e851f3b82f 4d3c6fc27e 721b0cfde1
-  480: fb76755641 b4bbef908f 2ea4800ecc
+  480: fb76755641 52cfc36eb5 3ed3784c02
  life: d21ce3d334
 "
 `;
@@ -12,8 +12,8 @@ exports[`the mounted component paints exactly as before > a superpower 1`] = `
 exports[`the mounted component paints exactly as before > a turn with tools, then joy 1`] = `
 "
     0: ffb303c73a ba507ae60d 9456e2b9d4 7081534f57 6e8ce04fc4 3a593a66e6 69933727df 67c764bec6
-  240: d171c0e039 d749263530 b8e9bb2abc
- life: 4c03fa096a
+  240: d171c0e039 d749263530 7432844397
+ life: abc10b165b
 "
 `;
 
@@ -50,7 +50,7 @@ exports[`the mounted component paints exactly as before > dressed piece by piece
 
 exports[`the mounted component paints exactly as before > idle 1`] = `
 "
-    0: 66415274c4 77153c7e2d ce6127df61
+    0: 66415274c4 55f1763a90 807ab1531c
  life: d21ce3d334
 "
 `;
