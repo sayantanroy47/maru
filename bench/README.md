@@ -101,6 +101,33 @@ Headless Chrome follows the display's refresh rate, so on a 144 Hz screen
 frames/s reads about 144 before pacing; the numbers are per frame and per
 second so either can be compared.
 
+## Every thread, and the frames: `node bench/trace.mjs`
+
+```
+node bench/trace.mjs [--only idle,busy] [--seconds 3] [--size 44] [--css "<rules>"] [--swap <dir>] [--label name] [--top 12] [--json out.json]
+```
+
+`browser.mjs` reads the main thread only. This records a DevTools trace of the
+same page and adds up each event's own time by thread, so the compositor and
+the GPU process are counted too: for a small avatar they do more than the main
+thread does. It prints, in ms of CPU per second:
+
+- the main thread split into script, style, layout, paint and the rest;
+- every thread of the page's renderer and of the GPU process;
+- the costliest events on each thread (`--top`).
+
+And for the frames, per second: animation-frame callbacks, how many of those
+drew, main-thread commits, frames handed to the display, and how evenly those
+came (the usual gap, the 95th-percentile gap, and the share half as long again
+as usual). Callbacks beyond the frames drawn are ones the frame loop had no use
+for; `src/react/frame-pacing.ts` says which of them a browser makes unavoidable.
+
+`--css` adds a style sheet before measuring, to switch an effect off and see
+what it cost. The first situation measured runs high, so `empty` goes first.
+Runs differ by 5–20%, and a situation with random behaviour (idle) by more:
+compare by alternating `--swap <old files>` runs with runs of the working tree,
+three of each.
+
 ## Comparing two versions
 
 Copy the files you are about to change into a folder first; afterwards
